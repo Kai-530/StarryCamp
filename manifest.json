@@ -1,0 +1,24 @@
+{
+  "name": "星空露營地 Starry Camp",
+  "short_name": "Starry Camp",
+  "description": "就算我們很久沒有說話，這裡的星空，永遠都為你亮著。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1b3a",
+  "theme_color": "#1e2148",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

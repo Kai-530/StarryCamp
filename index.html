@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e2148" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Starry Camp" />
+  <title>星空露營地 Starry Camp</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app-shell" class="theme-night">
+    <!-- 動態日夜與星空背景層 -->
+    <div id="sky-backdrop" class="sky-backdrop bg-camp">
+      <div class="sky-tint-layer"></div>
+      <canvas id="fireworks-canvas" class="fireworks-canvas hidden"></canvas>
+    </div>
+
+    <!-- 生日 8/9 登入驚喜遮罩 (解決 iOS Safari 自動播音限制) -->
+    <div id="birthday-welcome-modal" class="modal-backdrop hidden">
+      <div class="birthday-gift-card">
+        <div class="gift-bounce">🎁🎂✨</div>
+        <h2>美莓！今天是 8/9 呀！</h2>
+        <p>機緣巧合在星空露營地準備了生日驚喜給你 ♡</p>
+        <button id="btn-open-birthday" class="btn-primary-pink">
+          ✨ 打開生日驚喜（含語音） ✨
+        </button>
+      </div>
+    </div>
+
+    <!-- 主內容區（五個分頁） -->
+    <main id="main-viewport" class="main-viewport">
+
+      <!-- ================= 頁面 1：星空露營地 ================= -->
+      <section id="page-camp" class="page active svg-canvas-page" data-page="camp">
+        <div class="svg-el pill-badge hand-pill date-pill" style="left:5.49%; top:7.32%; width:28.65%; height:4.17%;">
+          <span>認識第 <strong id="stat-days">365</strong> 天</span>
+        </div>
+        <div class="svg-el pill-badge hand-pill time-pill" id="countdown-badge" style="left:5.49%; top:11.63%; width:28.65%; height:4.21%;">
+          <span id="stat-countdown-text">生日倒數 <strong>15</strong> 天</span>
+        </div>
+        <div class="svg-el pill-badge hand-pill heart-pill" style="left:57.90%; top:7.32%; width:28.65%; height:4.17%;">
+          <span>愛心 <strong id="stat-hearts">1,200</strong></span>
+        </div>
+        <button id="btn-open-settings" class="svg-el settings-img-btn" style="left:84.78%; top:6.65%; width:8.60%; height:5.00%;" aria-label="設定與預覽">
+          <img src="./assets/ui/05_general/Settings.png" alt="設定" />
+        </button>
+
+        <!-- 角色互動熱區（對應 01_campsite.png 畫面中的兔兔與小狗狗） -->
+        <div id="camp-chars-wrap" class="svg-el camp-chars-hotspot" style="left:16%; top:22%; width:68%; height:23%;" title="點擊摸摸頭">
+          <div id="party-hats" class="party-hats hidden">
+            <span class="hat-bunny">🥳</span>
+            <span class="hat-puppy">🎉</span>
+          </div>
+          <div id="sleepy-zzz" class="sleepy-zzz hidden">z Z z</div>
+          <div id="pat-hearts" class="pat-hearts hidden">💕 摸摸頭 💕</div>
+        </div>
+
+        <!-- 生日倒數神秘箱 / 8/9 蛋糕 / 尋找流星 -->
+        <button id="mystery-box-btn" class="camp-prop mystery-box hidden" title="神秘箱子">
+          <span class="prop-emoji">📦</span>
+          <span class="prop-label">神秘箱子</span>
+        </button>
+        <div id="shooting-stars-hunt" class="shooting-stars-hunt hidden"></div>
+        <div id="birthday-cake-prop" class="birthday-cake-prop hidden">
+          <div class="candles-89">
+            <span class="candle-digit" id="candle-8">8<i class="flame">🔥</i></span>
+            <span class="candle-digit" id="candle-9">9<i class="flame">🔥</i></span>
+          </div>
+          <div class="big-cake">🎂</div>
+          <div class="cake-actions">
+            <button id="btn-blow-candle" class="mini-pill-btn">🌬️ 吹蠟燭許願</button>
+            <button id="btn-open-puzzle" class="mini-pill-btn">🧩 回憶拼圖</button>
+          </div>
+        </div>
+        <button id="campfire-btn" class="campfire-btn hidden" title="點擊營火記錄心情">🔥</button>
+
+        <!-- Diary 底板 -->
+        <img src="./assets/ui/01_campsite/Diary.png" alt="心情筆記本" class="svg-el svg-img" style="left:3.60%; top:46.78%; width:91.86%; height:37.07%;" />
+        <div class="svg-el mood-title-overlay" style="left:12%; top:50.5%; width:76%; height:5%;">
+          <span>⭐ 今天的心情怎樣呢？ ✨</span>
+        </div>
+
+        <!-- 四顆情緒按鈕 -->
+        <div id="mood-options">
+          <button class="svg-el mood-btn active" data-mood="happy" style="left:10.83%; top:57.29%; width:18.62%; height:7.72%;">開心</button>
+          <button class="svg-el mood-btn" data-mood="sad" style="left:30.72%; top:56.96%; width:18.62%; height:8.32%;">難過</button>
+          <button class="svg-el mood-btn" data-mood="tired" style="left:50.56%; top:56.79%; width:18.62%; height:8.76%;">累</button>
+          <button class="svg-el mood-btn" data-mood="angry" style="left:70.38%; top:57.29%; width:18.62%; height:7.90%;">生氣</button>
+        </div>
+
+        <!-- 輸入框 -->
+        <div class="svg-el mood-input-row" style="left:10.23%; top:64.67%; width:78.80%; height:5.92%;">
+          <input id="mood-text-input" type="text" placeholder="輸入現在的心情..." maxlength="120" />
+        </div>
+
+        <!-- 兔兔頭像 + 回應氣泡 + 送出按鈕 -->
+        <img src="./assets/ui/05_general/Texture/Texture3.png" alt="兔兔" class="svg-el svg-img" style="left:12.95%; top:71.34%; width:21.49%; height:9.59%;" />
+        <div class="svg-el svg-reply-bubble" style="left:31.95%; top:71.17%; width:28.65%; height:9.90%;">
+          <div id="bunny-mood-bubble">今天也辛苦了！<br>有我在喔 ❤️</div>
+        </div>
+        <button id="btn-submit-mood" class="svg-el svg-submit-btn" style="left:61.35%; top:70.07%; width:28.65%; height:9.22%;">
+          送出心情
+        </button>
+      </section>
+
+      <!-- ================= 頁面 2：回憶牆 ================= -->
+      <section id="page-memories" class="page svg-canvas-page" data-page="memories">
+        <div id="polaroid-grid" class="svg-polaroid-layer"></div>
+        <div class="svg-el svg-quote-bubble" style="left:18.25%; top:67.16%; width:37.25%; height:21.67%;">
+          <span>每一段回憶，<br>都是我們的星空 ♡</span>
+        </div>
+        <img src="./assets/ui/05_general/Texture/Texture2.png" alt="兔兔與狗狗貼紙" class="svg-el svg-img" style="left:51.54%; top:66.99%; width:35.82%; height:20.83%;" />
+      </section>
+
+      <!-- ================= 頁面 3：專屬聊天室 ================= -->
+      <section id="page-chat" class="page svg-canvas-page" data-page="chat">
+        <img id="chat-header-avatar" src="./assets/ui/03_chat/Girl's photo_ happy.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:11.17%; top:1.77%; width:11.46%; height:6.97%;" />
+        <div class="svg-el chat-header-text-svg" style="left:24.5%; top:2.2%; width:42%; height:6%;">
+          <div class="chat-name-row"><strong>機緣巧合</strong> 💗</div>
+          <div class="chat-status-row"><span class="online-dot"></span><span>在線上</span></div>
+        </div>
+        <button id="btn-clear-chat" class="svg-el chat-icon-btn" style="left:82%; top:2.8%; width:8%; height:5%;" title="重置對話">🗑️</button>
+
+        <div id="chat-messages" class="svg-el chat-messages-svg" style="left:4%; top:12%; width:92%; height:61%;"></div>
+
+        <div class="svg-el chat-companion-strip-svg" style="left:25%; top:68%; width:50%; height:5%;">
+          <div class="companion-bubble" id="chat-companion-bubble">💗 有我在喔！💗</div>
+        </div>
+
+        <form id="chat-form" class="svg-el chat-input-hand" style="left:3.98%; top:73.99%; width:91.69%; height:10.42%;">
+          <button type="button" id="btn-chat-easter" class="chat-plus-btn" title="試試輸入生日快樂"></button>
+          <input id="chat-input" type="text" placeholder="和我說說吧..." autocomplete="off" />
+          <button type="submit" class="chat-send-btn" aria-label="傳送"></button>
+        </form>
+      </section>
+
+      <!-- ================= 頁面 4：吃飯 ================= -->
+      <section id="page-eat" class="page" data-page="eat">
+        <header class="top-status-bar eat-top-bar">
+          <div class="pill-badge hand-pill heart-pill">
+            <span>愛心 <strong id="eat-hearts">1,200</strong></span>
+          </div>
+          <div class="wood-sign-title">🍴 吃飯 ♡</div>
+          <div class="pill-badge hand-pill full-pill">
+            <span>飽食度 <strong id="stat-fullness">70</strong>%</span>
+          </div>
+        </header>
+
+        <div class="eat-stage">
+          <!-- 右上對話氣泡 -->
+          <div id="eat-speech-bubble" class="eat-speech-bubble">
+            快把美味的食物<br>餵給我吧～ ♡
+          </div>
+
+          <!-- 互動餵食區（小狗狗嘴巴為目標感應區） -->
+          <div id="eat-drop-zone" class="eat-drop-zone">
+            <img id="eat-chars-img" src="./assets/ui/04_meal/Normal.png" alt="準備吃飯的兔兔與美莓" class="eat-chars-img" />
+            <div id="puppy-mouth-target" class="puppy-mouth-target" aria-hidden="true"></div>
+            <div id="chew-effect" class="chew-effect hidden">✨ 嚼嚼嚼 ✨</div>
+          </div>
+        </div>
+
+        <div class="drag-hint-pill hand-drag-hint">
+          拖拉食物到美莓的嘴巴吧！
+        </div>
+
+        <div class="notebook-card feed-log-card">
+          <div class="feed-log-title">🐾 餵食紀錄</div>
+          <div class="feed-log-row">
+            <div id="last-fed-badge" class="last-fed-badge">尚未餵食</div>
+            <div class="puppy-reply-pill">
+              <img src="./assets/ui/03_chat/Dog's photo_ happy.png" alt="美莓" class="mini-avatar" />
+              <span id="puppy-eat-quote">肚子餓餓～</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 頁面 5：睡覺 ================= -->
+      <section id="page-sleep" class="page" data-page="sleep">
+        <header class="page-top-header sleep-top-header">
+          <button class="back-circle-btn" data-go="camp">‹</button>
+          <div class="wood-sign-title">🛏️ 睡覺 ♡</div>
+          <button id="btn-toggle-lights" class="light-switch-btn" title="關燈/開燈">💡 關燈</button>
+        </header>
+
+        <div class="sleep-scene-wrap">
+          <div class="sleep-placeholder-notice">睡覺背景與故事書圖層待補上</div>
+        </div>
+
+        <div class="notebook-card story-card diary-bg-card">
+          <div class="notebook-rings"></div>
+          <div class="story-card-header">📖 睡前故事書 ♡</div>
+
+          <div class="story-player-box">
+            <img src="./assets/ui/05_general/Guided/Sleep.png" alt="雲朵棉花糖工廠" class="story-cover" />
+            <div class="story-meta">
+              <div class="story-name">雲朵棉花糖工廠</div>
+              <div class="story-controls">
+                <button id="btn-play-story" class="play-circle-btn">▶</button>
+                <div class="story-progress"><div id="story-progress-fill" class="story-progress-fill"></div></div>
+                <span id="story-time-label" class="story-time">00:00 / 12:36</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="whitenoise-row">
+            <span class="wn-label">🎵 白噪音</span>
+            <button class="wn-btn" data-noise="fire">🔥 營火聲</button>
+            <button class="wn-btn" data-noise="ocean">🌊 海浪聲</button>
+            <button class="wn-btn" data-noise="rain">🌧️ 下雨聲</button>
+          </div>
+
+          <div class="story-mode-row">
+            <button id="btn-manual-story" class="story-action-btn">📖 手動翻頁 ›</button>
+            <button id="btn-auto-story" class="story-action-btn primary">▶ 自動播放 ›</button>
+          </div>
+
+          <div class="goodnight-quote">
+            <span>🌙</span>
+            <div>晚安，美莓 ♡<br>做個甜甜的夢吧～</div>
+            <span>🐾</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部五分頁雲朵導覽列（完全對齊 Inkscape SVG 座標） -->
+    <nav class="bottom-nav svg-bottom-nav" aria-label="主導覽列" style="left:4.06%; top:84.31%; width:91.69%; height:12.83%;">
+      <button class="nav-tab active svg-nav-tab" data-tab="camp" style="left:5.3%; top:14.8%; width:14.06%; height:58.4%;">
+        <img src="./assets/ui/05_general/Guided/Campsite.png" alt="露營地" class="nav-img-icon" />
+      </button>
+      <button class="nav-tab svg-nav-tab" data-tab="memories" style="left:23.7%; top:14.8%; width:14.06%; height:58.4%;">
+        <img src="./assets/ui/05_general/Guided/Memoir.png" alt="回憶牆" class="nav-img-icon" />
+      </button>
+      <button class="nav-tab svg-nav-tab" data-tab="chat" style="left:44.4%; top:14.8%; width:14.06%; height:58.4%;">
+        <img src="./assets/ui/05_general/Guided/Chat.png" alt="聊天室" class="nav-img-icon" />
+      </button>
+      <button class="nav-tab svg-nav-tab" data-tab="eat" style="left:63.4%; top:14.8%; width:14.06%; height:58.4%;">
+        <img src="./assets/ui/05_general/Guided/Meal.png" alt="吃飯" class="nav-img-icon" />
+      </button>
+      <button class="nav-tab svg-nav-tab" data-tab="sleep" style="left:81.5%; top:14.8%; width:14.06%; height:58.4%;">
+        <img src="./assets/ui/05_general/Guided/Sleep.png" alt="睡覺" class="nav-img-icon" />
+      </button>
+    </nav>
+
+    <!-- 關燈睡眠暗化遮罩 -->
+    <div id="sleep-dark-overlay" class="sleep-dark-overlay hidden"></div>
+
+    <!-- ================= 彈窗區 ================= -->
+    <!-- 設定 / 日夜預覽 / 開發者後台預覽 -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="notebook-card modal-card">
+        <div class="modal-header">
+          <h3>⚙️ 露營地設定與預覽</h3>
+          <button class="close-modal-btn" data-close="settings-modal">✕</button>
+        </div>
+
+        <div class="setting-section">
+          <label>🌤️ 日夜系統預覽（預設自動依真實時間）</label>
+          <select id="select-time-override">
+            <option value="auto">自動（依目前時間）</option>
+            <option value="morning">06:00–11:59 早晨陽光</option>
+            <option value="day">12:00–17:59 白天</option>
+            <option value="dusk">18:00–20:59 黃昏晚霞</option>
+            <option value="night">21:00–23:59 夜晚星空</option>
+            <option value="midnight">00:00–05:59 深夜黑眼圈模式</option>
+          </select>
+        </div>
+
+        <div class="setting-section">
+          <label>🎂 生日限定活動預覽</label>
+          <select id="select-birthday-override">
+            <option value="auto">自動（依日期 8/9）</option>
+            <option value="countdown">階段一：生日前 7 天倒數</option>
+            <option value="birthday">階段二～四：8/9 生日當天慶典</option>
+          </select>
+        </div>
+
+        <div class="setting-section">
+          <label>👩‍💻 開發者專屬後台（心情同步測試）</label>
+          <div id="dev-mood-logs" class="dev-mood-logs"></div>
+          <div class="dev-reply-edit">
+            <input id="dev-custom-reply" type="text" placeholder="自訂兔兔即時安慰回應..." />
+            <button id="btn-save-dev-reply" class="mini-pill-btn">同步更新</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 回憶牆解鎖 / 檢視彈窗 -->
+    <div id="memory-modal" class="modal-backdrop hidden">
+      <div class="notebook-card modal-card memory-detail-card">
+        <button class="close-modal-btn" data-close="memory-modal">✕</button>
+        <div class="polaroid-flip-stage" id="polaroid-flip-stage">
+          <div class="polaroid-large">
+            <img id="modal-mem-img" src="" alt="回憶照片" />
+            <h3 id="modal-mem-title"></h3>
+            <p id="modal-mem-date"></p>
+            <p id="modal-mem-desc" class="mem-desc"></p>
+            <button id="btn-play-mem-voice" class="btn-pink-pill">🔊 播放專屬語音</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 手動翻頁故事書彈窗 -->
+    <div id="storybook-modal" class="modal-backdrop hidden">
+      <div class="notebook-card modal-card storybook-modal-card">
+        <div class="modal-header">
+          <h3>📖 雲朵棉花糖工廠</h3>
+          <button class="close-modal-btn" data-close="storybook-modal">✕</button>
+        </div>
+        <div id="storybook-page-content" class="storybook-page-content"></div>
+        <div class="storybook-nav">
+          <button id="btn-story-prev" class="mini-pill-btn">‹ 上一頁</button>
+          <span id="story-page-num">1 / 5</span>
+          <button id="btn-story-next" class="mini-pill-btn">下一頁 ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 宮格拼圖小遊戲彈窗 -->
+    <div id="puzzle-modal" class="modal-backdrop hidden">
+      <div class="notebook-card modal-card">
+        <div class="modal-header">
+          <h3>🧩 生日回憶拼圖</h3>
+          <button class="close-modal-btn" data-close="puzzle-modal">✕</button>
+        </div>
+        <p class="puzzle-hint">點擊兩張拼圖交換位置，拼出完整合照吧！</p>
+        <div id="puzzle-grid" class="puzzle-grid"></div>
+        <div id="puzzle-win-msg" class="puzzle-win-msg hidden">
+          🎉 拼圖完成！專屬語音留言已解鎖：「以後的每一年，我都會在唷！生日快樂呀小寶！」
+        </div>
+      </div>
+    </div>
+
+    <!-- 生日賀卡 / 告白信彈窗 -->
+    <div id="letter-modal" class="modal-backdrop hidden">
+      <div class="notebook-card modal-card letter-card">
+        <div class="modal-header">
+          <h3 id="letter-title">💌 給美莓的信</h3>
+          <button class="close-modal-btn" data-close="letter-modal">✕</button>
+        </div>
+        <div id="letter-body" class="letter-body"></div>
+      </div>
+    </div>
+
+    <!-- 浮動 Toast 提示 -->
+    <div id="toast-banner" class="toast-banner hidden"></div>
+  </div>
+
+  <!-- 拖拉食物浮動層 -->
+  <div id="drag-ghost" class="drag-ghost hidden"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
