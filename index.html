@@ -60,16 +60,16 @@
 
       <!-- ================= 頁面 1：星空露營地 (01_campsite.svg) ================= -->
       <section id="page-camp" class="page active svg-canvas-page" data-page="camp">
-        <div class="svg-el pill-badge hand-pill date-pill" style="left:4.73%; top:7.39%; width:35.90%; height:4.15%;">
+        <div class="svg-el pill-badge hand-pill date-pill" style="left:4.73%; top:3%; width:35.90%; height:4.15%;">
           <span>認識第 <strong id="stat-days">365</strong> 天</span>
         </div>
-        <div class="svg-el pill-badge hand-pill time-pill" id="countdown-badge" style="left:4.73%; top:11.76%; width:35.90%; height:4.19%;">
+        <div class="svg-el pill-badge hand-pill time-pill" id="countdown-badge" style="left:4.73%; top:8%; width:35.90%; height:4.19%;">
           <span id="stat-countdown-text">生日倒數 <strong>15</strong> 天</span>
         </div>
-        <div class="svg-el pill-badge hand-pill heart-pill" style="left:50.74%; top:7.39%; width:35.90%; height:4.15%;">
+        <div class="svg-el pill-badge hand-pill heart-pill" style="left:50.74%; top:3%; width:35.90%; height:4.15%;">
           <span>愛心 <strong id="stat-hearts">1,200</strong></span>
         </div>
-        <button id="btn-open-settings" class="svg-el settings-img-btn" style="left:84.76%; top:7.16%; width:9.48%; height:4.38%;" aria-label="設定與預覽">
+        <button id="btn-open-settings" class="svg-el settings-img-btn" style="left:84.76%; top:3%; width:9.48%; height:4.38%;" aria-label="設定與預覽">
           <img src="./assets/web/06_general/Decoration/Settings.png" alt="設定" />
         </button>
 
@@ -112,10 +112,10 @@
 
         <!-- 四顆情緒按鈕 -->
         <div id="mood-options">
-          <button class="svg-el mood-btn active" data-mood="happy" style="left:9.44%; top:64.03%; width:20.51%; height:7.70%;">開心</button>
-          <button class="svg-el mood-btn" data-mood="sad" style="left:29.91%; top:64.03%; width:20.51%; height:7.70%;">難過</button>
-          <button class="svg-el mood-btn" data-mood="tired" style="left:50.52%; top:64.03%; width:20.51%; height:7.70%;">累</button>
-          <button class="svg-el mood-btn" data-mood="angry" style="left:71.25%; top:64.03%; width:20.51%; height:7.70%;">生氣</button>
+          <button class="svg-el mood-btn active" data-mood="happy" style="left:9.44%; top:64.03%; width:20.51%; height:7.70%;">嘻之</button>
+          <button class="svg-el mood-btn" data-mood="sad" style="left:29.91%; top:64.03%; width:20.51%; height:7.70%;">嗚之</button>
+          <button class="svg-el mood-btn" data-mood="tired" style="left:50.52%; top:64.03%; width:20.51%; height:7.70%;">累之</button>
+          <button class="svg-el mood-btn" data-mood="angry" style="left:71.25%; top:64.03%; width:20.51%; height:7.70%;">怒之</button>
         </div>
 
         <!-- 輸入框 & 送出按鈕 -->
@@ -139,33 +139,40 @@
 
       <!-- ================= 頁面 3：專屬聊天室 (03_chat.svg) ================= -->
       <section id="page-chat" class="page svg-canvas-page" data-page="chat">
-        <img id="chat-header-avatar" src="./assets/web/03_chat/Girl's _ head.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:9.80%; top:4.48%; width:12.82%; height:6.19%;" />
-        <div class="svg-el chat-header-text-svg" style="left:24.5%; top:4.8%; width:45%; height:5.6%;">
-          <div class="chat-name-row"><strong>機緣巧合</strong> 💗</div>
+        <img id="chat-header-avatar" src="./assets/web/03_chat/Girl's _ head.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:9.80%; top:2%; width:12.82%; height:6.19%;" />
+        <div class="svg-el chat-header-text-svg" style="left:24.5%; top:2%; width:45%; height:5.6%;">
+          <div class="chat-name-row"><strong>機緣巧合=))</strong></div>
           <div class="chat-status-row"><span class="online-dot"></span><span>在線上</span></div>
         </div>
-        <button id="btn-clear-chat" class="svg-el chat-icon-btn" style="left:84%; top:5.2%; width:8%; height:5%;" title="重置對話">🗑️</button>
+        <button id="btn-clear-chat" class="svg-el chat-icon-btn" style="left:84%; top:2%; width:8%; height:5%;" title="重置對話">🗑️</button>
 
-        <div id="chat-messages" class="svg-el chat-messages-svg" style="left:4%; top:12.5%; width:92%; bottom:20.7%;;"></div>
+        <div id="chat-messages" class="svg-el chat-messages-svg" style="left:4%; top:12.5%; width:92%; bottom:20.7%;"></div>
 
         <div class="svg-el chat-companion-strip-svg" style="left:25%; top:75.2%; width:50%; height:4%;">
         </div>
 
         <form id="chat-form" class="svg-el chat-input-hand" style="left:4.48%; top:80.37%; width:91.20%; height:4.80%;">
-          <button type="button" id="btn-chat-easter" class="chat-plus-btn" title="試試輸入生日快樂">🎂</button>
-          <input id="chat-input" type="text" placeholder="和我說說吧..." autocomplete="off" />
+        <input id="chat-input" type="text" placeholder="和我說說吧..." autocomplete="off" />
+          <button type="submit" class="chat-send-img-btn" aria-label="傳送">
+            <img src="./assets/web/03_chat/Message send button.png" alt="傳送" />
+          </button>
         </form>
-        <button type="submit" form="chat-form" class="svg-el chat-send-img-btn" style="left:83.70%; top:80.14%; width:12.22%; height:5.24%;" aria-label="傳送">
-          <img src="./assets/web/03_chat/Message send button.png" alt="傳送" />
-        </button>
       </section>
 
       <!-- ================= 頁面 4：吃飯 (04_meal.svg) ================= -->
       <section id="page-eat" class="page svg-canvas-page" data-page="eat">
-        <img src="./assets/web/04_meal/Meal frame.png" alt="吃飯標題" class="svg-el svg-img" style="left:29.24%; top:1.51%; width:39.62%; height:8.76%;" />
+        <div id="eat-title-sign" class="svg-el eat-title-sign" style="left:29.24%; top:1.51%; width:39.62%; height:8.76%;">
+          <img src="./assets/web/04_meal/Meal frame.png" alt="吃飯標題" class="eat-title-bg-img" />
+          <span class="eat-title-text">飯飯</span>
+        </div>
         <div class="svg-el pill-badge hand-pill heart-pill" style="left:62.31%; top:9.47%; width:35.90%; height:4.15%;">
           <span>愛心 <strong id="eat-hearts">1,200</strong></span>
         </div>
+        <!-- 放到上方紅框位置的 Frame2 氣泡框 + 餵食台詞（預設隱藏，餵食後才出現） -->
+<div id="eat-frame2-quote" class="svg-el eat-frame2-quote hidden" style="left:55.5%; top:26.5%; width:40%; height:13.5%;">
+  <img src="./assets/web/06_general/Frame/Frame2.png" alt="台詞氣泡框" class="eat-frame2-bg" />
+  <div id="puppy-eat-quote" class="eat-frame2-text">好吃！♡</div>
+</div>
 
         <!-- 飽食度框 + 進度條 -->
         <img src="./assets/web/04_meal/Full frame.png" alt="飽食度" class="svg-el svg-img" style="left:63.99%; top:16.20%; width:32.05%; height:9.94%;" />
@@ -179,14 +186,13 @@
 
         <!-- 點餐單與 6 個食物按鈕（嚴格對齊 04_meal.svg） -->
         <img src="./assets/web/04_meal/Menu.png" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%;" />
-        <div class="svg-el menu-header-overlay" style="left:9.5%; top:15.3%; width:33%; height:3.6%; transform:rotate(-3.6deg); transform-origin:0 0;">Menu=))</div>
+        <div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:33%; height:3.6%; transform:rotate(-3.6deg); transform-origin:0 0;">Menu</div>
         <div id="food-menu-grid" class="svg-food-layer"></div>
 
         <!-- 角色吃飯互動區 -->
         <div id="eat-drop-zone" class="svg-el" style="left:-8.46%; top:32.05%; width:108.12%; height:36.81%;">
           <img id="eat-chars-img" src="./assets/web/04_meal/Normal.png" alt="準備吃飯的兔兔與美莓" class="eat-chars-img" />
           <div id="puppy-mouth-target" class="puppy-mouth-target" aria-hidden="true"></div>
-          <div id="chew-effect" class="chew-effect hidden">✨ 嚼嚼嚼 ✨</div>
         </div>
 
         <!-- 拖拉提示框 (Frame1.png) -->
@@ -200,7 +206,6 @@
         <div id="feed-log-2" class="svg-el feed-log-line" style="left:11.54%; top:77.07%; width:45.45%; height:2.81%;">快把美食餵給美莓～</div>
         <div id="feed-log-3" class="svg-el feed-log-line" style="left:11.54%; top:80.60%; width:45.45%; height:2.81%;">♡</div>
         <img src="./assets/web/06_general/Decoration/Puppy review.png" alt="小狗回應" class="svg-el svg-img" style="left:61.91%; top:72.73%; width:24.97%; height:11.54%;" />
-        <div id="puppy-eat-quote" class="svg-el puppy-quote-overlay" style="left:63%; top:73.2%; width:23%; height:4.2%;">好吃！♡</div>
       </section>
 
       <!-- ================= 頁面 5：睡覺 (05_sleep.svg) ================= -->
@@ -259,7 +264,7 @@
     </main>
 
     <!-- 底部五分頁雲朵導覽列 (完全對齊 780x1688 SVG) -->
-    <nav class="bottom-nav svg-bottom-nav" aria-label="主導覽列" style="left:4.97%; top:85.83%; width:89.74%; height:9.98%;">
+    <nav class="bottom-nav svg-bottom-nav" aria-label="主導覽列" style="left:4.97%; top:88%; width:89.74%; height:9.98%;">
       <img id="nav-click-status" src="./assets/web/06_general/Guided/Click status.png" alt="" class="nav-click-status" style="left:0.09%; top:-6%; width:26.54%; height:115.4%;" />
       <button class="nav-tab active svg-nav-tab" data-tab="camp" style="left:6.13%; top:10.9%; width:12.86%; height:53.4%;">
         <img src="./assets/web/06_general/Guided/Campsite.png" alt="露營地" class="nav-img-icon" />

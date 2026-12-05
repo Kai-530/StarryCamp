@@ -46,7 +46,6 @@ function initMoodBubble() {
 // ================= 初始化 =================
 document.addEventListener('DOMContentLoaded', () => {
   registerSW();
-  initSplash();
   initMoodBubble();
   updateDatesAndStats();
   applyDayNightTheme();
@@ -60,6 +59,9 @@ document.addEventListener('DOMContentLoaded', () => {
   bindSleepPage();
   bindSettingsModal();
   bindModals();
+
+  // 所有頁面結構與動態內容建立後，再開始真正的素材預載入
+  initSplash();
 });
 
 function setSplashProgress(percent) {
@@ -68,33 +70,145 @@ function setSplashProgress(percent) {
   const starDeco = document.getElementById('splash-star-deco');
 
   if (barClip) {
+    // 進度條與星星使用同一個進度值，並關閉 CSS transition，
+    // 避免每一幀都重新啟動 transition 而造成星星追不上進度條。
+    barClip.style.transition = 'none';
     barClip.style.width = `${(clamped / 100) * 77.52}%`;
   }
 
   if (starDeco) {
-    const starLeft = 4 + (clamped / 100) * 70;
+    // 進度條起點為 9.57%，可移動寬度為 77.52%。
+    // 星星中心對準進度條填色的最前端（星星本身寬 17.93%）。
+    starDeco.style.transition = 'none';
+    const trackStart = 9.57;
+    const trackWidth = 77.52;
+    const starWidth = 17.93;
+    const starLeft = trackStart + (clamped / 100) * trackWidth - starWidth / 2;
     starDeco.style.left = `${starLeft}%`;
   }
 }
 
-function initSplash() {
+async function initSplash() {
   const splash = document.getElementById('splash-screen');
   if (!splash) return;
 
-  setSplashProgress(15);
+  const startedAt = performance.now();
+  setSplashProgress(5);
 
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
+  // 進度條以動畫逐幀前進：等待慢速素材時也會緩慢移動，不會停住後突然跳到 100%
+  let displayedProgress = 5;
+  let targetProgress = 5;
+  let loadingFinished = false;
+  let previousFrameAt = startedAt;
+  let progressFrameId = 0;
+  let finishProgress;
+  const progressFinished = new Promise((resolve) => { finishProgress = resolve; });
+
+  const animateProgress = (now) => {
+    const deltaSeconds = Math.min(0.05, Math.max(0, (now - previousFrameAt) / 1000));
+    previousFrameAt = now;
+
+    // 即使某個素材下載較慢，進度也會隨等待時間緩慢前進，不會停在原地
+    if (!loadingFinished) {
+      const timeProgress = Math.min(90, 5 + ((now - startedAt) / 1000) * 2.2);
+      targetProgress = Math.max(targetProgress, timeProgress);
+    }
+
+    // 載入期間平穩前進；全部完成後再用較快但仍連續的速度走到 100%
+    const maxStepPerSecond = loadingFinished ? 48 : 13;
+    const difference = targetProgress - displayedProgress;
+    const step = Math.sign(difference) * Math.min(Math.abs(difference), maxStepPerSecond * deltaSeconds);
+    displayedProgress += step;
+    setSplashProgress(displayedProgress);
+
+    if (loadingFinished && displayedProgress >= 99.95) {
+      displayedProgress = 100;
       setSplashProgress(100);
-    });
+      finishProgress();
+      return;
+    }
+    progressFrameId = requestAnimationFrame(animateProgress);
+  };
+  progressFrameId = requestAnimationFrame(animateProgress);
+
+  // 收集 HTML 圖片與各分頁 CSS 背景圖片，避免切換頁面時才開始下載
+  const imageUrls = new Set();
+  document.querySelectorAll('img').forEach((img) => {
+    if (img.currentSrc || img.src) imageUrls.add(img.currentSrc || img.src);
   });
 
-  const dismiss = () => {
-    splash.classList.add('fade-out');
-    setTimeout(() => splash.classList.add('hidden'), 550);
+  const collectCssUrls = (value) => {
+    if (!value || value === 'none') return;
+    const matches = value.matchAll(/url\(["']?(.*?)["']?\)/g);
+    for (const match of matches) {
+      const raw = match[1];
+      if (!raw || raw.startsWith('data:') || raw.startsWith('blob:')) continue;
+      try { imageUrls.add(new URL(raw, document.baseURI).href); } catch (_) {}
+    }
   };
-  setTimeout(dismiss, 1100);
-  splash.addEventListener('click', dismiss, { once: true });
+
+  // 收集元素本身及偽元素的背景圖
+  document.querySelectorAll('*').forEach((el) => {
+    collectCssUrls(getComputedStyle(el).backgroundImage);
+    collectCssUrls(getComputedStyle(el, '::before').backgroundImage);
+    collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
+  });
+
+  // HTML 圖片與 CSS 背景圖片都透過 Image 載入；已載入的會直接完成
+  const urls = [...imageUrls].filter((url) => /^https?:|^file:/.test(url) || url.startsWith(location.origin));
+  let completed = 0;
+  const total = Math.max(urls.length, 1);
+  const updateProgress = () => {
+    // 5% 留給初始化，圖片完成比例作為目標值；實際顯示由上方動畫平滑追上
+    const assetProgress = 5 + (completed / total) * 85;
+    const timeProgress = Math.min(90, 5 + ((performance.now() - startedAt) / 1000) * 2.2);
+    targetProgress = Math.max(targetProgress, Math.min(92, Math.max(assetProgress, timeProgress)));
+  };
+
+  const preloadOne = (url) => new Promise((resolve) => {
+    const img = new Image();
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      completed += 1;
+      updateProgress();
+      resolve();
+    };
+    img.onload = finish;
+    img.onerror = finish; // 壞圖不應讓整個 App 永遠卡在載入畫面
+    img.src = url;
+    if (img.complete) {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(finish);
+      } else {
+        finish();
+      }
+    }
+  });
+
+  // 避免網路異常時無限等待；逾時後仍允許進入 App
+  const preloadPromise = Promise.all(urls.map(preloadOne));
+  const fontPromise = document.fonts?.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  await Promise.race([
+    Promise.all([preloadPromise, fontPromise]),
+    new Promise((resolve) => setTimeout(resolve, 20000))
+  ]);
+
+  // 至少保留 1.2 秒，讓載入動畫有完整呈現時間
+  const minDisplayMs = 1200;
+  const elapsed = performance.now() - startedAt;
+  if (elapsed < minDisplayMs) {
+    await new Promise((resolve) => setTimeout(resolve, minDisplayMs - elapsed));
+  }
+
+  // 所有素材與字體都準備好後，再以固定速度從目前位置平順跑到 100%
+  targetProgress = 100;
+  loadingFinished = true;
+  await progressFinished;
+  cancelAnimationFrame(progressFrameId);
+  splash.classList.add('fade-out');
+  setTimeout(() => splash.classList.add('hidden'), 550);
 }
 
 function registerSW() {
@@ -354,10 +468,10 @@ function bindChat() {
   const form = document.getElementById('chat-form');
   const input = document.getElementById('chat-input');
 
-  document.getElementById('btn-chat-easter').addEventListener('click', () => {
-    input.value = '生日快樂';
-    input.focus();
-  });
+  document.getElementById('btn-chat-easter')?.addEventListener('click', () => {
+  input.value = '生日快樂';
+  input.focus();
+});
 
   document.getElementById('btn-clear-chat').addEventListener('click', () => {
     state.chatHistory = state.chatHistory.slice(0, 3);
@@ -551,6 +665,7 @@ function feedPuppy(item) {
   setTimeout(() => chew.classList.add('hidden'), 1000);
 }
 
+
 // ================= 頁面 5：睡覺（關燈、白噪音、故事書） =================
 function bindSleepPage() {
   document.getElementById('btn-toggle-lights').addEventListener('click', () => {
@@ -741,14 +856,11 @@ function bindSettingsModal() {
     applyDayNightTheme();
   });
 
-  document.getElementById('select-birthday-override').addEventListener('change', (e) => {
+   document.getElementById('select-birthday-override').addEventListener('change', (e) => {
     birthdayOverride = e.target.value;
-    applyBirthdayMode();
-    if (birthdayOverride === 'birthday') {
-      document.getElementById('settings-modal').classList.add('hidden');
-      document.getElementById('birthday-welcome-modal').classList.remove('hidden');
-    }
+    applyBirthdayTheme(); // 或是 applyBirthdayMode();
   });
+
 
   document.getElementById('btn-save-dev-reply').addEventListener('click', () => {
     const val = document.getElementById('dev-custom-reply').value.trim();

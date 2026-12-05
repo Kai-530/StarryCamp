@@ -1343,17 +1343,6 @@ span.time {
   background: #fff;
 }
 
-.chat-send-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(180deg, #ffafc1 0%, #f07e98 100%);
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
-}
-
 /* ================= 頁面 4：吃飯 ================= */
 .eat-top-bar { align-items: center; }
 
@@ -2101,8 +2090,8 @@ span.time {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3.4cqw;
-  font-weight: 900;
+  font-size: 6.0cqw;
+  font-weight: 800;
   color: var(--brown);
   letter-spacing: 0.04em;
   pointer-events: none;
@@ -2114,40 +2103,15 @@ span.time {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.3cqw;
+  margin-top: 2.5px !important;     /* 微調垂直距離（負數往上、正數往下） */
+  margin-left: 3.5px !important;    /* 微調水平距離（負數往左、正數往右） */
+  font-size: 3cqw;
   font-weight: 900;
   color: var(--brown);
   text-align: center;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
-}
-
-/* 聊天室頂部半透明毛玻璃遮罩 */
-#page-chat::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 12.2%; /* 剛好蓋住頭像與在線上列，不蓋到下方訊息區 */
-  background: linear-gradient(
-    180deg,
-    rgba(20, 24, 56, 0.72) 0%,
-    rgba(20, 24, 56, 0.65) 95%,
-    rgba(20, 24, 56, 0) 100%
-  );
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* 確保頂部頭像、文字、垃圾桶按鈕顯示在遮罩上方 */
-#chat-header-avatar,
-.chat-header-text-svg,
-#btn-clear-chat {
-  z-index: 2;
 }
 
 
@@ -2360,4 +2324,310 @@ span.time {
     justify-content: center;
     align-items: center;
   }
+}
+
+/* 2. 頂部遮罩往上縮短（想再矮一點就把 10.2% 改成 8.5% 或 9%） */
+#page-chat::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 10.2% !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(46, 42, 92, 0.78) 0%,
+    rgba(65, 58, 122, 0.45) 70%,
+    rgba(65, 58, 122, 0) 100%
+  ) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* 3. 訊息區跟著往上拉一點 */
+#page-chat #chat-messages.chat-messages-svg {
+  top: 10.8% !important;
+  height: 71% !important;
+}
+/* 3. 頭像、名字＋在線上、垃圾桶置頂並浮在遮罩上方 */
+#page-chat #chat-header-avatar {
+  position: absolute !important;
+  top: 1.8% !important;
+  left: 8.5% !important;
+  z-index: 11 !important;
+}
+
+#page-chat .chat-header-text-svg {
+  position: absolute !important;
+  top: 2.1% !important;
+  left: 23.5% !important;
+  z-index: 11 !important;
+}
+
+#page-chat #btn-clear-chat {
+  position: absolute !important;
+  top: 2.5% !important;
+  right: 7.5% !important;
+  left: auto !important;
+  z-index: 11 !important;
+}
+
+/* 整組輸入列：改這裡的 top / left / width 即可整組一起動 */
+#page-chat #chat-form {
+  position: absolute !important;
+  top: 82% !important;
+  left: 4.48% !important;
+  width: 91.20% !important;
+  height: 4.80% !important;
+  padding: 0 44px 0 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  z-index: 15 !important;
+}
+
+/* 讓輸入框填滿左側空間 */
+#page-chat #chat-form #chat-input {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+
+/* 傳送鍵固定在右側垂直置中並顯示 */
+#page-chat #chat-form .chat-send-img-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 4px !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  width: 8.5cqw !important;
+  height: 8.5cqw !important;
+  max-height: 92% !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  z-index: 25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+#page-eat #eat-title-sign {
+  position: absolute !important;
+  top: 0% !important;
+  left: 24% !important;
+  width: 50% !important;
+  height: 10% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 6 !important;
+}
+
+#page-eat #eat-title-sign .eat-title-bg-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+#page-eat #eat-title-sign .eat-title-text {
+  position: absolute !important;
+  z-index: 2 !important;
+  top: 46% !important;               /* 預設置中；想往上改 44%，想往下改 56% */
+  left: 44% !important;              /* 預設置中；想往左改 46%，想往右改 54% */
+  font-size: 5.5cqw !important;
+  font-weight: 800 !important;
+  color: var(--brown) !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  transform: translateY(4%) rotate(0deg) !important;
+  pointer-events: none !important;
+}
+
+/* 整組點餐單（底圖 + 標題 + 6格食物與名稱）一起縮放 */
+#page-eat img[src*="04_meal/Menu.png"],
+#page-eat .menu-header-overlay,
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item,
+#page-eat #food-menu-grid .food-name-label {
+  transform-origin: 0 0 !important;
+}
+
+#page-eat img[src*="04_meal/Menu.png"] {
+  transform: scale(1.4) !important; /* 0.9 = 縮小到 90%；1.1 = 放大到 110% */
+}
+
+#page-eat .menu-header-overlay {
+  transform: translate(1.2%, 1.2%) scale(0.9) rotate(-3.6deg) !important;
+}
+
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item {
+  transform: scale(1.1) !important;
+}
+
+#page-eat #food-menu-grid .food-name-label {
+  transform: scale(1.1) rotate(-3.8deg) !important;
+}
+
+/* 整組點餐單一起移動位置（改 translate 的 X、Y 數值即可） */
+#page-eat img[src*="04_meal/Menu.png"],
+#page-eat .menu-header-overlay,
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item,
+#page-eat #food-menu-grid .food-name-label {
+  transform-origin: 0 0 !important;
+}
+
+#page-eat img[src*="04_meal/Menu.png"] {
+  transform: translate(12px, -22px) !important;
+}
+
+#page-eat .menu-header-overlay {
+  transform: translate(12px, -22px) rotate(-3.8deg) !important;
+}
+
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item {
+  transform: translate(12px, -26px) rotate(-3.8deg) !important;
+}
+
+#page-eat #food-menu-grid .food-name-label {
+  transform: translate(12px, -26px) rotate(-3.8deg) !important;
+}
+
+/* 六個食物圖案一起微調位置 */
+#page-eat #food-menu-grid .svg-food-drag-item {
+  margin-top: 3px !important;   /* 負數往上移、正數往下移 */
+  margin-left: -3px !important;  /* 負數往左移、正數往右移 */
+}
+
+/* 愛心框的位置與大小（改 top / left / width / height 會整組一起動） */
+#page-eat .pill-badge.hand-pill.heart-pill {
+  position: absolute !important;
+  top: 13% !important;     /* 上下位置：變小往上、變大往下 */
+  left: 64% !important;    /* 左右位置：變小往左、變大往右 */
+  width: 35.5% !important;   /* 框框寬度 */
+  height: 4.3% !important;   /* 框框高度 */
+  transform-origin: 0 0 !important;
+  transform: scale(1) !important; /* 想整組等比例放大改 1.08、縮小改 0.92 */
+}
+
+/* 愛心框裡「愛心 2,320」的字體大小與位置 */
+#page-eat .pill-badge.hand-pill.heart-pill span {
+  position: relative !important;
+  top: 0px !important;        /* 文字上下微調（負數往上、正數往下） */
+  left: 0px !important;       /* 文字左右微調（負數往左、正數往右） */
+  font-size: 3.8cqw !important; /* 文字大小 */
+}
+
+/* 1. 飽食度整組一起移動／縮放（改 translate(X, Y) 與 scale(...)） */
+#page-eat img[src*="04_meal/Full frame.png"],
+#page-eat .fullness-label-svg,
+#page-eat img[src*="04_meal/Hunger bar.png"],
+#page-eat #fullness-bar-clip {
+  transform-origin: 0 0 !important;
+  transform: translate(6px, -4px) scale(1) !important;
+}
+
+/* 2. 「飽食度 100%」字的大小與位置 */
+#page-eat .fullness-label-svg {
+  font-size: 3.5cqw !important;  /* 文字大小 */
+  margin-top: 8px !important;    /* 文字上下微調（負數往上、正數往下） */
+  margin-left: 9px !important;   /* 文字左右微調（負數往左、正數往右） */
+}
+
+/* 1. 角色互動區外框：改 top / left / width / height 可移動整體區塊 */
+#page-eat #eat-drop-zone {
+  position: absolute !important;
+  top: 30% !important;     /* 上下位置：變小往上、變大往下 */
+  left: -6.46% !important;    /* 左右位置：變小往左、變大往右 */
+  width: 120% !important;  /* 區塊寬度 */
+  height: 50% !important;  /* 區塊高度 */
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-end !important;
+  z-index: 4 !important;
+}
+
+/* 2. 角色圖片本身：改 width / max-width 調大小，改 transform 調微位 */
+#page-eat #eat-chars-img {
+  width: 108% !important;        /* 圖片寬度：變大放大、變小縮小 */
+  max-width: 400px !important;  /* 桌機／大螢幕上限寬度 */
+  height: auto !important;
+  transform: translate(-16px, -90px) !important; /* (左右 px, 上下 px) 微調 */
+}
+
+/* 1. 整組提示條（粉紅底框 + 裡面的字）的位置與大小 */
+#page-eat .hand-drag-hint {
+  position: absolute !important;
+  top: 63% !important;       /* 基準上下位置：變小往上、變大往下 */
+  left: 10% !important;      /* 基準左右位置：變小往左、變大往右 */
+  width: 80% !important;     /* 基準寬度 */
+  height: 7% !important;     /* 基準高度 */
+  transform-origin: 50% 50% !important;
+  /* translate(左右, 上下) 調位置；scale(倍率) 調大小（0.9 = 90%，1.08 = 108%） */
+  transform: translate(0px, 0px) scale(1) !important;
+  z-index: 6 !important;
+}
+
+/* 2. 如果只想單獨微調「拖拉食物到美莓的嘴巴吧！」文字大小或左右 */
+#page-eat .hand-drag-hint {
+  font-size: 3.5cqw !important;   /* 文字大小 */
+  padding-left: 11% !important; /* 左邊留白（避開左側手指圖示） */
+}
+
+/* 1. Frame2 氣泡框整體位置與大小（改 top / left / width / height 會整組一起動） */
+#page-eat #eat-frame2-quote {
+  position: absolute !important;
+  top: 28% !important;      /* 上下位置：變小往上、變大往下 */
+  left: 55.5% !important;     /* 左右位置：變小往左、變大往右 */
+  width: 60% !important;      /* 整體寬度 */
+  height: 20% !important;   /* 整體高度 */
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 7 !important;
+  transform-origin: 50% 50% !important;
+  transform: translate(0px, 0px) scale(1) rotate(16deg) !important; /* 可微調位移與整體縮放 */
+}
+
+/* 2. Frame2 底圖填滿容器 */
+#page-eat #eat-frame2-quote .eat-frame2-bg {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+/* 3. Frame2 裡面的文字（餵食台詞）大小與位置 */
+#page-eat #eat-frame2-quote .eat-frame2-text {
+  position: relative !important;
+  z-index: 2 !important;
+  width: 82% !important;
+  text-align: center !important;
+  font-size: 4cqw !important;       /* 文字大小 */
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  line-height: 1.3 !important;
+  word-break: break-word !important;
+  transform: translate(-110px, -6px) rotate(-8deg) !important; /* 微調文字在框內的 (左右, 上下) */
+  pointer-events: none !important;
+  max-width: 14em !important;     /* 依字級上限再控寬度，避免變成單行超長或三行 */
+  text-align: center !important;  /* 水平置中 */
+  margin: 0 auto !important;
 }
