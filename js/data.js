@@ -81,12 +81,30 @@ export const MEMORIES_DATA = [
 ];
 
 export const FOOD_ITEMS = [
-  { id: 'sashimi', name: '生魚片', emoji: '🍣', img: './assets/food/sashimi.png', hearts: 50, fullness: 15, quote: '新鮮又好吃！♡' },
-  { id: 'cake', name: '草莓蛋糕', emoji: '🍰', img: './assets/food/cake.png', hearts: 40, fullness: 12, quote: '甜甜的好幸福～' },
-  { id: 'waffle', name: '鬆餅', emoji: '🧇', img: './assets/food/waffle.png', hearts: 35, fullness: 12, quote: '暖呼呼的鬆餅！' },
-  { id: 'kibble', name: '狗狗飼料', emoji: '🥣', img: './assets/food/kibble.png', hearts: 30, fullness: 18, quote: '汪汪！吃飽飽了！' },
-  { id: 'macaron', name: '馬卡龍', emoji: '🧁', img: './assets/food/macaron.png', hearts: 35, fullness: 8, quote: '馬卡龍色超可愛♡' },
-  { id: 'tart', name: '草莓塔', emoji: '🍓', img: './assets/food/tart.png', hearts: 45, fullness: 10, quote: '草莓控最愛！！' }
+  { id: 'cake', name: '草莓蛋糕', emoji: '🍰', img: './assets/web/04_meal/Strawberry cake.png', hearts: 40, fullness: 12, quote: '甜甜的好幸福～',
+    btn: { left: '-1.65%', top: '21.62%' },
+    icon: { left: '-1.18%', top: '19.63%', width: '21.79%', height: '8.86%' }
+  },
+  { id: 'tiramisu', name: '提拉米蘇', emoji: '🍫', img: './assets/web/04_meal/Tiramisu.png', hearts: 45, fullness: 14, quote: '濃郁又幸福！♡',
+    btn: { left: '14.93%', top: '21.77%' },
+    icon: { left: '18.54%', top: '19.89%', width: '16.03%', height: '7.41%' }
+  },
+  { id: 'pudding', name: '焦糖布丁', emoji: '🍮', img: './assets/web/04_meal/Caramel pudding.png', hearts: 35, fullness: 10, quote: 'ㄉㄨㄞ ㄉㄨㄞ好好吃！',
+    btn: { left: '31.78%', top: '22.00%' },
+    icon: { left: '37.43%', top: '20.62%', width: '12.82%', height: '5.92%' }
+  },
+  { id: 'cappuccino', name: '卡布奇諾', emoji: '☕', img: './assets/web/04_meal/Cappuccino.png', hearts: 30, fullness: 8, quote: '暖呼呼的好舒服～',
+    btn: { left: '-1.53%', top: '29.26%' },
+    icon: { left: '4.94%', top: '28.43%', width: '13.35%', height: '6.17%' }
+  },
+  { id: 'honeymilk', name: '蜂蜜牛奶', emoji: '🥛', img: './assets/web/04_meal/Honey milk.png', hearts: 40, fullness: 12, quote: '香香甜甜的牛奶♡',
+    btn: { left: '15.13%', top: '29.18%' },
+    icon: { left: '21.35%', top: '28.17%', width: '13.03%', height: '6.02%' }
+  },
+  { id: 'water', name: '純淨水', emoji: '💧', img: './assets/web/04_meal/Water.png', hearts: 20, fullness: 6, quote: '咕嚕咕嚕～好解渴！',
+    btn: { left: '31.72%', top: '29.21%' },
+    icon: { left: '37.80%', top: '27.20%', width: '13.88%', height: '6.41%' }
+  }
 ];
 
 export const BIRTHDAY_CAKES = [

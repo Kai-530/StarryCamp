@@ -43,11 +43,11 @@ html, body {
   display: none !important;
 }
 
-/* 手機外框容器（鎖定 Inkscape 698:1200 畫布比例，確保座標 1:1 精準） */
+/* 手機外框容器（鎖定 Inkscape 780:1688 現代手機 9:19.5 畫布比例） */
 #app-shell {
   position: relative;
-  width: min(100vw, calc(96dvh * 698 / 1200));
-  height: min(96dvh, calc(100vw * 1200 / 698));
+  width: min(100vw, calc(96dvh * 780 / 1688));
+  height: min(96dvh, calc(100vw * 1688 / 780));
   overflow: hidden;
   background: var(--night-bg);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
@@ -60,22 +60,42 @@ html, body {
   }
 }
 
-/* ================= 載入畫面 ================= */
+/* ================= 載入畫面 (00_loading.svg) ================= */
 .splash-screen {
   position: absolute;
   inset: 0;
   z-index: 900;
-  background: url('../assets/images/splash-bg.png') center/cover no-repeat;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: 18%;
-  transition: opacity 0.6s ease;
+  background: var(--night-bg);
+  transition: opacity 0.55s ease;
 }
 
 .splash-screen.fade-out {
   opacity: 0;
   pointer-events: none;
+}
+
+.splash-bar-clip {
+  overflow: hidden;
+  transition: width 0.35s ease;
+}
+
+.splash-progress-img {
+  width: 77.52vw;
+  max-width: none;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.load-dot-1, .load-dot-2, .load-dot-3 {
+  animation: dotPulse 1.2s infinite ease-in-out;
+}
+.load-dot-2 { animation-delay: 0.2s; }
+.load-dot-3 { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
 }
 
 .splash-overlay {
@@ -136,18 +156,32 @@ html, body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: url('../assets/ui/00_background/01_campsite.png') center/cover no-repeat;
-  transition: filter 0.8s ease, background-image 0.35s ease;
+  background-image: url('../assets/web/background/01_campsite.png');
+  background-position: -0.05% 0.03%;
+  background-size: 126.63% 100.42%;
+  background-repeat: no-repeat;
+  transition: filter 0.8s ease, background-image 0.3s ease;
 }
 
 .sky-backdrop.bg-memories {
-  background-image: url('../assets/ui/00_background/02_memoir.png');
+  background-image: url('../assets/web/background/02_memoir.png');
+  background-position: center;
+  background-size: 122.06% 100.38%;
 }
 .sky-backdrop.bg-chat {
-  background-image: url('../assets/ui/00_background/03_chat.png');
+  background-image: url('../assets/web/background/03_chat.png');
+  background-position: center;
+  background-size: 125.90% 100.02%;
 }
 .sky-backdrop.bg-eat {
-  background-image: url('../assets/ui/00_background/04_meal.png');
+  background-image: url('../assets/web/background/04_meal.png');
+  background-position: center;
+  background-size: 127.23% 101.08%;
+}
+.sky-backdrop.bg-sleep {
+  background-image: url('../assets/web/background/05_sleep.png');
+  background-position: center;
+  background-size: 133.52% 105.89%;
 }
 
 .sky-tint-layer {
@@ -266,7 +300,7 @@ html, body {
 }
 
 .svg-reply-bubble {
-  background: url('../assets/ui/05_general/Frame/Frame4.png') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame4.png') center/100% 100% no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -278,14 +312,14 @@ html, body {
 }
 
 .svg-submit-btn {
-  background: url('../assets/ui/05_general/Frame/Frame3.png') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame3.png') center/100% 100% no-repeat;
   border: none;
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
   font-weight: 900;
   color: var(--brown);
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .svg-submit-btn:active {
@@ -298,7 +332,7 @@ html, body {
 }
 
 .svg-quote-bubble {
-  background: url('../assets/ui/05_general/Frame/Frame2.png') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame2.png') center/100% 100% no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -418,15 +452,15 @@ html, body {
 }
 
 .pill-badge.date-pill {
-  background-image: url('../assets/ui/01_campsite/Date frame.png');
+  background-image: url('../assets/web/01_campsite/Date frame.png');
 }
 
 .pill-badge.time-pill {
-  background-image: url('../assets/ui/01_campsite/Time frame.png');
+  background-image: url('../assets/web/01_campsite/Time frame.png');
 }
 
 .pill-badge.heart-pill {
-  background-image: url('../assets/ui/05_general/Frame/Heart frame.png');
+  background-image: url('../assets/web/06_general/Frame/Heart frame.png');
 }
 
 .settings-img-btn {
@@ -706,10 +740,10 @@ html, body {
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.mood-btn[data-mood="happy"] { background-image: url('../assets/ui/01_campsite/Happy frame.png'); }
-.mood-btn[data-mood="sad"] { background-image: url('../assets/ui/01_campsite/Sad frame.png'); }
-.mood-btn[data-mood="tired"] { background-image: url('../assets/ui/01_campsite/Tired frame.png'); }
-.mood-btn[data-mood="angry"] { background-image: url('../assets/ui/01_campsite/Angry frame.png'); }
+.mood-btn[data-mood="happy"] { background-image: url('../assets/web/01_campsite/Happy frame.png'); }
+.mood-btn[data-mood="sad"] { background-image: url('../assets/web/01_campsite/Sad frame.png'); }
+.mood-btn[data-mood="tired"] { background-image: url('../assets/web/01_campsite/Tired frame.png'); }
+.mood-btn[data-mood="angry"] { background-image: url('../assets/web/01_campsite/Angry frame.png'); }
 
 .mood-btn.active {
   transform: scale(1.06);
@@ -720,10 +754,10 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: url('../assets/ui/01_campsite/Mood-input frame.png') center/100% 100% no-repeat;
+  background: url('../assets/web/01_campsite/Mood-input frame.png') center/100% 100% no-repeat;
   border: none;
-  padding: 9px 14px;
-  margin-bottom: 10px;
+  padding: 6px 14px;
+  margin-bottom: 0;
 }
 
 .mood-input-row input {
@@ -843,14 +877,13 @@ html, body {
 
 .polaroid-card {
   position: relative;
-  background: url('../assets/ui/02_memoir/Polaroid photos.png') center/100% 100% no-repeat;
+  background: url('../assets/web/02_memoir/Polaroid photos.png') center/100% 100% no-repeat;
   border-radius: 0;
   padding: 12px 10px 20px;
   box-shadow: none;
   text-align: center;
   cursor: pointer;
   transition: transform 0.2s ease;
-  aspect-ratio: 2813 / 3375;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1006,39 +1039,39 @@ html, body {
 }
 
 .chat-row.left .chat-bubble {
-  background: url('../assets/ui/03_chat/Dialog_l frame.png') center/100% 100% no-repeat;
+  background: url('../assets/web/03_chat/Dialog_l frame.png') center/100% 100% no-repeat;
   border: none;
   box-shadow: none;
   padding: 12px 16px 12px 20px;
 }
 
 .chat-row.right .chat-bubble {
-  background: url('../assets/ui/03_chat/Dialog_r frame.png') center/100% 100% no-repeat;
+  background: url('../assets/web/03_chat/Dialog_r frame.png') center/100% 100% no-repeat;
   border: none;
   box-shadow: none;
   padding: 12px 20px 12px 16px;
 }
 
-.chat-hug-img {
-  width: 190px;
-  height: auto;
-  display: block;
-  margin-top: 2px;
-}
-
-.chat-companion-strip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2px 14px 0;
-}
-
 .chat-input-hand {
-  background: url('../assets/ui/03_chat/Input frame.png') center/100% 100% no-repeat;
+  background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
   border-top: none;
-  margin: 0 10px 8px;
-  padding: 8px 12px;
-  height: 52px;
+  padding: 4px 54px 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-send-img-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.chat-send-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .chat-input-hand .chat-plus-btn,
@@ -1132,12 +1165,129 @@ html, body {
 }
 
 .hand-drag-hint {
-  background: url('../assets/ui/05_general/Frame/Frame1.png') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame1.png') center/100% 100% no-repeat;
   border: none;
-  padding: 9px 36px 9px 44px;
-  text-align: center;
-  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
   font-weight: 900;
+  padding-left: 16px;
+}
+
+.fullness-label-svg {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--brown);
+  text-align: center;
+}
+
+.fullness-bar-clip {
+  overflow: hidden;
+  transition: width 0.35s ease;
+}
+
+.fullness-fill-img {
+  width: 25.60cqw;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.svg-food-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.svg-food-btn-bg {
+  pointer-events: none;
+}
+
+.svg-food-drag-item {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.svg-food-drag-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.feed-log-line {
+  background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--brown);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.puppy-quote-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--brown);
+  text-align: center;
+}
+
+.svg-icon-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.svg-icon-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wn-btn.active {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 8px rgba(130, 160, 255, 0.8));
+}
+
+.story-progress-clip {
+  overflow: hidden;
+  transition: width 0.3s linear;
+}
+
+.story-progress-img {
+  width: 53.78cqw;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.sleep-goodnight-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--brown);
+  line-height: 1.35;
+}
+
+.nav-click-status {
+  position: absolute;
+  pointer-events: none;
+  transition: left 0.25s ease;
 }
 
 .sleep-placeholder-notice {
@@ -1501,7 +1651,7 @@ html, body {
   position: relative;
   z-index: 25;
   height: 80px;
-  background: url('../assets/ui/05_general/Guided/Guided tour.png') center bottom/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Guided/Guided tour.png') center bottom/100% 100% no-repeat;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   padding: 8px 8px calc(env(safe-area-inset-bottom, 4px) + 4px);
