@@ -15,6 +15,64 @@
   --font-main: 'Zen Maru Gothic', 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* 全站素材／圖片微調（想更亮或更鮮豔，把 1.12 / 1.25 改大即可） */
+/* 1. 讓所有 <img> 素材一起變亮、飽和度提高 */
+.svg-img,
+.camp-chars-img,
+.eat-chars-img,
+.sleep-scene-img,
+.polaroid-photo-wrap img,
+.story-cover,
+.nav-img-icon {
+  filter: brightness(1.05) saturate(1.3) !important;
+}
+
+/* 2. 讓背景圖框（筆記本、按鈕底圖、對話框、導覽列）也同步變亮、飽和度提高 */
+.mood-card,
+.diary-bg-card,
+.mood-btn,
+.mood-input-row,
+.svg-reply-bubble,
+.svg-submit-btn,
+.svg-quote-bubble,
+.polaroid-card,
+.chat-row.left .chat-bubble,
+.chat-row.right .chat-bubble,
+.chat-input-hand,
+.hand-drag-hint,
+.feed-log-line,
+.bottom-nav {
+  filter: brightness(1.05) saturate(1.3) !important;
+}
+
+.sky-backdrop.bg-sleep {
+  filter: brightness(0.9) saturate(1.8) !important;
+}
+
+/* 讓拍立得裡面的照片、標題、日期保持原本的色彩與亮度 */
+.polaroid-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 只針對拍立得紙本身提高飽和度（想更濃就調大 1.45，例如 1.6 或 1.8） */
+.polaroid-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  backdrop-filter: saturate(1.2) brightness(1.0);
+  -webkit-backdrop-filter: saturate(1.2) brightness(1.0);
+}
+
+.sky-backdrop.bg-memories,
+.sky-backdrop.bg-chat,
+.sky-backdrop.bg-eat {
+  filter: brightness(1.05) saturate(1.25) !important;
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -23,6 +81,23 @@
 
 input, textarea {
   user-select: text;
+}
+
+.svg-bottom-nav,
+.svg-nav-tab,
+.svg-nav-tab.active,
+.svg-nav-tab:active,
+.svg-nav-tab.active:active,
+.svg-nav-tab .nav-img-icon,
+.svg-nav-tab.active .nav-img-icon,
+.svg-nav-tab:active .nav-img-icon,
+.svg-nav-tab.active:active .nav-img-icon,
+.svg-nav-tab .nav-label,
+.svg-nav-tab.active .nav-label,
+.nav-click-status {
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
 }
 
 html, body {
@@ -48,6 +123,7 @@ html, body {
   position: relative;
   width: min(100vw, calc(96dvh * 780 / 1688));
   height: min(96dvh, calc(100vw * 1688 / 780));
+  container-type: inline-size;
   overflow: hidden;
   background: var(--night-bg);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
@@ -80,11 +156,26 @@ html, body {
 }
 
 .splash-progress-img {
-  width: 77.52vw;
+  width: 77.52cqw;
   max-width: none;
   height: 100%;
   object-fit: fill;
   display: block;
+}
+
+.splash-star-deco { /*星星動畫*/
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: starHop 0.75s infinite ease-in-out;
+  transform-origin: center bottom;
+}
+
+@keyframes starHop {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.06);
+  }
 }
 
 .load-dot-1, .load-dot-2, .load-dot-3 {
@@ -165,22 +256,22 @@ html, body {
 
 .sky-backdrop.bg-memories {
   background-image: url('../assets/web/background/02_memoir.png');
-  background-position: center;
+  background-position: 47.87% 50%;
   background-size: 122.06% 100.38%;
 }
 .sky-backdrop.bg-chat {
   background-image: url('../assets/web/background/03_chat.png');
-  background-position: center;
+  background-position: 49.73% 0%;
   background-size: 125.90% 100.02%;
 }
 .sky-backdrop.bg-eat {
   background-image: url('../assets/web/background/04_meal.png');
-  background-position: center;
+  background-position: 49.91% 55.56%;
   background-size: 127.23% 101.08%;
 }
 .sky-backdrop.bg-sleep {
   background-image: url('../assets/web/background/05_sleep.png');
-  background-position: center;
+  background-position: 2.51% 6.62%;
   background-size: 133.52% 105.89%;
 }
 
@@ -310,7 +401,7 @@ html, body {
   line-height: 1.3;
   text-align: center;
 }
-
+/*送出心情按鈕*/
 .svg-submit-btn {
   background: url('../assets/web/06_general/Frame/Frame3.png') center/100% 100% no-repeat;
   border: none;
@@ -319,7 +410,8 @@ html, body {
   font-size: 13px;
   font-weight: 900;
   color: var(--brown);
-  padding-top: 4px;
+  padding-top: 12px;
+  z-index: 2;
 }
 
 .svg-submit-btn:active {
@@ -339,8 +431,17 @@ html, body {
   text-align: center;
   font-size: 12px;
   font-weight: 700;
-  line-height: 1.45;
-  padding: 16px;
+  line-height: 1.4;
+  padding: 20px;
+}
+
+/* 2. 左下角氣泡框的文字往上調 */
+.svg-quote-bubble span {
+  position: relative;
+  top: -9px !important; /* 負數越大越往上，可依需要改成 -6px ~ -14px */
+  display: inline-block;
+  font-weight: 700;     /* 如果氣泡文字也想順便加粗可留著這行 */
+  transform: rotate(-6deg);
 }
 
 .chat-header-avatar-svg {
@@ -383,12 +484,12 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-top: 8px !important;
 }
 
 .svg-nav-tab .nav-img-icon {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  position: relative;
+  top: 4px !important; /* 數字越大越往下；想往上改負數如 -2px，也可用 cqw 如 1cqw */
 }
 
 .page::-webkit-scrollbar {
@@ -438,7 +539,7 @@ html, body {
   color: var(--brown);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
 }
-
+/* 紀念日/生日倒數/愛心 */
 .pill-badge.hand-pill {
   background-color: transparent;
   border: none;
@@ -446,20 +547,31 @@ html, body {
   background-position: center;
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  padding: 7px 14px 7px 36px;
-  min-height: 36px;
-  font-size: 12.5px;
+  padding: 0 5.0cqw 0 12cqw;
+  min-height: 0;
+  font-size: 4cqw;
+  white-space: nowrap;
+  justify-content: flex-start;
 }
 
 .pill-badge.date-pill {
+  font-size: 4cqw;
+  padding: 0 5.0cqw 0 14cqw;
+  width: 48cqw !important;
   background-image: url('../assets/web/01_campsite/Date frame.png');
 }
 
 .pill-badge.time-pill {
+  font-size: 4cqw;
+  padding: 0 5.0cqw 0 14cqw;
+  width: 48cqw !important;
   background-image: url('../assets/web/01_campsite/Time frame.png');
 }
 
 .pill-badge.heart-pill {
+  font-size: 4cqw;
+  padding: 0 5.0cqw 0 11cqw;
+  width: 35cqw !important;
   background-image: url('../assets/web/06_general/Frame/Heart frame.png');
 }
 
@@ -692,7 +804,7 @@ html, body {
   animation: twinkle 1.5s infinite;
 }
 
-/* 心情筆記本卡片 */
+/* 心情筆記本 */
 .mood-card {
   margin-top: 4px;
   padding: 20px 18px 18px 26px;
@@ -709,16 +821,16 @@ html, body {
 .mood-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
 .mood-header h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 900;
+  margin: 50;
+  font-size: 50px;
+  font-weight: 1000;
 }
-
+/*心情選項*/
 .mood-options {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -750,31 +862,32 @@ html, body {
   filter: drop-shadow(0 3px 6px rgba(232, 122, 144, 0.45));
 }
 
+/*心情輸入框*/
 .mood-input-row {
   display: flex;
   align-items: center;
   gap: 8px;
   background: url('../assets/web/01_campsite/Mood-input frame.png') center/100% 100% no-repeat;
   border: none;
-  padding: 6px 14px;
+  padding: 20px 40px;
   margin-bottom: 0;
 }
-
+/*心情輸入*/
 .mood-input-row input {
   border: none;
   outline: none;
   background: transparent;
   width: 100%;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 15px;
   color: var(--brown);
 }
-
+/*心情送出氣泡*/
 .mood-reply-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 20px;
 }
 
 .bunny-mini-reply {
@@ -797,8 +910,8 @@ html, body {
   background: #fff0f4;
   border: 1.5px solid #f0c0cb;
   border-radius: 14px;
-  padding: 6px 10px;
-  font-size: 12px;
+  padding: 10px 50px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -808,8 +921,8 @@ html, body {
   background: linear-gradient(180deg, #ffcfd9 0%, #f5a9ba 100%);
   color: var(--brown);
   border-radius: 999px;
-  padding: 8px 14px;
-  font-size: 13px;
+  padding: 20px 30px;
+  font-size: 15px;
   font-weight: 900;
   cursor: pointer;
   white-space: nowrap;
@@ -875,6 +988,10 @@ html, body {
   display: none;
 }
 
+.svg-polaroid-layer .polaroid-card {
+  position: absolute;
+}
+
 .polaroid-card {
   position: relative;
   background: url('../assets/web/02_memoir/Polaroid photos.png') center/100% 100% no-repeat;
@@ -930,17 +1047,26 @@ html, body {
 
 .lock-icon { font-size: 18px; margin-bottom: 2px; }
 
+/* 拍立得標題（如：第一次相遇 ♡） */
 .polaroid-title {
-  margin: 5px 0 1px;
-  font-size: 11px;
-  font-weight: 900;
-  color: var(--brown);
+  position: relative;
+  font-size: 3.5cqw !important;      /* 大小：想放大改 2.6cqw，縮小改 2cqw */
+  top: 6px;                          /* 垂直位置：正數往下、負數往上 */
+  left: 8px;                         /* 水平位置：正數往右、負數往左 */
+  transform: rotate(-6deg);           /* 額外轉向：正數順時針、負數逆時針 */
+  display: inline-block;
+  font-weight: 700 !important;
 }
 
+/* 拍立得日期（如：2025.08.09） */
 .polaroid-date {
-  margin: 0;
-  font-size: 9.5px;
-  color: var(--brown-soft);
+  position: relative;
+  font-size: 3.0cqw !important;      /* 日期字級大小 */
+  top: 5px;                          /* 垂直位置 */
+  left: 8px;                         /* 水平位置 */
+  transform: rotate(-6deg);           /* 額外轉向 */
+  display: inline-block;
+  font-weight: 700 !important;
 }
 
 .memories-footer {
@@ -992,6 +1118,23 @@ html, body {
   background: #fff;
 }
 
+.chat-row.left .chat-time {
+  /* 🚨 根據氣泡框底部的厚度，把時間往上推。如果還是太低，就把數字改大（例如 16px 或 20px） */
+  margin-bottom: 8px; 
+  align-self: flex-end; /* 確保它自己靠底 */
+}
+
+.chat-time, 
+.time-text, 
+.chat-row time,
+span.time {
+  color: #ffffff !important; /* 改成白色 */
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); /* 加上陰影，避免字看不清 */
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+
+
 .chat-header-info { flex: 1; }
 .chat-name-row { font-size: 16px; font-weight: 900; }
 .chat-status-row { display: flex; align-items: center; gap: 5px; font-size: 12px; opacity: 0.9; }
@@ -1009,15 +1152,26 @@ html, body {
   gap: 10px;
 }
 
+/* 基本的聊天列設定 */
 .chat-row {
   display: flex;
-  align-items: flex-end;
   gap: 8px;
-  max-width: 86%;
+  max-width: 88%;
+  margin-bottom: 12px;
 }
 
-.chat-row.left { align-self: flex-start; }
-.chat-row.right { align-self: flex-end; flex-direction: row-reverse; }
+/* 左邊的訊息（兔兔）：頭像對齊頂部 */
+.chat-row.left { 
+  align-self: flex-start; 
+  align-items: flex-start; /* 🚨 對齊上方 */
+}
+
+/* 右邊的訊息（美莓）：頭像對齊底部 */
+.chat-row.right { 
+  align-self: flex-end; 
+  flex-direction: row-reverse; 
+  align-items: flex-end; /* 🚨 對齊下方，讓頭像跟右下角的尾巴對齊 */
+}
 
 .chat-avatar {
   width: 36px;
@@ -1043,22 +1197,34 @@ html, body {
   border: none;
   box-shadow: none;
   padding: 12px 16px 12px 20px;
+  border-image-slice: 18 22 18 28 fill;
+  border-width: 12px 16px 12px 22px;
 }
 
-.chat-row.right .chat-bubble {
-  background: url('../assets/web/03_chat/Dialog_r frame.png') center/100% 100% no-repeat;
-  border: none;
-  box-shadow: none;
-  padding: 12px 20px 12px 16px;
-}
 
 .chat-input-hand {
   background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
   border-top: none;
-  padding: 4px 54px 4px 12px;
+  
+  /* 🚨 1. 調整這裡的 padding！把左邊的數值縮小（例如改成 15px），整體就會往左移。 */
+  padding: 4px 54px 4px 15px; 
+  
   display: flex;
   align-items: center;
   gap: 6px;
+  position: relative; /* 確保內部元素定位正確 */
+}
+
+/* 🚨 2. 隱藏破圖和蛋糕（假設它們是 img 或 span） */
+/* 如果那個破圖和蛋糕是 img 標籤，可以用這招把它們藏起來： */
+.chat-input-hand img:first-child,
+.chat-input-hand span:first-child { 
+  display: none !important; 
+}
+
+/* 如果破圖跟蛋糕是同一個標籤，或者妳想用更暴力的方式把「左邊所有圖示」都藏起來： */
+.chat-input-hand > :first-child {
+  display: none !important;
 }
 
 .chat-send-img-btn {
@@ -1082,9 +1248,31 @@ html, body {
   height: 36px;
 }
 
+/* 聊天室的文字輸入框 */
 .chat-input-hand input {
-  background: transparent;
-  border: none;
+  /* 1. 把預設的黑框跟底色拿掉 */
+  outline: none !important;
+  border: none !important;
+  background: transparent !important;
+  
+  /* 2. 讓它填滿剩下的空間，不要亂跑 */
+  flex: 1; 
+  width: 100%;
+  
+  /* 3. 設定文字樣式 */
+  font-family: inherit;
+  font-size: 14px; /* 如果覺得字太小可以調大 */
+  color: var(--brown); /* 文字顏色 */
+  
+  /* 4. 加一點點左邊的距離，不要讓字貼著左邊的圖案（像是蛋糕或加號） */
+  padding-left: 8px;
+  padding-top: 4px; /* 微調垂直置中 */
+  padding-bottom: 4px;
+}
+
+/* 處理 placeholder（提示文字）的顏色，讓它看起來像心情輸入框那樣灰灰的 */
+.chat-input-hand input::placeholder {
+  color: #a8958c;
 }
 
 .companion-bubble {
@@ -1170,16 +1358,18 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 2.8cqw;
   font-weight: 900;
-  padding-left: 16px;
+  padding-left: 11%;
+  white-space: nowrap;
 }
 
 .fullness-label-svg {
-  font-size: 11px;
+  font-size: 2.6cqw;
   font-weight: 900;
   color: var(--brown);
   text-align: center;
+  white-space: nowrap;
 }
 
 .fullness-bar-clip {
@@ -1473,9 +1663,13 @@ html, body {
   background: #fff4cc;
   color: var(--brown);
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12.5px;
+  padding: 0 2cqw;
+  font-size: 2.8cqw;
   font-weight: 900;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
@@ -1871,4 +2065,207 @@ html, body {
   font-weight: 900;
   box-shadow: var(--shadow-soft);
   white-space: nowrap;
+}
+
+
+/* 點餐單上方標題 */
+.menu-header-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.4cqw;
+  font-weight: 900;
+  color: var(--brown);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* 點餐單六格食物下方名稱 */
+.food-name-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3cqw;
+  font-weight: 900;
+  color: var(--brown);
+  text-align: center;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 聊天室頂部半透明毛玻璃遮罩 */
+#page-chat::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12.2%; /* 剛好蓋住頭像與在線上列，不蓋到下方訊息區 */
+  background: linear-gradient(
+    180deg,
+    rgba(20, 24, 56, 0.72) 0%,
+    rgba(20, 24, 56, 0.65) 95%,
+    rgba(20, 24, 56, 0) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 確保頂部頭像、文字、垃圾桶按鈕顯示在遮罩上方 */
+#chat-header-avatar,
+.chat-header-text-svg,
+#btn-clear-chat {
+  z-index: 2;
+}
+
+
+
+/* ==========================================
+   StarryCamp 聊天室統一版
+   左右氣泡、訊息排列、捲動區域
+========================================== */
+
+/* 1. 聊天訊息區域 */
+.chat-messages-svg {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  /* 自動填滿輸入框上方 */
+  height: auto !important;
+  bottom: 20.5% !important;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 8px 4px 12px !important;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.55) transparent;
+
+  scroll-behavior: smooth;
+}
+
+/* 2. 左右訊息列統一 */
+.chat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  width: 100%;
+  max-width: 100%;
+
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+/* 兔兔靠左 */
+.chat-row.left {
+  align-self: stretch;
+  flex-direction: row;
+}
+
+/* 美莓靠右 */
+.chat-row.right {
+  align-self: stretch;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+
+/* 3. 頭像統一 */
+.chat-avatar {
+  width: 36px;
+  height: 36px;
+
+  flex: 0 0 36px;
+
+  border-radius: 50%;
+  border: 2px solid #fff;
+
+  object-fit: cover;
+  background: #fff;
+}
+
+/* 4. 共用氣泡設定 */
+.chat-row .chat-bubble {
+  position: relative;
+  display: inline-block;
+
+  box-sizing: border-box;
+
+  width: fit-content;
+  min-width: 10px;
+  max-width: min(70%, 260px);
+
+  padding: 8px 12px !important;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+
+  color: #59465D;
+
+  border: 1.5px solid;
+  border-radius: 22px;
+
+  word-break: break-word;
+  overflow-wrap: anywhere;
+
+  box-shadow: 0 2px 5px rgba(90,60,80,.08);
+}
+
+/* 5. 兔兔：淡薰衣草紫 */
+.chat-row.left .chat-bubble {
+  background: #F0E2FA !important;
+  color: #59465D !important;
+
+  border: 1.5px solid #D9BCEB !important;
+
+  border-radius: 5px 22px 22px 22px !important;
+}
+
+
+/* 6. 美莓：櫻花奶油粉 */
+.chat-row.right .chat-bubble {
+  background: #F9DFE5 !important;
+  color: #684A50 !important;
+
+  border: 1.5px solid #EBC0CD !important;
+
+  border-radius: 22px 5px 22px 22px !important;
+}
+
+
+/* 7. 時間文字 */
+.chat-row .chat-time {
+  flex-shrink: 0;
+  align-self: flex-end;
+
+  margin: 0 2px 3px !important;
+
+  color: #fff !important;
+  font-size: 11px;
+
+  text-shadow: 1px 1px 3px rgba(0,0,0,.5);
+}
+
+/* 8. 手機版 */
+@media (max-width: 480px) {
+  .chat-row .chat-bubble {
+    max-width: 70%;
+    font-size: 13px;
+    padding: 9px 13px !important;
+  }
+
+  .chat-avatar {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
 }

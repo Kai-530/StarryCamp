@@ -30,7 +30,7 @@
       <div id="splash-bar-clip" class="svg-el splash-bar-clip" style="left:9.57%; top:67.75%; width:20%; height:9.01%;">
         <img src="./assets/web/00_loading/Loading progress.png" alt="進度" class="splash-progress-img" />
       </div>
-      <img src="./assets/web/06_general/Decoration/Star decorations.png" alt="星星" class="svg-el svg-img" style="left:74.04%; top:69.69%; width:17.93%; height:8.28%;" />
+      <img id="splash-star-deco" src="./assets/web/00_loading/Load decoration.png" alt="星星" class="svg-el svg-img" style="left:4%; top:69.69%; width:17.93%; height:8.28%;" />
       <img src="./assets/web/00_loading/Loading.png" alt="Loading" class="svg-el svg-img" style="left:20.15%; top:73.66%; width:60.08%; height:11.14%;" />
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-1" style="left:62.30%; top:79.40%; width:1.68%; height:0.81%;" />
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-2" style="left:63.39%; top:79.40%; width:1.68%; height:0.81%;" />
@@ -149,10 +149,9 @@
         </div>
         <button id="btn-clear-chat" class="svg-el chat-icon-btn" style="left:84%; top:5.2%; width:8%; height:5%;" title="重置對話">🗑️</button>
 
-        <div id="chat-messages" class="svg-el chat-messages-svg" style="left:4%; top:12.5%; width:92%; height:62%;"></div>
+        <div id="chat-messages" class="svg-el chat-messages-svg" style="left:4%; top:12.5%; width:92%; bottom:20.7%;;"></div>
 
         <div class="svg-el chat-companion-strip-svg" style="left:25%; top:75.2%; width:50%; height:4%;">
-          <div class="companion-bubble" id="chat-companion-bubble">💗 有我在喔！💗</div>
         </div>
 
         <form id="chat-form" class="svg-el chat-input-hand" style="left:4.48%; top:80.37%; width:91.20%; height:4.80%;">
@@ -173,7 +172,7 @@
 
         <!-- 飽食度框 + 進度條 -->
         <img src="./assets/web/04_meal/Full frame.png" alt="飽食度" class="svg-el svg-img" style="left:63.99%; top:16.20%; width:32.05%; height:9.94%;" />
-        <div class="svg-el fullness-label-svg" style="left:71%; top:18.2%; width:22%; height:3%;">
+        <div class="svg-el fullness-label-svg" style="left:68.5%; top:18.9%; width:24%; height:3%;">
           飽食度 <strong id="stat-fullness">70</strong>%
         </div>
         <img src="./assets/web/04_meal/Hunger bar.png" alt="進度條底" class="svg-el svg-img" style="left:67.44%; top:22.43%; width:25.49%; height:1.98%;" />
@@ -183,6 +182,7 @@
 
         <!-- 點餐單與 6 個食物按鈕（嚴格對齊 04_meal.svg） -->
         <img src="./assets/web/04_meal/Menu.png" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%;" />
+        <div class="svg-el menu-header-overlay" style="left:9.5%; top:15.3%; width:33%; height:3.6%; transform:rotate(-3.6deg); transform-origin:0 0;">Menu=))</div>
         <div id="food-menu-grid" class="svg-food-layer"></div>
 
         <!-- 角色吃飯互動區 -->
@@ -203,7 +203,7 @@
         <div id="feed-log-2" class="svg-el feed-log-line" style="left:11.54%; top:77.07%; width:45.45%; height:2.81%;">快把美食餵給美莓～</div>
         <div id="feed-log-3" class="svg-el feed-log-line" style="left:11.54%; top:80.60%; width:45.45%; height:2.81%;">♡</div>
         <img src="./assets/web/06_general/Decoration/Puppy review.png" alt="小狗回應" class="svg-el svg-img" style="left:61.91%; top:72.73%; width:24.97%; height:11.54%;" />
-        <div id="puppy-eat-quote" class="svg-el puppy-quote-overlay" style="left:63%; top:74%; width:23%; height:5%;">好吃！♡</div>
+        <div id="puppy-eat-quote" class="svg-el puppy-quote-overlay" style="left:63%; top:73.2%; width:23%; height:4.2%;">好吃！♡</div>
       </section>
 
       <!-- ================= 頁面 5：睡覺 (05_sleep.svg) ================= -->
@@ -266,18 +266,23 @@
       <img id="nav-click-status" src="./assets/web/06_general/Guided/Click status.png" alt="" class="nav-click-status" style="left:0.09%; top:-6%; width:26.54%; height:115.4%;" />
       <button class="nav-tab active svg-nav-tab" data-tab="camp" style="left:6.13%; top:10.9%; width:12.86%; height:53.4%;">
         <img src="./assets/web/06_general/Guided/Campsite.png" alt="露營地" class="nav-img-icon" />
+        <span class="nav-label">露營地</span>
       </button>
       <button class="nav-tab svg-nav-tab" data-tab="memories" style="left:24.87%; top:10.9%; width:12.86%; height:53.4%;">
-        <img src="./assets/web/06_general/Guided/Memoir.png" alt="回憶牆" class="nav-img-icon" />
+        <img src="./assets/web/06_general/Guided/Memoir.png" alt="回憶簿" class="nav-img-icon" />
+        <span class="nav-label">回憶簿</span>
       </button>
       <button class="nav-tab svg-nav-tab" data-tab="chat" style="left:44.38%; top:10.9%; width:12.86%; height:53.4%;">
-        <img src="./assets/web/06_general/Guided/Chat.png" alt="聊天室" class="nav-img-icon" />
+        <img src="./assets/web/06_general/Guided/Chat.png" alt="郝無聊" class="nav-img-icon" />
+        <span class="nav-label">郝無聊</span>
       </button>
       <button class="nav-tab svg-nav-tab" data-tab="eat" style="left:63.93%; top:10.9%; width:12.86%; height:53.4%;">
-        <img src="./assets/web/06_general/Guided/Meal.png" alt="吃飯" class="nav-img-icon" />
+        <img src="./assets/web/06_general/Guided/Meal.png" alt="咕嚕嚕" class="nav-img-icon" />
+        <span class="nav-label">咕嚕嚕</span>
       </button>
       <button class="nav-tab svg-nav-tab" data-tab="sleep" style="left:81.78%; top:10.9%; width:12.86%; height:53.4%;">
-        <img src="./assets/web/06_general/Guided/Sleep.png" alt="睡覺" class="nav-img-icon" />
+        <img src="./assets/web/06_general/Guided/Sleep.png" alt="睡覺拉" class="nav-img-icon" />
+        <span class="nav-label">睡覺拉</span>
       </button>
     </nav>
 
@@ -326,6 +331,7 @@
         <button class="close-modal-btn" data-close="memory-modal">✕</button>
         <div class="polaroid-flip-stage">
           <div class="polaroid-large">
+            <img id="modal-mem-img" src="" alt="回憶照片" style="width:100%; max-height:240px; object-fit:cover; border-radius:10px; margin-bottom:10px;" />
             <h3 id="modal-mem-title"></h3>
             <p id="modal-mem-date"></p>
             <p id="modal-mem-desc" class="mem-desc"></p>

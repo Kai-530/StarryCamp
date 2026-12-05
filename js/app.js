@@ -20,9 +20,34 @@ let storyProgressSec = 0;
 let storyPageIdx = 0;
 let lightsOff = false;
 
+const MAX_BUBBLE_CHARS = 12;
+const BUBBLE_LINE_CHARS = 6;
+
+function formatBubbleText(rawText, maxChars = MAX_BUBBLE_CHARS, lineLen = BUBBLE_LINE_CHARS) {
+  const chars = Array.from(String(rawText || '').trim()).slice(0, maxChars);
+  const line1 = chars.slice(0, lineLen).join('');
+  const line2 = chars.slice(lineLen, maxChars).join('');
+  return line2 ? `${line1}<br>${line2}` : line1;
+}
+
+function setMoodBubbleText(rawText) {
+  const bubble = document.getElementById('bunny-mood-bubble');
+  if (!bubble) return;
+  bubble.innerHTML = formatBubbleText(rawText, MAX_BUBBLE_CHARS, BUBBLE_LINE_CHARS);
+}
+
+function initMoodBubble() {
+  const bubble = document.getElementById('bunny-mood-bubble');
+  if (!bubble) return;
+  const initialText = state.customDevReply || bubble.textContent;
+  setMoodBubbleText(initialText);
+}
+
 // ================= 初始化 =================
 document.addEventListener('DOMContentLoaded', () => {
   registerSW();
+  initSplash();
+  initMoodBubble();
   updateDatesAndStats();
   applyDayNightTheme();
   applyBirthdayMode();
@@ -37,6 +62,41 @@ document.addEventListener('DOMContentLoaded', () => {
   bindModals();
 });
 
+function setSplashProgress(percent) {
+  const clamped = Math.max(0, Math.min(100, percent));
+  const barClip = document.getElementById('splash-bar-clip');
+  const starDeco = document.getElementById('splash-star-deco');
+
+  if (barClip) {
+    barClip.style.width = `${(clamped / 100) * 77.52}%`;
+  }
+
+  if (starDeco) {
+    const starLeft = 4 + (clamped / 100) * 70;
+    starDeco.style.left = `${starLeft}%`;
+  }
+}
+
+function initSplash() {
+  const splash = document.getElementById('splash-screen');
+  if (!splash) return;
+
+  setSplashProgress(15);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      setSplashProgress(100);
+    });
+  });
+
+  const dismiss = () => {
+    splash.classList.add('fade-out');
+    setTimeout(() => splash.classList.add('hidden'), 550);
+  };
+  setTimeout(dismiss, 1100);
+  splash.addEventListener('click', dismiss, { once: true });
+}
+
 function registerSW() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -45,6 +105,7 @@ function registerSW() {
 
 function showToast(msg) {
   const el = document.getElementById('toast-banner');
+  if (!el) return;
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(el._t);
@@ -75,6 +136,10 @@ function updateDatesAndStats() {
   document.getElementById('stat-hearts').textContent = state.hearts.toLocaleString();
   document.getElementById('eat-hearts').textContent = state.hearts.toLocaleString();
   document.getElementById('stat-fullness').textContent = state.fullness;
+  const fullnessClip = document.getElementById('fullness-bar-clip');
+  if (fullnessClip) {
+    fullnessClip.style.width = `${(Math.min(100, Math.max(0, state.fullness)) / 100) * 25.60}%`;
+  }
 
   const daysLeft = getBirthdayDaysLeft();
   const countdownEl = document.getElementById('stat-countdown-text');
@@ -114,14 +179,13 @@ function applyDayNightTheme() {
   shell.classList.add(`theme-${phase}`);
 
   const zzz = document.getElementById('sleepy-zzz');
-  const bubble = document.getElementById('bunny-mood-bubble');
   if (phase === 'midnight') {
     zzz.classList.remove('hidden');
-    bubble.innerHTML = '哈欠…黑眼圈跑出來了啦，美莓快去睡覺覺 🌙';
+    setMoodBubbleText('哈欠…黑眼圈跑出來了啦，美莓快去睡覺覺 🌙');
   } else {
     zzz.classList.add('hidden');
     if (state.customDevReply) {
-      bubble.textContent = state.customDevReply;
+      setMoodBubbleText(state.customDevReply);
     }
   }
 }
@@ -142,6 +206,20 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
   const backdrop = document.getElementById('sky-backdrop');
   backdrop.className = `sky-backdrop bg-${tabName}`;
+
+  const statusImg = document.getElementById('nav-click-status');
+  if (statusImg) {
+    const posMap = {
+      camp: { left: '0.09%', width: '26.54%' },
+      memories: { left: '19.09%', width: '27.18%' },
+      chat: { left: '37.95%', width: '27.43%' },
+      eat: { left: '56.81%', width: '27.60%' },
+      sleep: { left: '76.11%', width: '26.14%' }
+    };
+    const pos = posMap[tabName] || posMap.camp;
+    statusImg.style.left = pos.left;
+    statusImg.style.width = pos.width;
+  }
 }
 
 // ================= 頁面 1：露營地 & 心情紀錄 =================
@@ -154,7 +232,7 @@ function bindCampPage() {
     });
   });
 
-  document.getElementById('campfire-btn').addEventListener('click', () => {
+  document.getElementById('campfire-btn')?.addEventListener('click', () => {
     soundEngine.playChime(740, 0.2);
     document.getElementById('mood-text-input').focus();
     showToast('🔥 營火劈啪作響，寫下今天的心情吧！');
@@ -166,8 +244,7 @@ function bindCampPage() {
     pat.classList.remove('hidden');
     setTimeout(() => pat.classList.add('hidden'), 1100);
     if (isBirthdayActive()) {
-      document.getElementById('bunny-mood-bubble').textContent =
-        '今天是你生日呀，應該是我摸摸你才對！♡';
+      setMoodBubbleText('今天是你生日呀，應該是我摸摸你才對！♡');
     }
     addHearts(5);
   });
@@ -184,13 +261,12 @@ function bindCampPage() {
     await syncMoodToCloud(entry);
 
     const replies = MOOD_REPLIES[selectedMood] || MOOD_REPLIES.happy;
-    const reply = state.customDevReply || replies[Math.floor(Math.random() * replies.length)];
-    document.getElementById('bunny-mood-bubble').textContent = reply;
+    const rawReply = state.customDevReply || replies[Math.floor(Math.random() * replies.length)];
+    setMoodBubbleText(rawReply);
 
     input.value = '';
     addHearts(15);
     soundEngine.playChime(780, 0.22);
-    showToast('💗 心情已紀錄並同步給機緣巧合 (+15 愛心)');
     renderDevLogs();
   });
 }
@@ -200,18 +276,18 @@ function renderMemories() {
   const grid = document.getElementById('polaroid-grid');
   grid.innerHTML = '';
 
-  // 依照 02_memoir.svg 內 4 個 Polaroid photos.png 的精準座標與旋轉角度（已換算 SVG 原點旋轉偏移）
   const svgSlots = [
-    { left: '21.92%', top: '26.69%', width: '32.20%', height: '22.51%', rot: '5.60deg' },
-    { left: '52.10%', top: '26.28%', width: '32.66%', height: '22.84%', rot: '4.78deg' },
-    { left: '22.31%', top: '48.69%', width: '32.53%', height: '22.75%', rot: '5.00deg' },
-    { left: '52.71%', top: '48.01%', width: '33.01%', height: '23.08%', rot: '4.18deg' }
+    { left: '16.00%', top: '24.61%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
+    { left: '53.43%', top: '24.47%', width: '40.91%', height: '22.73%', rot: '4.78deg' },
+    { left: '15.85%', top: '46.91%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
+    { left: '54.91%', top: '46.52%', width: '40.75%', height: '22.64%', rot: '5.00deg' }
   ];
 
   MEMORIES_DATA.slice(0, 4).forEach((mem, idx) => {
     const slot = svgSlots[idx];
+    const isLocked = !mem.unlocked && state.hearts < mem.unlockHearts;
     const card = document.createElement('div');
-    card.className = 'svg-el polaroid-card';
+    card.className = `svg-el polaroid-card ${isLocked ? 'locked' : ''}`;
     card.style.left = slot.left;
     card.style.top = slot.top;
     card.style.width = slot.width;
@@ -219,11 +295,20 @@ function renderMemories() {
     card.style.transform = `rotate(${slot.rot})`;
     card.style.transformOrigin = '0 0';
     card.innerHTML = `
-      <div class="polaroid-photo-wrap"></div>
+      <div class="polaroid-photo-wrap">
+        <img src="${mem.img}" alt="${mem.title}" />
+        ${isLocked ? `<div class="polaroid-lock-overlay"><span class="lock-icon">🔒</span><span>${mem.unlockHearts} 愛心解鎖</span></div>` : ''}
+      </div>
       <div class="polaroid-title">${mem.title}</div>
       <div class="polaroid-date">${mem.date}</div>
     `;
-    card.addEventListener('click', () => openMemoryModal(mem));
+    card.addEventListener('click', () => {
+      if (isLocked) {
+        showToast(`🔒 需要 ${mem.unlockHearts} 愛心才能解鎖「${mem.title}」`);
+        return;
+      }
+      openMemoryModal(mem);
+    });
     grid.appendChild(card);
   });
 }
@@ -293,7 +378,6 @@ function bindChat() {
     saveState(state);
     appendChatDOM('puppy', text, time);
 
-    // 顯示「正在輸入...」跳動點點
     const typingRow = document.createElement('div');
     typingRow.className = 'chat-row left';
     typingRow.innerHTML = `
@@ -357,13 +441,45 @@ function renderFoodMenu() {
   grid.innerHTML = '';
   const items = isBirthdayActive() ? BIRTHDAY_CAKES : FOOD_ITEMS;
 
-  items.forEach((item) => {
+  items.forEach((item, idx) => {
+    const slot = FOOD_ITEMS[idx] || FOOD_ITEMS[0];
+    const btnPos = item.btn || slot.btn;
+    const iconPos = item.icon || slot.icon;
+
+    const btnBg = document.createElement('img');
+    btnBg.src = './assets/web/04_meal/Food button.png';
+    btnBg.alt = '';
+    btnBg.className = 'svg-el svg-img svg-food-btn-bg';
+    btnBg.style.left = btnPos.left;
+    btnBg.style.top = btnPos.top;
+    btnBg.style.width = '14.48%';
+    btnBg.style.height = '5.56%';
+    btnBg.style.transform = 'matrix(0.99779505,-0.06637045,0.0828248,0.99656412,0,0)';
+    btnBg.style.transformOrigin = '0 0';
+    grid.appendChild(btnBg);
+
     const btn = document.createElement('button');
-    btn.className = 'food-item-btn';
+    btn.className = 'svg-el svg-food-drag-item';
     btn.type = 'button';
-    btn.innerHTML = `<img src="${item.img}" alt="${item.name}" /><span>${item.name}</span>`;
+    btn.title = item.name;
+    btn.style.left = iconPos.left;
+    btn.style.top = iconPos.top;
+    btn.style.width = iconPos.width;
+    btn.style.height = iconPos.height;
+    btn.innerHTML = `<img src="${item.img}" alt="${item.name}" />`;
     btn.addEventListener('pointerdown', (e) => startFoodDrag(e, item));
     grid.appendChild(btn);
+
+    // 新增：食物按鈕下方的名稱標籤
+    const label = document.createElement('div');
+    label.className = 'svg-el food-name-label';
+    label.textContent = item.name;
+    label.style.left = btnPos.left;
+    label.style.top = `calc(${btnPos.top} + 5.7%)`;
+    label.style.width = '14.48%';
+    label.style.transform = 'rotate(-3.8deg)';
+    label.style.transformOrigin = '0 0';
+    grid.appendChild(label);
   });
 }
 
@@ -412,15 +528,22 @@ function feedPuppy(item) {
   state.fullness = Math.min(100, state.fullness + item.fullness);
   addHearts(item.hearts);
 
-  document.getElementById('last-fed-badge').textContent = `${item.emoji} ${item.name} +${item.hearts} 💗`;
-  document.getElementById('puppy-eat-quote').textContent = item.quote;
-  document.getElementById('eat-speech-bubble').innerHTML = `好好吃呀～<br>謝謝你 ♡`;
+  const l1 = document.getElementById('feed-log-1');
+  const l2 = document.getElementById('feed-log-2');
+  const l3 = document.getElementById('feed-log-3');
+  if (l3 && l2 && l1) {
+    l3.textContent = l2.textContent;
+    l2.textContent = l1.textContent;
+    l1.textContent = `${item.emoji} ${item.name} +${item.hearts} 💗`;
+  }
+  const quoteEl = document.getElementById('puppy-eat-quote');
+  if (quoteEl) quoteEl.textContent = item.quote;
 
   const charsImg = document.getElementById('eat-chars-img');
-  charsImg.src = './assets/ui/04_meal/Feed.png';
+  charsImg.src = './assets/web/04_meal/Feed.png';
   clearTimeout(charsImg._t);
   charsImg._t = setTimeout(() => {
-    charsImg.src = './assets/ui/04_meal/Normal.png';
+    charsImg.src = './assets/web/04_meal/Normal.png';
   }, 1200);
 
   const chew = document.getElementById('chew-effect');
@@ -449,16 +572,17 @@ function bindSleepPage() {
 
   const togglePlayStory = () => {
     storyPlaying = !storyPlaying;
-    document.getElementById('btn-play-story').textContent = storyPlaying ? '⏸' : '▶';
+    const playBtn = document.getElementById('btn-play-story');
+    playBtn?.classList.toggle('playing', storyPlaying);
     if (storyPlaying) {
       soundEngine.speakFallback(STORYBOOK_PAGES.join(' '));
       storyTimer = setInterval(() => {
         storyProgressSec = Math.min(756, storyProgressSec + 1);
-        const pct = (storyProgressSec / 756) * 100;
-        document.getElementById('story-progress-fill').style.width = `${pct}%`;
-        const m = String(Math.floor(storyProgressSec / 60)).padStart(2, '0');
-        const s = String(storyProgressSec % 60).padStart(2, '0');
-        document.getElementById('story-time-label').textContent = `${m}:${s} / 12:36`;
+        const ratio = storyProgressSec / 756;
+        const clipEl = document.getElementById('story-progress-clip');
+        const dotEl = document.getElementById('story-drag-dot');
+        if (clipEl) clipEl.style.width = `${ratio * 53.78}%`;
+        if (dotEl) dotEl.style.left = `${45 + ratio * 34}%`;
       }, 1000);
     } else {
       clearInterval(storyTimer);
@@ -630,7 +754,7 @@ function bindSettingsModal() {
     const val = document.getElementById('dev-custom-reply').value.trim();
     state.customDevReply = val;
     saveState(state);
-    if (val) document.getElementById('bunny-mood-bubble').textContent = val;
+    if (val) setMoodBubbleText(val);
     showToast('👩‍💻 已從後台更新兔兔的安慰回應！');
   });
 }
@@ -651,8 +775,9 @@ function bindModals() {
   });
 
   document.getElementById('mystery-box-btn').addEventListener('click', () => {
-    showToast('這是秘密！不告訴你嘻嘻嘻！');
-    document.getElementById('bunny-mood-bubble').textContent = '這是秘密！不告訴你嘻嘻嘻！';
+    const msg = '這是秘密！不告訴你嘻嘻嘻！';
+    showToast(msg);
+    setMoodBubbleText(msg);
   });
 
   document.getElementById('btn-open-birthday').addEventListener('click', () => {
@@ -689,7 +814,7 @@ function initPuzzle() {
     order.forEach((tileVal, idx) => {
       const div = document.createElement('div');
       div.className = `puzzle-tile ${selectedIdx === idx ? 'selected' : ''}`;
-      div.style.backgroundImage = "url('./assets/memories/memory-1.png')";
+      div.style.backgroundImage = "url('./assets/web/06_general/Texture/Texture5.png')";
       const x = (tileVal % 3) * 50;
       const y = Math.floor(tileVal / 3) * 50;
       div.style.backgroundPosition = `${x}% ${y}%`;
