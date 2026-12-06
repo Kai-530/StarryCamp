@@ -2913,10 +2913,10 @@ img {
 }
 
 /* ==========================================
-   🚨 聊天室返回鍵、自動收起導覽列、消除鍵盤黑邊
+   🚨 聊天室返回鍵、導覽列隱藏、傳送框位置整理
 ========================================== */
 
-/* 左上角返回露營地按鈕：只留純箭頭，不要外框與圈圈 */
+/* 左上角返回露營地按鈕：只留純箭頭 */
 #page-chat #btn-back-to-camp {
   position: absolute !important;
   top: 2.6% !important;
@@ -2949,7 +2949,7 @@ img {
   transform: scale(0.92) !important;
   outline: none !important;
 }
-/* 調整頂部頭像與名字位置，避開左上角返回鍵 */
+
 #page-chat #chat-header-avatar {
   left: 13.5% !important;
 }
@@ -2958,56 +2958,9 @@ img {
   left: 28% !important;
 }
 
-/* 只要進入「郝無聊」頁面就自動收起底部導覽列 */
+/* 只要在「郝無聊」分頁（含刪除確認彈窗或開鍵盤時），一律隱藏底部導覽列 */
 #app-shell.in-chat-page .bottom-nav,
-#app-shell.keyboard-open .bottom-nav {
-  display: none !important;
-}
-
-/* 沒開鍵盤但在聊天室時，訊息區可往下延伸到更靠近輸入框 */
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 19.5% !important;
-  height: auto !important;
-}
-
-/* 開啟鍵盤時：輸入框貼齊最底，並用柔和漸層底色蓋住下方黑邊 */
-#app-shell.keyboard-open #page-chat {
-  background: transparent !important;
-}
-
-#app-shell.keyboard-open #page-chat::after {
-  content: '' !important;
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  height: 64px !important;
-  z-index: 12 !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    180deg,
-    rgba(246, 224, 214, 0) 0%,
-    rgba(246, 224, 214, 0.88) 45%,
-    rgba(246, 224, 214, 0.98) 100%
-  ) !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-form {
-  top: auto !important;
-  bottom: 6px !important;
-  height: 46px !important;
-  z-index: 20 !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 58px !important;
-  height: auto !important;
-}
-
-/* 只要在「郝無聊」分頁（包含打開刪除確認彈窗時），底部導航列一律完全隱藏 */
-#app-shell.in-chat-page .bottom-nav,
+#app-shell.keyboard-open .bottom-nav,
 #app-shell:has(#page-chat.active) .bottom-nav,
 #app-shell:has(#page-chat[style*="block"]) .bottom-nav,
 #app-shell:has(.confirm-modal:not(.hidden)) .bottom-nav,
@@ -3016,4 +2969,147 @@ img {
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}
+
+/* 移除之前會讓輸入框周圍變同色的漸層底墊 */
+#page-chat::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 進入「郝無聊」時，傳送框立刻移到下方乾淨位置 */
+#app-shell.in-chat-page #page-chat #chat-form {
+  top: auto !important;
+  bottom: 14px !important;
+  z-index: 20 !important;
+}
+
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
+  top: 10.8% !important;
+  bottom: 72px !important;
+  height: auto !important;
+}
+
+/* 開啟鍵盤時：傳送框貼齊目前可視底部，不再刻意往下掉或變色 */
+#app-shell.keyboard-open #page-chat #chat-form {
+  top: auto !important;
+  bottom: 4px !important;
+  z-index: 20 !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: 10.8% !important;
+  bottom: 62px !important;
+  height: auto !important;
+}
+
+/* 放大聊天訊息區域，並同步展開上下漸層遮罩 */
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
+  top: 9.2% !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
+  bottom: 60px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 6px 6px 10px !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+  -webkit-mask-size: 100% 100% !important;
+  mask-size: 100% 100% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+}
+
+/* 開啟鍵盤時，聊天區也跟著往下延伸到輸入框上方 */
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: 9.2% !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
+  bottom: 60px !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+/* 降低聊天室上方深色遮罩／漸層列的高度 */
+#page-chat .chat-header,
+#page-chat .chat-top-bar,
+#page-chat .chat-header-mask,
+#page-chat::before {
+  height: 68px !important;
+  max-height: 68px !important;
+}
+
+/* 讓上方返回鍵、頭像、名字與垃圾桶圖示在較矮的頂部列裡垂直置中 */
+#page-chat #btn-back-to-camp {
+  top: 18px !important;
+}
+
+#page-chat #chat-header-avatar {
+  top: 12px !important;
+  height: 44px !important;
+  width: 44px !important;
+}
+
+#page-chat .chat-header-text-svg {
+  top: 13px !important;
+}
+
+#page-chat #btn-clear-chat {
+  top: 14px !important;
+}
+
+/* 聊天訊息區跟著往上靠近新的遮罩底緣 */
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: 74px !important;
+}
+
+/* 情緒回收站「輸入現在的心情...」文字往前靠左對齊 */
+#mood-input,
+#emotion-input,
+#recycle-input,
+input[placeholder*="輸入現在的心情"] {
+  text-align: left !important;
+  padding-left: 0px !important;
+  padding-right: 12px !important;
+}
+
+input[placeholder*="輸入現在的心情"]::placeholder {
+  text-align: left !important;
+}
+
+/* 調整「輸入現在的心情...」位置：往前靠鉛筆且完整顯示 */
+#page-camp .mood-input-row {
+  padding: 12px 24px 12px 44px !important;
+}
+
+#page-camp #mood-text-input,
+#page-camp input[placeholder*="輸入現在的心情"] {
+  position: static !important;
+  left: auto !important;
+  width: 100% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  text-align: left !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#page-camp #mood-text-input::placeholder,
+#page-camp input[placeholder*="輸入現在的心情"]::placeholder {
+  text-align: left !important;
 }
