@@ -3071,3 +3071,105 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   pointer-events: none !important;
   z-index: 0 !important;
 }
+
+/* ==========================================
+   終極修正：鍵盤彈出時，頂部列與背景死死固定，只有訊息縮短捲動
+========================================== */
+
+/* 1. 手機版開鍵盤時，#app-shell 不要被 --vv-top 往上推，只縮短高度 */
+@media screen and (max-width: 600px) {
+  #app-shell.keyboard-open {
+    top: 0px !important;
+    height: var(--vv-height, 100dvh) !important;
+  }
+}
+
+/* 2. 頂部漸層遮罩：固定在 #page-chat 最上方，不隨鍵盤改變 */
+#page-chat.active::before,
+#app-shell.keyboard-open #page-chat.active::before {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
+  z-index: 110 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 27, 68, 0.92) 0%,
+    rgba(48, 43, 96, 0.68) 72%,
+    rgba(48, 43, 96, 0) 100%
+  ) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+/* 3. 頂部列四個元件（返回鍵、頭像、名字+在線上、垃圾桶）：不管有沒有開鍵盤都死釘在頂部，不被遮罩蓋掉 */
+#page-chat.active #btn-back-to-camp,
+#app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
+  display: inline-flex !important;
+  position: absolute !important;
+  top: max(16px, env(safe-area-inset-top)) !important;
+  left: 3.5% !important;
+  z-index: 125 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+#page-chat.active #chat-header-avatar,
+#app-shell.keyboard-open #page-chat.active #chat-header-avatar {
+  display: block !important;
+  position: absolute !important;
+  top: max(12px, env(safe-area-inset-top)) !important;
+  left: 13.5% !important;
+  width: 44px !important;
+  height: 44px !important;
+  z-index: 125 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+#page-chat.active .chat-header-text-svg,
+#app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
+  display: flex !important;
+  position: absolute !important;
+  top: max(13px, env(safe-area-inset-top)) !important;
+  left: 28% !important;
+  z-index: 125 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+#page-chat.active #btn-clear-chat,
+#app-shell.keyboard-open #page-chat.active #btn-clear-chat {
+  display: inline-flex !important;
+  position: absolute !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  right: 6% !important;
+  left: auto !important;
+  z-index: 125 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 4. 聊天訊息區：永遠從頂部列下方（72px）開始，鍵盤開時底部貼齊輸入框上方 */
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  bottom: 148px !important;
+  z-index: 10 !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  bottom: 64px !important;
+  z-index: 10 !important;
+}
+
+/* 5. 輸入框：鍵盤開時貼齊可視底部，不被下方其他浮層蓋住 */
+#app-shell.keyboard-open #page-chat #chat-form {
+  bottom: 10px !important;
+  z-index: 120 !important;
+}
