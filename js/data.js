@@ -28,35 +28,35 @@ export const MEMORIES_DATA = [
     id: 'm1',
     title: '第一次相遇 ♡',
     date: '2025.08.09',
-    img: './assets/web/06_general/Texture/Texture4.png',
-    desc: '那天我們第一次聊天，沒想到後來會一起擁有這片專屬的星空。',
+    img: './assets/web/02_memoir/Photo1.png',
+    desc: '在茫茫人海中遇見彼此，沒想到後來會一起擁有這片專屬的星空。',
     unlocked: true,
     unlockHearts: 0
   },
   {
     id: 'm2',
-    title: '星空露營 ♡',
-    date: '2025.10.12',
-    img: './assets/web/06_general/Texture/Texture5.png',
-    desc: '帳篷裡的暖黃燈光，還有就算隔著距離也想陪伴你的心意。',
+    title: '加好友成功 ♡',
+    date: '2025.08.10',
+    img: './assets/web/02_memoir/Photo2.png',
+    desc: '按下加好友的那一刻，我們的日常故事也正式展開啦。',
     unlocked: true,
     unlockHearts: 0
   },
   {
     id: 'm3',
-    title: '草莓蛋糕日 ♡',
-    date: '2025.12.25',
-    img: './assets/web/04_meal/Strawberry cake.png',
-    desc: '甜甜的草莓蛋糕，就像每次和你說話時一樣治癒。',
+    title: '聊不停的夜晚 ♡',
+    date: '2025.10.12',
+    img: './assets/web/02_memoir/Photo3.png',
+    desc: '一句又一句的分享與笑聲，把平凡的日子變得好溫暖。',
     unlocked: true,
     unlockHearts: 0
   },
   {
     id: 'm4',
-    title: '和你看星星 ♡',
+    title: '一起玩戰棋 ♡',
     date: '2026.01.01',
-    img: './assets/web/background/01_campsite.png',
-    desc: '就算我們很久沒有說話，這裡的星空，永遠都為你亮著。',
+    img: './assets/web/02_memoir/Photo4.png',
+    desc: '並肩作戰、互相加油的快樂時光，永遠都記得。',
     unlocked: true,
     unlockHearts: 0
   },
@@ -81,39 +81,141 @@ export const MEMORIES_DATA = [
 ];
 
 export const FOOD_ITEMS = [
-  { id: 'cake', name: '草莓蛋糕', emoji: '🍰', img: './assets/web/04_meal/Strawberry cake.png', hearts: 40, fullness: 12, quote: '甜甜的好幸福～',
+  {
+    id: 'cake',
+    name: '草莓蛋糕',
+    emoji: '🍰',
+    img: './assets/web/04_meal/Strawberry cake.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.png',
+    hearts: 40,
+    fullness: 12,
+    quote: '甜甜的草莓\n好幸福呀！♡',
     btn: { left: '2.23%', top: '21.59%' },
     icon: { left: '-1.18%', top: '19.63%', width: '21.79%', height: '8.86%' }
   },
-  { id: 'tiramisu', name: '提拉米蘇', emoji: '🍫', img: './assets/web/04_meal/Tiramisu.png', hearts: 45, fullness: 14, quote: '濃郁又幸福！♡',
+  {
+    id: 'tiramisu',
+    name: '提拉米蘇',
+    emoji: '🍫',
+    img: './assets/web/04_meal/Tiramisu.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.png',
+    hearts: 45,
+    fullness: 14,
+    quote: '濃郁又幸福\n超好吃！♡',
     btn: { left: '18.79%', top: '21.24%' },
     icon: { left: '18.54%', top: '19.89%', width: '16.03%', height: '7.41%' }
   },
-  { id: 'pudding', name: '焦糖布丁', emoji: '🍮', img: './assets/web/04_meal/Caramel pudding.png', hearts: 35, fullness: 10, quote: 'ㄉㄨㄞ ㄉㄨㄞ好好吃！',
+  {
+    id: 'pudding',
+    name: '焦糖布丁',
+    emoji: '🍮',
+    img: './assets/web/04_meal/Caramel pudding.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.png',
+    hearts: 35,
+    fullness: 10,
+    quote: 'ㄉㄨㄞㄉㄨㄞ\n好好吃喔！',
     btn: { left: '35.65%', top: '20.95%' },
     icon: { left: '37.43%', top: '20.62%', width: '12.82%', height: '5.92%' }
   },
-  { id: 'cappuccino', name: '卡布奇諾', emoji: '☕', img: './assets/web/04_meal/Cappuccino.png', hearts: 30, fullness: 8, quote: '暖呼呼的好舒服～',
+  {
+    id: 'cappuccino',
+    name: '卡布奇諾',
+    emoji: '☕',
+    img: './assets/web/04_meal/Cappuccino.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.png',
+    hearts: 30,
+    fullness: 8,
+    quote: '暖呼呼的\n好舒服呀～',
     btn: { left: '3.71%', top: '29.21%' },
     icon: { left: '4.94%', top: '28.43%', width: '13.35%', height: '6.17%' }
   },
-  { id: 'honeymilk', name: '蜂蜜牛奶', emoji: '🥛', img: './assets/web/04_meal/Honey milk.png', hearts: 40, fullness: 12, quote: '香香甜甜的牛奶♡',
+  {
+    id: 'honeymilk',
+    name: '蜂蜜牛奶',
+    emoji: '🥛',
+    img: './assets/web/04_meal/Honey milk.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Honey milk.png',
+    hearts: 40,
+    fullness: 12,
+    quote: '香香甜甜的\n牛奶好好喝♡',
     btn: { left: '20.33%', top: '28.62%' },
     icon: { left: '21.35%', top: '28.17%', width: '13.03%', height: '6.02%' }
   },
-  { id: 'water', name: '純淨水', emoji: '💧', img: './assets/web/04_meal/Water.png', hearts: 20, fullness: 6, quote: '咕嚕咕嚕～好解渴！',
+  {
+    id: 'water',
+    name: '純淨水',
+    emoji: '💧',
+    img: './assets/web/04_meal/Water.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Water.png',
+    hearts: 20,
+    fullness: 6,
+    quote: '咕嚕咕嚕～\n好解渴呀！',
     btn: { left: '36.88%', top: '28.14%' },
     icon: { left: '37.80%', top: '27.20%', width: '13.88%', height: '6.41%' }
   }
 ];
 
 export const BIRTHDAY_CAKES = [
-  { id: 'bday-straw', name: '草莓生日蛋糕', emoji: '🎂', img: './assets/web/04_meal/Strawberry cake.png', hearts: 100, fullness: 20, quote: '8/9 生日快樂呀小寶！' },
-  { id: 'bday-tart', name: '莓果派對塔', emoji: '🍓', img: './assets/web/04_meal/Tiramisu.png', hearts: 80, fullness: 15, quote: '今天你是壽星最大！' },
-  { id: 'bday-mac', name: '壽星馬卡龍', emoji: '🧁', img: './assets/web/04_meal/Caramel pudding.png', hearts: 75, fullness: 12, quote: '甜度爆表的一天 ♡' },
-  { id: 'bday-waffle', name: '蜂蜜派對鬆餅', emoji: '🧇', img: './assets/web/04_meal/Cappuccino.png', hearts: 70, fullness: 15, quote: '吃一口許一個願！' },
-  { id: 'bday-choco', name: '許願鮮奶油蛋糕', emoji: '🍰', img: './assets/web/04_meal/Honey milk.png', hearts: 90, fullness: 18, quote: '許的願望都會實現！' },
-  { id: 'bday-snack', name: '壽星狗狗大餐', emoji: '🥣', img: './assets/web/04_meal/Water.png', hearts: 85, fullness: 25, quote: '汪嗚～最喜歡你了！' }
+  {
+    id: 'bday-straw',
+    name: '草莓生日蛋糕',
+    emoji: '🎂',
+    img: './assets/web/04_meal/Strawberry cake.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.png',
+    hearts: 100,
+    fullness: 20,
+    quote: '8/9生日快樂\n呀小寶！♡'
+  },
+  {
+    id: 'bday-tart',
+    name: '莓果派對塔',
+    emoji: '🍓',
+    img: './assets/web/04_meal/Tiramisu.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.png',
+    hearts: 80,
+    fullness: 15,
+    quote: '今天你是\n壽星最大！'
+  },
+  {
+    id: 'bday-mac',
+    name: '壽星馬卡龍',
+    emoji: '🧁',
+    img: './assets/web/04_meal/Caramel pudding.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.png',
+    hearts: 75,
+    fullness: 12,
+    quote: '甜度爆表的\n幸福一天 ♡'
+  },
+  {
+    id: 'bday-waffle',
+    name: '蜂蜜派對鬆餅',
+    emoji: '🧇',
+    img: './assets/web/04_meal/Cappuccino.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.png',
+    hearts: 70,
+    fullness: 15,
+    quote: '吃一口許個\n願望吧！♡'
+  },
+  {
+    id: 'bday-choco',
+    name: '許願鮮奶油蛋糕',
+    emoji: '🍰',
+    img: './assets/web/04_meal/Honey milk.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Honey milk.png',
+    hearts: 90,
+    fullness: 18,
+    quote: '許的願望\n都會實現！'
+  },
+  {
+    id: 'bday-snack',
+    name: '壽星狗狗大餐',
+    emoji: '🥣',
+    img: './assets/web/04_meal/Water.png',
+    actionImg: './assets/web/06_general/Action/04_meal/Water.png',
+    hearts: 85,
+    fullness: 25,
+    quote: '汪嗚～\n最喜歡你了！'
+  }
 ];
 
 export const STORYBOOK_PAGES = [

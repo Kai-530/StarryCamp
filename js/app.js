@@ -651,18 +651,42 @@ function feedPuppy(item) {
     l1.textContent = `${item.emoji} ${item.name} +${item.hearts} 💗`;
   }
   const quoteEl = document.getElementById('puppy-eat-quote');
-  if (quoteEl) quoteEl.textContent = item.quote;
+  if (quoteEl) {
+    const raw = String(item.quote || '');
+    const cleanQuote = raw.replace(/\n/g, '').slice(0, 12);
+    if (raw.includes('\n')) {
+      const [line1, line2] = raw.split('\n');
+      quoteEl.innerHTML = `${line1.slice(0, 6)}<br>${(line2 || '').slice(0, 6)}`;
+    } else if (cleanQuote.length > 6) {
+      const mid = Math.ceil(cleanQuote.length / 2);
+      quoteEl.innerHTML = `${cleanQuote.slice(0, mid)}<br>${cleanQuote.slice(mid)}`;
+    } else {
+      quoteEl.textContent = cleanQuote;
+    }
+  }
 
   const charsImg = document.getElementById('eat-chars-img');
-  charsImg.src = './assets/web/04_meal/Feed.png';
-  clearTimeout(charsImg._t);
-  charsImg._t = setTimeout(() => {
-    charsImg.src = './assets/web/04_meal/Normal.png';
-  }, 1200);
+const targetSrc = item.actionImg || './assets/web/06_general/Action/04_meal/Strawberry cake.png';
+charsImg.style.transition = 'opacity 0.22s ease';
+charsImg.style.opacity = '0.2';
+setTimeout(() => {
+  charsImg.src = targetSrc;
+  charsImg.style.opacity = '1';
+}, 180);
+clearTimeout(charsImg._t);
+charsImg._t = setTimeout(() => {
+  charsImg.style.opacity = '0.2';
+  setTimeout(() => {
+    charsImg.src = './assets/web/06_general/Action/04_meal/Normal.png';
+    charsImg.style.opacity = '1';
+  }, 180);
+}, 1700);
 
   const chew = document.getElementById('chew-effect');
-  chew.classList.remove('hidden');
-  setTimeout(() => chew.classList.add('hidden'), 1000);
+  if (chew) {
+    chew.classList.remove('hidden');
+    setTimeout(() => chew.classList.add('hidden'), 1000);
+  }
 }
 
 
@@ -858,7 +882,7 @@ function bindSettingsModal() {
 
    document.getElementById('select-birthday-override').addEventListener('change', (e) => {
     birthdayOverride = e.target.value;
-    applyBirthdayTheme(); // 或是 applyBirthdayMode();
+    applyBirthdayMode(); // 或是 applyBirthdayMode();
   });
 
 
@@ -926,7 +950,7 @@ function initPuzzle() {
     order.forEach((tileVal, idx) => {
       const div = document.createElement('div');
       div.className = `puzzle-tile ${selectedIdx === idx ? 'selected' : ''}`;
-      div.style.backgroundImage = "url('./assets/web/06_general/Texture/Texture5.png')";
+      div.style.backgroundImage = "url('./assets/web/06_general/Action/01_campsite/Action1.png')";
       const x = (tileVal % 3) * 50;
       const y = Math.floor(tileVal / 3) * 50;
       div.style.backgroundPosition = `${x}% ${y}%`;
