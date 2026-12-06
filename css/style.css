@@ -2807,38 +2807,61 @@ input[placeholder*="輸入現在的心情"]::placeholder {
 }
 
 /* ==========================================
-   🚨 當輸入框被點擊（鍵盤彈出）時的專屬特效
+   🚨 聊天室輸入框與鍵盤防呆設定（完美配合 JS）
 ========================================== */
 
-/* 1. 鍵盤彈出時，把底部導覽列藏起來！ */
-#app-shell:has(#chat-input:focus) .bottom-nav {
-  display: none !important;
-}
-
-/* 2. 因為導覽列不見了，聊天室的底部界線要往下延伸 */
-#app-shell:has(#chat-input:focus) .chat-messages-svg {
-  bottom: 12% !important; 
-}
-
-/* 3. 鍵盤彈出時，輸入框的位置 */
-#app-shell:has(#chat-input:focus) #chat-form {
+/* 1. 正常狀態下的輸入框（固定在導覽列上方） */
+#page-chat #chat-form {
+  position: absolute !important;
   top: auto !important;
-  bottom: 10px !important; /* 🚨 改回 10px，讓它離開黑塊 */
-  padding: 0 50px 0 15px !important; /* 🚨 右邊留 50px 給發送鍵，左邊留 15px 給文字 */
-  background: rgba(255, 246, 238, 0.95) !important; /* 🚨 給它一個底色，不然會透明 */
-  border-radius: 20px !important; /* 圓角 */
-  height: 45px !important; /* 給它一個固定高度 */
+  bottom: 90px !important; /* 預設在導覽列上方 */
+  left: 4.48% !important;
+  width: 91.20% !important;
+  height: 48px !important;
+  padding: 0 50px 0 15px !important;
+  background: rgba(255, 246, 238, 0.95) !important;
+  border-radius: 24px !important;
   display: flex !important;
   align-items: center !important;
+  z-index: 25 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
 }
 
-/* 🚨 強制讓裡面的 input 顯示出來 */
-#app-shell:has(#chat-input:focus) #chat-form #chat-input {
+/* 2. 確保 input 框永遠填滿，不會被壓縮 */
+#page-chat #chat-form #chat-input {
   display: block !important;
   opacity: 1 !important;
   width: 100% !important;
   height: 100% !important;
   background: transparent !important;
   border: none !important;
-  z-index: 10 !important;
+  outline: none !important;
+  font-size: 14px !important;
+  color: var(--brown) !important;
+  z-index: 26 !important;
+}
+
+/* 3. 🚨 關鍵：當 JS 加上 .keyboard-open 時，把導覽列藏起來，輸入框往下移 */
+#app-shell.keyboard-open .bottom-nav {
+  display: none !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-form {
+  bottom: 10px !important; /* 貼齊底部，避開黑塊 */
+}
+
+/* 4. 聊天訊息區的範圍調整 */
+#page-chat #chat-messages.chat-messages-svg {
+  top: 72px !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
+  bottom: 150px !important; /* 預設避開導覽列與輸入框 */
+  width: auto !important;
+  height: auto !important;
+  padding: 6px 6px 10px !important;
+  z-index: 5 !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  bottom: 75px !important; /* 鍵盤彈出時，訊息區塊往下延伸 */
 }
