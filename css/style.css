@@ -2263,27 +2263,27 @@ span.time {
 
 /* 頭像、名字＋在線上、垃圾桶置頂並浮在遮罩上方 */
 #page-chat #chat-header-avatar {
-  position: absolute !important;
-  top: 12px !important;
+  position: fixed !important; /* 改為 fixed */
+  top: max(12px, env(safe-area-inset-top)) !important; /* 避開瀏海 */
   left: 13.5% !important;
   height: 44px !important;
   width: 44px !important;
-  z-index: 15 !important;
+  z-index: 99 !important; /* 拉高層級 */
 }
 
 #page-chat .chat-header-text-svg {
-  position: absolute !important;
-  top: 13px !important;
+  position: fixed !important; /* 改為 fixed */
+  top: max(13px, env(safe-area-inset-top)) !important;
   left: 28% !important;
-  z-index: 15 !important;
+  z-index: 99 !important;
 }
 
 #page-chat #btn-clear-chat {
-  position: absolute !important;
-  top: 14px !important;
+  position: fixed !important; /* 改為 fixed */
+  top: max(14px, env(safe-area-inset-top)) !important;
   right: 7.5% !important;
   left: auto !important;
-  z-index: 15 !important;
+  z-index: 99 !important;
 }
 
 /* 只要在「郝無聊」分頁或開鍵盤時，隱藏底部導覽列 */
@@ -2864,4 +2864,8 @@ input[placeholder*="輸入現在的心情"]::placeholder {
 
 #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
   bottom: 75px !important; /* 鍵盤彈出時，訊息區塊往下延伸 */
+}
+
+#page-chat {
+  background-color: #171a3b !important; /* 確保拉動時底部不是透明的 */
 }
