@@ -20,6 +20,9 @@ let storyProgressSec = 0;
 let storyPageIdx = 0;
 let lightsOff = false;
 
+const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
+
+
 const MAX_BUBBLE_CHARS = 12;
 const BUBBLE_LINE_CHARS = 6;
 
@@ -63,9 +66,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // 所有頁面結構與動態內容建立後，再開始真正的素材預載入
   initSplash();
 });
+
 // 禁止長按彈出下載選單
 document.addEventListener('contextmenu', (event) => {
-  // 如果點擊的目標是圖片，就阻止預設的選單
   if (event.target.tagName === 'IMG') {
     event.preventDefault();
   }
@@ -74,7 +77,6 @@ document.addEventListener('contextmenu', (event) => {
 // 針對 iOS 的長按 (touchstart) 進行攔截
 document.addEventListener('touchstart', (event) => {
   if (event.target.tagName === 'IMG') {
-    // 延遲一點點，如果是長按才攔截
     event.target.style.webkitTouchCallout = 'none';
   }
 }, { passive: true });
@@ -85,8 +87,6 @@ function setSplashProgress(percent) {
   const starDeco = document.getElementById('splash-star-deco');
 
   if (barClip) {
-    // 進度條與星星使用同一個進度值，並關閉 CSS transition，
-    // 避免每一幀都重新啟動 transition 而造成星星追不上進度條。
     barClip.style.transition = 'none';
     barClip.style.width = `${(clamped / 100) * 77.52}%`;
   }
@@ -97,12 +97,8 @@ function setSplashProgress(percent) {
     const trackWidth = 77.52;
     const starWidth = 17.93;
 
-    // 原本：星星中心對準前端（100% 時右邊會超出進度條）
-    // const rawLeft = trackStart + (clamped / 100) * trackWidth - starWidth / 2;
-
-    // 改成：讓星星隨進度移動，但最右邊不超過進度條尾端（可微調 - 2 ~ - 4 讓它剛好貼齊）
     const rawLeft = trackStart + (clamped / 100) * trackWidth - starWidth * 0.65;
-    const maxStarLeft = trackStart + trackWidth - starWidth + 2.5; // 改這裡微調 100% 时的最右邊位置
+    const maxStarLeft = trackStart + trackWidth - starWidth + 2.5;
     const starLeft = Math.min(maxStarLeft, rawLeft);
 
     starDeco.style.left = `${starLeft}%`;
@@ -116,7 +112,6 @@ async function initSplash() {
   const startedAt = performance.now();
   setSplashProgress(5);
 
-  // 進度條以動畫逐幀前進：等待慢速素材時也會緩慢移動，不會停住後突然跳到 100%
   let displayedProgress = 5;
   let targetProgress = 5;
   let loadingFinished = false;
@@ -129,13 +124,11 @@ async function initSplash() {
     const deltaSeconds = Math.min(0.05, Math.max(0, (now - previousFrameAt) / 1000));
     previousFrameAt = now;
 
-    // 即使某個素材下載較慢，進度也會隨等待時間緩慢前進，不會停在原地
     if (!loadingFinished) {
       const timeProgress = Math.min(90, 5 + ((now - startedAt) / 1000) * 2.2);
       targetProgress = Math.max(targetProgress, timeProgress);
     }
 
-    // 載入期間平穩前進；全部完成後再用較快但仍連續的速度走到 100%
     const maxStepPerSecond = loadingFinished ? 48 : 13;
     const difference = targetProgress - displayedProgress;
     const step = Math.sign(difference) * Math.min(Math.abs(difference), maxStepPerSecond * deltaSeconds);
@@ -152,15 +145,14 @@ async function initSplash() {
   };
   progressFrameId = requestAnimationFrame(animateProgress);
 
-  // 收集 HTML 圖片與各分頁 CSS 背景圖片，避免切換頁面時才開始下載
   const imageUrls = new Set();
-  
+
   // 1. 抓取所有 <img> 的 src
   document.querySelectorAll('img').forEach((img) => {
     if (img.currentSrc || img.src) imageUrls.add(img.currentSrc || img.src);
   });
 
-  // 2. 抓取所有 DOM 元素（包含 CSS 背景圖）
+  // 2. 抓取 CSS 背景圖
   const collectCssUrls = (value) => {
     if (!value || value === 'none') return;
     const matches = value.matchAll(/url\(["']?(.*?)["']?\)/g);
@@ -178,44 +170,35 @@ async function initSplash() {
     collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
   });
 
-  // 4. 把「動態生成的圖片」(例如聊天室頭像、回憶牆照片) 手動塞進去，確保載入
-  const dynamicImages = [
-    "./assets/ui/03_chat/Dog's photo_ happy.png",
-    "./assets/ui/03_chat/Girl's photo_ happy.png",
-    "./assets/ui/03_chat/Girl's photo_ shy.png",
-    "./assets/ui/03_chat/Girl's _ so heartbreaking.png"
-  ];
-  
-  // 如果 data.js 裡面有回憶牆的圖片，也可以這樣抓：
-  // MEMORIES_DATA.forEach(mem => { if(mem.img) imageUrls.add(mem.img); });
+  // 4. 動態生成的圖片
+  const dynamicImages = Object.values(CHAT_AVATARS);
 
-  dynamicImages.forEach(src => {
+  dynamicImages.forEach((src) => {
     try { imageUrls.add(new URL(src, document.baseURI).href); } catch (_) {}
   });
 
-  // 過濾出合法的網址
   const urls = [...imageUrls].filter((url) => /^https?:|^file:/.test(url) || url.startsWith(location.origin));
   let completed = 0;
   const total = Math.max(urls.length, 1);
   const updateProgress = () => {
-    // 5% 留給初始化，圖片完成比例作為目標值；實際顯示由上方動畫平滑追上
     const assetProgress = 5 + (completed / total) * 85;
     const timeProgress = Math.min(90, 5 + ((performance.now() - startedAt) / 1000) * 2.2);
     targetProgress = Math.max(targetProgress, Math.min(92, Math.max(assetProgress, timeProgress)));
   };
 
-    const preloadOne = (url) => new Promise((resolve) => {
+  const preloadOne = (url) => new Promise((resolve) => {
     const img = new Image();
     let settled = false;
     const finish = () => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
       completed += 1;
       updateProgress();
       resolve();
     };
-    
-    // 強制等待圖片解碼完成
+    const timer = setTimeout(finish, 5000);
+
     img.onload = () => {
       if (typeof img.decode === 'function') {
         img.decode().then(finish).catch(finish);
@@ -223,26 +206,23 @@ async function initSplash() {
         finish();
       }
     };
-    img.onerror = finish; 
+    img.onerror = finish;
     img.src = url;
   });
 
-  // 避免網路異常時無限等待；逾時後仍允許進入 App
   const preloadPromise = Promise.all(urls.map(preloadOne));
   const fontPromise = document.fonts?.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
   await Promise.race([
     Promise.all([preloadPromise, fontPromise]),
-    new Promise((resolve) => setTimeout(resolve, 20000))
+    new Promise((resolve) => setTimeout(resolve, 12000))
   ]);
 
-  // 至少保留 1.2 秒，讓載入動畫有完整呈現時間
   const minDisplayMs = 1200;
   const elapsed = performance.now() - startedAt;
   if (elapsed < minDisplayMs) {
     await new Promise((resolve) => setTimeout(resolve, minDisplayMs - elapsed));
   }
 
-  // 所有素材與字體都準備好後，再以固定速度從目前位置平順跑到 100%
   targetProgress = 100;
   loadingFinished = true;
   await progressFinished;
@@ -431,10 +411,14 @@ function renderMemories() {
   grid.innerHTML = '';
 
   const svgSlots = [
-    { left: '16.00%', top: '24.61%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
-    { left: '53.43%', top: '24.47%', width: '40.91%', height: '22.73%', rot: '4.78deg' },
-    { left: '15.85%', top: '46.91%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
-    { left: '54.91%', top: '46.52%', width: '40.75%', height: '22.64%', rot: '5.00deg' }
+     // 左上
+    { left: '15.85%', top: '22%', width: '41.36%', height: '22.97%', rot: '4.18deg' }, 
+    // 右上（往下移了 4%）
+    { left: '54.91%', top: '25%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
+    // 左下
+    { left: '16.00%', top: '46%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
+    // 右下（往下移了 4%）
+    { left: '53.43%', top: '49%', width: '40.91%', height: '22.73%', rot: '4.78deg' }
   ];
 
   MEMORIES_DATA.slice(0, 4).forEach((mem, idx) => {
@@ -481,27 +465,128 @@ function openMemoryModal(mem) {
 }
 
 // ================= 頁面 3：LINE 風 AI 聊天室 =================
+const CHAT_AVATARS = {
+  puppy: "./assets/web/03_chat/Dog's photo_ happy.png",
+  happy: "./assets/web/03_chat/Girl's photo_ happy.png",
+  shy: "./assets/web/03_chat/Girl's photo_ shy.png",
+  heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
+};
+
+const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000; // 10 天（毫秒）
+
+function createWelcomeChatMessage() {
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  return {
+    sender: 'bunny',
+    text: '美莓！聊天聊天！\n（ 紀錄最多存 10 天哦～ ）',
+    time,
+    avatar: CHAT_AVATARS.happy,
+    timestamp: Date.now(),
+    isWelcome: true,
+  };
+}
+
+function pruneOldChatHistory() {
+  const now = Date.now();
+  const list = Array.isArray(state.chatHistory) ? state.chatHistory : [];
+
+  // 若還是舊版預設的範例對話，自動換成新的單句開場白
+  const isLegacyDefault =
+    (list.length === 3 &&
+      typeof list[0]?.text === 'string' &&
+      list[0].text.includes('今天過得還好嗎') &&
+      list[1]?.text?.includes('專題好難')) ||
+    (list.length === 1 &&
+      list[0]?.text === '美莓！聊天聊天！（ 紀錄最多存 10 天哦～ ）');
+
+  if (isLegacyDefault || list.length === 0) {
+    state.chatHistory = [createWelcomeChatMessage()];
+    saveState(state);
+    return;
+  }
+
+  // 過濾掉超過 10 天的對話；若舊訊息尚未有 timestamp，先補上現在時間起算
+  let changed = false;
+  const kept = [];
+
+  for (const m of list) {
+    if (!m) {
+      changed = true;
+      continue;
+    }
+    if (typeof m.timestamp !== 'number') {
+      m.timestamp = now;
+      changed = true;
+    }
+    if (now - m.timestamp <= CHAT_RETENTION_MS) {
+      kept.push(m);
+    } else {
+      changed = true;
+    }
+  }
+
+  // 如果全部都被清掉了，補回開場白
+  if (kept.length === 0) {
+    kept.push(createWelcomeChatMessage());
+    changed = true;
+  }
+
+  if (changed) {
+    state.chatHistory = kept;
+    saveState(state);
+  }
+}
+
 function renderChat() {
+  pruneOldChatHistory();
   const box = document.getElementById('chat-messages');
   box.innerHTML = '';
-  state.chatHistory.forEach((m) => appendChatDOM(m.sender, m.text, m.time));
+  state.chatHistory.forEach((m) => appendChatDOM(m.sender, m.text, m.time, m.avatar));
   box.scrollTop = box.scrollHeight;
 }
 
-function appendChatDOM(sender, text, time) {
+function appendChatDOM(sender, text, time, customAvatar) {
   const box = document.getElementById('chat-messages');
   const row = document.createElement('div');
   row.className = `chat-row ${sender === 'puppy' ? 'right' : 'left'}`;
   const avatar = sender === 'puppy'
-    ? "./assets/ui/03_chat/Dog's photo_ happy.png"
-    : "./assets/ui/03_chat/Girl's photo_ happy.png";
+    ? CHAT_AVATARS.puppy
+    : (customAvatar || CHAT_AVATARS.happy);
   row.innerHTML = `
     <img src="${avatar}" alt="${sender}" class="chat-avatar" />
-    <div class="chat-bubble">${text.replace(/\n/g, '<br>')}</div>
+    <div class="chat-bubble">${String(text || '').replace(/\n/g, '<br>')}</div>
     <span class="chat-time">${time}</span>
   `;
   box.appendChild(row);
   box.scrollTop = box.scrollHeight;
+}
+
+async function requestAIReply(userText) {
+  // 排除系統開場白，只把近 8 則真實對話交給 AI 參考脈絡
+  const recentMessages = state.chatHistory
+    .filter((m) => !m.isWelcome)
+    .slice(-8)
+    .map((m) => ({
+      role: m.sender === 'puppy' ? 'user' : 'assistant',
+      content: m.text,
+    }));
+
+  const res = await fetch(CHAT_API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: userText,
+      history: recentMessages,
+      mood: typeof selectedMood !== 'undefined' ? selectedMood : '',
+      timePhase: typeof resolveTimePhase === 'function' ? resolveTimePhase() : '',
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`API error: ${res.status}`);
+  }
+  return await res.json();
 }
 
 function bindChat() {
@@ -509,83 +594,172 @@ function bindChat() {
   const input = document.getElementById('chat-input');
 
   document.getElementById('btn-chat-easter')?.addEventListener('click', () => {
-  input.value = '生日快樂';
-  input.focus();
-});
-
-  document.getElementById('btn-clear-chat').addEventListener('click', () => {
-    state.chatHistory = state.chatHistory.slice(0, 3);
-    saveState(state);
-    renderChat();
-    showToast('💬 已重置聊天紀錄');
+    input.value = '生日快樂';
+    input.focus();
   });
 
-  form.addEventListener('submit', (e) => {
+      function openConfirmClearChatModal(onConfirm) {
+    document.getElementById('clear-chat-confirm-modal')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'clear-chat-confirm-modal';
+    overlay.style.cssText = `
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 40, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    `;
+
+    // 🚨 這裡可以調整彈窗與按鈕的大小、位置
+    overlay.innerHTML = `
+      <div id="clear-modal-content" style="
+        position: relative;
+        width: 85%; /* 彈窗整體寬度 */
+        max-width: 320px; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform: scale(0.7);
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Q彈效果 */
+      ">
+        <!-- 警告背景圖 -->
+        <img src="./assets/web/06_general/Frame/Delete.png" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
+        
+        <!-- 按鈕群組 -->
+        <div style="
+          position: absolute;
+          bottom: 8%; /* 🚨 調整按鈕在圖片上的高度：數字變大往上，變小往下 */
+          display: flex;
+          gap: -80px; /* 🚨 兩個按鈕的間距 */
+          width: 87%; /* 按鈕群組的總寬度 */
+          justify-content: center;
+        ">
+          <!-- 取消按鈕 (No) -->
+          <button class="modal-btn-anim" id="btn-cancel-clear" style="
+            background: none; border: none; padding: 0; cursor: pointer; width: 40%; transform: translateX(10px);
+          ">
+            <img src="./assets/web/06_general/Frame/No.png" alt="取消" style="width: 100%; height: auto; display: block;" />
+          </button>
+          
+          <!-- 確認按鈕 (Yes) -->
+          <button class="modal-btn-anim" id="btn-confirm-clear" style="
+            background: none; border: none; padding: 0; cursor: pointer; width: 47%; transform: translateX(-2px);
+          ">
+            <img src="./assets/web/06_general/Frame/Yes.png" alt="確認刪除" style="width: 100%; height: auto; display: block;" />
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // 觸發進場動畫 (稍微延遲一下讓 transition 生效)
+    requestAnimationFrame(() => {
+      overlay.style.opacity = '1';
+      const content = document.getElementById('clear-modal-content');
+      content.style.transform = 'scale(1)';
+      content.style.opacity = '1';
+    });
+
+    // 關閉彈窗的共用函式（包含退場動畫）
+    const closeModal = (callback) => {
+      overlay.style.opacity = '0';
+      const content = document.getElementById('clear-modal-content');
+      content.style.transform = 'scale(0.8)';
+      content.style.opacity = '0';
+      
+      // 等待動畫播完 (300ms) 再移除 DOM
+      setTimeout(() => {
+        overlay.remove();
+        if (callback) callback();
+      }, 300);
+    };
+
+    document.getElementById('btn-cancel-clear').addEventListener('click', () => {
+      closeModal();
+    });
+
+    document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+      closeModal(onConfirm);
+    });
+  }
+
+  document.getElementById('btn-clear-chat').addEventListener('click', () => {
+    openConfirmClearChatModal(() => {
+      state.chatHistory = [createWelcomeChatMessage()];
+      saveState(state);
+      renderChat();
+    });
+  });
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
 
+    pruneOldChatHistory();
+
     const now = new Date();
     const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    state.chatHistory.push({ sender: 'puppy', text, time });
+    state.chatHistory.push({ sender: 'puppy', text, time, timestamp: Date.now() });
     saveState(state);
     appendChatDOM('puppy', text, time);
 
     const typingRow = document.createElement('div');
     typingRow.className = 'chat-row left';
     typingRow.innerHTML = `
-      <img src="./assets/ui/03_chat/Girl's photo_ happy.png" class="chat-avatar" />
+      <img src="${CHAT_AVATARS.happy}" class="chat-avatar" />
       <div class="chat-bubble">正在輸入... <span class="typing-dots"><span></span><span></span><span></span></span></div>
     `;
     const box = document.getElementById('chat-messages');
     box.appendChild(typingRow);
     box.scrollTop = box.scrollHeight;
 
-    setTimeout(() => {
+    try {
+      const reply = await requestAIReply(text);
       typingRow.remove();
-      const reply = generateBunnyReply(text);
-      state.chatHistory.push({ sender: 'bunny', text: reply.text, time });
-      saveState(state);
-      appendChatDOM('bunny', reply.text, time);
-      document.getElementById('chat-companion-bubble').textContent = reply.moodBadge;
-      const headerAv = document.getElementById('chat-header-avatar');
-      if (reply.avatar) headerAv.src = reply.avatar;
-      if (reply.voice) soundEngine.speakFallback(reply.voice);
-      addHearts(5);
-    }, 900);
-  });
-}
 
-function generateBunnyReply(userText) {
-  if (userText.includes('生日快樂')) {
-    return {
-      text: '美莓！！你居然發現隱藏彩蛋了！🎂✨\n謝謝你陪我來到這片星空，以後的每個生日我都要跟你一起過！愛你唷小寶 ♡',
-      moodBadge: '😳 害羞臉紅中… ♡',
-      avatar: "./assets/ui/03_chat/Girl's photo_ shy.png",
-      voice: '美莓！生日快樂呀！以後的每個生日，兔兔都會在這裡陪你一起過喔！'
-    };
-  }
-  if (userText.includes('累') || userText.includes('煩') || userText.includes('難過')) {
-    return {
-      text: '呼呼～小寶辛苦了！過來給兔兔抱一下好不好？\n不管發生什麼事，我都會站在你這邊的 ❤️',
-      moodBadge: '💗 心疼抱抱美莓 💗',
-      avatar: "./assets/ui/03_chat/Girl's _ so heartbreaking.png"
-    };
-  }
-  if (userText.includes('箱子') || userText.includes('秘密')) {
-    return {
-      text: '這是秘密！不告訴你嘻嘻嘻！🤫✨',
-      moodBadge: '🤭 偷偷笑嘻嘻',
-      avatar: "./assets/ui/03_chat/Girl's photo_ shy.png"
-    };
-  }
-  const defaults = [
-    { text: '美莓～聽到你跟我說話就覺得超開心耶！今天有沒有好好吃飯呀？ ♡', moodBadge: '💗 有我在喔！💗', avatar: "./assets/ui/03_chat/Girl's photo_ happy.png" },
-    { text: '哈哈真的假的啦！兔兔都快笑死了，小寶怎麼這麼可愛～', moodBadge: '😆 開心晃耳朵', avatar: "./assets/ui/03_chat/Girl's photo_ happy.png" },
-    { text: '就算隔著距離，只要你叫我，我隨時都在喔小寶 ✨', moodBadge: '🌙 星空永遠為你亮著', avatar: "./assets/ui/03_chat/Girl's photo_ shy.png" }
-  ];
-  return defaults[Math.floor(Math.random() * defaults.length)];
+      const replyAvatar = reply.avatar || CHAT_AVATARS[reply.emotion] || CHAT_AVATARS.happy;
+      state.chatHistory.push({
+        sender: 'bunny',
+        text: reply.text,
+        time,
+        avatar: replyAvatar,
+        timestamp: Date.now(),
+      });
+      saveState(state);
+      appendChatDOM('bunny', reply.text, time, replyAvatar);
+
+      if (reply.moodBadge) {
+        const badgeEl = document.getElementById('chat-companion-bubble');
+        if (badgeEl) badgeEl.textContent = reply.moodBadge;
+      }
+      if (typeof addHearts === 'function') addHearts(5);
+    } catch (err) {
+      typingRow.remove();
+      const fallbackReply = generateBunnyReply(text);
+      const fallbackAvatar = fallbackReply.avatar || CHAT_AVATARS.happy;
+      state.chatHistory.push({
+        sender: 'bunny',
+        text: fallbackReply.text,
+        time,
+        avatar: fallbackAvatar,
+        timestamp: Date.now(),
+      });
+      saveState(state);
+      appendChatDOM('bunny', fallbackReply.text, time, fallbackAvatar);
+      if (typeof addHearts === 'function') addHearts(5);
+    }
+  });
 }
 
 // ================= 頁面 4：吃飯（Pointer Events 拖拉餵食） =================
@@ -624,7 +798,6 @@ function renderFoodMenu() {
     btn.addEventListener('pointerdown', (e) => startFoodDrag(e, item));
     grid.appendChild(btn);
 
-    // 新增：食物按鈕下方的名稱標籤
     const label = document.createElement('div');
     label.className = 'svg-el food-name-label';
     label.textContent = item.name;
@@ -706,21 +879,21 @@ function feedPuppy(item) {
   }
 
   const charsImg = document.getElementById('eat-chars-img');
-const targetSrc = item.actionImg || './assets/web/06_general/Action/04_meal/Strawberry cake.png';
-charsImg.style.transition = 'opacity 0.22s ease';
-charsImg.style.opacity = '0.2';
-setTimeout(() => {
-  charsImg.src = targetSrc;
-  charsImg.style.opacity = '1';
-}, 180);
-clearTimeout(charsImg._t);
-charsImg._t = setTimeout(() => {
+  const targetSrc = item.actionImg || './assets/web/06_general/Action/04_meal/Strawberry cake.png';
+  charsImg.style.transition = 'opacity 0.22s ease';
   charsImg.style.opacity = '0.2';
   setTimeout(() => {
-    charsImg.src = './assets/web/06_general/Action/04_meal/Normal.png';
+    charsImg.src = targetSrc;
     charsImg.style.opacity = '1';
   }, 180);
-}, 1700);
+  clearTimeout(charsImg._t);
+  charsImg._t = setTimeout(() => {
+    charsImg.style.opacity = '0.2';
+    setTimeout(() => {
+      charsImg.src = './assets/web/06_general/Action/04_meal/Normal.png';
+      charsImg.style.opacity = '1';
+    }, 180);
+  }, 1700);
 
   const chew = document.getElementById('chew-effect');
   if (chew) {
@@ -728,53 +901,6 @@ charsImg._t = setTimeout(() => {
     setTimeout(() => chew.classList.add('hidden'), 1000);
   }
 }
-
-
-
-
-  document.querySelectorAll('.wn-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const active = soundEngine.toggleWhiteNoise(btn.dataset.noise);
-      document.querySelectorAll('.wn-btn').forEach((b) => b.classList.toggle('active', b.dataset.noise === active));
-    });
-  });
-
-  const togglePlayStory = () => {
-    storyPlaying = !storyPlaying;
-    const playBtn = document.getElementById('btn-play-story');
-    playBtn?.classList.toggle('playing', storyPlaying);
-    if (storyPlaying) {
-      soundEngine.speakFallback(STORYBOOK_PAGES.join(' '));
-      storyTimer = setInterval(() => {
-        storyProgressSec = Math.min(756, storyProgressSec + 1);
-        const ratio = storyProgressSec / 756;
-        const clipEl = document.getElementById('story-progress-clip');
-        const dotEl = document.getElementById('story-drag-dot');
-        if (clipEl) clipEl.style.width = `${ratio * 53.78}%`;
-        if (dotEl) dotEl.style.left = `${45 + ratio * 34}%`;
-      }, 1000);
-    } else {
-      clearInterval(storyTimer);
-      window.speechSynthesis?.cancel();
-    }
-  };
-
-  document.getElementById('btn-play-story').addEventListener('click', togglePlayStory);
-  document.getElementById('btn-auto-story').addEventListener('click', togglePlayStory);
-
-  document.getElementById('btn-manual-story').addEventListener('click', () => {
-    storyPageIdx = 0;
-    renderStoryPage();
-    document.getElementById('storybook-modal').classList.remove('hidden');
-  });
-
-  document.getElementById('btn-story-prev').addEventListener('click', () => {
-    if (storyPageIdx > 0) { storyPageIdx--; renderStoryPage(); }
-  });
-  document.getElementById('btn-story-next').addEventListener('click', () => {
-    if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
-  });
-
 
 function renderStoryPage() {
   document.getElementById('storybook-page-content').textContent = STORYBOOK_PAGES[storyPageIdx];
@@ -910,11 +1036,10 @@ function bindSettingsModal() {
     applyDayNightTheme();
   });
 
-   document.getElementById('select-birthday-override').addEventListener('change', (e) => {
+  document.getElementById('select-birthday-override').addEventListener('change', (e) => {
     birthdayOverride = e.target.value;
-    applyBirthdayMode(); // 或是 applyBirthdayMode();
+    applyBirthdayMode();
   });
-
 
   document.getElementById('btn-save-dev-reply').addEventListener('click', () => {
     const val = document.getElementById('dev-custom-reply').value.trim();

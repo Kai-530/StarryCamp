@@ -12,7 +12,7 @@
   --border-warm: #e6c6b8;
   --night-bg: #171a3b;
   --shadow-soft: 0 8px 24px rgba(34, 24, 58, 0.18);
-  --font-main: 'Zen Maru Gothic', 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-main: 'Zen Maru Gothic', 'Fredoka', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
 html, body {
@@ -70,6 +70,14 @@ input, textarea {
   transform: none !important;
   animation: none !important;
   transition: none !important;
+}
+
+*,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-main);
 }
 
 html, body {
@@ -226,8 +234,8 @@ html, body {
 
 .sky-backdrop.bg-memories {
   background-image: url('../assets/web/background/02_memoir.png');
-  background-position: 47.87% 50%;
-  background-size: 126.63% 100.42%;
+  background-position: 47.87% 76%;
+  background-size: 125% 110%;
 }
 .sky-backdrop.bg-chat {
   background-image: url('../assets/web/background/03_chat.png');
@@ -358,8 +366,10 @@ html, body {
 }
 
 .svg-polaroid-layer {
+  /* 原本的設定 */
   position: absolute;
   inset: 0;
+  
 }
 
 .svg-quote-bubble {
@@ -372,6 +382,7 @@ html, body {
   font-weight: 700;
   line-height: 1.4;
   padding: 20px;
+  
 }
 
 /* 2. 左下角氣泡框的文字往上調 */
@@ -493,25 +504,43 @@ html, body {
   justify-content: flex-start;
 }
 
+/* 認識天數 (Date) */
 .pill-badge.date-pill {
   font-size: 4cqw;
-  padding: 0 5.0cqw 0 14cqw;
-  width: 48cqw !important;
+  width: 48cqw !important;  /* 🚨 調整寬度 (變長) */
+  height: 10cqw !important;  /* 🚨 新增高度 (變高) */
+  padding: 0 6cqw 0 14cqw;  /* 左邊留 14cqw 給圖示，右邊留 5cqw */
   background-image: url('../assets/web/01_campsite/Date frame.png');
+  background-size: 100% 100%; /* 讓背景圖填滿設定的長寬 */
+  display: inline-flex;
+  align-items: center; /* 讓文字垂直置中 */
+  padding-bottom: 0.6cqw !important; 
 }
 
+/* 生日倒數 (Time) */
 .pill-badge.time-pill {
   font-size: 4cqw;
-  padding: 0 5.0cqw 0 14cqw;
-  width: 48cqw !important;
+  width: 48cqw !important;  /* 🚨 跟上面的 Date 保持一樣寬 */
+  height: 10cqw !important;  /* 🚨 跟上面的 Date 保持一樣高 */
+  padding: 0 6cqw 0 14cqw;
   background-image: url('../assets/web/01_campsite/Time frame.png');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0.6cqw !important; 
 }
 
+/* 愛心 (Heart) */
 .pill-badge.heart-pill {
   font-size: 4cqw;
-  padding: 0 5.0cqw 0 11cqw;
-  width: 35cqw !important;
+  width: 36.6cqw !important;  /* 🚨 調整寬度 */
+  height: 10cqw !important;  /* 🚨 新增高度，跟左邊保持一樣高比較整齊 */
+  padding: 0 5cqw 0 12cqw;  /* 左邊留給愛心圖示的空間 */
   background-image: url('../assets/web/06_general/Frame/Heart frame.png');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0.6cqw !important; 
 }
 
 .settings-img-btn {
@@ -817,8 +846,9 @@ html, body {
   gap: 8px;
   background: url('../assets/web/01_campsite/Mood-input frame.png') center/100% 100% no-repeat;
   border: none;
-  padding: 20px 40px;
+  padding: 20px 70px;
   margin-bottom: 0;
+  position: relative;
 }
 /*心情輸入*/
 .mood-input-row input {
@@ -952,7 +982,7 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  filter: brightness(0.9) saturate(1) contrast(1);
+  filter: brightness(0.95) saturate(1) contrast(1);
 }
 
 .polaroid-card::before {
@@ -1189,6 +1219,14 @@ span.time {
   border: none;
   padding: 0;
   cursor: pointer;
+  /* 加上過渡動畫，讓點擊縮小變得很滑順 */
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s;
+}
+
+/* 當按鈕被點擊（按下滑鼠或手指觸碰）時 */
+.chat-send-img-btn:active {
+  transform: scale(0.85) rotate(-5deg); /* 縮小並微微旋轉，增加俏皮感 */
+  filter: drop-shadow(0 2px 4px rgba(232, 122, 144, 0.5)); /* 加一點發光效果 */
 }
 
 .chat-send-img-btn img {
@@ -1411,10 +1449,11 @@ span.time {
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--brown);
   line-height: 1.35;
+  padding-right: 8px !important; 
 }
 
 .nav-click-status {
@@ -2108,7 +2147,7 @@ span.time {
 
   font-family: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.55;
 
   color: #59465D;
@@ -2316,9 +2355,9 @@ span.time {
   right: 4px !important;
   left: auto !important;
   transform: translateY(-50%) !important;
-  width: 8.5cqw !important;
-  height: 8.5cqw !important;
-  max-height: 92% !important;
+  width: 11cqw !important;
+  height: 11cqw !important;
+  max-height: 95% !important;
   opacity: 1 !important;
   visibility: visible !important;
   z-index: 25 !important;
@@ -2667,7 +2706,7 @@ img[src*="06_general/Frame/Frame2"],
 .sky-backdrop.bg-memories,
 .sky-backdrop.bg-chat,
 .sky-backdrop.bg-eat {
-  filter: brightness(0.9) saturate(0.8) !important;
+  filter: brightness(0.95) saturate(0.85) !important;
 }
 
 /* 防止長按圖片跳出選單或選取文字 */
@@ -2676,5 +2715,87 @@ img {
   -webkit-user-select: none;   /* 防止選取 */
   user-select: none;
   pointer-events: none;        /* 🚨 重要：讓滑鼠/手指點擊直接穿透圖片 */
+}
+
+/* 單獨調整載入畫面背景圖 00_loading.png 的飽和度 */
+#splash-screen img[src*="background/00_loading.png"] {
+  filter: saturate(0.7); /* 1 = 原色；想更鮮豔改大（如 1.25），想更柔和改小（如 0.85） */
+}
+
+/* ================= 彈窗按鈕點擊動畫 ================= */
+.modal-btn-anim {
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-btn-anim:active {
+  transform: scale(0.85); /* 點擊時縮小 */
+  filter: brightness(0.9); /* 點擊時稍微變暗 */
+}
+
+/* 星星裝飾的父層設定 */
+#memory-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* 讓滑鼠點擊穿透，不會擋住後面的拍立得 */
+  z-index: 999; /* 確保星星在背景上面，拍立得下面 */
+}
+
+/* 單顆星星的基本設定 */
+.mem-star {
+  position: absolute;
+  width: 24px; /* 預設大小，你可以自己改 */
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); /* 加一點陰影更有立體感 */
+  /* 加入微微的呼吸閃爍動畫 */
+  animation: twinkle 3s infinite ease-in-out;
+}
+
+/* 讓載入畫面的星星有呼吸發光的效果 */
+#splash-screen img[src*="00_loading/Icon.png"] {
+  animation: breatheGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes breatheGlow {
+  0%, 100% { 
+    filter: drop-shadow(0 0 5px #ffe47a) brightness(1); 
+    transform: scale(1);
+  }
+  50% { 
+    filter: drop-shadow(0 0 20px #ffe47a) brightness(1.2); 
+    transform: scale(1.02);
+  }
+}
+
+/* 製作一顆流星 */
+.meteor {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 2px #fff, 0 0 20px 4px #ffe47a;
+  animation: meteorShower 3s linear infinite;
+  opacity: 0;
+  z-index: 10;
+}
+
+/* 流星的尾巴與軌跡 */
+.meteor::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+}
+
+@keyframes meteorShower {
+  0% { transform: translate(0, 0) rotate(-45deg); opacity: 1; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
 }
 

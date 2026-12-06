@@ -20,8 +20,21 @@
   <div id="app-shell" class="theme-night">
     <!-- ================= 載入畫面 (00_loading.svg) ================= -->
     <div id="splash-screen" class="splash-screen svg-canvas-page">
+     <!-- 流星群（z-index 設為 1，確保在文字圖下方） -->
+      <div id="meteor-container" class="svg-el" style="position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index: 1;">
+        <!-- 第1顆：超快，馬上出現 -->
+        <div class="meteor" style="top: -10%; left: 60%; animation-delay: 0s; animation-duration: 2s;"></div>
+        <!-- 第2顆：慢一點點 -->
+        <div class="meteor" style="top: -10%; left: 100%; animation-delay: 0.8s; animation-duration: 2.5s;"></div>
+        <!-- 第3顆：中間 -->
+        <div class="meteor" style="top: -10%; left: 125%; animation-delay: 0.3s; animation-duration: 2.3s;"></div>
+        <!-- 第4顆：偏右 -->
+        <div class="meteor" style="top: -10%; left: 150%; animation-delay: 1.5s; animation-duration: 2.4s;"></div>
+        <!-- 第5顆：最右邊 -->
+        <div class="meteor" style="top: -10%; left: 170%; animation-delay: 0.5s; animation-duration: 2.2s;"></div>
+      </div>
       <img src="./assets/web/background/00_loading.png" alt="載入背景" class="svg-el svg-img" style="left:-16.99%; top:-0.81%; width:129.11%; height:102.38%;" />
-      <img src="./assets/web/00_loading/Icon.png" alt="Starry Camp" class="svg-el svg-img" style="left:15.01%; top:12.23%; width:69.80%; height:28.35%;" />
+      <img src="./assets/web/00_loading/Icon.png" alt="Starry Camp" class="svg-el svg-img" style="left:15.01%; top:12.23%; width:69.80%; height:28.35%; z-index: 2;" />
       <div class="svg-el action-anim-wrap" style="left:-15%; top:33%; width:140%; height:45%;">
         <img src="./assets/web/06_general/Action/00_loading/Action1.png" alt="兔兔與小狗狗" class="action-frame action-frame-1" />
         <img src="./assets/web/06_general/Action/00_loading/Action2.png" alt="兔兔與小狗狗" class="action-frame action-frame-2" />
@@ -142,13 +155,27 @@
       <!-- ================= 頁面 2：回憶牆 (02_memoir.svg) ================= -->
       <section id="page-memories" class="page svg-canvas-page" data-page="memories">
         <div id="polaroid-grid" class="svg-polaroid-layer"></div>
+        <!-- 放在 index.html 裡面，回憶簿頁面的主容器內 -->
+<div id="memory-stars">
+  <!-- 左上星星 -->
+  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 21%; left: 28%; width: 10%; transform: rotate(-10deg);" />
+  
+  <!-- 右上星星 -->
+  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 24%; left: 68%; width: 10%; transform: rotate(15deg);" />
+  
+  <!-- 左下星星 -->
+  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 45%; left: 28%; width: 10%; transform: rotate(5deg);" />
+  
+  <!-- 右下星星 -->
+  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 48%; left: 68%; width: 10%; transform: rotate(-20deg);" />
+</div>
         <div class="svg-el svg-quote-bubble" style="left:7.69%; top:66.67%; width:45.13%; height:20.85%; transform:rotate(-4.76deg); transform-origin:0 0;">
           <span>每一段回憶，<br>都是我們的星空 ♡</span>
         </div>
         <div class="svg-el svg-quote-bubble" style="left:7.69%; top:66.67%; width:45.13%; height:20.85%; transform:rotate(-4.76deg); transform-origin:0 0;">
           <img id="memoir-texture1-img" src="./assets/web/06_general/Texture/Texture1.png" alt="兔兔與狗狗貼紙" class="svg-el memoir-texture1-box" style="left:85%; top:40%; width:110%; height:55%;" />
         </div>
-        <div class="svg-el action-anim-wrap" style="left:-45%; top:3.2%; width:190%; height:105%;">
+        <div class="svg-el action-anim-wrap" style="left:-45%; top:-2%; width:190%; height:105%;">
           <img src="./assets/web/06_general/Action/02_memoir/Action1.png" alt="兔兔與狗狗貼紙" class="action-frame action-frame-1" />
           <img src="./assets/web/06_general/Action/02_memoir/Action2.png" alt="兔兔與狗狗貼紙" class="action-frame action-frame-2" />
         </div>
@@ -158,7 +185,7 @@
       <section id="page-chat" class="page svg-canvas-page" data-page="chat">
         <img id="chat-header-avatar" src="./assets/web/03_chat/Girl's _ head.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:9.80%; top:2%; width:12.82%; height:6.19%;" />
         <div class="svg-el chat-header-text-svg" style="left:24.5%; top:2%; width:45%; height:5.6%;">
-          <div class="chat-name-row"><strong>機緣巧合=))</strong></div>
+          <div class="chat-name-row"><strong>SerendiPityuu =))</strong></div>
           <div class="chat-status-row"><span class="online-dot"></span><span>在線上</span></div>
         </div>
         <button id="btn-clear-chat" class="svg-el chat-icon-btn" style="left:84%; top:2%; width:8.5%; height:5%;" title="重置對話">
@@ -347,7 +374,7 @@
       </button>
       <button class="nav-tab svg-nav-tab" data-tab="sleep" style="left:81.78%; top:10.9%; width:12.86%; height:53.4%;">
         <img src="./assets/web/06_general/Guided/Sleep.png" alt="呼嚕嚕" class="nav-img-icon" />
-        <span class="nav-label">睡覺拉</span>
+        <span class="nav-label">呼嚕嚕</span>
       </button>
     </nav>
 
