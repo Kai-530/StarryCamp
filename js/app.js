@@ -592,13 +592,71 @@ async function requestAIReply(userText) {
 function bindChat() {
   const form = document.getElementById('chat-form');
   const input = document.getElementById('chat-input');
+  const sendBtn = form.querySelector('.chat-send-img-btn');
+  const appShell = document.getElementById('app-shell');
+  const chatBox = document.getElementById('chat-messages');
+
+  // 1. 偵測手機虛擬鍵盤開關
+  let baseViewportHeight = window.visualViewport
+    ? window.visualViewport.height
+    : window.innerHeight;
+  let isInputFocused = false;
+
+  const syncKeyboardState = () => {
+    const currentHeight = window.visualViewport
+      ? window.visualViewport.height
+      : window.innerHeight;
+
+    if (currentHeight > baseViewportHeight) {
+      baseViewportHeight = currentHeight;
+    }
+
+    const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
+
+    if (isInputFocused || isKeyboardVisible) {
+      appShell?.classList.add('keyboard-open');
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    } else {
+      appShell?.classList.remove('keyboard-open');
+    }
+  };
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncKeyboardState);
+  }
+  window.addEventListener('resize', syncKeyboardState);
+
+  input.addEventListener('focus', () => {
+    isInputFocused = true;
+    appShell?.classList.add('keyboard-open');
+    setTimeout(() => {
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }, 150);
+  });
+
+  input.addEventListener('blur', () => {
+    isInputFocused = false;
+    setTimeout(() => {
+      syncKeyboardState();
+    }, 80);
+  });
+
+  // 2. 解決按傳送鈕要按兩下的問題：在輸入框失焦導致版面跳動前直接攔截送出
+  if (sendBtn) {
+    sendBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (input.value.trim()) {
+        form.requestSubmit();
+      }
+    });
+  }
 
   document.getElementById('btn-chat-easter')?.addEventListener('click', () => {
     input.value = '生日快樂';
     input.focus();
   });
 
-      function openConfirmClearChatModal(onConfirm) {
+  function openConfirmClearChatModal(onConfirm) {
     document.getElementById('clear-chat-confirm-modal')?.remove();
 
     const overlay = document.createElement('div');
@@ -675,7 +733,7 @@ function bindChat() {
       const content = document.getElementById('clear-modal-content');
       content.style.transform = 'scale(0.8)';
       content.style.opacity = '0';
-      
+
       // 等待動畫播完 (300ms) 再移除 DOM
       setTimeout(() => {
         overlay.remove();
@@ -718,7 +776,7 @@ function bindChat() {
     typingRow.className = 'chat-row left';
     typingRow.innerHTML = `
       <img src="${CHAT_AVATARS.happy}" class="chat-avatar" />
-      <div class="chat-bubble">正在輸入... <span class="typing-dots"><span></span><span></span><span></span></span></div>
+      <div class="chat-bubble">正在輸入中<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>
     `;
     const box = document.getElementById('chat-messages');
     box.appendChild(typingRow);

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=5" />
+  <link rel="stylesheet" href="./css/style.css?v=6" />
 </head>
 <body>
   <div id="app-shell" class="theme-night">
@@ -197,12 +197,21 @@
         <div class="svg-el chat-companion-strip-svg" style="left:25%; top:75.2%; width:50%; height:4%;">
         </div>
 
-        <form id="chat-form" class="svg-el chat-input-hand" style="left:4.48%; top:80.37%; width:91.20%; height:4.80%;">
-        <input id="chat-input" type="text" placeholder="和我說說吧..." autocomplete="off" />
-          <button type="submit" class="chat-send-img-btn" aria-label="傳送">
-            <img src="./assets/web/03_chat/Message send button.png" alt="傳送" />
-          </button>
-        </form>
+<form id="chat-form" class="svg-el chat-input-hand" style="left:4.48%; top:80.37%; width:91.20%; height:4.80%;">
+  <input
+    id="chat-input"
+    type="text"
+    placeholder="和我說說吧..."
+    autocomplete="one-time-code"
+    autocorrect="off"
+    spellcheck="false"
+    data-lpignore="true"
+    data-form-type="other"
+  />
+  <button type="submit" id="btn-chat-send" class="chat-send-img-btn" aria-label="傳送">
+    <img src="./assets/web/03_chat/Message send button.png" alt="傳送" />
+  </button>
+</form>
       </section>
 
       <!-- ================= 頁面 4：吃飯 (04_meal.svg) ================= -->
@@ -477,6 +486,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=4"></script>
+  <script type="module" src="./js/app.js?v=6"></script>
 </body>
 </html>

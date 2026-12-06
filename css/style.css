@@ -407,13 +407,6 @@ html, body {
   justify-content: center;
 }
 
-.chat-messages-svg {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 4px;
-}
 
 .chat-companion-strip-svg {
   display: flex;
@@ -2296,10 +2289,62 @@ span.time {
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
-/* 3. 訊息區跟著往上拉一點 */
+/* 訊息區：預設填滿頂部到輸入框上方 */
 #page-chat #chat-messages.chat-messages-svg {
   top: 10.8% !important;
-  height: 71% !important;
+  bottom: 19% !important;
+  height: auto !important;
+}
+
+/* 鍵盤彈出時：隱藏底部導覽列，輸入框往下貼齊，訊息區自動往下拉長填滿紅框區域 */
+#app-shell.keyboard-open .bottom-nav {
+  display: none !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-form {
+  top: auto !important;
+  bottom: 6px !important;
+  height: 44px !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: 10.8% !important;
+  bottom: 56px !important; /* 44px 輸入框 + 6px 底部 + 6px 呼吸間距 */
+  height: auto !important;
+}
+
+/* 正在輸入中... 動態點點 */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  vertical-align: baseline;
+}
+
+.typing-dots span {
+  display: inline-block;
+  font-weight: 900;
+  animation: typingDotBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typingDotBounce {
+  0%, 60%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
 }
 /* 3. 頭像、名字＋在線上、垃圾桶置頂並浮在遮罩上方 */
 #page-chat #chat-header-avatar {
@@ -2801,32 +2846,68 @@ img {
 }
 
 /* ==========================================
-   🚨 當輸入框被點擊（鍵盤彈出）時的專屬特效
+   🚨 鍵盤彈出時的專屬排版
 ========================================== */
 
-/* 1. 鍵盤彈出時，把底部導覽列藏起來！ */
-#app-shell:has(#chat-input:focus) .bottom-nav {
+/* 1. 鍵盤彈出時隱藏底部導覽列 */
+#app-shell.keyboard-open .bottom-nav {
   display: none !important;
 }
 
-/* 2. 因為導覽列不見了，聊天室的底部界線要往下延伸，填滿整個螢幕 */
-#app-shell:has(#chat-input:focus) .chat-messages-svg {
-  bottom: 15% !important; /* 原本是 20.5%，現在往下拉長 */
-}
-
-/* 3. 鍵盤彈出時，把輸入框的 top 位置往下移，完美貼齊鍵盤 */
-#app-shell:has(#chat-input:focus) #chat-form {
+/* 2. 輸入框固定貼齊底部／鍵盤上方 */
+#app-shell.keyboard-open #page-chat #chat-form {
   top: auto !important;
-  bottom: 0 !important; /* 直接貼齊底部 */
-  margin-bottom: 2px; 
+  bottom: 8px !important;
+  height: 44px !important;
 }
 
-/* 4. 徹底隱藏聊天室的滾動條（把妳畫紅線的那條徹底消失） */
+/* 3. 訊息區底部貼齊輸入框上方（覆蓋行內 style 的 bottom: 20.7%） */
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: 10.8% !important;
+  bottom: 58px !important; /* 44px 輸入框 + 8px 底部 + 6px 間距 */
+  height: auto !important;
+}
+
+/* 4. 徹底隱藏聊天室的滾動條 */
 .chat-messages-svg {
-  scrollbar-width: none !important; /* Firefox */
-  -ms-overflow-style: none !important; /* IE/Edge */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 .chat-messages-svg::-webkit-scrollbar {
-  display: none !important; /* Chrome/Safari */
+  display: none !important;
   width: 0 !important;
+}
+
+/* 5. 正在輸入中... 動態點點 */
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  vertical-align: baseline;
+}
+
+.typing-dots span {
+  display: inline-block;
+  font-weight: 900;
+  animation: typingDotBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typingDotBounce {
+  0%, 60%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
 }
