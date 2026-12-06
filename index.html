@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />
   <meta name="theme-color" content="#1e2148" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,23 +14,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=7" />
+  <link rel="stylesheet" href="./css/style.css?v=8" />
 </head>
 <body>
   <div id="app-shell" class="theme-night">
     <!-- ================= 載入畫面 (00_loading.svg) ================= -->
     <div id="splash-screen" class="splash-screen svg-canvas-page">
-     <!-- 流星群（z-index 設為 1，確保在文字圖下方） -->
       <div id="meteor-container" class="svg-el" style="position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index: 1;">
-        <!-- 第1顆：超快，馬上出現 -->
         <div class="meteor" style="top: -10%; left: 60%; animation-delay: 0s; animation-duration: 2s;"></div>
-        <!-- 第2顆：慢一點點 -->
         <div class="meteor" style="top: -10%; left: 100%; animation-delay: 0.8s; animation-duration: 2.5s;"></div>
-        <!-- 第3顆：中間 -->
         <div class="meteor" style="top: -10%; left: 125%; animation-delay: 0.3s; animation-duration: 2.3s;"></div>
-        <!-- 第4顆：偏右 -->
         <div class="meteor" style="top: -10%; left: 150%; animation-delay: 1.5s; animation-duration: 2.4s;"></div>
-        <!-- 第5顆：最右邊 -->
         <div class="meteor" style="top: -10%; left: 170%; animation-delay: 0.5s; animation-duration: 2.2s;"></div>
       </div>
       <img src="./assets/web/background/00_loading.png" alt="載入背景" class="svg-el svg-img" style="left:-16.99%; top:-0.81%; width:129.11%; height:102.38%;" />
@@ -89,7 +83,6 @@
           <img src="./assets/web/06_general/Decoration/Settings.png" alt="設定" />
         </button>
 
-        <!-- 角色圖層 (01_campsite Action1/2 動畫) -->
         <div id="camp-chars-wrap" class="svg-el camp-chars-hotspot" style="left:-8%; top:25%; width:135%; height:55%;" title="點擊摸摸頭">
           <div class="action-anim-wrap">
             <img src="./assets/web/06_general/Action/01_campsite/Action1.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame action-frame-1" />
@@ -103,7 +96,6 @@
           <div id="pat-hearts" class="pat-hearts hidden">💕 摸摸頭 💕</div>
         </div>
 
-        <!-- 生日裝飾道具 -->
         <button id="mystery-box-btn" class="camp-prop mystery-box hidden" title="神秘箱子">
           <span class="prop-emoji">📦</span>
           <span class="prop-label">神秘箱子</span>
@@ -121,7 +113,6 @@
           </div>
         </div>
 
-        <!-- Diary 底板 & 裝飾 -->
         <img src="./assets/web/01_campsite/Diary.png" alt="心情筆記本" class="svg-el svg-img" style="left:3.98%; top:49.19%; width:93.07%; height:36.89%;" />
         <img src="./assets/web/01_campsite/Emotional recycling station.png" alt="心情標題" class="svg-el svg-img" style="left:8.22%; top:48.83%; width:38.72%; height:17.89%;" />
         <img src="./assets/web/06_general/Texture/Texture3.png" alt="兔兔" class="svg-el svg-img" style="left:45%; top:53.5%; width:20%; height:10%; object-fit:contain;" />
@@ -129,7 +120,6 @@
           <div id="bunny-mood-bubble">今天也辛苦了！<br>有我在喔 ❤️</div>
         </div>
 
-        <!-- 四顆情緒按鈕 -->
         <div id="mood-options">
           <button class="svg-el mood-btn active" data-mood="happy" style="left:9.6%; top:64.03%; width:20.51%; height:7.70%;">嘻之</button>
           <button class="svg-el mood-btn" data-mood="sad" style="left:30.5%; top:64.03%; width:20.51%; height:7.70%;">嗚之</button>
@@ -137,14 +127,13 @@
           <button class="svg-el mood-btn" data-mood="angry" style="left:71.5%; top:64.03%; width:20.51%; height:7.70%;">怒之</button>
         </div>
 
-        <!-- 輸入框 & 送出按鈕 -->
         <div class="svg-el mood-input-row" style="left:11.15%; top:71.72%; width:78.21%; height:4.67%;">
           <input id="mood-text-input" type="text" placeholder="輸入現在的心情..." maxlength="120" />
         </div>
         <button id="btn-submit-mood" class="svg-el svg-submit-btn" style="left:33.81%; top:75.87%; width:31.36%; height:6.55%;">
           送出心情
         </button>
-      <img
+        <img
           id="floral-deco-layer"
           src="./assets/web/06_general/Decoration/Floral decorations.png"
           alt="花朵裝飾"
@@ -155,20 +144,12 @@
       <!-- ================= 頁面 2：回憶牆 (02_memoir.svg) ================= -->
       <section id="page-memories" class="page svg-canvas-page" data-page="memories">
         <div id="polaroid-grid" class="svg-polaroid-layer"></div>
-        <!-- 放在 index.html 裡面，回憶簿頁面的主容器內 -->
-<div id="memory-stars">
-  <!-- 左上星星 -->
-  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 21%; left: 28%; width: 10%; transform: rotate(-10deg);" />
-  
-  <!-- 右上星星 -->
-  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 24%; left: 68%; width: 10%; transform: rotate(15deg);" />
-  
-  <!-- 左下星星 -->
-  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 45%; left: 28%; width: 10%; transform: rotate(5deg);" />
-  
-  <!-- 右下星星 -->
-  <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 48%; left: 68%; width: 10%; transform: rotate(-20deg);" />
-</div>
+        <div id="memory-stars">
+          <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 21%; left: 28%; width: 10%; transform: rotate(-10deg);" />
+          <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 24%; left: 68%; width: 10%; transform: rotate(15deg);" />
+          <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 45%; left: 28%; width: 10%; transform: rotate(5deg);" />
+          <img src="./assets/web/06_general/Decoration/Star decorations.png" class="mem-star" style="top: 48%; left: 68%; width: 10%; transform: rotate(-20deg);" />
+        </div>
         <div class="svg-el svg-quote-bubble" style="left:7.69%; top:66.67%; width:45.13%; height:20.85%; transform:rotate(-4.76deg); transform-origin:0 0;">
           <span>每一段回憶，<br>都是我們的星空 ♡</span>
         </div>
@@ -200,21 +181,21 @@
         <div class="svg-el chat-companion-strip-svg" style="left:25%; top:75.2%; width:50%; height:4%;">
         </div>
 
-<form id="chat-form" class="svg-el chat-input-hand" style="left:4.48%; top:80.37%; width:91.20%; height:4.80%;">
-  <input
-    id="chat-input"
-    type="text"
-    placeholder="快和我聊天！！"
-    autocomplete="one-time-code"
-    autocorrect="off"
-    spellcheck="false"
-    data-lpignore="true"
-    data-form-type="other"
-  />
-  <button type="submit" id="btn-chat-send" class="chat-send-img-btn" aria-label="傳送">
-    <img src="./assets/web/03_chat/Message send button.png" alt="傳送" />
-  </button>
-</form>
+        <form id="chat-form" class="svg-el chat-input-hand" style="left:4.48%; top:80.37%; width:91.20%; height:4.80%;">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="快和我聊天！！"
+            autocomplete="one-time-code"
+            autocorrect="off"
+            spellcheck="false"
+            data-lpignore="true"
+            data-form-type="other"
+          />
+          <button type="submit" id="btn-chat-send" class="chat-send-img-btn" aria-label="傳送">
+            <img src="./assets/web/03_chat/Message send button.png" alt="傳送" />
+          </button>
+        </form>
       </section>
 
       <!-- ================= 頁面 4：吃飯 (04_meal.svg) ================= -->
@@ -226,17 +207,13 @@
         <div class="svg-el pill-badge hand-pill heart-pill" style="left:62.31%; top:9.47%; width:35.90%; height:4.15%;">
           <span>愛心 <strong id="eat-hearts">1,200</strong></span>
         </div>
-        <!-- 放到上方紅框位置的 Frame2 氣泡框 + 餵食台詞（預設隱藏，餵食後才出現） -->
         <div id="eat-frame2-quote" class="svg-el eat-frame2-quote hidden" style="left: 50%; top: 26%; width: 45% !important; height: 20% !important; z-index: 10;">
           <img src="./assets/web/06_general/Frame/Frame2.png" alt="台詞氣泡框" class="eat-frame2-bg" style="width: 120%; height: 120%; object-fit: fill;" />
-          
-          <!-- 🚨 這裡加上 !important 強制覆蓋，並把 left/top 改成 50% 讓它完美置中 -->
           <div id="puppy-eat-quote" class="eat-frame2-text" style="position: absolute !important; top: 46% !important; left: 50% !important; transform: translate(-50%, -50%) rotate(-6deg) !important; width: 100% !important; text-align: center !important; font-size: 14px !important; font-weight: bold !important; line-height: 1.4 !important; color: #5c4338 !important; z-index: 11 !important;">
             好好吃喔！<br>最喜歡你 ♡
           </div>
         </div>
 
-        <!-- 飽食度框 + 進度條 -->
         <img src="./assets/web/04_meal/Full frame.png" alt="飽食度" class="svg-el svg-img" style="left:63.99%; top:16.20%; width:32.05%; height:9.94%;" />
         <div class="svg-el fullness-label-svg" style="left:68.5%; top:18.9%; width:24%; height:3%;">
           飽食度 <strong id="stat-fullness">70</strong>%
@@ -246,23 +223,19 @@
           <img src="./assets/web/04_meal/Satiety value_fullness.png" alt="飽食度條" class="fullness-fill-img" />
         </div>
 
-        <!-- 點餐單與 6 個食物按鈕（嚴格對齊 04_meal.svg） -->
         <img src="./assets/web/04_meal/Menu.png" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%;" />
         <div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:33%; height:3.6%; transform:rotate(-3.6deg); transform-origin:0 0;">Menu</div>
         <div id="food-menu-grid" class="svg-food-layer"></div>
 
-        <!-- 角色吃飯互動區 -->
         <div id="eat-drop-zone" class="svg-el" style="left:-8.46%; top:32.05%; width:108.12%; height:36.81%;">
           <img id="eat-chars-img" src="./assets/web/06_general/Action/04_meal/Normal.png" alt="準備吃飯的兔兔與美莓" class="eat-chars-img" />
           <div id="puppy-mouth-target" class="puppy-mouth-target" aria-hidden="true"></div>
         </div>
 
-        <!-- 拖拉提示框 (Frame1.png) -->
         <div class="svg-el hand-drag-hint" style="left:12.43%; top:64.26%; width:74.85%; height:6.16%;">
           拖拉食物到美莓的嘴巴吧！
         </div>
 
-        <!-- 餵食紀錄卡 (Frame5.png + Message sending box + Puppy review) -->
         <img src="./assets/web/06_general/Frame/Frame5.png" alt="餵食紀錄框" class="svg-el svg-img" style="left:4.76%; top:69.88%; width:91.31%; height:16.97%;" />
         <div id="feed-log-1" class="svg-el feed-log-line" style="left:11.54%; top:73.68%; width:45.45%; height:2.81%;">尚未餵食</div>
         <div id="feed-log-2" class="svg-el feed-log-line" style="left:11.54%; top:77.07%; width:45.45%; height:2.81%;">快把美食餵給美莓～</div>
@@ -273,25 +246,18 @@
       <!-- ================= 頁面 5：睡覺 (05_sleep.svg) ================= -->
       <section id="page-sleep" class="page svg-canvas-page" data-page="sleep">
         <img src="./assets/web/05_sleep/Sleep frame.png" alt="睡覺標題" class="svg-el svg-img" style="left:22.04%; top:4.43%; width:49.87%; height:8.25%;" />
-        <!-- 頂部睡眠標題文字（床圖示右側） -->
         <div class="svg-el sleep-label-text sleep-header-label" style="left:36%; top:6.2%; width:30%; height:5%;">
           睡覺
         </div>
-
-        <!-- 故事書標題文字（書本圖示右側） -->
         <div class="svg-el sleep-label-text sleep-book-title" style="left:41%; top:46%; width:24%; height:4.2%;">
           Story
         </div>
-
-        <!-- 故事名稱與時間（城堡封面右側、播放列上方） -->
         <div class="svg-el sleep-label-text sleep-story-title" style="left:35.5%; top:53%; width:42%; height:4.2%;">
           雲朵棉花糖工廠
         </div>
         <div id="story-time-label" class="svg-el sleep-label-text sleep-story-time" style="left:75%; top:56.8%; width:12%; height:3.5%;">
           00:00
         </div>
-
-        <!-- 白噪音標籤文字 -->
         <div class="svg-el sleep-label-text sleep-wn-title" style="left:19.5%; top:62.6%; width:14%; height:4.2%;">
           白噪音
         </div>
@@ -304,8 +270,6 @@
         <div class="svg-el sleep-label-text sleep-wn-item" style="left:79.5%; top:62.7%; width:11%; height:4.2%;">
           下雨
         </div>
-
-        <!-- 手動翻頁 & 自動播放按鈕文字 -->
         <div class="svg-el sleep-label-text sleep-mode-label" style="left:29%; top:69.5%; width:25%; height:4.2%;">
           手動翻頁
         </div>
@@ -313,12 +277,10 @@
           自動播放
         </div>
 
-        <!-- Zzz 睡眠符號 -->
         <img src="./assets/web/00_loading/Sleep.png" alt="Z" class="svg-el svg-img" style="left:67.34%; top:14.43%; width:12.03%; height:5.56%; transform:rotate(-16.52deg); transform-origin:0 0;" />
         <img src="./assets/web/00_loading/Sleep.png" alt="Z" class="svg-el svg-img" style="left:70.51%; top:12.38%; width:13.98%; height:6.46%; transform:rotate(-11.06deg); transform-origin:0 0;" />
         <img src="./assets/web/00_loading/Sleep.png" alt="Z" class="svg-el svg-img" style="left:74.97%; top:10.13%; width:16.60%; height:7.67%; transform:rotate(-5.24deg); transform-origin:0 0;" />
 
-        <!-- 睡前故事書卡片 -->
         <img src="./assets/web/05_sleep/Story book.png" alt="故事書底板" class="svg-el svg-img" style="left:3.94%; top:45.27%; width:92.00%; height:42.82%;" />
         <img src="./assets/web/05_sleep/Story frame.png" alt="睡前故事書" class="svg-el svg-img" style="left:25.93%; top:46.19%; width:48.04%; height:4.65%;" />
         <img src="./assets/web/05_sleep/Story cover.png" alt="雲朵棉花糖工廠" class="svg-el svg-img" style="left:12.50%; top:51.05%; width:20.61%; height:12.62%;" />
@@ -326,7 +288,6 @@
           <img id="fav-heart-img" src="./assets/web/06_general/Decoration/Heart blank.png" alt="愛心" />
         </button>
 
-        <!-- 播放控制與進度條 -->
         <img src="./assets/web/05_sleep/Playback progress bar.png" alt="進度條框" class="svg-el svg-img" style="left:29.80%; top:55.13%; width:54.28%; height:7.55%;" />
         <div id="story-progress-clip" class="svg-el story-progress-clip" style="left:30.04%; top:55.39%; width:0%; height:7.17%;">
           <img src="./assets/web/05_sleep/Playback progress.png" alt="播放進度" class="story-progress-img" />
@@ -336,7 +297,6 @@
         </button>
         <img id="story-drag-dot" src="./assets/web/05_sleep/Play drag button.png" alt="拖拉點" class="svg-el svg-img" style="left:45%; top:57.88%; width:5.05%; height:2.33%;" />
 
-        <!-- 白噪音按鈕列 -->
         <img src="./assets/web/05_sleep/White noise.png" alt="白噪音" class="svg-el svg-img" style="left:9.87%; top:62.39%; width:24.20%; height:4.69%;" />
         <button class="svg-el svg-icon-btn wn-btn" data-noise="fire" style="left:30%; top:61%; width:26%; height:8%;" title="營火">
           <img src="./assets/web/05_sleep/Campfire sound.png" alt="營火" />
@@ -348,7 +308,6 @@
           <img src="./assets/web/05_sleep/Rain sound.png" alt="下雨" />
         </button>
 
-        <!-- 手動翻頁 & 自動播放 -->
         <button id="btn-manual-story" class="svg-el svg-icon-btn" style="left:12.60%; top:68.95%; width:39.41%; height:5.61%;" title="手動翻頁">
           <img src="./assets/web/05_sleep/Story box.png" alt="手動翻頁" />
         </button>
@@ -356,16 +315,13 @@
           <img src="./assets/web/05_sleep/Repeat playback button.png" alt="自動播放" />
         </button>
 
-        <!-- 晚安裝飾 -->
         <img src="./assets/web/06_general/Decoration/Moon decoration.png" alt="月亮裝飾" class="svg-el svg-img" style="left:17.69%; top:74.20%; width:21.97%; height:10.15%;" />
         <div class="svg-el sleep-goodnight-text" style="left:36%; top:76%; width:34%; height:6%;">晚安，美莓 ♡<br>做個甜甜的夢吧～</div>
         <img src="./assets/web/06_general/Decoration/Claw decoration.png" alt="貓掌裝飾" class="svg-el svg-img" style="left:66.92%; top:77.05%; width:13.02%; height:6.02%;" />
       </section>
     </main>
 
-  
-
-    <!-- 底部五分頁雲朵導覽列 (完全對齊 780x1688 SVG) -->
+    <!-- 底部五分頁雲朵導覽列 -->
     <nav class="bottom-nav svg-bottom-nav" aria-label="主導覽列" style="left:4.97%; top:88%; width:89.74%; height:9.98%;">
       <img id="nav-click-status" src="./assets/web/06_general/Guided/Click status.png" alt="" class="nav-click-status" style="left:0.09%; top:-6%; width:26.54%; height:115.4%;" />
       <button class="nav-tab active svg-nav-tab" data-tab="camp" style="left:6.13%; top:10.9%; width:12.86%; height:53.4%;">
@@ -390,7 +346,6 @@
       </button>
     </nav>
 
-    <!-- 關燈睡眠暗化遮罩 -->
     <div id="sleep-dark-overlay" class="sleep-dark-overlay hidden"></div>
 
     <!-- ================= 彈窗區 ================= -->
@@ -489,6 +444,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=7"></script>
+  <script type="module" src="./js/app.js?v=8"></script>
 </body>
 </html>

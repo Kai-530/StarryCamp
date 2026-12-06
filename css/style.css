@@ -13,38 +13,36 @@
   --night-bg: #171a3b;
   --shadow-soft: 0 8px 24px rgba(34, 24, 58, 0.18);
   --font-main: 'Zen Maru Gothic', 'Fredoka', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --vv-height: 100dvh;
+  --vv-top: 0px;
 }
 
 html, body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    background-color: #171a3b !important;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #1e2148 !important;
 }
 
 #app {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-
-    margin: 0;
-    padding: 0;
-
-    overflow: hidden;
-    box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .app-container {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    margin: 0;
-    box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
 }
-
-
 
 * {
   box-sizing: border-box;
@@ -86,7 +84,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: #0d0f24;
+  background: #1e2148;
   font-family: var(--font-main);
   color: var(--brown);
   overflow: hidden;
@@ -144,7 +142,7 @@ html, body {
   display: block;
 }
 
-.splash-star-deco { /*星星動畫*/
+.splash-star-deco {
   transform-origin: center bottom;
 }
 
@@ -261,8 +259,6 @@ html, body {
   transition: background 0.8s ease, opacity 0.8s ease;
 }
 
-
-
 .stars-layer {
   position: absolute;
   inset: 0;
@@ -349,7 +345,7 @@ html, body {
   line-height: 1.3;
   text-align: center;
 }
-/*送出心情按鈕*/
+
 .svg-submit-btn {
   background: url('../assets/web/06_general/Frame/Frame3.png') center/100% 100% no-repeat;
   border: none;
@@ -367,10 +363,8 @@ html, body {
 }
 
 .svg-polaroid-layer {
-  /* 原本的設定 */
   position: absolute;
   inset: 0;
-  
 }
 
 .svg-quote-bubble {
@@ -383,15 +377,13 @@ html, body {
   font-weight: 700;
   line-height: 1.4;
   padding: 20px;
-  
 }
 
-/* 2. 左下角氣泡框的文字往上調 */
 .svg-quote-bubble span {
   position: relative;
-  top: -9px !important; /* 負數越大越往上，可依需要改成 -6px ~ -14px */
+  top: -9px !important;
   display: inline-block;
-  font-weight: 700;     /* 如果氣泡文字也想順便加粗可留著這行 */
+  font-weight: 700;
   transform: rotate(-6deg);
 }
 
@@ -406,7 +398,6 @@ html, body {
   flex-direction: column;
   justify-content: center;
 }
-
 
 .chat-companion-strip-svg {
   display: flex;
@@ -433,7 +424,7 @@ html, body {
 
 .svg-nav-tab .nav-img-icon {
   position: relative;
-  top: 4px !important; /* 數字越大越往下；想往上改負數如 -2px，也可用 cqw 如 1cqw */
+  top: 4px !important;
 }
 
 .page::-webkit-scrollbar {
@@ -483,7 +474,7 @@ html, body {
   color: var(--brown);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
 }
-/* 紀念日/生日倒數/愛心 */
+
 .pill-badge.hand-pill {
   background-color: transparent;
   border: none;
@@ -498,43 +489,40 @@ html, body {
   justify-content: flex-start;
 }
 
-/* 認識天數 (Date) */
 .pill-badge.date-pill {
   font-size: 4cqw;
-  width: 48cqw !important;  /* 🚨 調整寬度 (變長) */
-  height: 10cqw !important;  /* 🚨 新增高度 (變高) */
-  padding: 0 6cqw 0 14cqw;  /* 左邊留 14cqw 給圖示，右邊留 5cqw */
+  width: 48cqw !important;
+  height: 10cqw !important;
+  padding: 0 6cqw 0 14cqw;
   background-image: url('../assets/web/01_campsite/Date frame.png');
-  background-size: 100% 100%; /* 讓背景圖填滿設定的長寬 */
+  background-size: 100% 100%;
   display: inline-flex;
-  align-items: center; /* 讓文字垂直置中 */
-  padding-bottom: 0.6cqw !important; 
+  align-items: center;
+  padding-bottom: 0.6cqw !important;
 }
 
-/* 生日倒數 (Time) */
 .pill-badge.time-pill {
   font-size: 4cqw;
-  width: 48cqw !important;  /* 🚨 跟上面的 Date 保持一樣寬 */
-  height: 10cqw !important;  /* 🚨 跟上面的 Date 保持一樣高 */
+  width: 48cqw !important;
+  height: 10cqw !important;
   padding: 0 6cqw 0 14cqw;
   background-image: url('../assets/web/01_campsite/Time frame.png');
   background-size: 100% 100%;
   display: inline-flex;
   align-items: center;
-  padding-bottom: 0.6cqw !important; 
+  padding-bottom: 0.6cqw !important;
 }
 
-/* 愛心 (Heart) */
 .pill-badge.heart-pill {
   font-size: 4cqw;
-  width: 36.6cqw !important;  /* 🚨 調整寬度 */
-  height: 10cqw !important;  /* 🚨 新增高度，跟左邊保持一樣高比較整齊 */
-  padding: 0 5cqw 0 12cqw;  /* 左邊留給愛心圖示的空間 */
+  width: 36.6cqw !important;
+  height: 10cqw !important;
+  padding: 0 5cqw 0 12cqw;
   background-image: url('../assets/web/06_general/Frame/Heart frame.png');
   background-size: 100% 100%;
   display: inline-flex;
   align-items: center;
-  padding-bottom: 0.6cqw !important; 
+  padding-bottom: 0.6cqw !important;
 }
 
 .settings-img-btn {
@@ -670,21 +658,13 @@ html, body {
 }
 
 @keyframes actionPureStepA {
-  0%, 49.9% {
-    opacity: 1;
-  }
-  50%, 100% {
-    opacity: 0;
-  }
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 @keyframes actionPureStepB {
-  0%, 49.9% {
-    opacity: 0;
-  }
-  50%, 100% {
-    opacity: 1;
-  }
+  0%, 49.9% { opacity: 0; }
+  50%, 100% { opacity: 1; }
 }
 
 .campfire-btn {
@@ -709,7 +689,6 @@ html, body {
   50% { box-shadow: 0 0 20px rgba(255, 200, 110, 0.95); }
 }
 
-/* 生日裝飾道具 */
 .mystery-box {
   position: absolute;
   right: 10px;
@@ -775,7 +754,6 @@ html, body {
   animation: twinkle 1.5s infinite;
 }
 
-/* 心情筆記本 */
 .mood-card {
   margin-top: 4px;
   padding: 20px 18px 18px 26px;
@@ -801,7 +779,7 @@ html, body {
   font-size: 50px;
   font-weight: 1000;
 }
-/*心情選項*/
+
 .mood-options {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -833,7 +811,6 @@ html, body {
   filter: drop-shadow(0 3px 6px rgba(232, 122, 144, 0.45));
 }
 
-/*心情輸入框*/
 .mood-input-row {
   display: flex;
   align-items: center;
@@ -844,7 +821,7 @@ html, body {
   margin-bottom: 0;
   position: relative;
 }
-/*心情輸入*/
+
 .mood-input-row input {
   border: none;
   outline: none;
@@ -854,7 +831,7 @@ html, body {
   font-size: 15px;
   color: var(--brown);
 }
-/*心情送出氣泡*/
+
 .mood-reply-row {
   display: flex;
   align-items: center;
@@ -986,14 +963,13 @@ html, body {
 .polaroid-photo-wrap {
   position: relative;
   width: 80%;
-  height: 70%; /* 現在會真正照這個百分比調整高度 */
-  margin: 0 auto; /* 若 width 小於 100% 想置中，可加這行 */
+  height: 70%;
+  margin: 0 auto;
   border-radius: 4px;
   border: 2px solid #9f7782;
   transform: translate(-1px, 1px) rotate(-7deg) scale(1.06);
   overflow: hidden;
   background: transparent;
-  
 }
 
 .polaroid-photo-wrap img {
@@ -1025,24 +1001,22 @@ html, body {
 
 .lock-icon { font-size: 18px; margin-bottom: 2px; }
 
-/* 拍立得標題（如：第一次相遇 ♡） */
 .polaroid-title {
   position: relative;
-  font-size: 3.5cqw !important;      /* 大小：想放大改 2.6cqw，縮小改 2cqw */
-  top: 6px;                          /* 垂直位置：正數往下、負數往上 */
-  left: 8px;                         /* 水平位置：正數往右、負數往左 */
-  transform: rotate(-6deg);           /* 額外轉向：正數順時針、負數逆時針 */
+  font-size: 3.5cqw !important;
+  top: 6px;
+  left: 8px;
+  transform: rotate(-6deg);
   display: inline-block;
   font-weight: 700 !important;
 }
 
-/* 拍立得日期（如：2025.08.09） */
 .polaroid-date {
   position: relative;
-  font-size: 3.0cqw !important;      /* 日期字級大小 */
-  top: 5px;                          /* 垂直位置 */
-  left: 8px;                         /* 水平位置 */
-  transform: rotate(-6deg);           /* 額外轉向 */
+  font-size: 3.0cqw !important;
+  top: 5px;
+  left: 8px;
+  transform: rotate(-6deg);
   display: inline-block;
   font-weight: 700 !important;
 }
@@ -1097,21 +1071,19 @@ html, body {
 }
 
 .chat-row.left .chat-time {
-  /* 🚨 根據氣泡框底部的厚度，把時間往上推。如果還是太低，就把數字改大（例如 16px 或 20px） */
-  margin-bottom: 8px; 
-  align-self: flex-end; /* 確保它自己靠底 */
+  margin-bottom: 8px;
+  align-self: flex-end;
 }
 
-.chat-time, 
-.time-text, 
+.chat-time,
+.time-text,
 .chat-row time,
 span.time {
-  color: #ffffff !important; /* 改成白色 */
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); /* 加上陰影，避免字看不清 */
+  color: #ffffff !important;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
   font-size: 11px;
   margin-bottom: 5px;
 }
-
 
 .chat-header-info { flex: 1; }
 .chat-name-row { font-size: 16px; font-weight: 900; }
@@ -1143,7 +1115,6 @@ span.time {
   gap: 10px;
 }
 
-/* 基本的聊天列設定 */
 .chat-row {
   display: flex;
   gap: 8px;
@@ -1151,17 +1122,15 @@ span.time {
   margin-bottom: 12px;
 }
 
-/* 左邊的訊息（兔兔）：頭像對齊頂部 */
-.chat-row.left { 
-  align-self: flex-start; 
-  align-items: flex-start; /* 🚨 對齊上方 */
+.chat-row.left {
+  align-self: flex-start;
+  align-items: flex-start;
 }
 
-/* 右邊的訊息（美莓）：頭像對齊底部 */
-.chat-row.right { 
-  align-self: flex-end; 
-  flex-direction: row-reverse; 
-  align-items: flex-end; /* 🚨 對齊下方，讓頭像跟右下角的尾巴對齊 */
+.chat-row.right {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+  align-items: flex-end;
 }
 
 .chat-avatar {
@@ -1192,35 +1161,27 @@ span.time {
   border-width: 12px 16px 12px 22px;
 }
 
-
 .chat-input-hand {
   background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
   border-top: none;
-  
-  /* 🚨 1. 調整這裡的 padding！把左邊的數值縮小（例如改成 15px），整體就會往左移。 */
-  padding: 4px 54px 4px 15px; 
-  
+  padding: 4px 54px 4px 15px;
   display: flex;
   align-items: center;
   gap: 6px;
-  position: relative; /* 確保內部元素定位正確 */
+  position: relative;
 }
-
-
 
 .chat-send-img-btn {
   background: transparent;
   border: none;
   padding: 0;
   cursor: pointer;
-  /* 加上過渡動畫，讓點擊縮小變得很滑順 */
   transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s;
 }
 
-/* 當按鈕被點擊（按下滑鼠或手指觸碰）時 */
 .chat-send-img-btn:active {
-  transform: scale(0.85) rotate(-5deg); /* 縮小並微微旋轉，增加俏皮感 */
-  filter: drop-shadow(0 2px 4px rgba(232, 122, 144, 0.5)); /* 加一點發光效果 */
+  transform: scale(0.85) rotate(-5deg);
+  filter: drop-shadow(0 2px 4px rgba(232, 122, 144, 0.5));
 }
 
 .chat-send-img-btn img {
@@ -1237,29 +1198,20 @@ span.time {
   height: 36px;
 }
 
-/* 聊天室的文字輸入框 */
 .chat-input-hand input {
-  /* 1. 把預設的黑框跟底色拿掉 */
   outline: none !important;
   border: none !important;
   background: transparent !important;
-  
-  /* 2. 讓它填滿剩下的空間，不要亂跑 */
-  flex: 1; 
+  flex: 1;
   width: 100%;
-  
-  /* 3. 設定文字樣式 */
   font-family: inherit;
-  font-size: 14px; /* 如果覺得字太小可以調大 */
-  color: var(--brown); /* 文字顏色 */
-  
-  /* 4. 加一點點左邊的距離，不要讓字貼著左邊的圖案（像是蛋糕或加號） */
+  font-size: 14px;
+  color: var(--brown);
   padding-left: 8px;
-  padding-top: 4px; /* 微調垂直置中 */
+  padding-top: 4px;
   padding-bottom: 4px;
 }
 
-/* 處理 placeholder（提示文字）的顏色，讓它看起來像心情輸入框那樣灰灰的 */
 .chat-input-hand input::placeholder {
   color: #a8958c;
 }
@@ -1425,7 +1377,6 @@ span.time {
   object-fit: contain;
 }
 
-
 .story-progress-clip {
   overflow: hidden;
   transition: width 0.3s linear;
@@ -1447,7 +1398,7 @@ span.time {
   font-weight: 700;
   color: var(--brown);
   line-height: 1.35;
-  padding-right: 8px !important; 
+  padding-right: 8px !important;
 }
 
 .nav-click-status {
@@ -1631,8 +1582,6 @@ span.time {
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
 }
 
-
-
 .sleep-scene-wrap {
   position: relative;
   border-radius: 20px;
@@ -1790,7 +1739,6 @@ span.time {
   text-align: center;
 }
 
-/* 關燈暗化層 */
 .sleep-dark-overlay {
   position: absolute;
   inset: 0;
@@ -1927,7 +1875,6 @@ span.time {
   white-space: nowrap;
 }
 
-/* 回憶牆大拍立得 3D 翻轉 */
 .polaroid-large {
   background: #fff;
   border-radius: 12px;
@@ -1951,7 +1898,6 @@ span.time {
 
 .mem-desc { font-size: 13px; color: var(--brown-soft); margin: 8px 0 12px; }
 
-/* 拼圖 */
 .puzzle-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1981,7 +1927,6 @@ span.time {
   font-weight: 700;
 }
 
-/* 生日歡迎禮盒 */
 .birthday-gift-card {
   background: var(--cream);
   border: 3px solid var(--pink);
@@ -2027,8 +1972,6 @@ span.time {
   white-space: nowrap;
 }
 
-
-/* 點餐單上方標題 */
 .menu-header-overlay {
   display: flex;
   align-items: center;
@@ -2041,13 +1984,12 @@ span.time {
   white-space: nowrap;
 }
 
-/* 點餐單六格食物下方名稱 */
 .food-name-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 2.5px !important;     /* 微調垂直距離（負數往上、正數往下） */
-  margin-left: 3.5px !important;    /* 微調水平距離（負數往左、正數往右） */
+  margin-top: 2.5px !important;
+  margin-left: 3.5px !important;
   font-size: 3cqw;
   font-weight: 900;
   color: var(--brown);
@@ -2057,140 +1999,105 @@ span.time {
   pointer-events: none;
 }
 
-
-
 /* ==========================================
    StarryCamp 聊天室統一版
    左右氣泡、訊息排列、捲動區域
 ========================================== */
 
-/* 1. 聊天訊息區域 */
 .chat-messages-svg {
   position: absolute;
   display: flex;
   flex-direction: column;
   gap: 14px;
-
-  /* 自動填滿輸入框上方 */
   height: auto !important;
   bottom: 20.5% !important;
-
   overflow-y: auto;
   overflow-x: hidden;
-
   padding: 8px 4px 12px !important;
-
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.55) transparent;
-
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   scroll-behavior: smooth;
 }
 
-/* 2. 左右訊息列統一 */
+.chat-messages-svg::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
 .chat-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-
   width: 100%;
   max-width: 100%;
-
   margin: 0 !important;
   flex-shrink: 0;
 }
 
-/* 兔兔靠左 */
 .chat-row.left {
   align-self: stretch;
   flex-direction: row;
 }
 
-/* 美莓靠右 */
 .chat-row.right {
   align-self: stretch;
   flex-direction: row-reverse;
   align-items: flex-start;
 }
 
-/* 3. 頭像統一 */
 .chat-avatar {
   width: 36px;
   height: 36px;
-
   flex: 0 0 36px;
-
   border-radius: 50%;
   border: 2px solid #fff;
-
   object-fit: cover;
   background: #fff;
 }
 
-/* 4. 共用氣泡設定 */
 .chat-row .chat-bubble {
   position: relative;
   display: inline-block;
-
   box-sizing: border-box;
-
   width: fit-content;
   min-width: 10px;
   max-width: min(70%, 260px);
-
   padding: 8px 12px !important;
-
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.55;
-
   color: #59465D;
-
   border: 1.5px solid;
   border-radius: 22px;
-
   word-break: break-word;
   overflow-wrap: anywhere;
-
   box-shadow: 0 2px 5px rgba(90,60,80,.08);
 }
 
-/* 5. 兔兔：淡薰衣草紫 */
 .chat-row.left .chat-bubble {
   background: #F0E2FA !important;
   color: #59465D !important;
-
   border: 1.5px solid #D9BCEB !important;
-
   border-radius: 5px 22px 22px 22px !important;
 }
 
-
-/* 6. 美莓：櫻花奶油粉 */
 .chat-row.right .chat-bubble {
   background: #F9DFE5 !important;
   color: #684A50 !important;
-
   border: 1.5px solid #EBC0CD !important;
-
   border-radius: 22px 5px 22px 22px !important;
 }
 
-
-/* 7. 時間文字 */
 .chat-row .chat-time {
   flex-shrink: 0;
   align-self: flex-end;
-
   margin: 0 2px 3px !important;
-
   color: #fff !important;
   font-size: 11px;
-
   text-shadow: 1px 1px 3px rgba(0,0,0,.5);
 }
 
-/* 8. 手機版 */
 @media (max-width: 480px) {
   .chat-row .chat-bubble {
     max-width: 70%;
@@ -2206,8 +2113,7 @@ span.time {
 }
 
 /* =========================================================
-   StarryCamp 手機自適應修正
-   保留原本 780 x 1688 的百分比素材排版，手機改為滿版顯示。
+   StarryCamp 手機自適應修正（含 visualViewport 鍵盤高度同步）
    ========================================================= */
 @media screen and (max-width: 600px) {
   html,
@@ -2224,13 +2130,13 @@ span.time {
   }
 
   #app-shell {
-    position: relative;
-    inset: auto;
+    position: fixed;
+    top: var(--vv-top, 0px) !important;
+    left: 0 !important;
     width: 100vw !important;
     max-width: 100vw !important;
-    height: 100vh !important; /* 舊版瀏覽器 fallback */
-    height: 100dvh !important;
-    min-height: 100svh;
+    height: var(--vv-height, 100dvh) !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0;
     border: 0 !important;
@@ -2246,12 +2152,10 @@ span.time {
     min-height: 0;
   }
 
-  /* 底部導覽沿用原設計稿的百分比位置，但不受外框邊框影響 */
   .svg-bottom-nav {
     max-width: 100%;
   }
 
-  /* 防止輸入欄聚焦時造成頁面被瀏覽器撐開 */
   input,
   textarea,
   button {
@@ -2259,7 +2163,6 @@ span.time {
   }
 }
 
-/* 平板與桌面維持原本置中的手機展示框，不影響原設計預覽 */
 @media screen and (min-width: 601px) {
   html,
   body {
@@ -2269,48 +2172,25 @@ span.time {
   }
 }
 
-/* 2. 頂部遮罩往上縮短（想再矮一點就把 10.2% 改成 8.5% 或 9%） */
+/* 聊天室頂部遮罩（保留頭像、名字、垃圾桶與返回鍵清楚可見） */
 #page-chat::before {
   content: '' !important;
   position: absolute !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  height: 10.2% !important;
-  z-index: 2 !important;
+  height: 68px !important;
+  max-height: 68px !important;
+  z-index: 8 !important;
   pointer-events: none !important;
   background: linear-gradient(
     180deg,
-    rgba(46, 42, 92, 0.78) 0%,
-    rgba(65, 58, 122, 0.45) 70%,
-    rgba(65, 58, 122, 0) 100%
+    rgba(40, 36, 84, 0.88) 0%,
+    rgba(56, 50, 108, 0.62) 72%,
+    rgba(56, 50, 108, 0) 100%
   ) !important;
   backdrop-filter: blur(6px) !important;
   -webkit-backdrop-filter: blur(6px) !important;
-}
-
-/* 訊息區：預設填滿頂部到輸入框上方 */
-#page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 19% !important;
-  height: auto !important;
-}
-
-/* 鍵盤彈出時：隱藏底部導覽列，輸入框往下貼齊，訊息區自動往下拉長填滿紅框區域 */
-#app-shell.keyboard-open .bottom-nav {
-  display: none !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-form {
-  top: auto !important;
-  bottom: 6px !important;
-  height: 44px !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 56px !important; /* 44px 輸入框 + 6px 底部 + 6px 呼吸間距 */
-  height: auto !important;
 }
 
 /* 正在輸入中... 動態點點 */
@@ -2346,43 +2226,100 @@ span.time {
     transform: translateY(-3px);
   }
 }
-/* 3. 頭像、名字＋在線上、垃圾桶置頂並浮在遮罩上方 */
+
+/* 左上角返回露營地按鈕 */
+#page-chat #btn-back-to-camp {
+  position: absolute !important;
+  top: 18px !important;
+  left: 3.5% !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 4px 8px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  color: #fff8f0 !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  z-index: 15 !important;
+}
+
+#page-chat #btn-back-to-camp:hover,
+#page-chat #btn-back-to-camp:focus,
+#page-chat #btn-back-to-camp:active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: scale(0.92) !important;
+  outline: none !important;
+}
+
+/* 頭像、名字＋在線上、垃圾桶置頂並浮在遮罩上方 */
 #page-chat #chat-header-avatar {
   position: absolute !important;
-  top: 1.8% !important;
-  left: 8.5% !important;
-  z-index: 11 !important;
+  top: 12px !important;
+  left: 13.5% !important;
+  height: 44px !important;
+  width: 44px !important;
+  z-index: 15 !important;
 }
 
 #page-chat .chat-header-text-svg {
   position: absolute !important;
-  top: 2.1% !important;
-  left: 23.5% !important;
-  z-index: 11 !important;
+  top: 13px !important;
+  left: 28% !important;
+  z-index: 15 !important;
 }
 
 #page-chat #btn-clear-chat {
   position: absolute !important;
-  top: 2.5% !important;
+  top: 14px !important;
   right: 7.5% !important;
   left: auto !important;
-  z-index: 11 !important;
-}
-
-/* 整組輸入列：改這裡的 top / left / width 即可整組一起動 */
-#page-chat #chat-form {
-  position: absolute !important;
-  top: 82% !important;
-  left: 4.48% !important;
-  width: 91.20% !important;
-  height: 4.80% !important;
-  padding: 0 44px 0 14px !important;
-  display: flex !important;
-  align-items: center !important;
   z-index: 15 !important;
 }
 
-/* 讓輸入框填滿左側空間 */
+/* 只要在「郝無聊」分頁或開鍵盤時，隱藏底部導覽列 */
+#app-shell.in-chat-page .bottom-nav,
+#app-shell.keyboard-open .bottom-nav,
+#app-shell:has(#page-chat.active) .bottom-nav,
+#app-shell:has(#page-chat[style*="block"]) .bottom-nav,
+#app-shell:has(.confirm-modal:not(.hidden)) .bottom-nav,
+#app-shell:has(#clear-chat-modal:not(.hidden)) .bottom-nav {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#page-chat::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 整組輸入列（預設與鍵盤開啟時皆貼齊可視底部） */
+#page-chat #chat-form,
+#app-shell.in-chat-page #page-chat #chat-form,
+#app-shell.keyboard-open #page-chat #chat-form {
+  position: absolute !important;
+  top: auto !important;
+  bottom: 10px !important;
+  left: 4.48% !important;
+  width: 91.20% !important;
+  height: 44px !important;
+  padding: 0 44px 0 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  z-index: 20 !important;
+}
+
 #page-chat #chat-form #chat-input {
   flex: 1 1 auto !important;
   width: auto !important;
@@ -2391,7 +2328,6 @@ span.time {
   padding-right: 6px !important;
 }
 
-/* 傳送鍵固定在右側垂直置中並顯示 */
 #page-chat #chat-form .chat-send-img-btn {
   display: inline-flex !important;
   align-items: center !important;
@@ -2418,6 +2354,39 @@ span.time {
   object-fit: contain !important;
 }
 
+/* 聊天訊息區：從頂部遮罩下方延伸到輸入框上方 */
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: 72px !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
+  bottom: 62px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 6px 6px 10px !important;
+  z-index: 5 !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+  -webkit-mask-size: 100% 100% !important;
+  mask-size: 100% 100% !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+}
+
+/* ================= 吃飯頁微調 ================= */
 #page-eat #eat-title-sign {
   position: absolute !important;
   top: 0% !important;
@@ -2441,8 +2410,8 @@ span.time {
 #page-eat #eat-title-sign .eat-title-text {
   position: absolute !important;
   z-index: 2 !important;
-  top: 46% !important;               /* 預設置中；想往上改 44%，想往下改 56% */
-  left: 44% !important;              /* 預設置中；想往左改 46%，想往右改 54% */
+  top: 46% !important;
+  left: 44% !important;
   font-size: 5.5cqw !important;
   font-weight: 800 !important;
   color: var(--brown) !important;
@@ -2452,7 +2421,6 @@ span.time {
   pointer-events: none !important;
 }
 
-/* 整組點餐單（底圖 + 標題 + 6格食物與名稱）一起縮放 */
 #page-eat img[src*="04_meal/Menu.png"],
 #page-eat .menu-header-overlay,
 #page-eat #food-menu-grid .svg-food-btn-bg,
@@ -2462,7 +2430,7 @@ span.time {
 }
 
 #page-eat img[src*="04_meal/Menu.png"] {
-  transform: scale(1.4) !important; /* 0.9 = 縮小到 90%；1.1 = 放大到 110% */
+  transform: scale(1.4) !important;
 }
 
 #page-eat .menu-header-overlay {
@@ -2476,15 +2444,6 @@ span.time {
 
 #page-eat #food-menu-grid .food-name-label {
   transform: scale(1.1) rotate(-3.8deg) !important;
-}
-
-/* 整組點餐單一起移動位置（改 translate 的 X、Y 數值即可） */
-#page-eat img[src*="04_meal/Menu.png"],
-#page-eat .menu-header-overlay,
-#page-eat #food-menu-grid .svg-food-btn-bg,
-#page-eat #food-menu-grid .svg-food-drag-item,
-#page-eat #food-menu-grid .food-name-label {
-  transform-origin: 0 0 !important;
 }
 
 #page-eat img[src*="04_meal/Menu.png"] {
@@ -2504,32 +2463,28 @@ span.time {
   transform: translate(12px, -26px) rotate(-3.8deg) !important;
 }
 
-/* 六個食物圖案一起微調位置 */
 #page-eat #food-menu-grid .svg-food-drag-item {
-  margin-top: 3px !important;   /* 負數往上移、正數往下移 */
-  margin-left: -3px !important;  /* 負數往左移、正數往右移 */
+  margin-top: 3px !important;
+  margin-left: -3px !important;
 }
 
-/* 愛心框的位置與大小（改 top / left / width / height 會整組一起動） */
 #page-eat .pill-badge.hand-pill.heart-pill {
   position: absolute !important;
-  top: 13% !important;     /* 上下位置：變小往上、變大往下 */
-  left: 64% !important;    /* 左右位置：變小往左、變大往右 */
-  width: 35.5% !important;   /* 框框寬度 */
-  height: 4.3% !important;   /* 框框高度 */
+  top: 13% !important;
+  left: 64% !important;
+  width: 35.5% !important;
+  height: 4.3% !important;
   transform-origin: 0 0 !important;
-  transform: scale(1) !important; /* 想整組等比例放大改 1.08、縮小改 0.92 */
+  transform: scale(1) !important;
 }
 
-/* 愛心框裡「愛心 2,320」的字體大小與位置 */
 #page-eat .pill-badge.hand-pill.heart-pill span {
   position: relative !important;
-  top: 0px !important;        /* 文字上下微調（負數往上、正數往下） */
-  left: 0px !important;       /* 文字左右微調（負數往左、正數往右） */
-  font-size: 3.8cqw !important; /* 文字大小 */
+  top: 0px !important;
+  left: 0px !important;
+  font-size: 3.8cqw !important;
 }
 
-/* 1. 飽食度整組一起移動／縮放（改 translate(X, Y) 與 scale(...)） */
 #page-eat img[src*="04_meal/Full frame.png"],
 #page-eat .fullness-label-svg,
 #page-eat img[src*="04_meal/Hunger bar.png"],
@@ -2538,69 +2493,58 @@ span.time {
   transform: translate(6px, -4px) scale(1) !important;
 }
 
-/* 2. 「飽食度 100%」字的大小與位置 */
 #page-eat .fullness-label-svg {
-  font-size: 3.5cqw !important;  /* 文字大小 */
-  margin-top: 8px !important;    /* 文字上下微調（負數往上、正數往下） */
-  margin-left: 9px !important;   /* 文字左右微調（負數往左、正數往右） */
+  font-size: 3.5cqw !important;
+  margin-top: 8px !important;
+  margin-left: 9px !important;
 }
 
-/* 1. 角色互動區外框：改 top / left / width / height 可移動整體區塊 */
 #page-eat #eat-drop-zone {
   position: absolute !important;
-  top: 32.5% !important;     /* 上下位置：變小往上、變大往下 */
-  left: -6.46% !important;    /* 左右位置：變小往左、變大往右 */
-  width: 120% !important;  /* 區塊寬度 */
-  height: 50% !important;  /* 區塊高度 */
+  top: 32.5% !important;
+  left: -6.46% !important;
+  width: 120% !important;
+  height: 50% !important;
   display: flex !important;
   justify-content: center !important;
   align-items: flex-end !important;
   z-index: 4 !important;
 }
 
-/* 2. 角色圖片本身：改 width / max-width 調大小，改 transform 調微位 */
 #page-eat #eat-chars-img {
-  width: 108% !important;        /* 圖片寬度：變大放大、變小縮小 */
-  max-width: 400px !important;  /* 桌機／大螢幕上限寬度 */
+  width: 108% !important;
+  max-width: 400px !important;
   height: auto !important;
-  transform: translate(-16px, -90px) !important; /* (左右 px, 上下 px) 微調 */
+  transform: translate(-16px, -90px) !important;
 }
 
-/* 1. 整組提示條（粉紅底框 + 裡面的字）的位置與大小 */
 #page-eat .hand-drag-hint {
   position: absolute !important;
-  top: 63% !important;       /* 基準上下位置：變小往上、變大往下 */
-  left: 10% !important;      /* 基準左右位置：變小往左、變大往右 */
-  width: 80% !important;     /* 基準寬度 */
-  height: 7% !important;     /* 基準高度 */
+  top: 63% !important;
+  left: 10% !important;
+  width: 80% !important;
+  height: 7% !important;
   transform-origin: 50% 50% !important;
-  /* translate(左右, 上下) 調位置；scale(倍率) 調大小（0.9 = 90%，1.08 = 108%） */
   transform: translate(0px, 0px) scale(1) !important;
   z-index: 6 !important;
+  font-size: 3.5cqw !important;
+  padding-left: 11% !important;
 }
 
-/* 2. 如果只想單獨微調「拖拉食物到美莓的嘴巴吧！」文字大小或左右 */
-#page-eat .hand-drag-hint {
-  font-size: 3.5cqw !important;   /* 文字大小 */
-  padding-left: 11% !important; /* 左邊留白（避開左側手指圖示） */
-}
-
-/* 1. Frame2 氣泡框整體位置與大小（改 top / left / width / height 會整組一起動） */
 #page-eat #eat-frame2-quote {
   position: absolute !important;
-  top: 28% !important;      /* 上下位置：變小往上、變大往下 */
-  left: 55.5% !important;     /* 左右位置：變小往左、變大往右 */
-  width: 60% !important;      /* 整體寬度 */
-  height: 20% !important;   /* 整體高度 */
+  top: 28% !important;
+  left: 55.5% !important;
+  width: 60% !important;
+  height: 20% !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   z-index: 7 !important;
   transform-origin: 50% 50% !important;
-  transform: translate(0px, 0px) scale(1) rotate(16deg) !important; /* 可微調位移與整體縮放 */
+  transform: translate(0px, 0px) scale(1) rotate(16deg) !important;
 }
 
-/* 2. Frame2 底圖填滿容器 */
 #page-eat #eat-frame2-quote .eat-frame2-bg {
   position: absolute !important;
   inset: 0 !important;
@@ -2611,33 +2555,28 @@ span.time {
   pointer-events: none !important;
 }
 
-/* 3. Frame2 裡面的文字（餵食台詞）大小與位置 */
 #page-eat #eat-frame2-quote .eat-frame2-text {
   position: relative !important;
   z-index: 2 !important;
   width: auto !important;
   text-align: center !important;
-  font-size: 3.4cqw !important;     /* 文字大小 */
+  font-size: 3.4cqw !important;
   font-weight: 700 !important;
   color: var(--brown) !important;
   line-height: 1.3 !important;
   white-space: nowrap !important;
-  transform: translate(0px, -2px) rotate(-8deg) !important; /* 微調文字在框內的 (左右, 上下) */
+  transform: translate(0px, -2px) rotate(-8deg) !important;
   pointer-events: none !important;
   margin: 0 auto !important;
 }
 
-/* =========================================================
-   UI 素材統一調色（飽和度 / 對比度 / 亮度）
-   不含 background 背景圖與 Action 角色圖
-   ========================================================= */
+/* ================= UI 素材統一調色 ================= */
 :root {
-  --ui-sat: 1.3;    /* 飽和度：1 = 原色，>1 更鮮豔，<1 更柔和 */
-  --ui-con: 1.2;    /* 對比度：1 = 原色，>1 更立體，<1 更柔和 */
-  --ui-bri: 0.95;    /* 亮度：1 = 原亮度，>1 變亮，<1 變暗 */
+  --ui-sat: 1.3;
+  --ui-con: 1.2;
+  --ui-bri: 0.95;
 }
 
-/* 1. HTML 裡的 <img> 素材（依截圖資料夾精準比對） */
 img[src*="assets/web/00_loading/"],
 img[src*="assets/web/01_campsite/"],
 img[src*="assets/web/03_chat/"],
@@ -2651,7 +2590,6 @@ img[src*="assets/ui/03_chat/"] {
   filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
-/* 2. 用 CSS background-image 載入的框框、按鈕、導覽列、輸入框 */
 .pill-badge.date-pill,
 .pill-badge.time-pill,
 .pill-badge.heart-pill,
@@ -2671,16 +2609,15 @@ img[src*="assets/ui/03_chat/"] {
   left: -6%;
   right: 0;
   top: 70%;
-  bottom: 10%;       /* 調整上下位置：變大往上、變小往下（貼近導覽列上方） */
+  bottom: 10%;
   width: 125%;
   height: 125%;
-  max-height: 25%;    /* 控制花朵裝飾的高度大小 */
+  max-height: 25%;
   object-fit: contain;
   pointer-events: none;
-  z-index: 18;        /* 高於筆記本與主畫面(10)，低於底部導覽列(25) */
+  z-index: 18;
 }
 
-/* 睡覺頁各區塊文字 */
 .sleep-label-text {
   display: flex;
   align-items: center;
@@ -2728,7 +2665,6 @@ img[src*="assets/ui/03_chat/"] {
   font-size: 4cqw;
 }
 
-/* 把外框、底色與發光框拿掉 */
 #page-sleep .wn-btn,
 #page-sleep .wn-btn.active,
 #page-sleep .wn-btn:focus,
@@ -2739,7 +2675,6 @@ img[src*="assets/ui/03_chat/"] {
   box-shadow: none !important;
 }
 
-/* 點擊啟動時，若只想留一點點微縮放或柔和光暈，可改這裡；不想有任何外框就留空或只留 transform */
 #page-sleep .wn-btn.active {
   filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
@@ -2755,64 +2690,56 @@ img[src*="06_general/Frame/Frame2"],
   filter: brightness(0.95) saturate(0.85) !important;
 }
 
-/* 防止長按圖片跳出選單或選取文字 */
 img {
-  -webkit-touch-callout: none; /* 針對 iOS Safari 的長按選單 */
-  -webkit-user-select: none;   /* 防止選取 */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
-  pointer-events: none;        /* 🚨 重要：讓滑鼠/手指點擊直接穿透圖片 */
+  pointer-events: none;
 }
 
-/* 單獨調整載入畫面背景圖 00_loading.png 的飽和度 */
 #splash-screen img[src*="background/00_loading.png"] {
-  filter: saturate(0.7); /* 1 = 原色；想更鮮豔改大（如 1.25），想更柔和改小（如 0.85） */
+  filter: saturate(0.7);
 }
 
-/* ================= 彈窗按鈕點擊動畫 ================= */
 .modal-btn-anim {
   transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .modal-btn-anim:active {
-  transform: scale(0.85); /* 點擊時縮小 */
-  filter: brightness(0.9); /* 點擊時稍微變暗 */
+  transform: scale(0.85);
+  filter: brightness(0.9);
 }
 
-/* 星星裝飾的父層設定 */
 #memory-stars {
   position: absolute;
   inset: 0;
-  pointer-events: none; /* 讓滑鼠點擊穿透，不會擋住後面的拍立得 */
-  z-index: 999; /* 確保星星在背景上面，拍立得下面 */
+  pointer-events: none;
+  z-index: 999;
 }
 
-/* 單顆星星的基本設定 */
 .mem-star {
   position: absolute;
-  width: 24px; /* 預設大小，你可以自己改 */
+  width: 24px;
   height: auto;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); /* 加一點陰影更有立體感 */
-  /* 加入微微的呼吸閃爍動畫 */
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
   animation: twinkle 3s infinite ease-in-out;
 }
 
-/* 讓載入畫面的星星有呼吸發光的效果 */
 #splash-screen img[src*="00_loading/Icon.png"] {
   animation: breatheGlow 2.5s infinite ease-in-out;
 }
 
 @keyframes breatheGlow {
-  0%, 100% { 
-    filter: drop-shadow(0 0 5px #ffe47a) brightness(1); 
+  0%, 100% {
+    filter: drop-shadow(0 0 5px #ffe47a) brightness(1);
     transform: scale(1);
   }
-  50% { 
-    filter: drop-shadow(0 0 20px #ffe47a) brightness(1.2); 
+  50% {
+    filter: drop-shadow(0 0 20px #ffe47a) brightness(1.2);
     transform: scale(1.02);
   }
 }
 
-/* 製作一顆流星 */
 .meteor {
   position: absolute;
   top: 10%;
@@ -2827,7 +2754,6 @@ img {
   z-index: 10;
 }
 
-/* 流星的尾巴與軌跡 */
 .meteor::after {
   content: '';
   position: absolute;
@@ -2845,239 +2771,6 @@ img {
   100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
 }
 
-/* ==========================================
-   🚨 鍵盤彈出時的專屬排版
-========================================== */
-
-/* 1. 鍵盤彈出時隱藏底部導覽列 */
-#app-shell.keyboard-open .bottom-nav {
-  display: none !important;
-}
-
-/* 2. 輸入框固定貼齊底部／鍵盤上方 */
-#app-shell.keyboard-open #page-chat #chat-form {
-  top: auto !important;
-  bottom: 8px !important;
-  height: 44px !important;
-}
-
-/* 3. 訊息區底部貼齊輸入框上方（覆蓋行內 style 的 bottom: 20.7%） */
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 58px !important; /* 44px 輸入框 + 8px 底部 + 6px 間距 */
-  height: auto !important;
-}
-
-/* 4. 徹底隱藏聊天室的滾動條 */
-.chat-messages-svg {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-.chat-messages-svg::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-}
-
-/* 5. 正在輸入中... 動態點點 */
-.typing-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 2px;
-  vertical-align: baseline;
-}
-
-.typing-dots span {
-  display: inline-block;
-  font-weight: 900;
-  animation: typingDotBounce 1.2s infinite ease-in-out;
-}
-
-.typing-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typing-dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes typingDotBounce {
-  0%, 60%, 100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  30% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-/* ==========================================
-   🚨 聊天室返回鍵、導覽列隱藏、傳送框位置整理
-========================================== */
-
-/* 左上角返回露營地按鈕：只留純箭頭 */
-#page-chat #btn-back-to-camp {
-  position: absolute !important;
-  top: 2.6% !important;
-  left: 3.5% !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 4px 8px !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  color: #fff8f0 !important;
-  font-size: 26px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  z-index: 15 !important;
-}
-
-#page-chat #btn-back-to-camp:hover,
-#page-chat #btn-back-to-camp:focus,
-#page-chat #btn-back-to-camp:active {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  transform: scale(0.92) !important;
-  outline: none !important;
-}
-
-#page-chat #chat-header-avatar {
-  left: 13.5% !important;
-}
-
-#page-chat .chat-header-text-svg {
-  left: 28% !important;
-}
-
-/* 只要在「郝無聊」分頁（含刪除確認彈窗或開鍵盤時），一律隱藏底部導覽列 */
-#app-shell.in-chat-page .bottom-nav,
-#app-shell.keyboard-open .bottom-nav,
-#app-shell:has(#page-chat.active) .bottom-nav,
-#app-shell:has(#page-chat[style*="block"]) .bottom-nav,
-#app-shell:has(.confirm-modal:not(.hidden)) .bottom-nav,
-#app-shell:has(#clear-chat-modal:not(.hidden)) .bottom-nav {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-/* 移除之前會讓輸入框周圍變同色的漸層底墊 */
-#page-chat::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* 進入「郝無聊」時，傳送框立刻移到下方乾淨位置 */
-#app-shell.in-chat-page #page-chat #chat-form {
-  top: auto !important;
-  bottom: 14px !important;
-  z-index: 20 !important;
-}
-
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 72px !important;
-  height: auto !important;
-}
-
-/* 開啟鍵盤時：傳送框貼齊目前可視底部，不再刻意往下掉或變色 */
-#app-shell.keyboard-open #page-chat #chat-form {
-  top: auto !important;
-  bottom: 4px !important;
-  z-index: 20 !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 10.8% !important;
-  bottom: 62px !important;
-  height: auto !important;
-}
-
-/* 放大聊天訊息區域，並同步展開上下漸層遮罩 */
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
-  top: 9.2% !important;
-  left: 2.5% !important;
-  right: 2.5% !important;
-  bottom: 60px !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 6px 6px 10px !important;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 3.5%,
-    #000 96.5%,
-    transparent 100%
-  ) !important;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 3.5%,
-    #000 96.5%,
-    transparent 100%
-  ) !important;
-  -webkit-mask-size: 100% 100% !important;
-  mask-size: 100% 100% !important;
-  -webkit-mask-repeat: no-repeat !important;
-  mask-repeat: no-repeat !important;
-}
-
-/* 開啟鍵盤時，聊天區也跟著往下延伸到輸入框上方 */
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 9.2% !important;
-  left: 2.5% !important;
-  right: 2.5% !important;
-  bottom: 60px !important;
-  width: auto !important;
-  height: auto !important;
-}
-
-/* 降低聊天室上方深色遮罩／漸層列的高度 */
-#page-chat .chat-header,
-#page-chat .chat-top-bar,
-#page-chat .chat-header-mask,
-#page-chat::before {
-  height: 68px !important;
-  max-height: 68px !important;
-}
-
-/* 讓上方返回鍵、頭像、名字與垃圾桶圖示在較矮的頂部列裡垂直置中 */
-#page-chat #btn-back-to-camp {
-  top: 18px !important;
-}
-
-#page-chat #chat-header-avatar {
-  top: 12px !important;
-  height: 44px !important;
-  width: 44px !important;
-}
-
-#page-chat .chat-header-text-svg {
-  top: 13px !important;
-}
-
-#page-chat #btn-clear-chat {
-  top: 14px !important;
-}
-
-/* 聊天訊息區跟著往上靠近新的遮罩底緣 */
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 74px !important;
-}
-
 /* 情緒回收站「輸入現在的心情...」文字往前靠左對齊 */
 #mood-input,
 #emotion-input,
@@ -3092,7 +2785,6 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   text-align: left !important;
 }
 
-/* 調整「輸入現在的心情...」位置：往前靠鉛筆且完整顯示 */
 #page-camp .mood-input-row {
   padding: 12px 24px 12px 44px !important;
 }

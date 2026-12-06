@@ -22,7 +22,6 @@ let lightsOff = false;
 
 const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
 
-
 const MAX_BUBBLE_CHARS = 12;
 const BUBBLE_LINE_CHARS = 6;
 
@@ -63,18 +62,15 @@ document.addEventListener('DOMContentLoaded', () => {
   bindSettingsModal();
   bindModals();
 
-  // 所有頁面結構與動態內容建立後，再開始真正的素材預載入
   initSplash();
 });
 
-// 禁止長按彈出下載選單
 document.addEventListener('contextmenu', (event) => {
   if (event.target.tagName === 'IMG') {
     event.preventDefault();
   }
 });
 
-// 針對 iOS 的長按 (touchstart) 進行攔截
 document.addEventListener('touchstart', (event) => {
   if (event.target.tagName === 'IMG') {
     event.target.style.webkitTouchCallout = 'none';
@@ -147,12 +143,10 @@ async function initSplash() {
 
   const imageUrls = new Set();
 
-  // 1. 抓取所有 <img> 的 src
   document.querySelectorAll('img').forEach((img) => {
     if (img.currentSrc || img.src) imageUrls.add(img.currentSrc || img.src);
   });
 
-  // 2. 抓取 CSS 背景圖
   const collectCssUrls = (value) => {
     if (!value || value === 'none') return;
     const matches = value.matchAll(/url\(["']?(.*?)["']?\)/g);
@@ -163,16 +157,13 @@ async function initSplash() {
     }
   };
 
-  // 3. 遍歷所有元素，抓取背景圖（包含偽元素）
   document.querySelectorAll('*').forEach((el) => {
     collectCssUrls(getComputedStyle(el).backgroundImage);
     collectCssUrls(getComputedStyle(el, '::before').backgroundImage);
     collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
   });
 
-  // 4. 動態生成的圖片
   const dynamicImages = Object.values(CHAT_AVATARS);
-
   dynamicImages.forEach((src) => {
     try { imageUrls.add(new URL(src, document.baseURI).href); } catch (_) {}
   });
@@ -342,7 +333,16 @@ function switchTab(tabName) {
   backdrop.className = `sky-backdrop bg-${tabName}`;
 
   const appShell = document.getElementById('app-shell');
-appShell?.classList.toggle('in-chat-page', tabName === 'chat');
+  appShell?.classList.toggle('in-chat-page', tabName === 'chat');
+
+  if (tabName === 'chat') {
+    const box = document.getElementById('chat-messages');
+    if (box) {
+      requestAnimationFrame(() => {
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+  }
 
   const statusImg = document.getElementById('nav-click-status');
   if (statusImg) {
@@ -414,13 +414,9 @@ function renderMemories() {
   grid.innerHTML = '';
 
   const svgSlots = [
-     // 左上
-    { left: '15.85%', top: '22%', width: '41.36%', height: '22.97%', rot: '4.18deg' }, 
-    // 右上（往下移了 4%）
+    { left: '15.85%', top: '22%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
     { left: '54.91%', top: '25%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
-    // 左下
     { left: '16.00%', top: '46%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
-    // 右下（往下移了 4%）
     { left: '53.43%', top: '49%', width: '40.91%', height: '22.73%', rot: '4.78deg' }
   ];
 
@@ -475,7 +471,7 @@ const CHAT_AVATARS = {
   heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
 };
 
-const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000; // 10 天（毫秒）
+const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
 
 function createWelcomeChatMessage() {
   const now = new Date();
@@ -494,7 +490,6 @@ function pruneOldChatHistory() {
   const now = Date.now();
   const list = Array.isArray(state.chatHistory) ? state.chatHistory : [];
 
-  // 若還是舊版預設的範例對話，自動換成新的單句開場白
   const isLegacyDefault =
     (list.length === 3 &&
       typeof list[0]?.text === 'string' &&
@@ -509,7 +504,6 @@ function pruneOldChatHistory() {
     return;
   }
 
-  // 過濾掉超過 10 天的對話；若舊訊息尚未有 timestamp，先補上現在時間起算
   let changed = false;
   const kept = [];
 
@@ -529,7 +523,6 @@ function pruneOldChatHistory() {
     }
   }
 
-  // 如果全部都被清掉了，補回開場白
   if (kept.length === 0) {
     kept.push(createWelcomeChatMessage());
     changed = true;
@@ -566,7 +559,6 @@ function appendChatDOM(sender, text, time, customAvatar) {
 }
 
 async function requestAIReply(userText) {
-  // 排除系統開場白，只把近 8 則真實對話交給 AI 參考脈絡
   const recentMessages = state.chatHistory
     .filter((m) => !m.isWelcome)
     .slice(-8)
@@ -599,52 +591,67 @@ function bindChat() {
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
 
-  // 1. 偵測手機虛擬鍵盤開關
   let baseViewportHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
   let isInputFocused = false;
 
-  const syncKeyboardState = () => {
-    const currentHeight = window.visualViewport
-      ? window.visualViewport.height
-      : window.innerHeight;
+  const scrollChatToBottom = () => {
+    if (!chatBox) return;
+    requestAnimationFrame(() => {
+      chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(() => {
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 120);
+    });
+  };
 
-    if (currentHeight > baseViewportHeight) {
+  const syncViewportAndKeyboard = () => {
+    const vv = window.visualViewport;
+    const currentHeight = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
+
+    if (!isInputFocused && currentHeight > baseViewportHeight) {
       baseViewportHeight = currentHeight;
     }
 
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
 
-    if (isInputFocused || isKeyboardVisible) {
-      appShell?.classList.add('keyboard-open');
-      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-    } else {
-      appShell?.classList.remove('keyboard-open');
+    if (appShell) {
+      appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
+      appShell.style.setProperty('--vv-top', `${Math.round(offsetTop)}px`);
+
+      if (isInputFocused || isKeyboardVisible) {
+        appShell.classList.add('keyboard-open');
+        scrollChatToBottom();
+      } else {
+        appShell.classList.remove('keyboard-open');
+      }
     }
   };
 
+  syncViewportAndKeyboard();
+
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncKeyboardState);
+    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
+    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
   }
-  window.addEventListener('resize', syncKeyboardState);
+  window.addEventListener('resize', syncViewportAndKeyboard);
 
   input.addEventListener('focus', () => {
     isInputFocused = true;
     appShell?.classList.add('keyboard-open');
-    setTimeout(() => {
-      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-    }, 150);
+    syncViewportAndKeyboard();
+    scrollChatToBottom();
   });
 
   input.addEventListener('blur', () => {
     isInputFocused = false;
     setTimeout(() => {
-      syncKeyboardState();
-    }, 80);
+      syncViewportAndKeyboard();
+    }, 90);
   });
 
-  // 2. 解決按傳送鈕要按兩下的問題：在輸入框失焦導致版面跳動前直接攔截送出
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -660,8 +667,8 @@ function bindChat() {
   });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-  switchTab('camp');
-});
+    switchTab('camp');
+  });
 
   function openConfirmClearChatModal(onConfirm) {
     document.getElementById('clear-chat-confirm-modal')?.remove();
@@ -682,39 +689,32 @@ function bindChat() {
       transition: opacity 0.3s ease;
     `;
 
-    // 🚨 這裡可以調整彈窗與按鈕的大小、位置
     overlay.innerHTML = `
       <div id="clear-modal-content" style="
         position: relative;
-        width: 85%; /* 彈窗整體寬度 */
-        max-width: 320px; 
+        width: 85%;
+        max-width: 320px;
         display: flex;
         flex-direction: column;
         align-items: center;
         transform: scale(0.7);
         opacity: 0;
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Q彈效果 */
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       ">
-        <!-- 警告背景圖 -->
         <img src="./assets/web/06_general/Frame/Delete.png" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
-        
-        <!-- 按鈕群組 -->
         <div style="
           position: absolute;
-          bottom: 8%; /* 🚨 調整按鈕在圖片上的高度：數字變大往上，變小往下 */
+          bottom: 8%;
           display: flex;
-          gap: -80px; /* 🚨 兩個按鈕的間距 */
-          width: 87%; /* 按鈕群組的總寬度 */
+          gap: -80px;
+          width: 87%;
           justify-content: center;
         ">
-          <!-- 取消按鈕 (No) -->
           <button class="modal-btn-anim" id="btn-cancel-clear" style="
             background: none; border: none; padding: 0; cursor: pointer; width: 40%; transform: translateX(10px);
           ">
             <img src="./assets/web/06_general/Frame/No.png" alt="取消" style="width: 100%; height: auto; display: block;" />
           </button>
-          
-          <!-- 確認按鈕 (Yes) -->
           <button class="modal-btn-anim" id="btn-confirm-clear" style="
             background: none; border: none; padding: 0; cursor: pointer; width: 47%; transform: translateX(-2px);
           ">
@@ -726,7 +726,6 @@ function bindChat() {
 
     document.body.appendChild(overlay);
 
-    // 觸發進場動畫 (稍微延遲一下讓 transition 生效)
     requestAnimationFrame(() => {
       overlay.style.opacity = '1';
       const content = document.getElementById('clear-modal-content');
@@ -734,14 +733,12 @@ function bindChat() {
       content.style.opacity = '1';
     });
 
-    // 關閉彈窗的共用函式（包含退場動畫）
     const closeModal = (callback) => {
       overlay.style.opacity = '0';
       const content = document.getElementById('clear-modal-content');
       content.style.transform = 'scale(0.8)';
       content.style.opacity = '0';
 
-      // 等待動畫播完 (300ms) 再移除 DOM
       setTimeout(() => {
         overlay.remove();
         if (callback) callback();
@@ -765,7 +762,7 @@ function bindChat() {
     });
   });
 
-let isReplying = false;
+  let isReplying = false;
   const submitBtn = form.querySelector('button[type="submit"], button');
 
   const setReplyingState = (replying) => {
@@ -780,7 +777,6 @@ let isReplying = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // 正在輸入中時禁止發送第二條訊息
     if (isReplying) return;
 
     const text = input.value.trim();
@@ -842,7 +838,6 @@ let isReplying = false;
       appendChatDOM('bunny', fallbackReply.text, time, fallbackAvatar);
       if (typeof addHearts === 'function') addHearts(5);
     } finally {
-      // 回覆完成或 fallback 結束後才解除鎖定
       setReplyingState(false);
     }
   });
@@ -1260,5 +1255,3 @@ function bindSleepPage() {
     if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
   });
 }
-
-
