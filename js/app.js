@@ -63,6 +63,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // 所有頁面結構與動態內容建立後，再開始真正的素材預載入
   initSplash();
 });
+// 禁止長按彈出下載選單
+document.addEventListener('contextmenu', (event) => {
+  // 如果點擊的目標是圖片，就阻止預設的選單
+  if (event.target.tagName === 'IMG') {
+    event.preventDefault();
+  }
+});
+
+// 針對 iOS 的長按 (touchstart) 進行攔截
+document.addEventListener('touchstart', (event) => {
+  if (event.target.tagName === 'IMG') {
+    // 延遲一點點，如果是長按才攔截
+    event.target.style.webkitTouchCallout = 'none';
+  }
+}, { passive: true });
 
 function setSplashProgress(percent) {
   const clamped = Math.max(0, Math.min(100, percent));
@@ -77,13 +92,19 @@ function setSplashProgress(percent) {
   }
 
   if (starDeco) {
-    // 進度條起點為 9.57%，可移動寬度為 77.52%。
-    // 星星中心對準進度條填色的最前端（星星本身寬 17.93%）。
     starDeco.style.transition = 'none';
     const trackStart = 9.57;
     const trackWidth = 77.52;
     const starWidth = 17.93;
-    const starLeft = trackStart + (clamped / 100) * trackWidth - starWidth / 2;
+
+    // 原本：星星中心對準前端（100% 時右邊會超出進度條）
+    // const rawLeft = trackStart + (clamped / 100) * trackWidth - starWidth / 2;
+
+    // 改成：讓星星隨進度移動，但最右邊不超過進度條尾端（可微調 - 2 ~ - 4 讓它剛好貼齊）
+    const rawLeft = trackStart + (clamped / 100) * trackWidth - starWidth * 0.65;
+    const maxStarLeft = trackStart + trackWidth - starWidth + 2.5; // 改這裡微調 100% 时的最右邊位置
+    const starLeft = Math.min(maxStarLeft, rawLeft);
+
     starDeco.style.left = `${starLeft}%`;
   }
 }
@@ -133,10 +154,13 @@ async function initSplash() {
 
   // 收集 HTML 圖片與各分頁 CSS 背景圖片，避免切換頁面時才開始下載
   const imageUrls = new Set();
+  
+  // 1. 抓取所有 <img> 的 src
   document.querySelectorAll('img').forEach((img) => {
     if (img.currentSrc || img.src) imageUrls.add(img.currentSrc || img.src);
   });
 
+  // 2. 抓取所有 DOM 元素（包含 CSS 背景圖）
   const collectCssUrls = (value) => {
     if (!value || value === 'none') return;
     const matches = value.matchAll(/url\(["']?(.*?)["']?\)/g);
@@ -147,14 +171,29 @@ async function initSplash() {
     }
   };
 
-  // 收集元素本身及偽元素的背景圖
+  // 3. 遍歷所有元素，抓取背景圖（包含偽元素）
   document.querySelectorAll('*').forEach((el) => {
     collectCssUrls(getComputedStyle(el).backgroundImage);
     collectCssUrls(getComputedStyle(el, '::before').backgroundImage);
     collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
   });
 
-  // HTML 圖片與 CSS 背景圖片都透過 Image 載入；已載入的會直接完成
+  // 4. 把「動態生成的圖片」(例如聊天室頭像、回憶牆照片) 手動塞進去，確保載入
+  const dynamicImages = [
+    "./assets/ui/03_chat/Dog's photo_ happy.png",
+    "./assets/ui/03_chat/Girl's photo_ happy.png",
+    "./assets/ui/03_chat/Girl's photo_ shy.png",
+    "./assets/ui/03_chat/Girl's _ so heartbreaking.png"
+  ];
+  
+  // 如果 data.js 裡面有回憶牆的圖片，也可以這樣抓：
+  // MEMORIES_DATA.forEach(mem => { if(mem.img) imageUrls.add(mem.img); });
+
+  dynamicImages.forEach(src => {
+    try { imageUrls.add(new URL(src, document.baseURI).href); } catch (_) {}
+  });
+
+  // 過濾出合法的網址
   const urls = [...imageUrls].filter((url) => /^https?:|^file:/.test(url) || url.startsWith(location.origin));
   let completed = 0;
   const total = Math.max(urls.length, 1);
@@ -165,7 +204,7 @@ async function initSplash() {
     targetProgress = Math.max(targetProgress, Math.min(92, Math.max(assetProgress, timeProgress)));
   };
 
-  const preloadOne = (url) => new Promise((resolve) => {
+    const preloadOne = (url) => new Promise((resolve) => {
     const img = new Image();
     let settled = false;
     const finish = () => {
@@ -175,16 +214,17 @@ async function initSplash() {
       updateProgress();
       resolve();
     };
-    img.onload = finish;
-    img.onerror = finish; // 壞圖不應讓整個 App 永遠卡在載入畫面
-    img.src = url;
-    if (img.complete) {
+    
+    // 強制等待圖片解碼完成
+    img.onload = () => {
       if (typeof img.decode === 'function') {
-        img.decode().catch(() => {}).finally(finish);
+        img.decode().then(finish).catch(finish);
       } else {
         finish();
       }
-    }
+    };
+    img.onerror = finish; 
+    img.src = url;
   });
 
   // 避免網路異常時無限等待；逾時後仍允許進入 App
@@ -690,17 +730,7 @@ charsImg._t = setTimeout(() => {
 }
 
 
-// ================= 頁面 5：睡覺（關燈、白噪音、故事書） =================
-function bindSleepPage() {
-  document.getElementById('btn-toggle-lights').addEventListener('click', () => {
-    lightsOff = !lightsOff;
-    document.getElementById('sleep-dark-overlay').classList.toggle('hidden', !lightsOff);
-    document.getElementById('btn-toggle-lights').textContent = lightsOff ? '💡 開燈' : '💡 關燈';
-    if (lightsOff) {
-      soundEngine.playChime(440, 0.3);
-      showToast('🌙 晚安，小夜燈已經點亮囉');
-    }
-  });
+
 
   document.querySelectorAll('.wn-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -744,7 +774,7 @@ function bindSleepPage() {
   document.getElementById('btn-story-next').addEventListener('click', () => {
     if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
   });
-}
+
 
 function renderStoryPage() {
   document.getElementById('storybook-page-content').textContent = STORYBOOK_PAGES[storyPageIdx];
@@ -972,4 +1002,50 @@ function initPuzzle() {
     });
   };
   render();
+}
+
+// ================= 頁面 5：睡覺（白噪音、故事書） =================
+function bindSleepPage() {
+  document.querySelectorAll('.wn-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const active = soundEngine.toggleWhiteNoise(btn.dataset.noise);
+      document.querySelectorAll('.wn-btn').forEach((b) => b.classList.toggle('active', b.dataset.noise === active));
+    });
+  });
+
+  const togglePlayStory = () => {
+    storyPlaying = !storyPlaying;
+    const playBtn = document.getElementById('btn-play-story');
+    playBtn?.classList.toggle('playing', storyPlaying);
+    if (storyPlaying) {
+      soundEngine.speakFallback(STORYBOOK_PAGES.join(' '));
+      storyTimer = setInterval(() => {
+        storyProgressSec = Math.min(756, storyProgressSec + 1);
+        const ratio = storyProgressSec / 756;
+        const clipEl = document.getElementById('story-progress-clip');
+        const dotEl = document.getElementById('story-drag-dot');
+        if (clipEl) clipEl.style.width = `${ratio * 53.78}%`;
+        if (dotEl) dotEl.style.left = `${45 + ratio * 34}%`;
+      }, 1000);
+    } else {
+      clearInterval(storyTimer);
+      window.speechSynthesis?.cancel();
+    }
+  };
+
+  document.getElementById('btn-play-story')?.addEventListener('click', togglePlayStory);
+  document.getElementById('btn-auto-story')?.addEventListener('click', togglePlayStory);
+
+  document.getElementById('btn-manual-story')?.addEventListener('click', () => {
+    storyPageIdx = 0;
+    renderStoryPage();
+    document.getElementById('storybook-modal')?.classList.remove('hidden');
+  });
+
+  document.getElementById('btn-story-prev')?.addEventListener('click', () => {
+    if (storyPageIdx > 0) { storyPageIdx--; renderStoryPage(); }
+  });
+  document.getElementById('btn-story-next')?.addEventListener('click', () => {
+    if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
+  });
 }
