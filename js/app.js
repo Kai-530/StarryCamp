@@ -341,6 +341,9 @@ function switchTab(tabName) {
   const backdrop = document.getElementById('sky-backdrop');
   backdrop.className = `sky-backdrop bg-${tabName}`;
 
+  const appShell = document.getElementById('app-shell');
+appShell?.classList.toggle('in-chat-page', tabName === 'chat');
+
   const statusImg = document.getElementById('nav-click-status');
   if (statusImg) {
     const posMap = {
@@ -656,6 +659,10 @@ function bindChat() {
     input.focus();
   });
 
+  document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
+  switchTab('camp');
+});
+
   function openConfirmClearChatModal(onConfirm) {
     document.getElementById('clear-chat-confirm-modal')?.remove();
 
@@ -758,10 +765,28 @@ function bindChat() {
     });
   });
 
+let isReplying = false;
+  const submitBtn = form.querySelector('button[type="submit"], button');
+
+  const setReplyingState = (replying) => {
+    isReplying = replying;
+    if (submitBtn) {
+      submitBtn.disabled = replying;
+      submitBtn.style.opacity = replying ? '0.45' : '';
+      submitBtn.style.pointerEvents = replying ? 'none' : '';
+    }
+  };
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    // 正在輸入中時禁止發送第二條訊息
+    if (isReplying) return;
+
     const text = input.value.trim();
     if (!text) return;
+
+    setReplyingState(true);
     input.value = '';
 
     pruneOldChatHistory();
@@ -816,6 +841,9 @@ function bindChat() {
       saveState(state);
       appendChatDOM('bunny', fallbackReply.text, time, fallbackAvatar);
       if (typeof addHearts === 'function') addHearts(5);
+    } finally {
+      // 回覆完成或 fallback 結束後才解除鎖定
+      setReplyingState(false);
     }
   });
 }

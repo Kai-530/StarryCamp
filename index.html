@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=6" />
+  <link rel="stylesheet" href="./css/style.css?v=7" />
 </head>
 <body>
   <div id="app-shell" class="theme-night">
@@ -183,8 +183,11 @@
 
       <!-- ================= 頁面 3：專屬聊天室 (03_chat.svg) ================= -->
       <section id="page-chat" class="page svg-canvas-page" data-page="chat">
-        <img id="chat-header-avatar" src="./assets/web/03_chat/Girl's _ head.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:9.80%; top:2%; width:12.82%; height:6.19%;" />
-        <div class="svg-el chat-header-text-svg" style="left:24.5%; top:2%; width:45%; height:5.6%;">
+        <button id="btn-back-to-camp" type="button" class="svg-el chat-back-btn" aria-label="返回露營地" title="返回露營地">
+          ‹
+        </button>
+        <img id="chat-header-avatar" src="./assets/web/03_chat/Girl's _ head.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:13.5%; top:2%; width:12.82%; height:6.19%;" />
+        <div class="svg-el chat-header-text-svg" style="left:28%; top:2%; width:45%; height:5.6%;">
           <div class="chat-name-row"><strong>SerendiPityuu =))</strong></div>
           <div class="chat-status-row"><span class="online-dot"></span><span>在線上</span></div>
         </div>
@@ -486,6 +489,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=6"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
 </body>
 </html>
