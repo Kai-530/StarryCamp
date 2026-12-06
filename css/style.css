@@ -2869,3 +2869,43 @@ input[placeholder*="輸入現在的心情"]::placeholder {
 #page-chat {
   background-color: #171a3b !important; /* 確保拉動時底部不是透明的 */
 }
+
+/* ==========================================
+   🚨 鍵盤彈出時：將頂部標題列死死釘在頂端
+========================================== */
+
+/* 1. 返回鍵、頭像、名字、垃圾桶：固定在頂端 */
+#app-shell.keyboard-open #btn-back-to-camp,
+#app-shell.keyboard-open #chat-header-avatar,
+#app-shell.keyboard-open .chat-header-text-svg,
+#app-shell.keyboard-open #btn-clear-chat {
+  position: fixed !important;
+  /* 使用 max 確保避開手機的瀏海 */
+  top: max(12px, env(safe-area-inset-top)) !important; 
+  z-index: 999 !important; /* 層級拉到最高，絕對不會被蓋住 */
+}
+
+/* 2. 針對各個元素微調水平位置（沿用原本的 left/right） */
+#app-shell.keyboard-open #btn-back-to-camp {
+  left: 3.5% !important;
+  top: max(18px, env(safe-area-inset-top)) !important; /* 返回鍵稍微低一點點 */
+}
+
+#app-shell.keyboard-open #chat-header-avatar {
+  left: 13.5% !important;
+}
+
+#app-shell.keyboard-open .chat-header-text-svg {
+  left: 28% !important;
+}
+
+#app-shell.keyboard-open #btn-clear-chat {
+  right: 7.5% !important;
+}
+
+/* 3. 確保頂部漸層遮罩（那片深藍色）也固定在頂端 */
+#app-shell.keyboard-open #page-chat::before {
+  position: fixed !important;
+  top: 0 !important;
+  z-index: 998 !important; /* 在文字下面，但在背景上面 */
+}
