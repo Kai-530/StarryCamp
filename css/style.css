@@ -2909,3 +2909,41 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   top: 0 !important;
   z-index: 998 !important; /* 在文字下面，但在背景上面 */
 }
+
+/* ==========================================
+   🚨 聊天室背景固定與防呆設定
+========================================== */
+
+/* 1. 讓聊天室的星空背景「固定」在畫面上，不要跟著鍵盤縮放 */
+#page-chat {
+  position: absolute !important;
+  inset: 0 !important;
+  overflow: hidden !important;
+  
+  /* 🚨 關鍵：把星空背景圖直接寫在這裡，並設為 fixed */
+  background-image: url('../assets/web/background/03_chat.png') !important;
+  background-position: 40% 0% !important;
+  background-size: 125.90% 100.02% !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important; /* 讓背景釘死不動 */
+  
+  /* 保留底色，避免載入時空白 */
+  background-color: #171a3b !important; 
+}
+
+/* 2. 把原本在全域設定的 bg-chat 背景隱藏，避免衝突 */
+#page-chat.active ~ #sky-backdrop.bg-chat,
+#sky-backdrop.bg-chat {
+  /* 當切換到聊天室時，把外面的共用背景隱藏，只用內部的 fixed 背景 */
+  opacity: 0 !important; 
+  transition: opacity 0.3s ease;
+}
+
+/* 3. 確保聊天室的內容層級在背景之上 */
+#page-chat .main-content-wrapper,
+#page-chat #chat-messages,
+#page-chat #chat-form,
+#page-chat #chat-header-avatar,
+#page-chat .chat-header-text-svg {
+  z-index: 10 !important;
+}
