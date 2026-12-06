@@ -21,6 +21,7 @@ html, body {
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background-color: #171a3b !important;
 }
 
 #app {
@@ -2799,3 +2800,33 @@ img {
   100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
 }
 
+/* ==========================================
+   🚨 當輸入框被點擊（鍵盤彈出）時的專屬特效
+========================================== */
+
+/* 1. 鍵盤彈出時，把底部導覽列藏起來！ */
+#app-shell:has(#chat-input:focus) .bottom-nav {
+  display: none !important;
+}
+
+/* 2. 因為導覽列不見了，聊天室的底部界線要往下延伸，填滿整個螢幕 */
+#app-shell:has(#chat-input:focus) .chat-messages-svg {
+  bottom: 15% !important; /* 原本是 20.5%，現在往下拉長 */
+}
+
+/* 3. 鍵盤彈出時，把輸入框的 top 位置往下移，完美貼齊鍵盤 */
+#app-shell:has(#chat-input:focus) #chat-form {
+  top: auto !important;
+  bottom: 0 !important; /* 直接貼齊底部 */
+  margin-bottom: 2px; 
+}
+
+/* 4. 徹底隱藏聊天室的滾動條（把妳畫紅線的那條徹底消失） */
+.chat-messages-svg {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE/Edge */
+}
+.chat-messages-svg::-webkit-scrollbar {
+  display: none !important; /* Chrome/Safari */
+  width: 0 !important;
+}
