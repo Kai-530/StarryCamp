@@ -616,13 +616,22 @@ function bindChat() {
     }
 
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
+    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
+    const isKeyboardOpen = isInputFocused || isKeyboardVisible;
+    const safeTop = (isChatActive && isKeyboardOpen) ? 0 : Math.round(offsetTop);
+
+    if (isChatActive && isKeyboardOpen) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
 
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
       appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
-      appShell.style.setProperty('--vv-top', `${Math.round(offsetTop)}px`);
+      appShell.style.setProperty('--vv-top', `${safeTop}px`);
 
-      if (isInputFocused || isKeyboardVisible) {
+      if (isKeyboardOpen) {
         appShell.classList.add('keyboard-open');
         scrollChatToBottom();
       } else {

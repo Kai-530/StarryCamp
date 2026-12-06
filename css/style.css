@@ -17,13 +17,38 @@
   --vv-top: 0px;
 }
 
-html, body {
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+*,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-main);
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+html,
+body {
   width: 100%;
   height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
   background-color: #1e2148 !important;
+  font-family: var(--font-main);
+  color: var(--brown);
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 #app {
@@ -44,14 +69,8 @@ html, body {
   box-sizing: border-box;
 }
 
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-
-input, textarea {
-  user-select: text;
+.hidden {
+  display: none !important;
 }
 
 .svg-bottom-nav,
@@ -69,32 +88,6 @@ input, textarea {
   transform: none !important;
   animation: none !important;
   transition: none !important;
-}
-
-*,
-button,
-input,
-select,
-textarea {
-  font-family: var(--font-main);
-}
-
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  background: #1e2148;
-  font-family: var(--font-main);
-  color: var(--brown);
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.hidden {
-  display: none !important;
 }
 
 /* 手機外框容器（鎖定 Inkscape 780:1688 現代手機 9:19.5 畫布比例） */
@@ -1044,53 +1037,12 @@ html, body {
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
 }
 
-/* ================= 頁面 3：聊天室 ================= */
-#page-chat {
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 0;
-}
-
-.chat-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 14px 10px;
-  background: rgba(23, 26, 59, 0.55);
-  backdrop-filter: blur(8px);
-  color: #fff;
-}
-
-.chat-top-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 2px solid var(--pink);
-  object-fit: cover;
-  background: #fff;
-}
-
-.chat-row.left .chat-time {
-  margin-bottom: 8px;
-  align-self: flex-end;
-}
-
-.chat-time,
-.time-text,
-.chat-row time,
-span.time {
-  color: #ffffff !important;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
-  font-size: 11px;
-  margin-bottom: 5px;
-}
-
+/* ================= 頁面 3：聊天室基礎樣式 ================= */
 .chat-header-info { flex: 1; }
 .chat-name-row { font-size: 16px; font-weight: 900; }
 .chat-status-row { display: flex; align-items: center; gap: 5px; font-size: 12px; opacity: 0.9; }
 .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #5be38c; display: inline-block; }
 
-.chat-header-actions { display: flex; align-items: center; gap: 10px; font-size: 18px; }
 .chat-icon-btn {
   background: none;
   border: none;
@@ -1106,69 +1058,12 @@ span.time {
   display: block;
 }
 
-.chat-messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.chat-row {
-  display: flex;
-  gap: 8px;
-  max-width: 88%;
-  margin-bottom: 12px;
-}
-
-.chat-row.left {
-  align-self: flex-start;
-  align-items: flex-start;
-}
-
-.chat-row.right {
-  align-self: flex-end;
-  flex-direction: row-reverse;
-  align-items: flex-end;
-}
-
-.chat-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: #fff;
-}
-
-.chat-bubble {
-  padding: 9px 13px;
-  border-radius: 18px;
-  font-size: 13.5px;
-  line-height: 1.45;
-  font-weight: 500;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-}
-
-.chat-row.left .chat-bubble {
-  background: url('../assets/web/03_chat/Dialog_l frame.png') center/100% 100% no-repeat;
-  border: none;
-  box-shadow: none;
-  padding: 12px 16px 12px 20px;
-  border-image-slice: 18 22 18 28 fill;
-  border-width: 12px 16px 12px 22px;
-}
-
 .chat-input-hand {
   background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
   border-top: none;
-  padding: 4px 54px 4px 15px;
   display: flex;
   align-items: center;
   gap: 6px;
-  position: relative;
 }
 
 .chat-send-img-btn {
@@ -1190,28 +1085,6 @@ span.time {
   object-fit: contain;
 }
 
-.chat-input-hand .chat-plus-btn,
-.chat-input-hand .chat-send-btn {
-  background: transparent;
-  border: none;
-  width: 36px;
-  height: 36px;
-}
-
-.chat-input-hand input {
-  outline: none !important;
-  border: none !important;
-  background: transparent !important;
-  flex: 1;
-  width: 100%;
-  font-family: inherit;
-  font-size: 14px;
-  color: var(--brown);
-  padding-left: 8px;
-  padding-top: 4px;
-  padding-bottom: 4px;
-}
-
 .chat-input-hand input::placeholder {
   color: #a8958c;
 }
@@ -1226,34 +1099,145 @@ span.time {
   color: var(--pink-deep);
 }
 
-.chat-input-bar {
-  display: flex;
+/* 正在輸入中... 動態點點 */
+.typing-dots {
+  display: inline-flex;
   align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+  vertical-align: baseline;
+}
+
+.typing-dots span {
+  display: inline-block;
+  font-weight: 900;
+  animation: typingDotBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typingDotBounce {
+  0%, 60%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* 聊天訊息氣泡排版 */
+.chat-messages-svg {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: auto !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  scroll-behavior: smooth;
+}
+
+.chat-messages-svg::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+.chat-row {
+  display: flex;
+  align-items: flex-start;
   gap: 8px;
-  padding: 8px 12px 10px;
-  background: rgba(255, 246, 238, 0.96);
-  border-top: 2px solid #e6c6b8;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 !important;
+  flex-shrink: 0;
 }
 
-.chat-plus-btn {
-  width: 34px;
-  height: 34px;
+.chat-row.left {
+  align-self: stretch;
+  flex-direction: row;
+}
+
+.chat-row.right {
+  align-self: stretch;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+
+.chat-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   border-radius: 50%;
-  border: 1.8px solid #d9b5a6;
+  border: 2px solid #fff;
+  object-fit: cover;
   background: #fff;
-  font-size: 16px;
-  cursor: pointer;
 }
 
-.chat-input-bar input {
-  flex: 1;
-  border: 1.8px solid #e6c6b8;
-  border-radius: 999px;
-  padding: 8px 14px;
+.chat-row .chat-bubble {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 10px;
+  max-width: min(70%, 260px);
+  padding: 8px 12px !important;
   font-family: inherit;
-  font-size: 14px;
-  outline: none;
-  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: #59465D;
+  border: 1.5px solid;
+  border-radius: 22px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 5px rgba(90, 60, 80, 0.08);
+}
+
+.chat-row.left .chat-bubble {
+  background: #F0E2FA !important;
+  color: #59465D !important;
+  border: 1.5px solid #D9BCEB !important;
+  border-radius: 5px 22px 22px 22px !important;
+}
+
+.chat-row.right .chat-bubble {
+  background: #F9DFE5 !important;
+  color: #684A50 !important;
+  border: 1.5px solid #EBC0CD !important;
+  border-radius: 22px 5px 22px 22px !important;
+}
+
+.chat-row .chat-time {
+  flex-shrink: 0;
+  align-self: flex-end;
+  margin: 0 2px 3px !important;
+  color: #fff !important;
+  font-size: 11px;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 480px) {
+  .chat-row .chat-bubble {
+    max-width: 70%;
+    font-size: 13px;
+    padding: 9px 13px !important;
+  }
+
+  .chat-avatar {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
 }
 
 /* ================= 頁面 4：吃飯 ================= */
@@ -1407,108 +1391,6 @@ span.time {
   transition: left 0.25s ease;
 }
 
-.sleep-placeholder-notice {
-  background: rgba(255, 246, 238, 0.9);
-  border-radius: 16px;
-  padding: 28px 16px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--brown-soft);
-}
-
-.mini-progress > div {
-  height: 100%;
-  background: linear-gradient(90deg, #ff9fb4, #f06d8c);
-  transition: width 0.35s ease;
-}
-
-.eat-stage {
-  position: relative;
-  flex: 1;
-  min-height: 270px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.menu-card {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  width: 54%;
-  background: var(--cream);
-  border: 2.5px solid #c99d88;
-  border-radius: 16px;
-  padding: 8px;
-  box-shadow: var(--shadow-soft);
-  z-index: 5;
-  transform: rotate(-1.5deg);
-}
-
-.menu-title {
-  text-align: center;
-  font-size: 13px;
-  font-weight: 900;
-  margin-bottom: 6px;
-}
-
-.food-menu-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-}
-
-.food-item-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: #fff;
-  border: 1.5px solid #ebd0c5;
-  border-radius: 10px;
-  padding: 4px 2px;
-  cursor: grab;
-  touch-action: none;
-}
-
-.food-item-btn img {
-  width: 38px;
-  height: 30px;
-  object-fit: cover;
-  border-radius: 6px;
-  pointer-events: none;
-}
-
-.food-item-btn span {
-  font-size: 9.5px;
-  font-weight: 700;
-  margin-top: 2px;
-  pointer-events: none;
-}
-
-.eat-speech-bubble {
-  position: absolute;
-  top: 28px;
-  right: 2px;
-  background: #fff5f7;
-  border: 2px solid #f0b2c0;
-  border-radius: 18px;
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-  z-index: 4;
-  box-shadow: var(--shadow-soft);
-}
-
-.eat-drop-zone {
-  position: relative;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-}
-
 .eat-chars-img {
   width: 100%;
   max-width: none;
@@ -1535,38 +1417,6 @@ span.time {
   background: rgba(255, 192, 208, 0.28);
 }
 
-.chew-effect {
-  position: absolute;
-  right: 12%;
-  top: 24%;
-  background: #fff6d6;
-  border: 2px solid #f5c66c;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 900;
-  animation: gentleBounce 0.6s ease;
-}
-
-.drag-hint-pill {
-  margin: 6px auto;
-  background: rgba(255, 246, 238, 0.94);
-  border: 2px solid #e6b8c4;
-  border-radius: 999px;
-  padding: 5px 14px;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.feed-log-card {
-  padding: 10px 14px;
-}
-.feed-log-title { font-size: 13px; font-weight: 900; margin-bottom: 6px; }
-.feed-log-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.last-fed-badge { background: #fff; border: 1.5px solid #e6c6b8; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
-.puppy-reply-pill { display: flex; align-items: center; gap: 6px; background: #fff0f4; border: 1.5px solid #f0b2c0; border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12px; font-weight: 700; }
-.puppy-reply-pill .mini-avatar { width: 28px; height: 28px; }
-
 .drag-ghost {
   position: fixed;
   z-index: 9999;
@@ -1582,163 +1432,7 @@ span.time {
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
 }
 
-.sleep-scene-wrap {
-  position: relative;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 2.5px solid rgba(255, 240, 220, 0.35);
-  margin-bottom: 10px;
-  box-shadow: var(--shadow-soft);
-}
-
-.sleep-scene-img {
-  width: 100%;
-  display: block;
-  max-height: 225px;
-  object-fit: cover;
-}
-
-.nightlight-glow {
-  position: absolute;
-  left: 12%;
-  top: 42%;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 232, 148, 0.65) 0%, transparent 70%);
-  pointer-events: none;
-  transition: transform 0.5s ease, opacity 0.5s ease;
-}
-
-.sleep-zzz-float {
-  position: absolute;
-  right: 16%;
-  top: 20%;
-  color: #fff3c4;
-  font-weight: 900;
-  font-size: 18px;
-  animation: floatUp 2.6s infinite;
-}
-
-.story-card {
-  padding: 12px 14px 12px 22px;
-}
-
-.story-card-header {
-  text-align: center;
-  font-size: 15px;
-  font-weight: 900;
-  margin-bottom: 8px;
-}
-
-.story-player-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: #fff;
-  border: 1.8px solid #e6c6b8;
-  border-radius: 14px;
-  padding: 8px;
-  margin-bottom: 10px;
-}
-
-.story-cover {
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.story-meta { flex: 1; }
-.story-name { font-size: 14px; font-weight: 900; margin-bottom: 5px; }
-.story-controls { display: flex; align-items: center; gap: 8px; }
-
-.play-circle-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.8px solid #96a4e8;
-  background: #dbe2ff;
-  color: #46539e;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.story-progress {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: #eee7f7;
-  overflow: hidden;
-}
-
-.story-progress-fill {
-  width: 0%;
-  height: 100%;
-  background: #96a4e8;
-  transition: width 0.3s linear;
-}
-
-.story-time { font-size: 10.5px; color: var(--brown-soft); }
-
-.whitenoise-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
-.wn-label { font-size: 12px; font-weight: 900; margin-right: 2px; }
-
-.wn-btn {
-  border: 1.5px solid #e0c3b6;
-  background: #fff;
-  border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.wn-btn.active {
-  background: #dce7ff;
-  border-color: #7c96e6;
-  color: #36458a;
-}
-
-.story-mode-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.story-action-btn {
-  border: 2px solid #e6c6b8;
-  background: #fff;
-  border-radius: 999px;
-  padding: 7px 10px;
-  font-size: 12.5px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.story-action-btn.primary {
-  background: linear-gradient(180deg, #ffd4de 0%, #f5adb9 100%);
-  border-color: #df8fa0;
-}
-
-.goodnight-quote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-  text-align: center;
-}
-
+/* ================= 頁面 5：睡覺 ================= */
 .sleep-dark-overlay {
   position: absolute;
   inset: 0;
@@ -1746,6 +1440,59 @@ span.time {
   pointer-events: none;
   z-index: 15;
   transition: opacity 0.5s ease;
+}
+
+.sleep-label-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brown);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sleep-header-label {
+  font-size: 5.5cqw;
+  font-weight: 800;
+}
+
+.sleep-book-title {
+  font-size: 6cqw;
+}
+
+.sleep-story-title {
+  justify-content: flex-start;
+  font-size: 4.3cqw;
+}
+
+.sleep-story-time {
+  font-size: 4cqw;
+  font-weight: 700;
+  color: var(--brown-soft);
+}
+
+.sleep-wn-title,
+.sleep-wn-item,
+.sleep-mode-label {
+  justify-content: flex-start;
+  font-size: 4cqw;
+}
+
+#page-sleep .wn-btn,
+#page-sleep .wn-btn.active,
+#page-sleep .wn-btn:focus,
+#page-sleep .wn-btn:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#page-sleep .wn-btn.active {
+  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
 /* ================= 底部雲朵五分頁導覽列 ================= */
@@ -1770,26 +1517,15 @@ span.time {
   cursor: pointer;
   color: var(--brown-soft);
   border-radius: 18px;
-  transition: all 0.2s ease;
 }
 
 .nav-img-icon {
   width: 32px;
   height: 32px;
   object-fit: contain;
-  transition: transform 0.2s ease;
 }
 .nav-label { font-size: 11px; font-weight: 900; }
-
-.nav-tab.active {
-  color: var(--brown);
-  transform: translateY(-4px);
-}
-
-.nav-tab.active .nav-img-icon {
-  transform: scale(1.12);
-  filter: drop-shadow(0 3px 8px rgba(240, 140, 160, 0.55));
-}
+.nav-tab.active { color: var(--brown); }
 
 /* ================= 彈窗共用 ================= */
 .modal-backdrop {
@@ -1830,10 +1566,7 @@ span.time {
   font-weight: 900;
 }
 
-.setting-section {
-  margin-bottom: 14px;
-}
-
+.setting-section { margin-bottom: 14px; }
 .setting-section label {
   display: block;
   font-size: 12.5px;
@@ -1841,7 +1574,8 @@ span.time {
   margin-bottom: 5px;
 }
 
-.setting-section select, .dev-reply-edit input {
+.setting-section select,
+.dev-reply-edit input {
   width: 100%;
   padding: 8px 10px;
   border-radius: 12px;
@@ -1999,393 +1733,6 @@ span.time {
   pointer-events: none;
 }
 
-/* ==========================================
-   StarryCamp 聊天室統一版
-   左右氣泡、訊息排列、捲動區域
-========================================== */
-
-.chat-messages-svg {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  height: auto !important;
-  bottom: 20.5% !important;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 8px 4px 12px !important;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  scroll-behavior: smooth;
-}
-
-.chat-messages-svg::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-}
-
-.chat-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-  max-width: 100%;
-  margin: 0 !important;
-  flex-shrink: 0;
-}
-
-.chat-row.left {
-  align-self: stretch;
-  flex-direction: row;
-}
-
-.chat-row.right {
-  align-self: stretch;
-  flex-direction: row-reverse;
-  align-items: flex-start;
-}
-
-.chat-avatar {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  object-fit: cover;
-  background: #fff;
-}
-
-.chat-row .chat-bubble {
-  position: relative;
-  display: inline-block;
-  box-sizing: border-box;
-  width: fit-content;
-  min-width: 10px;
-  max-width: min(70%, 260px);
-  padding: 8px 12px !important;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.55;
-  color: #59465D;
-  border: 1.5px solid;
-  border-radius: 22px;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  box-shadow: 0 2px 5px rgba(90,60,80,.08);
-}
-
-.chat-row.left .chat-bubble {
-  background: #F0E2FA !important;
-  color: #59465D !important;
-  border: 1.5px solid #D9BCEB !important;
-  border-radius: 5px 22px 22px 22px !important;
-}
-
-.chat-row.right .chat-bubble {
-  background: #F9DFE5 !important;
-  color: #684A50 !important;
-  border: 1.5px solid #EBC0CD !important;
-  border-radius: 22px 5px 22px 22px !important;
-}
-
-.chat-row .chat-time {
-  flex-shrink: 0;
-  align-self: flex-end;
-  margin: 0 2px 3px !important;
-  color: #fff !important;
-  font-size: 11px;
-  text-shadow: 1px 1px 3px rgba(0,0,0,.5);
-}
-
-@media (max-width: 480px) {
-  .chat-row .chat-bubble {
-    max-width: 70%;
-    font-size: 13px;
-    padding: 9px 13px !important;
-  }
-
-  .chat-avatar {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
-  }
-}
-
-/* =========================================================
-   StarryCamp 手機自適應修正（含 visualViewport 鍵盤高度同步）
-   ========================================================= */
-@media screen and (max-width: 600px) {
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-    display: block !important;
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: var(--night-bg);
-  }
-
-  #app-shell {
-    position: fixed;
-    top: var(--vv-top, 0px) !important;
-    left: 0 !important;
-    width: 100vw !important;
-    max-width: 100vw !important;
-    height: var(--vv-height, 100dvh) !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    overflow: hidden;
-    container-type: inline-size;
-  }
-
-  #main-viewport {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .svg-bottom-nav {
-    max-width: 100%;
-  }
-
-  input,
-  textarea,
-  button {
-    max-width: 100%;
-  }
-}
-
-@media screen and (min-width: 601px) {
-  html,
-  body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-}
-
-/* 聊天室頂部遮罩（保留頭像、名字、垃圾桶與返回鍵清楚可見） */
-#page-chat::before {
-  content: '' !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: 68px !important;
-  max-height: 68px !important;
-  z-index: 8 !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    180deg,
-    rgba(40, 36, 84, 0.88) 0%,
-    rgba(56, 50, 108, 0.62) 72%,
-    rgba(56, 50, 108, 0) 100%
-  ) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
-}
-
-/* 正在輸入中... 動態點點 */
-.typing-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 2px;
-  vertical-align: baseline;
-}
-
-.typing-dots span {
-  display: inline-block;
-  font-weight: 900;
-  animation: typingDotBounce 1.2s infinite ease-in-out;
-}
-
-.typing-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typing-dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes typingDotBounce {
-  0%, 60%, 100% {
-    opacity: 0.25;
-    transform: translateY(0);
-  }
-  30% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-/* 左上角返回露營地按鈕 */
-#page-chat #btn-back-to-camp {
-  position: absolute !important;
-  top: 18px !important;
-  left: 3.5% !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 4px 8px !important;
-  border: none !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  color: #fff8f0 !important;
-  font-size: 26px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer !important;
-  z-index: 15 !important;
-}
-
-#page-chat #btn-back-to-camp:hover,
-#page-chat #btn-back-to-camp:focus,
-#page-chat #btn-back-to-camp:active {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  transform: scale(0.92) !important;
-  outline: none !important;
-}
-
-/* 頭像、名字＋在線上、垃圾桶置頂並浮在遮罩上方 */
-#page-chat #chat-header-avatar {
-  position: fixed !important; /* 改為 fixed */
-  top: max(12px, env(safe-area-inset-top)) !important; /* 避開瀏海 */
-  left: 13.5% !important;
-  height: 44px !important;
-  width: 44px !important;
-  z-index: 99 !important; /* 拉高層級 */
-}
-
-#page-chat .chat-header-text-svg {
-  position: fixed !important; /* 改為 fixed */
-  top: max(13px, env(safe-area-inset-top)) !important;
-  left: 28% !important;
-  z-index: 99 !important;
-}
-
-#page-chat #btn-clear-chat {
-  position: fixed !important; /* 改為 fixed */
-  top: max(14px, env(safe-area-inset-top)) !important;
-  right: 7.5% !important;
-  left: auto !important;
-  z-index: 99 !important;
-}
-
-/* 只要在「郝無聊」分頁或開鍵盤時，隱藏底部導覽列 */
-#app-shell.in-chat-page .bottom-nav,
-#app-shell.keyboard-open .bottom-nav,
-#app-shell:has(#page-chat.active) .bottom-nav,
-#app-shell:has(#page-chat[style*="block"]) .bottom-nav,
-#app-shell:has(.confirm-modal:not(.hidden)) .bottom-nav,
-#app-shell:has(#clear-chat-modal:not(.hidden)) .bottom-nav {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-#page-chat::after {
-  display: none !important;
-  content: none !important;
-}
-
-/* 整組輸入列（預設與鍵盤開啟時皆貼齊可視底部） */
-#page-chat #chat-form,
-#app-shell.in-chat-page #page-chat #chat-form,
-#app-shell.keyboard-open #page-chat #chat-form {
-  position: absolute !important;
-  top: auto !important;
-  bottom: 10px !important;
-  left: 4.48% !important;
-  width: 91.20% !important;
-  height: 44px !important;
-  padding: 0 44px 0 14px !important;
-  display: flex !important;
-  align-items: center !important;
-  z-index: 20 !important;
-}
-
-#page-chat #chat-form #chat-input {
-  flex: 1 1 auto !important;
-  width: auto !important;
-  min-width: 0 !important;
-  padding-left: 6px !important;
-  padding-right: 6px !important;
-}
-
-#page-chat #chat-form .chat-send-img-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: absolute !important;
-  top: 50% !important;
-  right: 4px !important;
-  left: auto !important;
-  transform: translateY(-50%) !important;
-  width: 11cqw !important;
-  height: 11cqw !important;
-  max-height: 95% !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  z-index: 25 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-#page-chat #chat-form .chat-send-img-btn img {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-/* 聊天訊息區：從頂部遮罩下方延伸到輸入框上方 */
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: 72px !important;
-  left: 2.5% !important;
-  right: 2.5% !important;
-  bottom: 62px !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 6px 6px 10px !important;
-  z-index: 5 !important;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 3.5%,
-    #000 96.5%,
-    transparent 100%
-  ) !important;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 3.5%,
-    #000 96.5%,
-    transparent 100%
-  ) !important;
-  -webkit-mask-size: 100% 100% !important;
-  mask-size: 100% 100% !important;
-  -webkit-mask-repeat: no-repeat !important;
-  mask-repeat: no-repeat !important;
-}
-
 /* ================= 吃飯頁微調 ================= */
 #page-eat #eat-title-sign {
   position: absolute !important;
@@ -2427,23 +1774,6 @@ span.time {
 #page-eat #food-menu-grid .svg-food-drag-item,
 #page-eat #food-menu-grid .food-name-label {
   transform-origin: 0 0 !important;
-}
-
-#page-eat img[src*="04_meal/Menu.png"] {
-  transform: scale(1.4) !important;
-}
-
-#page-eat .menu-header-overlay {
-  transform: translate(1.2%, 1.2%) scale(0.9) rotate(-3.6deg) !important;
-}
-
-#page-eat #food-menu-grid .svg-food-btn-bg,
-#page-eat #food-menu-grid .svg-food-drag-item {
-  transform: scale(1.1) !important;
-}
-
-#page-eat #food-menu-grid .food-name-label {
-  transform: scale(1.1) rotate(-3.8deg) !important;
 }
 
 #page-eat img[src*="04_meal/Menu.png"] {
@@ -2618,67 +1948,6 @@ img[src*="assets/ui/03_chat/"] {
   z-index: 18;
 }
 
-.sleep-label-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--brown);
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.sleep-header-label {
-  font-size: 5.5cqw;
-  font-weight: 800;
-}
-
-.sleep-book-title {
-  font-size: 6cqw;
-}
-
-.sleep-story-title {
-  justify-content: flex-start;
-  font-size: 4.3cqw;
-}
-
-.sleep-story-time {
-  font-size: 4cqw;
-  font-weight: 700;
-  color: var(--brown-soft);
-}
-
-.sleep-wn-title {
-  justify-content: flex-start;
-  font-size: 4cqw;
-}
-
-.sleep-wn-item {
-  justify-content: flex-start;
-  font-size: 4cqw;
-}
-
-.sleep-mode-label {
-  justify-content: flex-start;
-  font-size: 4cqw;
-}
-
-#page-sleep .wn-btn,
-#page-sleep .wn-btn.active,
-#page-sleep .wn-btn:focus,
-#page-sleep .wn-btn:focus-visible {
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
-#page-sleep .wn-btn.active {
-  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
-}
-
 img[src*="06_general/Frame/Frame2"],
 .svg-quote-bubble {
   filter: saturate(1) contrast(1) brightness(var(--ui-bri)) !important;
@@ -2771,20 +2040,7 @@ img {
   100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
 }
 
-/* 情緒回收站「輸入現在的心情...」文字往前靠左對齊 */
-#mood-input,
-#emotion-input,
-#recycle-input,
-input[placeholder*="輸入現在的心情"] {
-  text-align: left !important;
-  padding-left: 0px !important;
-  padding-right: 12px !important;
-}
-
-input[placeholder*="輸入現在的心情"]::placeholder {
-  text-align: left !important;
-}
-
+/* 情緒回收站輸入框文字靠左對齊 */
 #page-camp .mood-input-row {
   padding: 12px 24px 12px 44px !important;
 }
@@ -2806,151 +2062,78 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   text-align: left !important;
 }
 
-/* ==========================================
-   🚨 聊天室輸入框與鍵盤防呆設定（完美配合 JS）
-========================================== */
+/* =========================================================
+   手機版自適應修正（含 visualViewport 鍵盤高度同步）
+   ========================================================= */
+@media screen and (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    display: block !important;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--night-bg);
+  }
 
-/* 1. 正常狀態下的輸入框（固定在導覽列上方） */
-#page-chat #chat-form {
-  position: absolute !important;
-  top: auto !important;
-  bottom: 90px !important; /* 預設在導覽列上方 */
-  left: 4.48% !important;
-  width: 91.20% !important;
-  height: 48px !important;
-  padding: 0 50px 0 15px !important;
-  background: rgba(255, 246, 238, 0.95) !important;
-  border-radius: 24px !important;
-  display: flex !important;
-  align-items: center !important;
-  z-index: 25 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  #app-shell {
+    position: fixed;
+    top: var(--vv-top, 0px) !important;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: var(--vv-height, 100dvh) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  #app-shell.keyboard-open {
+    top: 0px !important;
+    height: var(--vv-height, 100dvh) !important;
+  }
+
+  #main-viewport {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .svg-bottom-nav {
+    max-width: 100%;
+  }
+
+  input,
+  textarea,
+  button {
+    max-width: 100%;
+  }
 }
 
-/* 2. 確保 input 框永遠填滿，不會被壓縮 */
-#page-chat #chat-form #chat-input {
-  display: block !important;
-  opacity: 1 !important;
-  width: 100% !important;
-  height: 100% !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  font-size: 14px !important;
-  color: var(--brown) !important;
-  z-index: 26 !important;
-}
+/* =========================================================
+   聊天室（郝無聊）統一版：頂部列、背景與鍵盤完全固定
+   ========================================================= */
 
-/* 3. 🚨 關鍵：當 JS 加上 .keyboard-open 時，把導覽列藏起來，輸入框往下移 */
-#app-shell.keyboard-open .bottom-nav {
+/* 1. 進入聊天室或鍵盤彈出時隱藏底部導覽列 */
+#app-shell.in-chat-page .bottom-nav,
+#app-shell.keyboard-open .bottom-nav,
+#app-shell:has(#page-chat.active) .bottom-nav,
+#app-shell:has(#clear-chat-confirm-modal) .bottom-nav {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
-#app-shell.keyboard-open #page-chat #chat-form {
-  bottom: 10px !important; /* 貼齊底部，避開黑塊 */
-}
-
-/* 4. 聊天訊息區的範圍調整 */
-#page-chat #chat-messages.chat-messages-svg {
-  top: 72px !important;
-  left: 2.5% !important;
-  right: 2.5% !important;
-  bottom: 150px !important; /* 預設避開導覽列與輸入框 */
-  width: auto !important;
-  height: auto !important;
-  padding: 6px 6px 10px !important;
-  z-index: 5 !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  bottom: 75px !important; /* 鍵盤彈出時，訊息區塊往下延伸 */
-}
-
-#page-chat {
-  background-color: #171a3b !important; /* 確保拉動時底部不是透明的 */
-}
-
-/* ==========================================
-   🚨 鍵盤彈出時：將頂部標題列死死釘在頂端
-========================================== */
-
-/* 1. 返回鍵、頭像、名字、垃圾桶：固定在頂端 */
-#app-shell.keyboard-open #btn-back-to-camp,
-#app-shell.keyboard-open #chat-header-avatar,
-#app-shell.keyboard-open .chat-header-text-svg,
-#app-shell.keyboard-open #btn-clear-chat {
-  position: fixed !important;
-  /* 使用 max 確保避開手機的瀏海 */
-  top: max(12px, env(safe-area-inset-top)) !important; 
-  z-index: 999 !important; /* 層級拉到最高，絕對不會被蓋住 */
-}
-
-/* 2. 針對各個元素微調水平位置（沿用原本的 left/right） */
-#app-shell.keyboard-open #btn-back-to-camp {
-  left: 3.5% !important;
-  top: max(18px, env(safe-area-inset-top)) !important; /* 返回鍵稍微低一點點 */
-}
-
-#app-shell.keyboard-open #chat-header-avatar {
-  left: 13.5% !important;
-}
-
-#app-shell.keyboard-open .chat-header-text-svg {
-  left: 28% !important;
-}
-
-#app-shell.keyboard-open #btn-clear-chat {
-  right: 7.5% !important;
-}
-
-/* 3. 確保頂部漸層遮罩（那片深藍色）也固定在頂端 */
-#app-shell.keyboard-open #page-chat::before {
-  position: fixed !important;
-  top: 0 !important;
-  z-index: 998 !important; /* 在文字下面，但在背景上面 */
-}
-
-/* ==========================================
-   🚨 聊天室背景固定與防呆設定
-========================================== */
-
-/* 1. 讓聊天室的星空背景「固定」在畫面上，不要跟著鍵盤縮放 */
-#page-chat {
-  position: absolute !important;
-  inset: 0 !important;
-  overflow: hidden !important;
-  
-  /* 🚨 關鍵：把星空背景圖直接寫在這裡，並設為 fixed */
-  background-image: url('../assets/web/background/03_chat.png') !important;
-  background-position: 40% 0% !important;
-  background-size: 125.90% 100.02% !important;
-  background-repeat: no-repeat !important;
-  background-attachment: fixed !important; /* 讓背景釘死不動 */
-  
-  /* 保留底色，避免載入時空白 */
-  background-color: #171a3b !important; 
-}
-
-/* 2. 把原本在全域設定的 bg-chat 背景隱藏，避免衝突 */
-#page-chat.active ~ #sky-backdrop.bg-chat,
-#sky-backdrop.bg-chat {
-  /* 當切換到聊天室時，把外面的共用背景隱藏，只用內部的 fixed 背景 */
-  opacity: 0 !important; 
-  transition: opacity 0.3s ease;
-}
-
-/* 3. 確保聊天室的內容層級在背景之上 */
-#page-chat .main-content-wrapper,
-#page-chat #chat-messages,
-#page-chat #chat-form,
-#page-chat #chat-header-avatar,
-#page-chat .chat-header-text-svg {
-  z-index: 10 !important;
-}
-
-/* ==========================================
-   修正：頭像/名字/垃圾桶/頂部遮罩鎖在 #page-chat 內，不飛出桌機外框
-========================================== */
+/* 2. 非聊天室分頁時隱藏聊天室頂部元件 */
 #page-chat:not(.active)::before,
 #page-chat:not(.active) #btn-back-to-camp,
 #page-chat:not(.active) #chat-header-avatar,
@@ -2959,94 +2142,7 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   display: none !important;
 }
 
-#page-chat.active::before {
-  content: '' !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  z-index: 18 !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    180deg,
-    rgba(40, 36, 84, 0.9) 0%,
-    rgba(56, 50, 108, 0.65) 72%,
-    rgba(56, 50, 108, 0) 100%
-  ) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
-}
-
-#page-chat.active #btn-back-to-camp,
-#app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
-  position: absolute !important;
-  top: max(16px, env(safe-area-inset-top)) !important;
-  left: 3.5% !important;
-  z-index: 25 !important;
-}
-
-#page-chat.active #chat-header-avatar,
-#app-shell.keyboard-open #page-chat.active #chat-header-avatar {
-  position: absolute !important;
-  top: max(12px, env(safe-area-inset-top)) !important;
-  left: 13.5% !important;
-  width: 44px !important;
-  height: 44px !important;
-  z-index: 25 !important;
-}
-
-#page-chat.active .chat-header-text-svg,
-#app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
-  position: absolute !important;
-  top: max(13px, env(safe-area-inset-top)) !important;
-  left: 28% !important;
-  z-index: 25 !important;
-}
-
-#page-chat.active #btn-clear-chat,
-#app-shell.keyboard-open #page-chat.active #btn-clear-chat {
-  position: absolute !important;
-  top: max(14px, env(safe-area-inset-top)) !important;
-  right: 6% !important;
-  left: auto !important;
-  z-index: 25 !important;
-}
-
-/* 聊天室背景固定在 #page-chat 內，不隨訊息或鍵盤高度拉扯 */
-#page-chat {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  background-image: url('../assets/web/background/03_chat.png') !important;
-  background-position: 40% 0% !important;
-  background-size: cover !important;
-  background-repeat: no-repeat !important;
-  background-attachment: scroll !important;
-  background-color: #171a3b !important;
-}
-
-/* 只有訊息列表可捲動 */
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
-  top: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  bottom: 148px !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  z-index: 10 !important;
-}
-
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  top: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  bottom: 64px !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  z-index: 10 !important;
-}
-
-/* 聊天室背景層：用 ::after 獨立鋪滿原始螢幕高度，鍵盤彈出時完全不縮放、不移動 */
+/* 3. 聊天室容器與固定原始高度背景層（鍵盤彈出時完全不縮放、不移動） */
 #page-chat {
   position: absolute !important;
   inset: 0 !important;
@@ -3054,6 +2150,10 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   height: 100% !important;
   overflow: hidden !important;
   background: #171a3b !important;
+}
+
+#sky-backdrop.bg-chat {
+  opacity: 0 !important;
 }
 
 #page-chat.active::after {
@@ -3068,23 +2168,12 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   background-position: 40% 0% !important;
   background-size: 125.90% 100.02% !important;
   background-repeat: no-repeat !important;
+  filter: brightness(0.95) saturate(0.85) !important;
   pointer-events: none !important;
   z-index: 0 !important;
 }
 
-/* ==========================================
-   終極修正：鍵盤彈出時，頂部列與背景死死固定，只有訊息縮短捲動
-========================================== */
-
-/* 1. 手機版開鍵盤時，#app-shell 不要被 --vv-top 往上推，只縮短高度 */
-@media screen and (max-width: 600px) {
-  #app-shell.keyboard-open {
-    top: 0px !important;
-    height: var(--vv-height, 100dvh) !important;
-  }
-}
-
-/* 2. 頂部漸層遮罩：固定在 #page-chat 最上方，不隨鍵盤改變 */
+/* 4. 頂部漸層遮罩：死釘在 #page-chat 最上方 */
 #page-chat.active::before,
 #app-shell.keyboard-open #page-chat.active::before {
   content: '' !important;
@@ -3106,16 +2195,32 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
-/* 3. 頂部列四個元件（返回鍵、頭像、名字+在線上、垃圾桶）：不管有沒有開鍵盤都死釘在頂部，不被遮罩蓋掉 */
+/* 5. 返回鍵、頭像、名字＋在線狀態、垃圾桶：全部固定 px 尺寸與位置，鍵盤展開時完全不動 */
 #page-chat.active #btn-back-to-camp,
 #app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
   display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   position: absolute !important;
   top: max(16px, env(safe-area-inset-top)) !important;
   left: 3.5% !important;
+  width: auto !important;
+  height: 36px !important;
+  padding: 4px 8px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff8f0 !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
   z-index: 125 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+  transform: none !important;
+}
+
+#page-chat.active #btn-back-to-camp:active {
+  transform: scale(0.92) !important;
 }
 
 #page-chat.active #chat-header-avatar,
@@ -3126,50 +2231,134 @@ input[placeholder*="輸入現在的心情"]::placeholder {
   left: 13.5% !important;
   width: 44px !important;
   height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
   z-index: 125 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+  transform: none !important;
 }
 
 #page-chat.active .chat-header-text-svg,
 #app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
   display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
   position: absolute !important;
-  top: max(13px, env(safe-area-inset-top)) !important;
+  top: max(12px, env(safe-area-inset-top)) !important;
   left: 28% !important;
+  width: 54% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
   z-index: 125 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+  transform: none !important;
+}
+
+#page-chat.active .chat-header-text-svg .chat-name-row,
+#page-chat.active .chat-header-text-svg .chat-status-row {
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
 }
 
 #page-chat.active #btn-clear-chat,
 #app-shell.keyboard-open #page-chat.active #btn-clear-chat {
   display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   position: absolute !important;
   top: max(14px, env(safe-area-inset-top)) !important;
   right: 6% !important;
   left: auto !important;
+  width: 34px !important;
+  height: 38px !important;
+  min-width: 34px !important;
+  min-height: 38px !important;
+  max-width: 34px !important;
+  max-height: 38px !important;
   z-index: 125 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+  transform: none !important;
 }
 
-/* 4. 聊天訊息區：永遠從頂部列下方（72px）開始，鍵盤開時底部貼齊輸入框上方 */
+/* 6. 聊天訊息區：唯一可捲動區塊，介於頂部列與輸入框之間 */
 #page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
-  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  bottom: 148px !important;
-  z-index: 10 !important;
-}
-
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
 #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  position: absolute !important;
   top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
   bottom: 64px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 6px 6px 10px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
   z-index: 10 !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
 }
 
-/* 5. 輸入框：鍵盤開時貼齊可視底部，不被下方其他浮層蓋住 */
+/* 7. 輸入框：貼齊可視底部（鍵盤彈起時自動貼在鍵盤上方） */
+#page-chat #chat-form,
+#app-shell.in-chat-page #page-chat #chat-form,
 #app-shell.keyboard-open #page-chat #chat-form {
+  position: absolute !important;
+  top: auto !important;
   bottom: 10px !important;
+  left: 4.48% !important;
+  width: 91.20% !important;
+  height: 46px !important;
+  padding: 0 44px 0 14px !important;
+  display: flex !important;
+  align-items: center !important;
   z-index: 120 !important;
+}
+
+#page-chat #chat-form #chat-input {
+  display: block !important;
+  opacity: 1 !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  font-size: 14px !important;
+  color: var(--brown) !important;
+  padding: 0 6px !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 4px !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  width: 38px !important;
+  height: 38px !important;
+  z-index: 125 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
 }
