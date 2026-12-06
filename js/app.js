@@ -618,6 +618,7 @@ function bindChat() {
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
 
     if (appShell) {
+      appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
       appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
       appShell.style.setProperty('--vv-top', `${Math.round(offsetTop)}px`);
 

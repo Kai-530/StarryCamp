@@ -2947,3 +2947,127 @@ input[placeholder*="輸入現在的心情"]::placeholder {
 #page-chat .chat-header-text-svg {
   z-index: 10 !important;
 }
+
+/* ==========================================
+   修正：頭像/名字/垃圾桶/頂部遮罩鎖在 #page-chat 內，不飛出桌機外框
+========================================== */
+#page-chat:not(.active)::before,
+#page-chat:not(.active) #btn-back-to-camp,
+#page-chat:not(.active) #chat-header-avatar,
+#page-chat:not(.active) .chat-header-text-svg,
+#page-chat:not(.active) #btn-clear-chat {
+  display: none !important;
+}
+
+#page-chat.active::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
+  z-index: 18 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(40, 36, 84, 0.9) 0%,
+    rgba(56, 50, 108, 0.65) 72%,
+    rgba(56, 50, 108, 0) 100%
+  ) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+#page-chat.active #btn-back-to-camp,
+#app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
+  position: absolute !important;
+  top: max(16px, env(safe-area-inset-top)) !important;
+  left: 3.5% !important;
+  z-index: 25 !important;
+}
+
+#page-chat.active #chat-header-avatar,
+#app-shell.keyboard-open #page-chat.active #chat-header-avatar {
+  position: absolute !important;
+  top: max(12px, env(safe-area-inset-top)) !important;
+  left: 13.5% !important;
+  width: 44px !important;
+  height: 44px !important;
+  z-index: 25 !important;
+}
+
+#page-chat.active .chat-header-text-svg,
+#app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
+  position: absolute !important;
+  top: max(13px, env(safe-area-inset-top)) !important;
+  left: 28% !important;
+  z-index: 25 !important;
+}
+
+#page-chat.active #btn-clear-chat,
+#app-shell.keyboard-open #page-chat.active #btn-clear-chat {
+  position: absolute !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  right: 6% !important;
+  left: auto !important;
+  z-index: 25 !important;
+}
+
+/* 聊天室背景固定在 #page-chat 內，不隨訊息或鍵盤高度拉扯 */
+#page-chat {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background-image: url('../assets/web/background/03_chat.png') !important;
+  background-position: 40% 0% !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
+  background-attachment: scroll !important;
+  background-color: #171a3b !important;
+}
+
+/* 只有訊息列表可捲動 */
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg {
+  top: calc(68px + env(safe-area-inset-top, 0px)) !important;
+  bottom: 148px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  z-index: 10 !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  top: calc(68px + env(safe-area-inset-top, 0px)) !important;
+  bottom: 64px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  z-index: 10 !important;
+}
+
+/* 聊天室背景層：用 ::after 獨立鋪滿原始螢幕高度，鍵盤彈出時完全不縮放、不移動 */
+#page-chat {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  background: #171a3b !important;
+}
+
+#page-chat.active::after {
+  content: '' !important;
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: var(--base-height, 100%) !important;
+  background-image: url('../assets/web/background/03_chat.png') !important;
+  background-position: 40% 0% !important;
+  background-size: 125.90% 100.02% !important;
+  background-repeat: no-repeat !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
