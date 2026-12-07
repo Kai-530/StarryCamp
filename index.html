@@ -14,7 +14,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=8" />
+  <link rel="stylesheet" href="./css/style.css?v=12" />
+
+  <!-- OneSignal Web SDK v16 -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "fd483fd1-d0d7-4deb-869d-296e71599162",
+        allowLocalhostAsSecureOrigin: true,
+      });
+    });
+  </script>
 </head>
 <body>
   <div id="app-shell" class="theme-night">
@@ -45,6 +57,7 @@
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-1" style="left:62.30%; top:79.40%; width:1.68%; height:0.81%;" />
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-2" style="left:63.39%; top:79.40%; width:1.68%; height:0.81%;" />
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-3" style="left:64.56%; top:79.40%; width:1.68%; height:0.81%;" />
+      <div id="splash-percent-text" class="svg-el splash-percent-overlay" style="left:35%; top:84.5%; width:30%; text-align:center;">0%</div>
     </div>
 
     <!-- 動態日夜與星空背景層 -->
@@ -65,43 +78,91 @@
       </div>
     </div>
 
+    <!-- 首次開啟 App 通知授權彈窗（底圖 Pop.png，按鍵 Button.png） -->
+    <div id="push-prompt-modal" class="modal-backdrop hidden" style="z-index: 1050;">
+      <div class="push-prompt-pop-card">
+        <img src="./assets/web/01_campsite/Pop.png" alt="" class="push-prompt-bg-img" aria-hidden="true" />
+        <div class="push-prompt-inner">
+          <div class="push-prompt-icon">🔔✨</div>
+          <h3>開啟星空露營地通知</h3>
+          <p class="push-prompt-desc">
+            美莓更新心情、或是收到專屬信件時，<br>第一時間跳出提醒給你！
+          </p>
+          <div class="push-prompt-actions">
+            <button type="button" id="btn-dismiss-push-prompt" class="custom-frame-btn push-later-btn bounce-tap">
+              先不要
+            </button>
+            <button type="button" id="btn-confirm-push-prompt" class="custom-frame-btn push-allow-btn bounce-tap">
+              開啟通知
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 主內容區（五個分頁） -->
     <main id="main-viewport" class="main-viewport">
 
       <!-- ================= 頁面 1：星空露營地 (01_campsite.svg) ================= -->
       <section id="page-camp" class="page active svg-canvas-page" data-page="camp">
-        <div class="svg-el pill-badge hand-pill date-pill" style="left:4.73%; top:3%; width:35.90%; height:4.15%;">
+        <div class="svg-el pill-badge hand-pill date-pill" style="left:4.73%; top:3%; width:35.90%; height:4.15%; z-index:20;">
           <span>認識第 <strong id="stat-days">365</strong> 天</span>
         </div>
-        <div class="svg-el pill-badge hand-pill time-pill" id="countdown-badge" style="left:4.73%; top:8%; width:35.90%; height:4.19%;">
+        <div class="svg-el pill-badge hand-pill time-pill" id="countdown-badge" style="left:4.73%; top:8%; width:35.90%; height:4.19%; z-index:20;">
           <span id="stat-countdown-text">生日倒數 <strong>15</strong> 天</span>
         </div>
-        <div class="svg-el pill-badge hand-pill heart-pill" style="left:50.74%; top:3%; width:35.90%; height:4.15%;">
+        <div class="svg-el pill-badge hand-pill heart-pill" style="left:50.74%; top:3%; width:35.90%; height:4.15%; z-index:20;">
           <span>愛心 <strong id="stat-hearts">1,200</strong></span>
         </div>
-        <button id="btn-open-settings" class="svg-el settings-img-btn" style="left:84.76%; top:3%; width:9.48%; height:4.38%;" aria-label="設定與預覽">
+        <button id="btn-open-settings" type="button" class="svg-el settings-img-btn" style="left:84.76%; top:3%; width:9.48%; height:4.38%; z-index:30;" aria-label="設定與預覽">
           <img src="./assets/web/06_general/Decoration/Settings.png" alt="設定" />
         </button>
 
-        <div id="camp-chars-wrap" class="svg-el camp-chars-hotspot" style="left:-8%; top:25%; width:135%; height:55%;" title="點擊摸摸頭">
+        <!-- 左上角手繪水彩信箱入口 -->
+        <button id="btn-open-inbox" type="button" class="svg-el inbox-trigger-btn" style="left:0.8%; top:12%; width:25%; height:16%; z-index:30;" aria-label="開啟信箱" title="開啟信箱">
+          <img src="./assets/web/01_campsite/Envelope-icon.png" alt="信箱" />
+          <span class="inbox-label">專屬信箱</span>
+          <span id="inbox-unread-badge" class="inbox-unread-badge hidden">0</span>
+        </button>
+
+        <!-- 右上角氣泡框區塊（預設靜態固定，收到心情播放動畫 1.5 秒後切回） -->
+        <div id="camp-bubble-container" class="svg-el" style="left: 55%; top: 15%; width: 40%; height: 20%; z-index: 15; pointer-events: none;">
+          <!-- 靜態版（預設顯示） -->
+          <div id="bubble-static" style="position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+            <div id="bubble-static-text" class="bubble-cloud-text">今天也辛苦了！<br>有我在喔 ❤️</div>
+            <img src="./assets/web/06_general/Frame/Bubble-box3.png" style="position: absolute; inset: 0; left: -41%; top: 0%;width: 175%; height: 110%; object-fit: fill; z-index: -1;" />
+          </div>
+
+          <!-- 動畫版（預設隱藏，有人送出心情時播放 1.5 秒） -->
+          <div id="bubble-anim" class="camp-sky-bubble hidden" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+            <img src="./assets/web/06_general/Frame/Bubble-box1.png" class="bubble-layer bubble-step-1" />
+            <img src="./assets/web/06_general/Frame/Bubble-box2.png" class="bubble-layer bubble-step-2" />
+            <img src="./assets/web/06_general/Frame/Bubble-box3.png" class="bubble-layer bubble-step-3" />
+            <div id="bubble-anim-text" class="bubble-cloud-text"></div>
+          </div>
+        </div>
+
+        <!-- 兔兔與小狗狗（平時 Action1 & Action2，送出心情時切至 Action3 1.5 秒） -->
+        <div id="camp-chars-wrap" class="svg-el camp-chars-hotspot" style="left:-20%; top: 20%; width: 155%; height: 65%; z-index: 2;" title="點擊摸摸頭">
           <div class="action-anim-wrap">
             <img src="./assets/web/06_general/Action/01_campsite/Action1.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame action-frame-1" />
             <img src="./assets/web/06_general/Action/01_campsite/Action2.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame action-frame-2" />
+            <img id="action-frame-3" src="./assets/web/06_general/Action/01_campsite/Action3.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame hidden" />
           </div>
+          <div id="pat-hearts" class="hidden" style="position:absolute; top:12%; left:46%; font-size:24px; pointer-events:none;">💗✨</div>
           <div id="party-hats" class="party-hats hidden">
             <span class="hat-bunny">🥳</span>
             <span class="hat-puppy">🎉</span>
           </div>
           <div id="sleepy-zzz" class="sleepy-zzz hidden">z Z z</div>
-          <div id="pat-hearts" class="pat-hearts hidden">💕 摸摸頭 💕</div>
         </div>
 
-        <button id="mystery-box-btn" class="camp-prop mystery-box hidden" title="神秘箱子">
+        <button id="mystery-box-btn" class="camp-prop mystery-box hidden" title="神秘箱子" style="z-index:20;">
           <span class="prop-emoji">📦</span>
           <span class="prop-label">神秘箱子</span>
         </button>
-        <div id="shooting-stars-hunt" class="shooting-stars-hunt hidden"></div>
-        <div id="birthday-cake-prop" class="birthday-cake-prop hidden">
+        <div id="shooting-stars-hunt" class="shooting-stars-hunt hidden" style="z-index:20;"></div>
+        <div id="birthday-cake-prop" class="birthday-cake-prop hidden" style="z-index:20;">
           <div class="candles-89">
             <span class="candle-digit" id="candle-8">8<i class="flame">🔥</i></span>
             <span class="candle-digit" id="candle-9">9<i class="flame">🔥</i></span>
@@ -113,24 +174,25 @@
           </div>
         </div>
 
-        <img src="./assets/web/01_campsite/Diary.png" alt="心情筆記本" class="svg-el svg-img" style="left:3.98%; top:49.19%; width:93.07%; height:36.89%;" />
-        <img src="./assets/web/01_campsite/Emotional recycling station.png" alt="心情標題" class="svg-el svg-img" style="left:8.22%; top:48.83%; width:38.72%; height:17.89%;" />
-        <img src="./assets/web/06_general/Texture/Texture3.png" alt="兔兔" class="svg-el svg-img" style="left:45%; top:53.5%; width:20%; height:10%; object-fit:contain;" />
-        <div class="svg-el svg-reply-bubble" style="left:62.43%; top:55.21%; width:27.66%; height:7.59%;">
+        <!-- 情緒回收站筆記本與互動元件（階層在兔子前方） -->
+        <img src="./assets/web/01_campsite/Diary.png" alt="心情筆記本" class="svg-el svg-img" style="left:3.98%; top:49.19%; width:93.07%; height:36.89%; z-index:5;" />
+        <img src="./assets/web/01_campsite/Emotional recycling station.png" alt="心情標題" class="svg-el svg-img" style="left:8.22%; top:48.83%; width:38.72%; height:17.89%; z-index:6;" />
+        <img id="camp-mascot-avatar" src="./assets/web/06_general/Texture/Texture3.png" alt="兔兔" class="svg-el svg-img" style="left:45%; top:53.5%; width:20%; height:10%; object-fit:contain; z-index:6;" />
+        <div class="svg-el svg-reply-bubble" style="left:62.43%; top:55.21%; width:27.66%; height:7.59%; z-index:6; pointer-events:none;">
           <div id="bunny-mood-bubble">今天也辛苦了！<br>有我在喔 ❤️</div>
         </div>
 
         <div id="mood-options">
-          <button class="svg-el mood-btn active" data-mood="happy" style="left:9.6%; top:64.03%; width:20.51%; height:7.70%;">嘻之</button>
-          <button class="svg-el mood-btn" data-mood="sad" style="left:30.5%; top:64.03%; width:20.51%; height:7.70%;">嗚之</button>
-          <button class="svg-el mood-btn" data-mood="tired" style="left:51%; top:64.03%; width:20.51%; height:7.70%;">累之</button>
-          <button class="svg-el mood-btn" data-mood="angry" style="left:71.5%; top:64.03%; width:20.51%; height:7.70%;">怒之</button>
+          <button type="button" class="svg-el mood-btn" data-mood="happy" data-label="嘻之" style="left:9.6%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">嘻之</button>
+          <button type="button" class="svg-el mood-btn" data-mood="sad" data-label="嗚之" style="left:30.5%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">嗚之</button>
+          <button type="button" class="svg-el mood-btn" data-mood="tired" data-label="累之" style="left:51%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">累之</button>
+          <button type="button" class="svg-el mood-btn" data-mood="angry" data-label="怒之" style="left:71.5%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">怒之</button>
         </div>
 
-        <div class="svg-el mood-input-row" style="left:11.15%; top:71.72%; width:78.21%; height:4.67%;">
+        <div class="svg-el mood-input-row" style="left:11.15%; top:71.72%; width:78.21%; height:4.67%; z-index:10;">
           <input id="mood-text-input" type="text" placeholder="輸入現在的心情..." maxlength="120" />
         </div>
-        <button id="btn-submit-mood" class="svg-el svg-submit-btn" style="left:33.81%; top:75.87%; width:31.36%; height:6.55%;">
+        <button id="btn-submit-mood" type="button" class="svg-el svg-submit-btn" style="left:33.81%; top:75.87%; width:31.36%; height:6.55%; z-index:10;">
           送出心情
         </button>
         <img
@@ -348,46 +410,91 @@
 
     <div id="sleep-dark-overlay" class="sleep-dark-overlay hidden"></div>
 
-    <!-- ================= 彈窗區 ================= -->
-    <div id="settings-modal" class="modal-backdrop hidden">
-      <div class="notebook-card modal-card">
+    <!-- ================= 左上角手繪水彩信箱彈窗 ================= -->
+    <div id="inbox-modal" class="modal-backdrop hidden" style="z-index: 1000;">
+      <div class="watercolor-inbox-box">
+        <img src="./assets/web/01_campsite/Inbox-bg.png" alt="信箱底板" class="watercolor-inbox-bg" />
+        <button id="btn-close-inbox" type="button" class="watercolor-close-btn bounce-tap" aria-label="關閉信箱">
+          <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+        </button>
+        <div id="inbox-count-badge" class="watercolor-count-badge">郵件 0 / 50</div>
+        <div id="inbox-mail-list" class="watercolor-mail-scroll"></div>
+        <button id="btn-inbox-read-all" type="button" class="watercolor-read-all-btn bounce-tap" aria-label="全部已讀">
+          <img src="./assets/web/01_campsite/Btn-read-all.png" alt="全部已讀" />
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= 單封信件閱讀彈窗 ================= -->
+    <div id="mail-reader-modal" class="modal-backdrop hidden" style="z-index: 1001;">
+      <div class="watercolor-reader-card">
+        <button id="btn-close-mail-reader" type="button" class="watercolor-reader-close bounce-tap" aria-label="關閉信件">
+          <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+        </button>
+        <h3 id="reader-mail-title" class="reader-mail-title"></h3>
+        <div id="reader-mail-time" class="reader-mail-time"></div>
+        <div id="reader-mail-body" class="reader-mail-body"></div>
+      </div>
+    </div>
+
+    <!-- ================= 管理員寫信 / 心情回信彈窗 ================= -->
+    <div id="compose-mail-modal" class="modal-backdrop hidden" style="z-index: 1002;">
+      <div class="notebook-card modal-card compose-styled-card">
         <div class="modal-header">
-          <h3>⚙️ 露營地設定與預覽</h3>
-          <button class="close-modal-btn" data-close="settings-modal">✕</button>
+          <h3 id="compose-modal-title">寫信給美莓</h3>
+          <button type="button" class="close-modal-btn unified-close-img-btn bounce-tap" data-close="compose-mail-modal" aria-label="關閉">
+            <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+          </button>
         </div>
         <div class="setting-section">
-          <label>🌤️ 日夜系統預覽（預設自動依真實時間）</label>
-          <select id="select-time-override">
-            <option value="auto">自動（依目前時間）</option>
-            <option value="morning">06:00–11:59 早晨陽光</option>
-            <option value="day">12:00–17:59 白天</option>
-            <option value="dusk">18:00–20:59 黃昏晚霞</option>
-            <option value="night">21:00–23:59 夜晚星空</option>
-            <option value="midnight">00:00–05:59 深夜黑眼圈模式</option>
-          </select>
+          <label>信件標題</label>
+          <input id="compose-mail-title-input" type="text" class="custom-frame-input" placeholder="輸入信件標題..." />
         </div>
         <div class="setting-section">
-          <label>🎂 生日限定活動預覽</label>
-          <select id="select-birthday-override">
-            <option value="auto">自動（依日期 8/9）</option>
-            <option value="countdown">階段一：生日前 7 天倒數</option>
-            <option value="birthday">階段二～四：8/9 生日當天慶典</option>
-          </select>
+          <label>信件內文</label>
+          <textarea id="compose-mail-body-input" rows="5" class="custom-frame-input" placeholder="寫下想對美莓說的話..."></textarea>
+        </div>
+        <div class="compose-modal-footer">
+          <button type="button" id="btn-submit-mail-send" class="custom-frame-btn submit-mail-btn">寄出並推播美莓</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 設定彈窗 ================= -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="notebook-card modal-card settings-bg-card">
+        <img src="./assets/web/01_campsite/Setting.png" alt="" class="settings-bg-img" aria-hidden="true" />
+        <div class="settings-ribbon-header">
+          <h3>露營地設定與預覽</h3>
+          <button type="button" class="close-modal-btn settings-close-btn unified-close-img-btn bounce-tap" data-close="settings-modal" aria-label="關閉">
+            <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+          </button>
         </div>
         <div class="setting-section">
-          <label>👩‍💻 開發者專屬後台（心情同步測試）</label>
-          <div id="dev-mood-logs" class="dev-mood-logs"></div>
-          <div class="dev-reply-edit">
-            <input id="dev-custom-reply" type="text" placeholder="自訂兔兔即時安慰回應..." />
-            <button id="btn-save-dev-reply" class="mini-pill-btn">同步更新</button>
+          <label>生日限定活動預覽</label>
+          <div class="custom-select-frame">
+            <select id="select-birthday-override">
+              <option value="auto">自動（依日期 8/9）</option>
+              <option value="countdown">階段一：生日前 7 天倒數</option>
+              <option value="birthday">階段二～四：8/9 生日當天慶典</option>
+            </select>
           </div>
+        </div>
+        <div class="setting-section settings-mood-section">
+          <div class="admin-section-top">
+            <label>美莓的心情紀錄與回信</label>
+            <button type="button" id="btn-open-new-mail" class="mini-pill-btn settings-img-btn-pill">寫信</button>
+          </div>
+          <div id="dev-mood-logs" class="dev-mood-logs settings-mail-logs"></div>
         </div>
       </div>
     </div>
 
     <div id="memory-modal" class="modal-backdrop hidden">
       <div class="notebook-card modal-card memory-detail-card">
-        <button class="close-modal-btn" data-close="memory-modal">✕</button>
+        <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="memory-modal" aria-label="關閉" style="margin-left:auto; margin-bottom:6px;">
+          <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+        </button>
         <div class="polaroid-flip-stage">
           <div class="polaroid-large">
             <img id="modal-mem-img" src="" alt="回憶照片" style="width:100%; max-height:240px; object-fit:cover; border-radius:10px; margin-bottom:10px;" />
@@ -404,7 +511,9 @@
       <div class="notebook-card modal-card storybook-modal-card">
         <div class="modal-header">
           <h3>📖 雲朵棉花糖工廠</h3>
-          <button class="close-modal-btn" data-close="storybook-modal">✕</button>
+          <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="storybook-modal" aria-label="關閉">
+            <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+          </button>
         </div>
         <div id="storybook-page-content" class="storybook-page-content"></div>
         <div class="storybook-nav">
@@ -419,7 +528,9 @@
       <div class="notebook-card modal-card">
         <div class="modal-header">
           <h3>🧩 生日回憶拼圖</h3>
-          <button class="close-modal-btn" data-close="puzzle-modal">✕</button>
+          <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="puzzle-modal" aria-label="關閉">
+            <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+          </button>
         </div>
         <p class="puzzle-hint">點擊兩張拼圖交換位置，拼出完整合照吧！</p>
         <div id="puzzle-grid" class="puzzle-grid"></div>
@@ -433,7 +544,9 @@
       <div class="notebook-card modal-card letter-card">
         <div class="modal-header">
           <h3 id="letter-title">💌 給美莓的信</h3>
-          <button class="close-modal-btn" data-close="letter-modal">✕</button>
+          <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="letter-modal" aria-label="關閉">
+            <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+          </button>
         </div>
         <div id="letter-body" class="letter-body"></div>
       </div>
@@ -444,6 +557,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=8"></script>
+  <script type="module" src="./js/app.js?v=12"></script>
 </body>
 </html>

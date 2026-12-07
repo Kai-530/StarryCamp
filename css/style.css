@@ -348,7 +348,8 @@ body {
   font-weight: 900;
   color: var(--brown);
   padding-top: 12px;
-  z-index: 2;
+  z-index: 10;
+  pointer-events: auto;
 }
 
 .svg-submit-btn:active {
@@ -525,6 +526,7 @@ body {
   padding: 0;
   width: 40px;
   height: 40px;
+  cursor: pointer;
 }
 
 .settings-img-btn img {
@@ -791,6 +793,8 @@ body {
   font-weight: 700;
   color: var(--brown);
   cursor: pointer;
+  pointer-events: auto;
+  z-index: 10;
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
@@ -813,6 +817,8 @@ body {
   padding: 20px 70px;
   margin-bottom: 0;
   position: relative;
+  pointer-events: auto;
+  z-index: 10;
 }
 
 .mood-input-row input {
@@ -2121,8 +2127,6 @@ img {
 /* =========================================================
    聊天室（郝無聊）統一版：頂部列、背景與鍵盤完全固定
    ========================================================= */
-
-/* 1. 進入聊天室或鍵盤彈出時隱藏底部導覽列 */
 #app-shell.in-chat-page .bottom-nav,
 #app-shell.keyboard-open .bottom-nav,
 #app-shell:has(#page-chat.active) .bottom-nav,
@@ -2133,7 +2137,6 @@ img {
   pointer-events: none !important;
 }
 
-/* 2. 非聊天室分頁時隱藏聊天室頂部元件 */
 #page-chat:not(.active)::before,
 #page-chat:not(.active) #btn-back-to-camp,
 #page-chat:not(.active) #chat-header-avatar,
@@ -2142,7 +2145,6 @@ img {
   display: none !important;
 }
 
-/* 3. 聊天室容器與固定原始高度背景層（鍵盤彈出時完全不縮放、不移動） */
 #page-chat {
   position: absolute !important;
   inset: 0 !important;
@@ -2173,7 +2175,6 @@ img {
   z-index: 0 !important;
 }
 
-/* 4. 頂部漸層遮罩：死釘在 #page-chat 最上方 */
 #page-chat.active::before,
 #app-shell.keyboard-open #page-chat.active::before {
   content: '' !important;
@@ -2195,7 +2196,6 @@ img {
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
-/* 5. 返回鍵、頭像、名字＋在線狀態、垃圾桶：全部固定 px 尺寸與位置，鍵盤展開時完全不動 */
 #page-chat.active #btn-back-to-camp,
 #app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
   display: inline-flex !important;
@@ -2278,7 +2278,6 @@ img {
   transform: none !important;
 }
 
-/* 6. 聊天訊息區：唯一可捲動區塊，介於頂部列與輸入框之間 */
 #page-chat #chat-messages.chat-messages-svg,
 #app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
 #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
@@ -2309,7 +2308,6 @@ img {
   ) !important;
 }
 
-/* 7. 輸入框：貼齊可視底部（鍵盤彈起時自動貼在鍵盤上方） */
 #page-chat #chat-form,
 #app-shell.in-chat-page #page-chat #chat-form,
 #app-shell.keyboard-open #page-chat #chat-form {
@@ -2361,4 +2359,849 @@ img {
   width: 100% !important;
   height: 100% !important;
   object-fit: contain !important;
+}
+
+/* ================= 左上角水彩信箱觸發鈕 ================= */
+.inbox-trigger-btn {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  z-index: 30 !important;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.inbox-trigger-btn img {
+  width: 100%;
+  height: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.25));
+}
+
+.inbox-label {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(250, 244, 209, 0.92);
+  border: 1.5px solid #d9b5a6;
+  color: var(--brown);
+  font-size: 3cqw;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  transform: translate(0px, -20px);
+}
+
+.inbox-unread-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ff5c8a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff6ee;
+}
+
+.splash-percent-overlay {
+  color: #fff8f0;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+/* ================= 手繪水彩信箱彈窗 ================= */
+.watercolor-inbox-box {
+  position: relative;
+  width: 92vw;
+  max-width: 390px;
+  aspect-ratio: 3 / 4.25;
+  display: flex;
+  flex-direction: column;
+}
+
+.watercolor-inbox-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.watercolor-close-btn {
+  position: absolute;
+  top: 7.5%;
+  right: 4.5%;
+  width: 42px;
+  height: 42px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.watercolor-close-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.watercolor-count-badge {
+  position: absolute;
+  top: 19.5%;
+  right: 11%;
+  background: #f8eadc;
+  border: 1.5px solid #d5b69a;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--brown);
+  z-index: 8;
+}
+
+.watercolor-mail-scroll {
+  position: absolute;
+  top: 25.5%;
+  left: 9.5%;
+  right: 9.5%;
+  bottom: 14.5%;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 8;
+}
+
+.watercolor-mail-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.watercolor-mail-scroll::-webkit-scrollbar-thumb {
+  background: #f59bb8;
+  border-radius: 999px;
+}
+
+.watercolor-mail-row {
+  position: relative;
+  min-height: 68px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.watercolor-mail-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.watercolor-mail-meta {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.watercolor-mail-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--brown);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.watercolor-mail-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brown-soft);
+  margin-top: 2px;
+}
+
+.watercolor-view-btn {
+  position: relative;
+  z-index: 2;
+  width: 66px;
+  height: 30px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.watercolor-view-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.watercolor-read-all-btn {
+  position: absolute;
+  bottom: 5.5%;
+  right: 10%;
+  width: 104px;
+  height: 35px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.watercolor-read-all-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 信件閱讀彈窗 */
+.watercolor-reader-card {
+  position: relative;
+  width: 90vw;
+  max-width: 370px;
+  background: var(--cream);
+  border: 2.5px solid #d9b5a6;
+  border-radius: 22px;
+  padding: 22px 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.watercolor-reader-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.watercolor-reader-close img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.reader-mail-title {
+  padding-right: 36px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--brown);
+}
+
+.reader-mail-time {
+  font-size: 12px;
+  color: var(--brown-soft);
+  margin: 6px 0 12px;
+  border-bottom: 1.5px dashed #e2c2b2;
+  padding-bottom: 8px;
+}
+
+.reader-mail-body {
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  color: var(--brown);
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+/* ================= 露營地設定彈窗（精緻排版 + 框框與按鍵全套用） ================= */
+.settings-bg-card {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: 94% !important;
+  max-width: 400px !important;
+  height: 78vh !important;
+  max-height: 650px !important;
+  overflow: visible !important;
+  padding: 50px 30px 44px 30px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.settings-bg-card::before {
+  display: none !important;
+}
+
+.settings-bg-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 104%;
+  height: 104%;
+  transform: translate(-50%, -50%);
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.settings-bg-card > *:not(.settings-bg-img) {
+  position: relative;
+  z-index: 2;
+}
+
+/* 標題對準上方黃色彩帶 */
+.settings-ribbon-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin-top: -12px;
+  margin-bottom: 18px;
+}
+
+.settings-ribbon-header h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--brown);
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+/* 設定視窗關閉按鈕（套用 Button.png） */
+.settings-close-btn {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px !important;
+  height: 30px !important;
+  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--brown) !important;
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.settings-bg-card .setting-section {
+  margin-bottom: 12px;
+}
+
+.settings-bg-card .setting-section label {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--brown);
+  margin-bottom: 6px;
+}
+
+/* 生日限定活動預覽外框（套用 Mail-unread.png） */
+.custom-select-frame {
+  position: relative;
+  width: 100%;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat;
+  padding: 2px 6px;
+}
+
+.custom-select-frame select {
+  width: 100%;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
+}
+
+.settings-mood-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0 !important;
+}
+
+.admin-section-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.admin-section-top label {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+/* 心情紀錄列表：縮小每筆紀錄間距 */
+.settings-bg-card .dev-mood-logs.settings-mail-logs {
+  flex: 1;
+  max-height: none !important;
+  min-height: 140px;
+  overflow-y: auto;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 2px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 每筆心情紀錄套用 Mail-unread.png 框框 */
+.settings-bg-card .admin-mood-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  padding: 9px 14px !important;
+  min-height: 54px;
+  flex-shrink: 0;
+}
+
+.settings-bg-card .admin-mood-info {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-bg-card .admin-mood-info strong {
+  font-size: 12.5px;
+  color: var(--brown);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-mood-sub {
+  font-size: 10.5px;
+  color: var(--brown-soft);
+  margin-top: 1px;
+}
+
+/* 「＋ 主動寫信」與「回信」與彈窗按鍵全部套用 Button.png */
+.settings-bg-card .mini-pill-btn,
+.settings-bg-card .admin-mood-row button,
+.custom-frame-btn {
+  position: relative;
+  z-index: 2;
+  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: var(--brown) !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  padding: 7px 14px !important;
+  min-width: 68px;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.settings-bg-card .mini-pill-btn:active,
+.settings-bg-card .admin-mood-row button:active,
+.custom-frame-btn:active {
+  transform: scale(0.95);
+}
+
+/* 寫信彈窗內的框框與按鍵也統一套用 Mail-unread.png 與 Button.png */
+.custom-frame-input {
+  width: 100%;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  resize: none;
+}
+
+.compose-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.submit-mail-btn {
+  padding: 10px 20px !important;
+  font-size: 13px !important;
+}
+
+.bounce-tap:active {
+  transform: scale(0.92);
+  transition: transform 0.12s ease;
+}
+
+/* ================= 首次開啟通知彈窗 ================= */
+.push-prompt-card {
+  text-align: center;
+  max-width: 330px;
+}
+
+.push-prompt-icon {
+  font-size: 36px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.push-prompt-desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--brown-soft);
+  margin: 10px 0 18px;
+}
+
+.push-prompt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.push-later-btn {
+  padding: 9px 14px;
+  font-size: 13px;
+}
+
+.push-allow-btn {
+  padding: 9px 18px;
+  font-size: 13.5px;
+}
+
+#splash-percent-text.splash-percent-overlay {
+  left: 50% !important;
+  top: 81% !important;
+  width: auto !important;
+  min-width: 60px;
+  text-align: center !important;
+  font-size: 17px !important;
+  font-weight: 500 !important;
+  transform: translateX(-50%) !important;
+}
+
+/* ================= 露營地右上角：一顆一顆慢慢出現的思考泡泡 ================= */
+.camp-sky-bubble {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.camp-sky-bubble .bubble-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.camp-sky-bubble .bubble-step-1 {
+  animation: bubbleFade1 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-step-2 {
+  animation: bubbleFade2 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-step-3 {
+  animation: bubbleFade3 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-cloud-text {
+  position: absolute;
+  top: 8%;
+  left: 14%;
+  right: 8%;
+  bottom: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 3cqw;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--brown);
+}
+
+@keyframes bubbleFade1 {
+  0%, 4%   { opacity: 0; transform: translateY(3px); }
+  16%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+@keyframes bubbleFade2 {
+  0%, 16%  { opacity: 0; transform: translateY(3px); }
+  28%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+@keyframes bubbleFade3 {
+  0%, 28%  { opacity: 0; transform: translateY(4px); }
+  42%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+/* =========================================================
+   StarryCamp：信箱、心情紀錄與通知彈窗整合修正 v12
+   ========================================================= */
+
+/* 信箱空狀態：文字稍微往下，逗號後換行，並置中顯示 */
+.empty-inbox-placeholder {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 54px 12px 12px;
+  text-align: center;
+  color: var(--brown-soft);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.9;
+}
+
+/* 信箱內容區：隱藏右側捲軸，但保留觸控/滑鼠捲動 */
+.watercolor-mail-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  gap: 6px;
+  padding-right: 0;
+}
+
+.watercolor-mail-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* 全部已讀：放大並置中 */
+.watercolor-read-all-btn {
+  left: 50%;
+  right: auto;
+  bottom: 4.5%;
+  width: 132px;
+  height: 44px;
+  transform: translateX(-50%);
+}
+
+.watercolor-read-all-btn:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+/* 信箱關閉圖示統一使用 Close-btn.png，點擊區稍微放大 */
+.watercolor-close-btn,
+.watercolor-reader-close {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.watercolor-close-btn img,
+.watercolor-reader-close img,
+.unified-close-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 寫信按鈕：寬度依文字伸展，避免框框小於文字 */
+.settings-bg-card .admin-section-top .settings-img-btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 82px;
+  min-height: 36px;
+  padding: 8px 18px !important;
+  line-height: 1.25;
+}
+
+/* 設定內心情紀錄：佔滿可用寬度，間距縮小，文字略放大 */
+.settings-bg-card .dev-mood-logs.settings-mail-logs {
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 2px 0 !important;
+}
+
+.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.settings-bg-card .admin-mood-row {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px !important;
+  gap: 10px;
+}
+
+.settings-bg-card .admin-mood-info strong {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.settings-bg-card .admin-mood-sub {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.settings-bg-card .admin-mood-row button {
+  flex: 0 0 auto;
+  min-width: 62px;
+  min-height: 32px;
+  padding: 6px 12px !important;
+}
+
+/* 寫信彈窗送出按鈕置中 */
+.compose-modal-footer {
+  justify-content: center;
+  width: 100%;
+}
+
+.submit-mail-btn {
+  min-width: 160px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px !important;
+}
+
+/* 通知彈窗：以 Pop.png 作底圖，按鈕使用 Frame/Button.png */
+.push-prompt-pop-card {
+  position: relative;
+  width: min(86vw, 350px);
+  aspect-ratio: 0.49 / 1;
+  max-height: 82vh;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.push-prompt-bg-img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.push-prompt-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26% 13% 20%;
+  color: var(--brown);
+}
+
+.push-prompt-inner h3 {
+  margin: 8px 0 0;
+  font-size: clamp(16px, 4.2vw, 19px);
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+.push-prompt-icon {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.push-prompt-desc {
+  margin: 12px 0 20px;
+  font-size: clamp(12px, 3.3vw, 14px);
+  line-height: 1.8;
+  color: var(--brown-soft);
+}
+
+.push-prompt-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.push-prompt-actions .custom-frame-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 8px !important;
+  font-size: 12px !important;
+}
+
+.push-prompt-actions .custom-frame-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 380px) {
+  .push-prompt-pop-card {
+    width: min(88vw, 320px);
+  }
+  .watercolor-read-all-btn {
+    width: 124px;
+    height: 42px;
+  }
 }
