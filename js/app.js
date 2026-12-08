@@ -196,10 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
   syncCloudCampData(true);
   // 定期檢查是否有新送出的心情，若有則播放 1.5 秒氣泡框動畫
   setInterval(() => syncCloudCampData(false), 15000);
-
- 
-
-
   
 });
 
@@ -2054,9 +2050,34 @@ function bindModals() {
     setMoodBubbleText(msg);
   });
 
+  // 🚨 1. 綁定「返回」按鈕事件 (取代原本的關閉)
+document.getElementById('btn-back-to-settings')?.addEventListener('click', () => {
+  document.getElementById('compose-mail-modal')?.classList.add('hidden');
+  document.getElementById('settings-modal')?.classList.remove('hidden');
+});
 
-
-
+// 🚨 2. 如果你原本的 openComposeMailModal 會修改標題，需要讓它保持弧形字
+// 找到你的 openComposeMailModal 函式，把修改標題的地方改成：
+function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false }) {
+  activeReplyMoodId = moodId;
+  const titleInput = document.getElementById('compose-mail-title-input');
+  const bodyInput = document.getElementById('compose-mail-body-input');
+  const modalTitle = document.getElementById('compose-modal-title');
+  
+  if (titleInput) {
+    titleInput.value = presetTitle;
+    titleInput.readOnly = lockTitle;
+  }
+  if (bodyInput) bodyInput.value = '';
+  
+  if (modalTitle) {
+    const text = lockTitle ? '我要回信給美莓拉' : '我要寫信給美莓拉';
+    // 🚨 用 split('') 把字串拆成陣列，再用 map 包成 <span>，這樣弧形效果才不會壞掉
+    modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
+  }
+  
+  document.getElementById('compose-mail-modal')?.classList.remove('hidden');
+}
 
   document.getElementById('btn-open-birthday').addEventListener('click', () => {
     document.getElementById('birthday-welcome-modal').classList.add('hidden');
