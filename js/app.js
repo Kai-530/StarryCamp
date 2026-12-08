@@ -196,6 +196,35 @@ document.addEventListener('DOMContentLoaded', () => {
   syncCloudCampData(true);
   // 定期檢查是否有新送出的心情，若有則播放 1.5 秒氣泡框動畫
   setInterval(() => syncCloudCampData(false), 15000);
+
+  // ================= 解決手機鍵盤彈出導致畫面壓縮的問題 =================
+const appShell = document.getElementById('app-shell');
+
+// 當任何輸入框被點擊（聚焦）時
+document.addEventListener('focusin', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+    // 稍微延遲一下，等鍵盤彈出
+    setTimeout(() => {
+      // 如果是露營地的輸入框，我們把整個畫面往上推，模擬不壓縮的效果
+      if (e.target.id === 'mood-text-input') {
+        appShell.style.transform = 'translateY(-250px)'; // 🚨 數字越大往上推越多，可以微調
+      }
+      // 如果是聊天室的輸入框，我們用原本的邏輯往上滑
+      else if (e.target.id === 'chat-input') {
+        window.scrollTo(0, document.body.scrollHeight);
+      }
+    }, 100);
+  }
+});
+
+// 當輸入框失去焦點（關閉鍵盤）時，把畫面拉回來
+document.addEventListener('focusout', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+    if (e.target.id === 'mood-text-input') {
+      appShell.style.transform = 'translateY(0px)'; // 畫面歸位
+    }
+  }
+});
   
 });
 

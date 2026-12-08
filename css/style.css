@@ -97,6 +97,9 @@ body {
   overflow: hidden;
   background: var(--night-bg);
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+  
+  /* 🚨 新增這兩行：讓它在鍵盤彈出時保持原本的高度 */
+  transition: transform 0.2s ease-out; 
 }
 
 @media (min-width: 500px) {
@@ -4483,4 +4486,38 @@ img[src*="Close-btn.png"]:active {
     transition: transform 0.2s ease-out;
     will-change: transform;
   }
+}
+
+/* =========================================================
+   🚨 解決露營地輸入心情時，鍵盤彈出導致畫面壓縮的問題
+   ========================================================= */
+
+/* 1. 鎖定手機版的外框高度，絕對不能被鍵盤壓縮 */
+@media screen and (max-width: 600px) {
+  #app-shell {
+    /* 使用 JavaScript 算出來的固定高度，如果沒有就用預設值 */
+    height: var(--camp-fixed-height, 100dvh) !important;
+    min-height: var(--camp-fixed-height, 100dvh) !important;
+    /* 保持原本的位置 */
+    top: 0 !important;
+    transition: transform 0.25s ease-out !important;
+  }
+}
+
+/* 2. 當鍵盤彈出時，整個手機畫面「往上平移」 */
+#app-shell.camp-keyboard-shift {
+  /* 使用 JavaScript 算出的鍵盤高度 (--keyboard-offset) 將畫面往上推 */
+  transform: translateY(calc(var(--keyboard-offset, 0px) * -1)) !important;
+}
+
+/* 3. 確保背景不會因為上移而露出黑邊（把背景延伸） */
+#app-shell.camp-keyboard-shift .sky-backdrop {
+  /* 讓背景圖層的高度大於原本的畫面 */
+  height: calc(var(--camp-fixed-height, 100dvh) + 100px) !important;
+}
+
+/* 4. 確保輸入框在往上推之後，不會被切掉 */
+#page-camp .mood-input-row {
+  position: relative;
+  z-index: 50 !important;
 }
