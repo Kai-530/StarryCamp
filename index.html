@@ -676,5 +676,35 @@
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
   <script type="module" src="./js/app.js?v=12"></script>
+
+  <script>
+(function () {
+  const shell = document.getElementById('app-shell');
+  if (!shell || !window.visualViewport) return;
+
+  function syncKeyboardOffset() {
+    // 若在聊天室，不套用露營地整頁上移
+    if (shell.classList.contains('in-chat-page')) {
+      document.documentElement.style.setProperty('--keyboard-offset', '0px');
+      return;
+    }
+
+    const vv = window.visualViewport;
+    // 視窗底部被鍵盤遮住的高度
+    const occluded = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+    const offsetPx = occluded > 40 ? Math.round(occluded) : 0;
+
+    document.documentElement.style.setProperty('--keyboard-offset', `${offsetPx}px`);
+    shell.classList.toggle('keyboard-open', offsetPx > 0);
+  }
+
+  window.visualViewport.addEventListener('resize', syncKeyboardOffset);
+  window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
+  window.addEventListener('focusout', () => {
+    setTimeout(syncKeyboardOffset, 120);
+  });
+})();
+</script>
+</body>
 </body>
 </html>
