@@ -4464,3 +4464,23 @@ img[src*="Close-btn.png"]:active {
     transform: none !important;
   }
 }
+
+:root {
+  --keyboard-offset: 0px;
+  --camp-fixed-height: 100dvh;
+  --camp-fixed-width: 100vw;
+}
+
+@media screen and (max-width: 768px) {
+  #app-shell:not(.in-chat-page).camp-keyboard-shift {
+    top: 0px !important;
+    left: 50% !important;
+    width: var(--camp-fixed-width, 100vw) !important;
+    height: var(--camp-fixed-height, 100dvh) !important;
+    min-height: var(--camp-fixed-height, 100dvh) !important;
+    max-height: var(--camp-fixed-height, 100dvh) !important;
+    transform: translate3d(-50%, calc(-1 * var(--keyboard-offset, 0px)), 0) !important;
+    transition: transform 0.2s ease-out;
+    will-change: transform;
+  }
+}
