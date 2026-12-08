@@ -55,15 +55,6 @@ function setAnimBubbleText(rawText) {
   setBubbleContent('bubble-anim', 'bubble-anim-text', rawText);
 }
 
-const CAMP_MOOD_REPLY_MAX_LEN = 45;
-
-function limitMoodReplyText(rawText, maxLen = CAMP_MOOD_REPLY_MAX_LEN) {
-  const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
-  if (!cleaned) return '';
-  if (cleaned.length <= maxLen) return cleaned;
-  return cleaned.slice(0, maxLen - 1) + '…';
-}
-
 // 通用：設定氣泡文字並自動縮放字體
 function setBubbleContent(containerId, textId, rawText) {
   const container = document.getElementById(containerId);
@@ -254,11 +245,11 @@ async function initSplash() {
   if (!splash) return;
 
   const startedAt = performance.now();
-  setSplashProgress(0);
+  setSplashProgress(5);
 
-  let displayedProgress = 0;
-  let actualProgress = 0;
-  let allAssetsSettled = false;
+  let displayedProgress = 5;
+  let targetProgress = 5;
+  let loadingFinished = false;
   let previousFrameAt = startedAt;
   let progressFrameId = 0;
   let finishProgress;
@@ -268,47 +259,40 @@ async function initSplash() {
     const deltaSeconds = Math.min(0.05, Math.max(0, (now - previousFrameAt) / 1000));
     previousFrameAt = now;
 
-    const goal = allAssetsSettled ? 100 : actualProgress;
-    const gap = goal - displayedProgress;
-    const speed = allAssetsSettled ? 65 : Math.max(18, gap * 8);
-    const step = Math.sign(gap) * Math.min(Math.abs(gap), speed * deltaSeconds);
+    if (!loadingFinished) {
+      const timeProgress = Math.min(90, 5 + ((now - startedAt) / 1000) * 2.2);
+      targetProgress = Math.max(targetProgress, timeProgress);
+    }
 
+    const maxStepPerSecond = loadingFinished ? 48 : 13;
+    const difference = targetProgress - displayedProgress;
+    const step = Math.sign(difference) * Math.min(Math.abs(difference), maxStepPerSecond * deltaSeconds);
     displayedProgress += step;
-    if (allAssetsSettled && displayedProgress >= 99.95) {
+    setSplashProgress(displayedProgress);
+
+    if (loadingFinished && displayedProgress >= 99.95) {
       displayedProgress = 100;
       setSplashProgress(100);
       finishProgress();
       return;
     }
-
-    setSplashProgress(displayedProgress);
     progressFrameId = requestAnimationFrame(animateProgress);
   };
   progressFrameId = requestAnimationFrame(animateProgress);
 
   const imageUrls = new Set();
 
-  const addAssetUrl = (rawPath) => {
-    if (!rawPath || typeof rawPath !== 'string') return;
-    const trimmed = rawPath.trim();
-    if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return;
-    try {
-      const resolved = new URL(encodeURI(trimmed), document.baseURI).href;
-      imageUrls.add(resolved);
-    } catch (_) {}
-  };
-
-  // 1. 收集目前 DOM 所有 <img>
   document.querySelectorAll('img').forEach((img) => {
-    addAssetUrl(img.currentSrc || img.getAttribute('src') || img.src);
+    if (img.currentSrc || img.src) imageUrls.add(img.currentSrc || img.src);
   });
 
-  // 2. 收集目前 CSS 裡的 url(...)
   const collectCssUrls = (value) => {
     if (!value || value === 'none') return;
     const matches = value.matchAll(/url\(["']?(.*?)["']?\)/g);
     for (const match of matches) {
-      addAssetUrl(match[1]);
+      const raw = match[1];
+      if (!raw || raw.startsWith('data:') || raw.startsWith('blob:')) continue;
+      try { imageUrls.add(new URL(raw, document.baseURI).href); } catch (_) {}
     }
   };
 
@@ -318,187 +302,50 @@ async function initSplash() {
     collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
   });
 
-  // 3. 收集資料模組裡的圖片路徑
-  const dataCollections = [
-    ...(Array.isArray(MEMORIES_DATA) ? MEMORIES_DATA.map((m) => m.img) : []),
-    ...(Array.isArray(FOOD_ITEMS) ? FOOD_ITEMS.flatMap((f) => [f.img, f.actionImg]) : []),
-    ...(Array.isArray(BIRTHDAY_CAKES) ? BIRTHDAY_CAKES.flatMap((c) => [c.img, c.actionImg]) : []),
-  ];
-  dataCollections.forEach(addAssetUrl);
-
-  // 4. 完整納入 assets/web/ 各資料夾素材
-  const webAssets = [
-    // background
-    './assets/web/background/00_loading.png',
-    './assets/web/background/01_campsite.png',
-    './assets/web/background/02_memoir.png',
-    './assets/web/background/03_chat.png',
-    './assets/web/background/04_meal.png',
-    './assets/web/background/05_sleep.png',
-
-    // 00_loading
-    './assets/web/00_loading/Icon.png',
-    './assets/web/00_loading/Load decoration.png',
-    './assets/web/00_loading/Load point.png',
-    './assets/web/00_loading/Loading progress.png',
-    './assets/web/00_loading/Loading progress bar.png',
-    './assets/web/00_loading/Loading.png',
-    './assets/web/00_loading/Sleep.png',
-
-    // 01_campsite
-    './assets/web/01_campsite/Angry frame.png',
-    './assets/web/01_campsite/Bell.png',
+  const extraPngPaths = [
+    ...Object.values(CHAT_AVATARS),
+    './assets/web/01_campsite/Inbox-bg.png',
+    './assets/web/01_campsite/Close-btn.png',
+    './assets/web/01_campsite/Pop.png',
+    './assets/web/01_campsite/Mail-unread.png',
+    './assets/web/01_campsite/Mail-read.png',
     './assets/web/01_campsite/Btn-read-all.png',
     './assets/web/01_campsite/Btn-view.png',
-    './assets/web/01_campsite/Close-btn.png',
-    './assets/web/01_campsite/Date frame.png',
-    './assets/web/01_campsite/Diary.png',
-    './assets/web/01_campsite/Emotional recycling station.png',
     './assets/web/01_campsite/Envelope-icon.png',
     './assets/web/01_campsite/Happy frame.png',
-    './assets/web/01_campsite/Inbox-bg.png',
-    './assets/web/01_campsite/Inbox-bg-no.png',
-    './assets/web/01_campsite/Mail-read.png',
-    './assets/web/01_campsite/Mail-unread.png',
-    './assets/web/01_campsite/Mood-input frame.png',
-    './assets/web/01_campsite/Pop.png',
     './assets/web/01_campsite/Sad frame.png',
-    './assets/web/01_campsite/Setting.png',
-    './assets/web/01_campsite/Time frame.png',
     './assets/web/01_campsite/Tired frame.png',
-
-    // 02_memoir
-    './assets/web/02_memoir/Photo1.png',
-    './assets/web/02_memoir/Photo2.png',
-    './assets/web/02_memoir/Photo3.png',
-    './assets/web/02_memoir/Photo4.png',
-    './assets/web/02_memoir/Polaroid photos.png',
-    './assets/web/02_memoir/Stationery.png',
-
-    // 03_chat
-    "./assets/web/03_chat/Dog's photo_ happy.png",
-    './assets/web/03_chat/Garbage can.png',
-    './assets/web/03_chat/Girl\'s _ head.png',
-    "./assets/web/03_chat/Girl's photo_ happy.png",
-    "./assets/web/03_chat/Girl's photo_ shy.png",
-    "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
-    './assets/web/03_chat/Message send button.png',
-    './assets/web/03_chat/Message sending box.png',
-
-    // 04_meal
-    './assets/web/04_meal/Cappuccino.png',
-    './assets/web/04_meal/Caramel pudding.png',
-    './assets/web/04_meal/Food button.png',
-    './assets/web/04_meal/Full frame.png',
-    './assets/web/04_meal/Honey milk.png',
-    './assets/web/04_meal/Hunger bar.png',
-    './assets/web/04_meal/Hungry frame.png',
-    './assets/web/04_meal/Meal frame.png',
-    './assets/web/04_meal/Menu.png',
-    './assets/web/04_meal/Satiety value_fullness.png',
-    './assets/web/04_meal/Satiety value_hunger.png',
-    './assets/web/04_meal/Strawberry cake.png',
-    './assets/web/04_meal/Tiramisu.png',
-    './assets/web/04_meal/Water.png',
-
-    // 05_sleep
-    './assets/web/05_sleep/Campfire sound.png',
-    './assets/web/05_sleep/Play button.png',
-    './assets/web/05_sleep/Play drag button.png',
-    './assets/web/05_sleep/Playback progress bar.png',
-    './assets/web/05_sleep/Playback progress.png',
-    './assets/web/05_sleep/Rain sound.png',
-    './assets/web/05_sleep/Repeat playback button.png',
-    './assets/web/05_sleep/Sleep frame.png',
-    './assets/web/05_sleep/Story book.png',
-    './assets/web/05_sleep/Story box.png',
-    './assets/web/05_sleep/Story cover.png',
-    './assets/web/05_sleep/Story frame.png',
-    './assets/web/05_sleep/Waves sound.png',
-    './assets/web/05_sleep/White noise.png',
-
-    // 06_general > Action
-    './assets/web/06_general/Action/00_loading/Action1.png',
-    './assets/web/06_general/Action/00_loading/Action2.png',
-    './assets/web/06_general/Action/01_campsite/Action1.png',
-    './assets/web/06_general/Action/01_campsite/Action2.png',
-    './assets/web/06_general/Action/01_campsite/Action3.png',
-    './assets/web/06_general/Action/02_memoir/Action1.png',
-    './assets/web/06_general/Action/02_memoir/Action2.png',
-    './assets/web/06_general/Action/04_meal/Cappuccino.png',
-    './assets/web/06_general/Action/04_meal/Caramel pudding.png',
-    './assets/web/06_general/Action/04_meal/Honey milk.png',
-    './assets/web/06_general/Action/04_meal/Normal.png',
-    './assets/web/06_general/Action/04_meal/Strawberry cake.png',
-    './assets/web/06_general/Action/04_meal/Tiramisu.png',
-    './assets/web/06_general/Action/04_meal/Water.png',
-
-    // 06_general > Decoration
-    './assets/web/06_general/Decoration/Claw decoration.png',
-    './assets/web/06_general/Decoration/Floral decorations.png',
-    './assets/web/06_general/Decoration/Heart blank.png',
-    './assets/web/06_general/Decoration/Heart filling.png',
-    './assets/web/06_general/Decoration/Moon decoration.png',
-    './assets/web/06_general/Decoration/Mouse.png',
-    './assets/web/06_general/Decoration/Puppy review.png',
-    './assets/web/06_general/Decoration/Settings.png',
-    './assets/web/06_general/Decoration/Star decorations.png',
-
-    // 06_general > Frame
-    './assets/web/06_general/Frame/Bubble-box1.png',
-    './assets/web/06_general/Frame/Bubble-box2.png',
-    './assets/web/06_general/Frame/Bubble-box3.png',
+    './assets/web/01_campsite/Angry frame.png',
+    './assets/web/01_campsite/Mood-input frame.png',
     './assets/web/06_general/Frame/Button.png',
-    './assets/web/06_general/Frame/Delete.png',
-    './assets/web/06_general/Frame/Delete1.png',
-    './assets/web/06_general/Frame/Frame1.png',
-    './assets/web/06_general/Frame/Frame2.png',
-    './assets/web/06_general/Frame/Frame3.png',
-    './assets/web/06_general/Frame/Frame4.png',
-    './assets/web/06_general/Frame/Frame5.png',
-    './assets/web/06_general/Frame/Heart frame.png',
-    './assets/web/06_general/Frame/No.png',
-    './assets/web/06_general/Frame/Yes.png',
-
-    // 06_general > Guided
-    './assets/web/06_general/Guided/Campsite.png',
-    './assets/web/06_general/Guided/Chat.png',
-    './assets/web/06_general/Guided/Click status.png',
-    './assets/web/06_general/Guided/Guided tour.png',
-    './assets/web/06_general/Guided/Meal.png',
-    './assets/web/06_general/Guided/Memoir.png',
-    './assets/web/06_general/Guided/Sleep.png',
-
-    // 06_general > Texture
-    './assets/web/06_general/Texture/Texture1.png',
-    './assets/web/06_general/Texture/Texture2.png',
-    './assets/web/06_general/Texture/Texture3.png',
+    './assets/web/06_general/Action/01_campsite/Action3.png',
   ];
 
-  webAssets.forEach(addAssetUrl);
+  extraPngPaths.forEach((src) => {
+    try { imageUrls.add(new URL(src, document.baseURI).href); } catch (_) {}
+  });
 
   const urls = [...imageUrls].filter((url) => /^https?:|^file:/.test(url) || url.startsWith(location.origin));
-  const totalAssets = urls.length + (document.fonts?.ready ? 1 : 0);
-  let completedAssets = 0;
-
-  const markOneDone = () => {
-    completedAssets += 1;
-    actualProgress = totalAssets > 0
-      ? Math.min(99, (completedAssets / totalAssets) * 100)
-      : 99;
+  let completed = 0;
+  const total = Math.max(urls.length, 1);
+  const updateProgress = () => {
+    const assetProgress = 5 + (completed / total) * 85;
+    const timeProgress = Math.min(90, 5 + ((performance.now() - startedAt) / 1000) * 2.2);
+    targetProgress = Math.max(targetProgress, Math.min(92, Math.max(assetProgress, timeProgress)));
   };
 
-  const preloadImage = (url) => new Promise((resolve) => {
+  const preloadOne = (url) => new Promise((resolve) => {
     const img = new Image();
     let settled = false;
     const finish = () => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      markOneDone();
+      completed += 1;
+      updateProgress();
       resolve();
     };
-    const timer = setTimeout(finish, 15000);
+    const timer = setTimeout(finish, 5000);
 
     img.onload = () => {
       if (typeof img.decode === 'function') {
@@ -511,25 +358,25 @@ async function initSplash() {
     img.src = url;
   });
 
-  const tasks = urls.map(preloadImage);
-  if (document.fonts?.ready) {
-    tasks.push(
-      document.fonts.ready
-        .catch(() => {})
-        .finally(() => {
-          markOneDone();
-        })
-    );
+  const preloadPromise = Promise.all(urls.map(preloadOne));
+  const fontPromise = document.fonts?.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  await Promise.race([
+    Promise.all([preloadPromise, fontPromise]),
+    new Promise((resolve) => setTimeout(resolve, 12000))
+  ]);
+
+  const minDisplayMs = 1200;
+  const elapsed = performance.now() - startedAt;
+  if (elapsed < minDisplayMs) {
+    await new Promise((resolve) => setTimeout(resolve, minDisplayMs - elapsed));
   }
 
-  await Promise.all(tasks);
-
-  actualProgress = 100;
-  allAssetsSettled = true;
+  targetProgress = 100;
+  loadingFinished = true;
   await progressFinished;
   cancelAnimationFrame(progressFrameId);
-
   splash.classList.add('fade-out');
+
   setTimeout(() => {
     splash.classList.add('hidden');
   }, 550);

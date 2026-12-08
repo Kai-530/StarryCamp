@@ -4442,25 +4442,3 @@ img[src*="Close-btn.png"]:active {
   color: var(--brown) !important;
   transform: translate(var(--quote-x), var(--quote-y)) rotate(var(--quote-rotate)) !important;
 }
-
-:root {
-  --keyboard-offset: 0px;
-}
-
-/* 輸入心情時，保持原本高度不壓縮，只往上平移鍵盤高度 */
-@media screen and (max-width: 600px) {
-  #app-shell {
-    top: 0px !important;
-    left: 0px !important;
-    width: 100vw !important;
-    height: 100lvh !important; /* 鎖定原本高度，不被鍵盤壓縮 */
-    transform: translateY(calc(-1 * var(--keyboard-offset, 0px))) !important;
-    transition: transform 0.22s ease-out;
-    will-change: transform;
-  }
-
-  /* 聊天室若原本有自己的鍵盤邏輯，可維持原樣不被一起往上推 */
-  #app-shell.in-chat-page {
-    transform: none !important;
-  }
-}
