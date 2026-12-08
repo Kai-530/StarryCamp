@@ -55,6 +55,15 @@ function setAnimBubbleText(rawText) {
   setBubbleContent('bubble-anim', 'bubble-anim-text', rawText);
 }
 
+const CAMP_MOOD_REPLY_MAX_LEN = 45;
+
+function limitMoodReplyText(rawText, maxLen = CAMP_MOOD_REPLY_MAX_LEN) {
+  const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) return '';
+  if (cleaned.length <= maxLen) return cleaned;
+  return cleaned.slice(0, maxLen - 1) + '…';
+}
+
 // 通用：設定氣泡文字並自動縮放字體
 function setBubbleContent(containerId, textId, rawText) {
   const container = document.getElementById(containerId);

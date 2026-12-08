@@ -2,7 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />  <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />  <meta name="theme-color" content="#1e2148" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Starry Camp" />
   <title>星空露營地 Starry Camp</title>
@@ -26,7 +27,7 @@
     });
   </script>
 </head>
-<body style="margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; background-color: #171a3b;">
+<body>
   <div id="app-shell" class="theme-night">
     <!-- ================= 載入畫面 (00_loading.svg) ================= -->
     <div id="splash-screen" class="splash-screen svg-canvas-page">
@@ -679,67 +680,31 @@
   <script>
 (function () {
   const shell = document.getElementById('app-shell');
-  if (!shell) return;
-
-  let baseShellHeight = null;
-  let baseShellWidth = null;
-
-  function captureBaseSize() {
-    // 只在沒有鍵盤遮擋時記錄原始尺寸，避免被鍵盤高度蓋掉
-    const vv = window.visualViewport;
-    const occluded = vv ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) : 0;
-    if (occluded > 40) return;
-
-    const rect = shell.getBoundingClientRect();
-    if (rect.height > 200 && rect.width > 150) {
-      baseShellHeight = Math.round(rect.height);
-      baseShellWidth = Math.round(rect.width);
-      document.documentElement.style.setProperty('--camp-fixed-height', `${baseShellHeight}px`);
-      document.documentElement.style.setProperty('--camp-fixed-width', `${baseShellWidth}px`);
-    }
-  }
+  if (!shell || !window.visualViewport) return;
 
   function syncKeyboardOffset() {
-    captureBaseSize();
-
-    // 聊天室維持原本邏輯，不套用露營地整頁上移
+    // 若在聊天室，不套用露營地整頁上移
     if (shell.classList.contains('in-chat-page')) {
       document.documentElement.style.setProperty('--keyboard-offset', '0px');
-      shell.classList.remove('camp-keyboard-shift');
       return;
     }
 
     const vv = window.visualViewport;
-    if (!vv) return;
-
+    // 視窗底部被鍵盤遮住的高度
     const occluded = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
-    const offsetPx = occluded > 40 ? Math.round(occluded + 60) : 0;
+    const offsetPx = occluded > 40 ? Math.round(occluded) : 0;
 
     document.documentElement.style.setProperty('--keyboard-offset', `${offsetPx}px`);
-    shell.classList.toggle('camp-keyboard-shift', offsetPx > 0);
+    shell.classList.toggle('keyboard-open', offsetPx > 0);
   }
 
-  window.addEventListener('load', () => {
-    captureBaseSize();
-    syncKeyboardOffset();
-  });
-  window.addEventListener('resize', () => {
-    setTimeout(syncKeyboardOffset, 80);
-  });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncKeyboardOffset);
-    window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
-  }
-  window.addEventListener('focusin', (e) => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-      captureBaseSize();
-      setTimeout(syncKeyboardOffset, 120);
-    }
-  });
+  window.visualViewport.addEventListener('resize', syncKeyboardOffset);
+  window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
   window.addEventListener('focusout', () => {
-    setTimeout(syncKeyboardOffset, 150);
+    setTimeout(syncKeyboardOffset, 120);
   });
 })();
 </script>
+</body>
 </body>
 </html>
