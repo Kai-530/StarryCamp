@@ -86,8 +86,6 @@ body {
 .svg-nav-tab.active .nav-label,
 .nav-click-status {
   transform: none !important;
-  animation: none !important;
-  transition: none !important;
 }
 
 /* 手機外框容器（鎖定 Inkscape 780:1688 現代手機 9:19.5 畫布比例） */
@@ -378,7 +376,7 @@ body {
   top: -9px !important;
   display: inline-block;
   font-weight: 700;
-  transform: rotate(-6deg);
+  transform: rotate(-3deg);
 }
 
 .chat-header-avatar-svg {
@@ -1391,10 +1389,30 @@ body {
   padding-right: 8px !important;
 }
 
+/* ================= 導覽列 Click status 微微滑動與微彈 ================= */
 .nav-click-status {
   position: absolute;
   pointer-events: none;
-  transition: left 0.25s ease;
+  z-index: 0;
+  transform-origin: center center;
+  transition: left 0.28s cubic-bezier(0.25, 1.15, 0.5, 1),
+              width 0.28s cubic-bezier(0.25, 1.15, 0.5, 1) !important;
+}
+
+.nav-click-status.is-bouncing {
+  animation: navClickSoftPop 0.26s ease-out !important;
+}
+
+@keyframes navClickSoftPop {
+  0% {
+    transform: scale(0.97, 1.02);
+  }
+  50% {
+    transform: scale(1.025, 0.98);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
 }
 
 .eat-chars-img {
@@ -1625,8 +1643,14 @@ body {
 }
 
 @keyframes flipIn {
-  0% { transform: perspective(700px) rotateY(90deg) scale(0.85); opacity: 0; }
-  100% { transform: perspective(700px) rotateY(0deg) scale(1); opacity: 1; }
+  0% { 
+    transform: perspective(700px) rotateY(90deg) scale(0.85); 
+    opacity: 0; 
+  }
+  100% { 
+    transform: perspective(700px) rotateY(0deg) scale(1); 
+    opacity: 1; 
+  }
 }
 
 .polaroid-large img {
@@ -1698,18 +1722,19 @@ body {
 
 .toast-banner {
   position: absolute;
-  top: 64px;
+  top: 14.6%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 700;
-  background: rgba(255, 246, 238, 0.96);
-  border: 2px solid var(--pink);
+  background: #F9DFE5;;
+  border: 2px solid #EBC0CD;
   border-radius: 999px;
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 900;
+  padding: 4px 10px;     /* 🚨 改這裡：上下 8px，左右 16px。想變大就改 10px 20px */
+  font-size: 11px;       /* 🚨 改這裡：字體大小，想變大改成 14px 或 15px */
+  font-weight: 700;
   box-shadow: var(--shadow-soft);
-  white-space: nowrap;
+  white-space: nowrap;   /* 🚨 如果不想要它是一長條，可以把這行刪掉，讓它變兩行 */
+  max-width: 90%;        /* 🚨 新增這行，避免字太長超出螢幕 */
 }
 
 .menu-header-overlay {
@@ -1854,31 +1879,57 @@ body {
   transform: translate(-16px, -90px) !important;
 }
 
-#page-eat .hand-drag-hint {
+#page-eat .hand-drag-hint-wrap {
   position: absolute !important;
-  top: 63% !important;
-  left: 10% !important;
-  width: 80% !important;
-  height: 7% !important;
-  transform-origin: 50% 50% !important;
-  transform: translate(0px, 0px) scale(1) !important;
-  z-index: 6 !important;
-  font-size: 3.5cqw !important;
-  padding-left: 11% !important;
+  transform-origin: center center;
 }
-
-#page-eat #eat-frame2-quote {
-  position: absolute !important;
-  top: 28% !important;
-  left: 55.5% !important;
-  width: 60% !important;
-  height: 20% !important;
+#page-eat .hand-drag-hint {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  transform: none !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  z-index: 7 !important;
+  text-align: center !important;
+  padding: 10px 10px 10px 10px !important; /* 數字改大 -> 文字往下移 */
+  font-size: 3.5cqw !important;
+  box-sizing: border-box;
+}
+
+/* 2. 鼠標起點位置與大小 */
+#page-eat .drag-mouse-anim {
+  position: absolute;
+  left: 29%;    /* 【鼠標左右起點】數字越小越往左、越大越往右 */
+  bottom: -2%;  /* 【鼠標上下位置】數字越大越往上、越小越往下 */
+  width: 10%;  /* 【鼠標大小】數字越大鼠標越大，越小鼠標越小 */
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 8;
+  filter: drop-shadow(0 3px 6px rgba(92, 67, 56, 0.25));
+  animation: mouseSlideHorizontal 1.6s ease-in-out infinite;
+}
+
+/* 3. 鼠標左右移動的區域（箭頭長度） */
+@keyframes mouseSlideHorizontal {
+  0%, 100% {
+    transform: translateX(-10px); /* 【往左最遠距離】數字越大（如 -20px）越往左 */
+  }
+  50% {
+    transform: translateX(22px);  /* 【往右最遠距離】數字越大（如 35px）越往右 */
+  }
+}
+
+#page-eat #eat-frame2-quote {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 10 !important;
   transform-origin: 50% 50% !important;
-  transform: translate(0px, 0px) scale(1) rotate(16deg) !important;
+  transform: translate(0px, 0px) scale(1) rotate(0deg) !important;
 }
 
 #page-eat #eat-frame2-quote .eat-frame2-bg {
@@ -1896,14 +1947,30 @@ body {
   z-index: 2 !important;
   width: auto !important;
   text-align: center !important;
-  font-size: 3.4cqw !important;
+  font-size: 3.1cqw !important;
   font-weight: 700 !important;
   color: var(--brown) !important;
   line-height: 1.3 !important;
   white-space: nowrap !important;
-  transform: translate(0px, -2px) rotate(-8deg) !important;
+  transform: translate(0px, 0px) rotate(0deg) !important;
   pointer-events: none !important;
   margin: 0 auto !important;
+}
+
+#page-eat .hand-drag-hint {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 3.8cqw !important; /* 【文字大小】數字越大字越大，越小字越小 */
+  padding: 30px 0 0 42px !important; /* 【文字上下位置】數字越大越往下，越小越往上 */
+  transform: translateX(7%) !important; /* 【文字左右位置】正數往右（例如 10%），負數往左 */
+  box-sizing: border-box;
 }
 
 /* ================= UI 素材統一調色 ================= */
@@ -2479,18 +2546,26 @@ img {
   z-index: 8;
 }
 
+/* 🚨 隱藏右側粉色捲軸，並讓列表撐滿 */
 .watercolor-mail-scroll {
-  position: absolute;
-  top: 25.5%;
-  left: 9.5%;
-  right: 9.5%;
-  bottom: 14.5%;
-  overflow-y: auto;
-  padding-right: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 8;
+  /* 隱藏 Webkit 捲軸 */
+  &::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+  }
+  /* 隱藏 Firefox / IE 捲軸 */
+  scrollbar-width: none !important; 
+  -ms-overflow-style: none !important;
+  gap: 1px !important; 
+  
+  /* 確保列表內容貼齊左右邊界 */
+  padding-right: 0 !important;
+  right: 9.5% !important; /* 讓右邊界一致 */
+}
+
+/* 確保單一信件卡片寬度 100% 填滿 */
+.watercolor-mail-row {
+  width: 100% !important;
 }
 
 .watercolor-mail-scroll::-webkit-scrollbar {
@@ -2528,6 +2603,7 @@ img {
   flex: 1;
   min-width: 0;
   text-align: left;
+  padding-left: 12px !important; 
 }
 
 .watercolor-mail-title {
@@ -2637,7 +2713,7 @@ img {
   overflow-y: auto;
 }
 
-/* ================= 露營地設定彈窗（精緻排版 + 框框與按鍵全套用） ================= */
+/* ================= 露營地設定彈窗 ================= */
 .settings-bg-card {
   position: relative;
   background: transparent !important;
@@ -2646,24 +2722,20 @@ img {
   border-radius: 0 !important;
   width: 94% !important;
   max-width: 400px !important;
-  height: 78vh !important;
-  max-height: 650px !important;
+  height: auto !important;
+  max-height: 60vh !important; /* 限制最大高度，超過就滑動 */
   overflow: visible !important;
-  padding: 50px 30px 44px 30px !important;
+  padding: 50px 24px 44px 24px !important; /* 左右留白調小，讓卡片更寬 */
   display: flex !important;
   flex-direction: column !important;
 }
 
-.settings-bg-card::before {
-  display: none !important;
-}
+.settings-bg-card::before { display: none !important; }
 
 .settings-bg-img {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 104%;
-  height: 104%;
+  top: 50%; left: 50%;
+  width: 104%; height: 104%;
   transform: translate(-50%, -50%);
   object-fit: fill;
   pointer-events: none;
@@ -2675,57 +2747,175 @@ img {
   z-index: 2;
 }
 
-/* 標題對準上方黃色彩帶 */
+/* 標題彩帶區 */
 .settings-ribbon-header {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  margin-top: -12px;
-  margin-bottom: 18px;
+  height: 46px;
+  margin-top: -10px;
+  margin-bottom: 16px;
+   margin-top: -28px; /* 原本是 -10px，改成負更多字會往上 */
+  margin-bottom: 40px;
 }
 
-.settings-ribbon-header h3 {
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 900;
-  color: var(--brown);
-  letter-spacing: 0.05em;
-  text-align: center;
-}
-
-/* 設定視窗關閉按鈕（套用 Button.png） */
-.settings-close-btn {
-  position: absolute;
-  right: -4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 34px !important;
-  height: 30px !important;
-  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  color: var(--brown) !important;
-  font-size: 13px;
-  font-weight: 900;
+/* 🚨 弧形文字容器 */
+.curved-title {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin: 0;
   padding: 0;
+  position: relative;
+  top: -5px; /* 整體往上移，對準彩帶 */
+}
+
+/* 每個字的基本設定 */
+.curved-title span {
+  display: inline-block;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--brown);
+  /* 🚨 加上 transform-origin 讓字從底部旋轉，比較自然 */
+  transform-origin: 50% 100%; 
+  transition: transform 0.2s;
+}
+
+/* 左半邊：往上抬、逆時針旋轉 */
+.curved-title span:nth-child(1) { transform: translateY(4px) rotate(-12deg); }
+.curved-title span:nth-child(2) { transform: translateY(1px) rotate(-8deg); }
+.curved-title span:nth-child(3) { transform: translateY(0px) rotate(-4deg); }
+.curved-title span:nth-child(4) { transform: translateY(-1px) rotate(0deg); }
+
+/* 右半邊：順時針旋轉、往下放 */
+.curved-title span:nth-child(5) { transform: translateY(-1px) rotate(0deg); }
+.curved-title span:nth-child(6) { transform: translateY(0px) rotate(4deg); }
+.curved-title span:nth-child(7) { transform: translateY(1px) rotate(8deg); }
+.curved-title span:nth-child(8) { transform: translateY(4px) rotate(12deg); }
+
+
+
+/* 設定區塊標題 */
+.settings-bg-card .setting-section { margin-bottom: 12px; }
+.settings-bg-card .setting-section label {
+  font-size: 13.5px; 
+  font-weight: 900;
+  color: var(--brown); 
+  margin-bottom: 6px; 
+  display: block;
+}
+
+/* 下拉選單外框 */
+.custom-select-frame {
+  position: relative;
+  width: 100%;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat;
+  padding: 2px 6px;
+}
+.custom-select-frame select {
+  width: 100%;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
   cursor: pointer;
 }
 
-.settings-bg-card .setting-section {
-  margin-bottom: 12px;
+/* --- 列表區域 --- */
+.settings-bg-card .dev-mood-logs.settings-mail-logs {
+  width: 100%; 
+  min-width: 0; 
+  max-height: 40vh !important; /* 列表最大高度，超過會出現滑動條 */
+  overflow-y: auto; 
+  overflow-x: hidden;
+  scrollbar-width: none; 
+  display: flex; 
+  flex-direction: column; 
+  gap: -2px !important; /* 每一筆紀錄之間的距離 */
+  padding: 4px 6px !important;
+}
+.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar { display: none; }
+
+/* --- 單一紀錄卡片 --- */
+.settings-bg-card .admin-mood-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center; /* 垂直置中 */
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  min-height: 56px; 
+  padding: 8px 14px !important; 
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.settings-bg-card .setting-section label {
-  font-size: 13.5px;
-  font-weight: 900;
-  color: var(--brown);
-  margin-bottom: 6px;
+/* 左側文字 */
+.settings-bg-card .admin-mood-info {
+  flex: 1; 
+  min-width: 0; 
+  text-align: left; 
+}
+.settings-bg-card .admin-mood-info strong {
+  font-size: 13.5px; 
+  color: var(--brown); 
+  display: block;
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis;
+}
+.settings-bg-card .admin-mood-sub {
+  font-size: 11px; 
+  color: var(--brown-soft); 
+  margin-top: 2px;
+  white-space: nowrap; 
+}
+
+/* 右側區塊（按鈕群） */
+.admin-row-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* 回信按鈕 */
+.settings-bg-card .mini-pill-btn.reply-btn {
+  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
+  border: none !important; 
+  color: var(--brown) !important; 
+  font-size: 12.5px !important; 
+  font-weight: 700 !important;
+  padding: 8px 16px !important; 
+  min-width: 80px !important; 
+  min-height: 35px !important; 
+  cursor: pointer;
+  margin-right: 2px;
+}
+
+/* 🚨 刪除鍵：乾淨無外框，浮在右上角 */
+.admin-delete-btn {
+  position: absolute;
+  top: -14px;    
+  right: -12px;  
+  width: 26px; 
+  height: 26px;
+  background: transparent !important; 
+  border: none !important; 
+  padding: 0 !important;
+  cursor: pointer; 
+  z-index: 5;
+  box-shadow: none !important;
+}
+.admin-delete-btn img {
+  width: 100%; 
+  height: 100%; 
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); 
 }
 
 /* 生日限定活動預覽外框（套用 Mail-unread.png） */
@@ -2859,20 +3049,35 @@ img {
   resize: none;
 }
 
+/* 寄送按鈕容器 */
 .compose-modal-footer {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 8px;
+  justify-content: center;
+  width: 100%;
+  position: absolute;
+  /* 🚨 調整這裡：bottom 數字越小，按鈕越往下；數字越大，按鈕越往上 */
+  bottom: 25px !important; 
+  left: 0;
+  right: 0;
 }
 
-.submit-mail-btn {
-  padding: 10px 20px !important;
-  font-size: 13px !important;
-}
-
-.bounce-tap:active {
-  transform: scale(0.92);
-  transition: transform 0.12s ease;
+/* 🚨 寫信與回信的寄送按鈕 */
+#compose-mail-modal .submit-mail-btn {
+  width: 55% !important; /* 🚨 調整這裡：控制按鈕寬度 (數字越大越寬) */
+  min-width: 0 !important; /* 強制清除所有最小寬度限制 */
+  height: 45px !important; /* 固定高度，避免變形 */
+  
+  /* 以下確保文字置中與按鈕不被撐開 */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important; 
+  box-sizing: border-box !important;
+  
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
 }
 
 /* ================= 首次開啟通知彈窗 ================= */
@@ -3005,28 +3210,25 @@ img {
   line-height: 1.9;
 }
 
-/* 信箱內容區：隱藏右側捲軸，但保留觸控/滑鼠捲動 */
+/* 🚨 信箱列表整體往上移 */
 .watercolor-mail-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  gap: 6px;
-  padding-right: 0;
+  /* 原本是 25.5%，我們把 top 調小，讓它往上貼齊標題 */
+  top: 22% !important; 
+  /* 底部維持留白給「全部已讀」 */
+  bottom: 16% !important; 
 }
 
-.watercolor-mail-scroll::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+/* 🚨 查看按鈕放大 */
+.watercolor-view-btn {
+  width: 80px !important;   /* 原本 66px，變寬 */
+  height: 36px !important;  /* 原本 30px，變高 */
 }
 
-/* 全部已讀：放大並置中 */
+/* 🚨 全部已讀按鈕放大 */
 .watercolor-read-all-btn {
-  left: 50%;
-  right: auto;
-  bottom: 4.5%;
-  width: 132px;
-  height: 44px;
-  transform: translateX(-50%);
+  width: 160px !important;  /* 原本 132px，變寬 */
+  height: 50px !important;  /* 原本 44px，變高 */
+  bottom: 5% !important;    /* 稍微往下放一點 */
 }
 
 .watercolor-read-all-btn:active {
@@ -3058,9 +3260,10 @@ img {
   justify-content: center;
   flex: 0 0 auto;
   width: auto;
-  min-width: 82px;
-  min-height: 36px;
-  padding: 8px 18px !important;
+  font-size: 12.5px !important; 
+  padding: 8px 20px !important; /* 🚨 變大變寬 */
+  min-width: 90px !important; 
+  min-height: 40px !important; 
   line-height: 1.25;
 }
 
@@ -3125,6 +3328,7 @@ img {
 .push-prompt-pop-card {
   position: relative;
   width: min(86vw, 350px);
+  height: min(86vw, 350px);
   aspect-ratio: 0.49 / 1;
   max-height: 82vh;
   display: flex;
@@ -3151,7 +3355,7 @@ img {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 26% 13% 20%;
+  padding: 26% 15% 20%;
   color: var(--brown);
 }
 
@@ -3180,15 +3384,26 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0px; /* 🚨 這是兩顆按鈕中間的間距，想靠近改小，想分開改大 */
 }
 
 .push-prompt-actions .custom-frame-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 40px;
-  padding: 8px 8px !important;
-  font-size: 12px !important;
+  /* 1. 取消自動撐滿，設定固定寬度 (兩個按鈕各佔 35%) */
+  flex: 0 0 49% !important; 
+  
+  /* 2. 設定按鈕高度 (必須用 px，用 % 會抓不到) */
+  height: 45px !important; 
+  
+  /* 3. 讓文字在按鈕內完美置中 */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  
+  /* 4. 清除多餘的留白，避免撐大按鈕 */
+  padding: 0 !important; 
+  font-size: 14px !important; 
+  font-weight: 900 !important;
+  color: var(--brown) !important;
 }
 
 .push-prompt-actions .custom-frame-btn:disabled {
@@ -3204,4 +3419,1026 @@ img {
     width: 124px;
     height: 42px;
   }
+}
+
+/* 防止鍵盤彈出時壓縮整個畫面 */
+@media screen and (max-width: 600px) {
+  #app-shell {
+    height: 100vh !important;
+    height: 100lvh !important; /* 鎖定最大可視高度，鍵盤彈出時不縮小 */
+  }
+}
+
+/* 鎖定聊天室，不讓外層跟著滾動 */
+#page-chat {
+  position: absolute !important; /* 🚨 改這裡：absolute 才會乖乖待在 #app-shell 裡面 */
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important; 
+}
+
+/* 確保只有聊天訊息區可以滑動 */
+#chat-messages {
+  overscroll-behavior: contain !important; /* 阻止滑動穿透 */
+  touch-action: pan-y; /* 只允許垂直滑動 */
+}
+
+/* 鎖定 Body 不讓它滑動 */
+body {
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+/* 但在聊天室內部要允許滾動 */
+#page-chat,
+#chat-messages {
+  touch-action: pan-y !important;
+}
+
+
+
+/* 翻轉動畫容器 */
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* 🚨 背景圖大小與位置設定 */
+.memory-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill; /* 填滿容器，如果背景會變形，改成 cover 或 contain */
+  z-index: 1;
+}
+
+/* 內容區塊 */
+.memory-card-content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 45px 30px; /* 🚨 調整文字內容離邊緣的距離 */
+  text-align: center;
+}
+
+/* 關閉按鈕 */
+.memory-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  padding: 0;
+}
+
+/* 照片 */
+.memory-photo {
+  width: 85%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* 標題與文字 */
+.memory-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--brown);
+  margin: 5px 0;
+}
+
+.memory-date {
+  font-size: 13px;
+  color: var(--brown-soft);
+  margin-bottom: 10px;
+}
+
+.memory-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--brown);
+  max-height: 80px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+
+.memory-play-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* 🚨 翻轉動畫 */
+@keyframes flipIn {
+  0% {
+    transform: rotateY(90deg) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ================= 氣泡框文字與佈局調整 ================= */
+.camp-bubble-text {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  font-weight: 900;
+  color: var(--brown);
+  line-height: 1.3;
+  padding: 0 15%;
+  word-break: break-word; /* 確保長字會換行 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* 動畫版氣泡的浮現效果 */
+#bubble-anim.fade-in {
+  opacity: 1 !important;
+}
+#bubble-anim.fade-out {
+  opacity: 0 !important;
+}
+
+/* ================= 統一氣泡框樣式 ================= */
+.camp-bubble-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 雲朵底圖 */
+.camp-bubble-box .camp-bubble-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill; 
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* 氣泡文字：置中、自動換行 */
+.camp-bubble-box .camp-bubble-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  /* 🚨 關鍵：上下留白 15%，左右留白 22%，確保字在雲朵內 */
+  padding: 15% 22%; 
+  font-weight: 900;
+  color: var(--brown);
+  line-height: 1.3;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* 動畫版氣泡的浮現效果 */
+#bubble-anim.fade-in { opacity: 1 !important; }
+#bubble-anim.fade-out { opacity: 0 !important; }
+
+.frame4-bubble-text {
+  font-size: 3cqw !important; /* 字體縮小（原本預設可能是 3cqw 以上） */
+  padding: 5% 10% 5% 20% !important; /* 左邊留白多一點，避開對話框的尾巴 */
+  line-height: 1.25 !important;
+}
+
+/* 針對右上角雲朵氣泡的文字大小與邊距 */
+#bubble-static-text,
+#bubble-anim-text {
+  font-size:3.5cqw !important; /* 字體調小 */
+  padding: 12% 26% !important;  /* 上下留白 12%，左右留白 18% */
+  line-height: 1.3 !important;
+}
+
+/* ================= 氣泡框呼吸燈效果 ================= */
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(0.99); }
+}
+
+.breathing {
+  animation: breathe 2.5s ease-in-out infinite;
+}
+
+/* 當氣泡被隱藏時，停止動畫節省效能 */
+.breathing.hidden {
+  animation: none;
+}
+
+/* 🚨 強制移除刪除鍵的背景，並精準定位 */
+.settings-bg-card .admin-mood-row .admin-delete-btn {
+  position: absolute !important;
+  top: -10px !important;    /* 往上浮出 */
+  right: -10px !important;  /* 往右浮出 */
+  width: 26px !important; 
+  height: 26px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important; /* 🚨 拔掉粉紅框框 */
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* 確保裡面的圖片不會被影響 */
+.settings-bg-card .admin-mood-row .admin-delete-btn img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+}
+
+/* 右上角關閉按鈕 */
+.settings-close-btn {
+  position: absolute !important; 
+  top: -2px !important;    /* 數字調大 -> 往下移；調小 -> 往上移 */
+  right: 2px !important;  /* 數字調大 -> 往左移；調小 -> 往右移 */
+  
+  width: 42px !important; 
+  height: 42px !important;
+  background: transparent !important;
+  border: none !important; 
+  box-shadow: none !important;
+  padding: 0; 
+  cursor: pointer;
+  z-index: 20 !important;
+  
+  /* 🚨 移除 transform，避免和點擊動畫打架 */
+  transform: none !important; 
+}
+
+/* 確保按鈕圖片填滿且不會擋住點擊 */
+.settings-close-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* 🚨 讓它有跟信箱一樣的點擊縮放動畫 */
+.settings-close-btn.bounce-tap:active {
+  transform: scale(0.85) !important;
+  transition: transform 0.1s ease !important;
+}
+
+/* 🚨 已回信按鈕的樣式：變暗、滑鼠顯示不可點擊 */
+.settings-bg-card .mini-pill-btn.reply-btn:disabled {
+  filter: brightness(0.9) grayscale(0.1) !important; /* 調暗並稍微灰階 */
+  opacity: 0.8 !important;
+  cursor: default !important;
+  pointer-events: none; /* 徹底禁止點擊 */
+}
+
+/* 🚨 寫信彈窗內的輸入框微調，讓它不那麼擠 */
+.custom-frame-input {
+  width: 100%;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+}
+
+textarea.custom-frame-input {
+  padding: 12px 16px !important; /* 🚨 調整文字離邊框的距離，不要太大 */
+  min-height: 180px !important;  /* 🚨 調整這裡：數字越大，內文框越高 */
+  height: 100% !important;
+  resize: none !important;
+}
+
+/* 🚨 寄送按鈕放大、加高 */
+.submit-mail-btn {
+  min-width: 160px !important;
+  min-height: 48px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 24px !important;
+  font-size: 14px !important; /* 字體稍微放大 */
+}
+
+/* 修正寫信彈窗標題在 JS 動態替換時的弧形效果 (如果你的 JS 會替換成純文字的話) */
+#compose-modal-title.curved-title span {
+  font-size: 16.5px;
+}
+
+/* 🚨 1. 寫信彈窗的輸入框：保持原本的底圖 */
+#compose-mail-title-input {
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  outline: none !important;
+}
+
+/* 🚨 2. 信件內文：拔除背景圖，改用 CSS 畫圓角虛線框 */
+.custom-textarea {
+  width: 100%;
+  flex: 1; /* 自動撐滿剩餘空間 */
+  min-height: 150px;
+  /* 畫一個奶油色背景 + 虛線邊框 */
+  background-color: rgba(255, 250, 240, 0.6) !important; 
+  border: 2px dashed #d9b5a6 !important;
+  border-radius: 12px !important;
+  
+  padding: 14px 16px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  outline: none !important;
+  resize: none !important;
+  box-sizing: border-box;
+}
+
+/* 內文框的 Placeholder 顏色 */
+.custom-textarea::placeholder {
+  color: #a8958c;
+}
+
+/* 🚨 3. 寄送按鈕的容器定位 */
+.compose-modal-footer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* 寄送按鈕大小 */
+.submit-mail-btn {
+  min-width: 180px !important;
+  min-height: 45px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 10px 24px !important;
+  font-size: 15px !important;
+}
+
+/* 確保弧形標題不要被截斷 */
+.settings-ribbon-header {
+  margin-top: -42px !important; /* 標題往上提 */
+  margin-bottom: 15px !important;
+}
+
+/* ================= 🚨 統一三個彈窗的尺寸與排版 ================= */
+
+/* 1. 三個彈窗的背景大小完全一致 */
+#settings-modal .settings-bg-card,
+#compose-mail-modal .settings-bg-card {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: 94% !important;
+  max-width: 400px !important;
+  height: 60vh !important; /* 🚨 固定高度，讓三個彈窗一樣大 */
+  max-height: 650px !important; 
+  overflow: visible !important;
+  padding: 50px 24px 60px 24px !important; /* 底部留白多一點給按鈕 */
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* 2. 標題彩帶區（修復設定界面的標題位置） */
+.settings-ribbon-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  margin-top: -44px !important; /* 🚨 把過度的 -42px 改回 -20px */
+  margin-bottom: 25px !important; 
+}
+
+/* 3. 弧形字體（兩邊共用） */
+.curved-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  top: 0px; 
+}
+
+.curved-title span {
+  display: inline-block;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--brown);
+  transform-origin: 50% 100%; 
+  transition: transform 0.2s;
+}
+
+/* 弧形動態產生的旋轉角度（支援 4~8 個字） */
+.curved-title span:nth-child(1) { transform: translateY(4px) rotate(-12deg); }
+.curved-title span:nth-child(2) { transform: translateY(1px) rotate(-8deg); }
+.curved-title span:nth-child(3) { transform: translateY(0px) rotate(-4deg); }
+.curved-title span:nth-child(4) { transform: translateY(-1px) rotate(0deg); }
+.curved-title span:nth-child(5) { transform: translateY(-1px) rotate(0deg); }
+.curved-title span:nth-child(6) { transform: translateY(0px) rotate(4deg); }
+.curved-title span:nth-child(7) { transform: translateY(1px) rotate(8deg); }
+.curved-title span:nth-child(8) { transform: translateY(4px) rotate(12deg); }
+
+/* 4. 關閉與返回按鈕定位 */
+.settings-close-btn {
+  position: absolute !important; 
+  top: -2px !important;    
+  right: 3px !important;  
+  width: 42px !important; 
+  height: 42px !important;
+  background: transparent !important;
+  border: none !important; 
+  box-shadow: none !important;
+  padding: 0; 
+  cursor: pointer;
+  z-index: 20 !important;
+  transform: none !important; 
+}
+.settings-close-btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.settings-close-btn.bounce-tap:active { transform: scale(0.85) !important; }
+
+/* 5. 信件內文的框框（無背景，虛線框） */
+/* 信件內文的框框 */
+.custom-textarea {
+  width: 100%;
+  flex: 1; 
+  min-height: 120px; /* 最小高度 */
+  max-height: 220px; /* 🚨 限制最大高度，避免把按鈕擠出去 */
+  background-color: rgba(255, 250, 240, 0.6) !important; 
+  border: 2px dashed #d9b5a6 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  outline: none !important;
+  resize: none !important;
+  box-sizing: border-box;
+}
+
+/* ================= 🚨 信箱列表終極修正 ================= */
+
+/* 1. 限制列表範圍，解決每筆資料跑掉的問題 */
+.watercolor-mail-scroll {
+  position: absolute !important;
+  top: 21% !important;     /* 讓第一封信不要卡到上面的紅框 */
+  bottom: 16% !important;  /* 留給全部已讀按鈕空間 */
+  left: 12% !important;    /* 往內縮，對齊虛線框 */
+  right: 12% !important;   /* 往內縮，對齊虛線框 */
+  overflow-y: auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;    /* 信件之間的間距 */
+  scrollbar-width: none !important; 
+  -ms-overflow-style: none !important;
+}
+.watercolor-mail-scroll::-webkit-scrollbar { display: none !important; }
+
+/* 2. 單一信件卡片大小 */
+.watercolor-mail-row {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 75px !important; 
+  padding: 12px 14px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-shrink: 0 !important;
+}
+
+.watercolor-mail-frame {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  z-index: 0 !important; 
+}
+
+.watercolor-mail-meta {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+/* 3. 查看按鈕放大 */
+.watercolor-view-btn {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 80px !important;  /* 🚨 放大 */
+  height: 36px !important; /* 🚨 放大 */
+  margin-left: 10px !important; 
+  flex-shrink: 0 !important;
+}
+
+/* 4. 全部已讀按鈕置中並放大 */
+.watercolor-read-all-btn {
+  position: absolute !important;
+  bottom: 5% !important; 
+  left: 50% !important;  
+  transform: translateX(-50%) !important; /* 🚨 完美置中 */
+  width: 150px !important; 
+  height: 46px !important; 
+  z-index: 10 !important;
+}
+.watercolor-read-all-btn:active {
+  transform: translateX(-50%) scale(0.95) !important;
+}
+
+/* 5. 刪除「郵件 6/50」的顯示 */
+.watercolor-count-badge {
+  display: none !important;
+}
+
+/* ================= 🚨 閱讀信件終極修正 ================= */
+#mail-reader-modal .settings-bg-card {
+  height: 60vh !important;
+  max-height: 600px !important;
+  aspect-ratio: auto !important; 
+  padding: 65px 36px 20px 36px !important; /* 🚨 左右加大到 36px，把內容往內鎖 */
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* 收到的訊息（往內縮，不貼邊界） */
+#mail-reader-modal #reader-mail-body {
+  flex: 1;
+  background-color: transparent !important; 
+  border: none !important; 
+  padding: 0 10px !important; /* 🚨 往內縮一點 */
+  font-size: 14px !important;
+  color: var(--brown) !important;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  line-height: 1.6 !important; /* 增加行距比較好讀 */
+}
+
+/* 回覆框（保留虛線，但不貼邊） */
+#mail-reader-modal #reader-reply-input {
+  min-height: 80px !important;
+  max-height: 120px !important;
+  background-color: rgba(255, 250, 240, 0.6) !important; 
+  border: 2px dashed #d9b5a6 !important; 
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  font-size: 13.5px !important;
+  margin-bottom: 10px;
+  width: 100% !important;
+}
+
+/* 送出回覆按鈕（維持之前設定） */
+#mail-reader-modal .compose-modal-footer {
+  position: relative !important; 
+  margin-top: auto !important;
+  bottom: 0 !important;
+  padding-bottom: 10px !important;
+}
+#mail-reader-modal #btn-submit-reply {
+  width: 60% !important; 
+  height: 42px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
+}
+
+/* ================= 🚨 信箱列表按鈕排版 ================= */
+
+/* 右側按鈕包裹區塊 */
+.mail-actions-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 80px; /* 確保有足夠空間放按鈕 */
+}
+
+/* 查看按鈕（維持你之前設定的放大版） */
+.watercolor-view-btn {
+  position: relative !important;
+  width: 75px !important; 
+  height: 34px !important;
+  margin-left: 10px !important; 
+  flex-shrink: 0 !important;
+}
+
+/* 🚨 刪除按鈕（浮在右上角） */
+.mail-delete-btn {
+  position: absolute !important;
+  top: -16px !important;    /* 往上浮出卡片 */
+  right: -10px !important;  /* 往右浮出卡片 */
+  width: 24px !important; 
+  height: 24px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+  z-index: 10 !important;
+  box-shadow: none !important;
+}
+
+.mail-delete-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); /* 加點陰影比較立體 */
+}
+
+/* ================= 🚨 信件閱讀彈窗最終微調 ================= */
+
+/* 1. 標題置中並縮小 */
+#mail-reader-modal #reader-mail-title {
+  text-align: center !important;
+  font-size: 14px !important; /* 🚨 縮小字體 */
+  line-height: 1.4 !important;
+  margin-top: 5px !important;
+  margin-bottom: 5px !important;
+}
+
+/* 確保標題在 JS 替換文字後，不會帶有奇怪的旋轉 */
+#mail-reader-modal #reader-mail-title span {
+  transform: none !important;
+  font-size: inherit !important;
+}
+
+/* 2. 內文區域縮短，讓下方回覆框往上提 */
+#mail-reader-modal #reader-mail-body {
+  min-height: 80px !important; /* 原本比較高，改小一點 */
+  max-height: 120px !important;
+  padding: 10px !important;
+  margin-bottom: 15px !important; /* 增加下方距離，把回覆框往下推 */
+}
+
+/* 3. 回覆框微調 */
+#mail-reader-modal #reader-reply-input {
+  min-height: 70px !important;
+  max-height: 90px !important;
+  margin-bottom: 20px !important; /* 跟送出按鈕保持距離 */
+}
+
+/* 4. 送出回覆按鈕（對齊寄送按鈕的設定） */
+#mail-reader-modal #btn-submit-reply {
+  width: 60% !important; /* 跟寄送按鈕一樣的寬度 */
+  height: 45px !important; /* 固定高度 */
+  min-width: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important; 
+  box-sizing: border-box !important;
+  
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
+}
+
+/* 確保按鈕容器置中 */
+#mail-reader-modal .compose-modal-footer {
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding-bottom: 10px !important;
+}
+
+/* ================= 🚨 閱讀信件彈窗最終排版 (紅框範圍調整) ================= */
+
+/* 1. 彈窗外框：縮短整體高度，讓內容集中 */
+#mail-reader-modal .settings-bg-card {
+  padding: 60px 24px 20px 24px !important; 
+  height: auto !important; 
+  min-height: 55vh !important; /* 設定最小高度 */
+  max-height: 70vh !important; /* 限制最高高度，不讓它無限拉長 */
+}
+
+/* 2. 收到的訊息（時間 + 內文） */
+#mail-reader-modal #reader-mail-body {
+  flex: none !important; /* 取消自動撐滿，避免把回覆框推下去 */
+  min-height: 100px !important; 
+  max-height: 140px !important; 
+  overflow-y: auto !important;
+  margin-bottom: 15px !important; /* 🚨 把 -10px 改回正常正數，讓回覆標籤不要黏上去 */
+  padding: 10px !important;
+  
+  /* 隱藏捲軸 */
+  scrollbar-width: none !important; 
+  -ms-overflow-style: none !important; 
+}
+#mail-reader-modal #reader-mail-body::-webkit-scrollbar {
+  display: none !important; 
+  width: 0 !important;
+}
+
+/* 3. 寫下你的回覆 標籤 */
+#mail-reader-modal .setting-section label {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--brown);
+}
+
+/* 4. 回覆框 */
+#mail-reader-modal #reader-reply-input {
+  min-height: 80px !important; /* 稍微縮小一點，讓整體不那麼長 */
+  max-height: 100px !important;
+  margin-bottom: 15px !important; 
+  padding: 12px 14px !important;
+  
+  /* 隱藏捲軸 */
+  scrollbar-width: none !important;
+}
+#mail-reader-modal #reader-reply-input::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* 5. 送出回覆按鈕容器 */
+#mail-reader-modal .compose-modal-footer {
+  position: relative !important; 
+  margin-top: 10px !important; /* 讓按鈕跟回覆框保持距離 */
+  padding-bottom: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+/* 6. 送出回覆按鈕本體 (套用寄送按鈕設定) */
+#mail-reader-modal #btn-submit-reply {
+  width: 60% !important; 
+  height: 42px !important; 
+  min-width: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important; 
+  box-sizing: border-box !important;
+  
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
+}
+
+/* 7. 標題與時間的距離 */
+#mail-reader-modal #reader-mail-title {
+  margin-bottom: -15px !important; 
+  font-size: 14px !important;
+  text-align: center !important;
+}
+#mail-reader-modal #reader-mail-time {
+  margin-bottom: 10px !important;
+  text-align: center !important;
+}
+
+/* ================= 🚨 專屬信箱列表最終設定 ================= */
+
+/* 1. 限制背景高度 (不要讓它無限變長) */
+#inbox-modal .watercolor-inbox-box {
+  height: 61vh !important;      /* 🚨 背景高度限制在螢幕的 70% */
+  max-height: 600px !important; /* 最大不超過 600px */
+  aspect-ratio: auto !important;
+}
+
+/* 2. 列表整體往上移，並縮小卡片中間的間距 */
+.watercolor-mail-scroll {
+  position: absolute !important;
+  top: 15% !important;     /* 🚨 數字調小，整體資料往上移 */
+  bottom: 16% !important;  /* 留給底部「全部已讀」按鈕的空間 */
+  left: 12% !important;    
+  right: 12% !important;   
+  
+  overflow-y: auto !important;
+  padding: 0 !important;
+  
+  display: flex !important;
+  flex-direction: column !important;
+  
+  /* 🚨 就是這個 gap 控制卡片之間的距離！ */
+  gap: 4px !important; /* 原本可能是 12px，改成 4px 就會變得很緊湊 */
+  
+  scrollbar-width: none !important; 
+  -ms-overflow-style: none !important;
+}
+.watercolor-mail-scroll::-webkit-scrollbar { display: none !important; }
+
+/* 3. 單一卡片設定 */
+.watercolor-mail-row {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 70px !important; 
+  
+  /* 拔除卡片本身的 margin，讓 gap 專心控制間距 */
+  margin: 0 !important; 
+  padding: 8px 12px !important;
+  box-sizing: border-box !important;
+  
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-shrink: 0 !important;
+}
+
+/* 4. 文字往右縮進一點 (不要貼著左邊的虛線) */
+.watercolor-mail-meta {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding-left: 8px !important; /* 🚨 往右推 */
+}
+
+/* 5. 查看按鈕放大 */
+.watercolor-view-btn {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 85px !important;  /* 🚨 原本 75px，加寬到 85px */
+  height: 38px !important; /* 🚨 原本 34px，加高到 38px */
+  margin-left: 8px !important; 
+  flex-shrink: 0 !important;
+}
+
+
+
+/* 🚨 專屬信箱標題設定 */
+.inbox-ribbon-header {
+  position: absolute !important;
+  top: 1% !important; /* 🚨 調整高度：數字越大標題越往下 */
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.inbox-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px; /* 字距，想分開一點可以改大 */
+}
+
+/* 拔掉所有旋轉與高低差，改回直的 */
+.inbox-title span {
+  display: inline-block;
+  font-size: 20px !important; /* 🚨 調整字體大小 */
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  transform: none !important; /* 🚨 強制取消弧形效果 */
+}
+
+/* 🚨 專屬信箱的關閉按鈕位置 */
+#inbox-modal .watercolor-close-btn {
+  position: absolute !important;
+  top: 1% !important;    /* 🚨 數字越小越往上，數字越大越往下 */
+  right: -1% !important;  /* 🚨 數字越小越靠右，數字越大越靠左 */
+  width: 42px !important;
+  height: 42px !important;
+  z-index: 20 !important;
+}
+
+/* ================= 🚨 全域 Close-btn.png 專屬點擊動畫 ================= */
+
+/* 針對所有包含 Close-btn.png 的按鈕或圖片，加入平滑的過渡效果 */
+button:has(img[src*="Close-btn.png"]),
+img[src*="Close-btn.png"] {
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+/* 當點擊（按下）時，觸發縮小回彈效果 */
+button:has(img[src*="Close-btn.png"]):active,
+button:has(img[src*="Close-btn.png"]):active img[src*="Close-btn.png"] {
+  transform: scale(0.85) !important;
+}
+
+/* 若有些按鈕是自己本身就是 img（沒有包在 button 裡），按下時也有效果 */
+img[src*="Close-btn.png"]:active {
+  transform: scale(0.85) !important;
+}
+
+/* ================= 🚨 信箱、鈴鐺、設定按鈕點擊動畫 ================= */
+
+/* 1. 加上平滑的過渡效果 */
+#btn-open-inbox,
+#btn-push-bell,
+#btn-open-settings {
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+/* 2. 點擊（按下）時縮小回彈 */
+#btn-open-inbox:active,
+#btn-push-bell:active,
+#btn-open-settings:active {
+  transform: scale(0.9) !important;
+}
+
+#memory-modal .memory-card-container {
+  position: relative;
+  width: min(70vw, 290px) !important; /* 想再小就改 240px，想大一點就改 300px */
+  max-width: 290px !important;
+  max-height: 68dvh !important;
+  aspect-ratio: 3 / 4.2;
+  perspective: 1000px;
+}
+
+.memory-card-content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 32px 44px; /* 避開四角小花與虛線邊框 */
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.memory-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  padding: 0;
+}
+
+.svg-quote-bubble span {
+  position: relative;
+  top: -4px !important;
+  left: -2px !important;
+  display: inline-block;
+  font-size: 3.3cqw;
+  font-weight: 800;
+  color: var(--brown);
+  line-height: 1.35;
+  transform: rotate(-4deg);
+}
+
+.svg-quote-bubble .memoir-quote-text {
+  --quote-size: 3.3cqw;      /* 文字大小（例如：3cqw、14px） */
+  --quote-weight: 700;     /* 文字粗細（400 ~ 900） */
+  --quote-x: -2px;         /* 左右位置：負數往左、正數往右 */
+  --quote-y: -4px;         /* 上下位置：負數往上、正數往下 */
+  --quote-rotate: -7deg;   /* 斜度：正數順時針、負數逆時針 */
+
+  position: relative !important;
+  display: inline-block !important;
+  font-size: var(--quote-size) !important;
+  font-weight: var(--quote-weight) !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  color: var(--brown) !important;
+  transform: translate(var(--quote-x), var(--quote-y)) rotate(var(--quote-rotate)) !important;
 }

@@ -39,33 +39,66 @@ let campReactionTimer = null;
 
 const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
 
-const MAX_BUBBLE_CHARS = 12;
-const BUBBLE_LINE_CHARS = 6;
-
-function formatBubbleText(rawText, maxChars = MAX_BUBBLE_CHARS, lineLen = BUBBLE_LINE_CHARS) {
-  const chars = Array.from(String(rawText || '').trim()).slice(0, maxChars);
-  const line1 = chars.slice(0, lineLen).join('');
-  const line2 = chars.slice(lineLen, maxChars).join('');
-  return line2 ? `${line1}<br>${line2}` : line1;
+function formatBubbleText(rawText) {
+  // 只截斷過長文字，不手動插 <br>，讓 CSS 自動換行
+  const text = String(rawText || '').trim();
+  return text.length > 60 ? text.slice(0, 60) + '…' : text;
 }
 
-function setMoodBubbleText(rawText) {
-  const formatted = formatBubbleText(rawText, MAX_BUBBLE_CHARS, BUBBLE_LINE_CHARS);
-  const bubble = document.getElementById('bunny-mood-bubble');
-  if (bubble) bubble.innerHTML = formatted;
+// 右上角天空靜態氣泡
+function setSkyBubbleText(rawText) {
+  setBubbleContent('bubble-static', 'bubble-static-text', rawText);
+}
 
-  const staticBubbleText = document.getElementById('bubble-static-text');
-  if (staticBubbleText) staticBubbleText.innerHTML = formatted;
+// 右上角天空動畫氣泡
+function setAnimBubbleText(rawText) {
+  setBubbleContent('bubble-anim', 'bubble-anim-text', rawText);
+}
+
+// 通用：設定氣泡文字並自動縮放字體
+function setBubbleContent(containerId, textId, rawText) {
+  const container = document.getElementById(containerId);
+  const textEl = document.getElementById(textId);
+  if (!container || !textEl) return;
+
+  // 寫入文字（用 textContent 避免標籤衝突）
+  const text = String(rawText || '').trim();
+  textEl.textContent = text;
+
+  // 🚨 根據字數動態調整字體大小 (cqw 隨畫面大小縮放)
+  const len = text.length;
+  if (len <= 10) {
+    textEl.style.fontSize = '3.8cqw'; // 字很少：放大
+  } else if (len <= 20) {
+    textEl.style.fontSize = '3.2cqw'; // 中等
+  } else if (len <= 30) {
+    textEl.style.fontSize = '2.8cqw'; // 偏多
+  } else if (len <= 40) {
+    textEl.style.fontSize = '2.4cqw'; // 很多
+  } else {
+    textEl.style.fontSize = '2.0cqw'; // 超多：縮小
+  }
 }
 
 function initMoodBubble() {
+  const skyDefault = '可以輸入心情來和我聊聊哦！機緣巧合收到訊息後會儘快回覆的！';
+  setSkyBubbleText(skyDefault);
   const bubble = document.getElementById('bunny-mood-bubble');
-  if (!bubble) return;
-  const initialText = state.customDevReply || bubble.textContent;
-  setMoodBubbleText(initialText);
+  const staticBubbleText = document.getElementById('bubble-static-text');
+
+  // 情緒回收站小人的氣泡：預設文字（或開發者自訂回覆）
+  if (bubble) {
+    const initialText = state.customDevReply || bubble.textContent || '美莓！辛苦你了呀';
+    setMoodBubbleText(initialText);
+  }
+
+  // 右上角天空氣泡：保留原本 HTML 裡的預設文字
+  if (staticBubbleText) {
+    const skyDefault = '可以輸入心情來和我聊聊哦！機緣巧合收到訊息後會儘快回覆的！';
+    setSkyBubbleText(skyDefault);
+  }
 }
 
-// 觸發 1.5 秒氣泡動畫 + 角色 Action3 切換，結束後切回靜態氣泡與 Action1/Action2
 function triggerMoodSubmitReaction(replyText) {
   const action1 = document.querySelector('#camp-chars-wrap .action-frame-1');
   const action2 = document.querySelector('#camp-chars-wrap .action-frame-2');
@@ -75,20 +108,21 @@ function triggerMoodSubmitReaction(replyText) {
   const animText = document.getElementById('bubble-anim-text');
 
   if (replyText) {
+    // 情緒回收站小人旁邊的氣泡 → 顯示 AI 回覆
     setMoodBubbleText(replyText);
+    // 右上角天空動畫氣泡 → 也顯示 AI 回覆（如果你想讓天空氣泡也顯示的話）
     if (animText) {
-      animText.innerHTML = formatBubbleText(replyText, MAX_BUBBLE_CHARS, BUBBLE_LINE_CHARS);
-    }
+  animText.innerHTML = formatBubbleText(replyText);   // ← 拿掉後面兩個參數
+}
   }
 
-  // 角色切換至 Action3（1.5 秒）
+  // Action3 顯示 3 秒
   if (action1 && action2 && action3) {
     action1.classList.add('hidden');
     action2.classList.add('hidden');
     action3.classList.remove('hidden');
   }
 
-  // 右上角氣泡框播放動畫（1.5 秒）
   if (staticBubble && animBubble) {
     staticBubble.classList.add('hidden');
     animBubble.classList.remove('hidden');
@@ -105,7 +139,7 @@ function triggerMoodSubmitReaction(replyText) {
       animBubble.classList.add('hidden');
       staticBubble.classList.remove('hidden');
     }
-  }, 1500);
+  }, 10000); 
 }
 
 // 格式化為 YYYY年M月D日 HH:mm
@@ -116,6 +150,27 @@ function formatCampTimestamp(dateObj = new Date()) {
   const hh = String(dateObj.getHours()).padStart(2, '0');
   const mm = String(dateObj.getMinutes()).padStart(2, '0');
   return `${y}年${m}月${d}日 ${hh}:${mm}`;
+}
+
+// 🚨 通用確認刪除彈窗
+function showConfirmDelete(onConfirm) {
+  const modal = document.getElementById('global-confirm-delete');
+  const btnCancel = document.getElementById('btn-global-cancel');
+  const btnConfirm = document.getElementById('btn-global-confirm');
+  
+  if (!modal) return;
+  
+  modal.classList.remove('hidden');
+  
+  // 為了避免重複綁定，我們使用 onclick 覆蓋
+  btnCancel.onclick = () => {
+    modal.classList.add('hidden');
+  };
+  
+  btnConfirm.onclick = () => {
+    modal.classList.add('hidden');
+    if (typeof onConfirm === 'function') onConfirm();
+  };
 }
 
 // ================= 初始化 =================
@@ -135,11 +190,13 @@ document.addEventListener('DOMContentLoaded', () => {
   bindSleepPage();
   bindSettingsModal();
   bindModals();
+  maybeShowFirstLaunchPushPrompt();
 
   initSplash();
   syncCloudCampData(true);
   // 定期檢查是否有新送出的心情，若有則播放 1.5 秒氣泡框動畫
   setInterval(() => syncCloudCampData(false), 15000);
+  
 });
 
 document.addEventListener('contextmenu', (event) => {
@@ -322,7 +379,6 @@ async function initSplash() {
 
   setTimeout(() => {
     splash.classList.add('hidden');
-    maybeShowFirstLaunchPushPrompt();
   }, 550);
 }
 
@@ -342,22 +398,21 @@ function showToast(msg) {
 }
 
 // ================= OneSignal 通知綁定與水彩信箱 =================
-// 僅在「已按開啟通知且授權成功」後才紀錄已開啟；未開啟則每次啟動 App 都會詢問
 const PUSH_ENABLED_KEY = 'starry_camp_push_enabled_v2';
 
 function maybeShowFirstLaunchPushPrompt() {
   const isBrowserGranted =
     typeof Notification !== 'undefined' && Notification.permission === 'granted';
 
-  // 只有「使用者曾按開啟」且瀏覽器目前仍允許通知，才略過彈窗。
+  const bellBtn = document.getElementById('btn-push-bell');
+
   if (localStorage.getItem(PUSH_ENABLED_KEY) === '1' && isBrowserGranted) {
+    if (bellBtn) bellBtn.classList.add('hidden');
     loginOneSignalRole();
     return;
   }
 
-  // 使用者尚未開啟、曾拒絕，或瀏覽器權限已被撤銷：每次啟動都再次詢問。
-  localStorage.removeItem(PUSH_ENABLED_KEY);
-  document.getElementById('push-prompt-modal')?.classList.remove('hidden');
+  if (bellBtn) bellBtn.classList.remove('hidden');
 }
 
 function loginOneSignalRole() {
@@ -367,19 +422,22 @@ function loginOneSignalRole() {
     try {
       await OneSignal.login(USER_ROLE);
       showToast(`🔔 已綁定此裝置為「${label}」`);
+      const playerId = await OneSignal.User.PushSubscription.id;
+      console.log("此裝置的 OneSignal ID:", playerId);
     } catch (_) {}
   });
 }
 
 function bindInboxAndPush() {
-  // 「先不要」只關閉本次彈窗；不寫入成功標記，因此下次啟動仍會詢問。
-  document.getElementById('btn-dismiss-push-prompt')?.addEventListener('click', () => {
-    localStorage.removeItem(PUSH_ENABLED_KEY);
-    document.getElementById('push-prompt-modal')?.classList.add('hidden');
-    showToast('下次開啟 App 時會再提醒你開啟通知喔');
+  document.getElementById('btn-push-bell')?.addEventListener('click', () => {
+    document.getElementById('push-prompt-modal')?.classList.remove('hidden');
   });
 
-  // 只有瀏覽器真的回報 granted 才記錄成功；單純點擊按鈕不算開啟。
+  document.getElementById('btn-dismiss-push-prompt')?.addEventListener('click', () => {
+    document.getElementById('push-prompt-modal')?.classList.add('hidden');
+    showToast('之後想開啟通知，隨時可以點擊鈴鐺哦！');
+  });
+
   document.getElementById('btn-confirm-push-prompt')?.addEventListener('click', () => {
     const confirmBtn = document.getElementById('btn-confirm-push-prompt');
     if (confirmBtn) confirmBtn.disabled = true;
@@ -392,11 +450,15 @@ function bindInboxAndPush() {
           typeof Notification !== 'undefined' && Notification.permission === 'granted';
 
         if (permissionGranted) {
-          // 先保存瀏覽器授權狀態；OneSignal 綁定失敗不應導致每次重複詢問。
           localStorage.setItem(PUSH_ENABLED_KEY, '1');
           await OneSignal.login(USER_ROLE);
+          
+          const playerId = await OneSignal.User.PushSubscription.id;
+          console.log("✅ 成功開啟通知！此裝置 ID 為:", playerId);
+
           const label = USER_ROLE === 'USER_ME' ? '管理員（我）' : '美莓';
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
+          document.getElementById('btn-push-bell')?.classList.add('hidden');
           showToast(`🔔 已開啟通知並綁定「${label}」`);
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
@@ -408,6 +470,7 @@ function bindInboxAndPush() {
         if (permissionGranted) {
           localStorage.setItem(PUSH_ENABLED_KEY, '1');
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
+          document.getElementById('btn-push-bell')?.classList.add('hidden');
           showToast('通知權限已開啟，但裝置綁定稍後再試即可');
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
@@ -419,17 +482,17 @@ function bindInboxAndPush() {
     });
   });
 
-  // 開啟專屬信箱
   document.getElementById('btn-open-inbox')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    try { soundEngine?.playChime?.(760, 0.16); } catch (_) {}
-    const modal = document.getElementById('inbox-modal');
-    if (modal) modal.classList.remove('hidden');
-    renderWatercolorInbox();
-    syncCloudCampData(false);
-  });
-
+  e.preventDefault();
+  e.stopPropagation();
+  try { soundEngine?.playChime?.(760, 0.16); } catch (_) {}
+  
+  const modal = document.getElementById('inbox-modal');
+  if (modal) modal.classList.remove('hidden');
+  
+  // 🚨 確保這裡有呼叫同步函式
+  syncCloudCampData(false); 
+});
   document.getElementById('btn-close-inbox')?.addEventListener('click', () => {
     document.getElementById('inbox-modal')?.classList.add('hidden');
   });
@@ -458,23 +521,22 @@ async function syncCloudCampData(isInitial = false) {
     const res = await fetch(`${CHAT_API_URL}/api/sync`);
     if (!res.ok) return;
     const data = await res.json();
+    
     const incomingMoods = Array.isArray(data.moods) ? data.moods : [];
     const incomingMails = Array.isArray(data.mails) ? data.mails : [];
 
-    // 若非首次載入且偵測到有人送出新心情，氣泡框播放動畫 1.5 秒後切回固定
-    if (incomingMoods.length > 0) {
-      const newest = incomingMoods[0];
-      if (!isInitial && latestKnownMoodId && newest.id && newest.id !== latestKnownMoodId) {
-        triggerMoodSubmitReaction(newest.mood || '收到新心情啦！');
-      }
-      latestKnownMoodId = newest.id || latestKnownMoodId;
-    }
-
+    // 更新雲端資料
     cloudMoods = incomingMoods;
     cloudMails = incomingMails;
+
+    // 🚨 關鍵：重新渲染信箱與列表
     renderWatercolorInbox();
     renderDevLogs();
-  } catch (_) {}
+
+    // 處理新心情通知...
+  } catch (err) {
+    console.error("同步失敗:", err);
+  }
 }
 
 function renderWatercolorInbox() {
@@ -501,36 +563,87 @@ function renderWatercolorInbox() {
     return;
   }
 
+    // 🚨 確認信件列表有被正確渲染
   cloudMails.forEach((mail) => {
     const frameSrc = mail.isRead
       ? './assets/web/01_campsite/Mail-read.png'
       : './assets/web/01_campsite/Mail-unread.png';
 
+    // 根據是否已讀，決定圖片的亮度
+    const imgStyle = mail.isRead ? 'filter: brightness(0.9);' : '';
+
     const row = document.createElement('div');
     row.className = 'watercolor-mail-row';
+    
     row.innerHTML = `
-      <img src="${frameSrc}" alt="信件框" class="watercolor-mail-frame" />
+      <img src="${frameSrc}" alt="信件框" class="watercolor-mail-frame" style="${imgStyle}" />
       <div class="watercolor-mail-meta">
         <div class="watercolor-mail-title">${mail.isRead ? '' : '💗 '}${escapeText(mail.title)}</div>
         <div class="watercolor-mail-time">${escapeText(mail.formattedTime || '')}</div>
       </div>
-      <button type="button" class="watercolor-view-btn bounce-tap" aria-label="查看信件">
-        <img src="./assets/web/01_campsite/Btn-view.png" alt="查看" />
-      </button>
+      
+           <!-- 右側按鈕區塊 -->
+      <div class="mail-actions-wrap">
+        <button type="button" class="watercolor-view-btn bounce-tap" aria-label="查看信件">
+          <img src="./assets/web/01_campsite/Btn-view.png" alt="查看" />
+        </button>
+        
+        <!-- 🚨 加上 bounce-tap 讓它有點擊縮放動畫 -->
+        <button type="button" class="mail-delete-btn bounce-tap" aria-label="刪除信件">
+          <img src="./assets/web/01_campsite/Close-btn.png" alt="刪除" />
+        </button>
+      </div>
+      </div>
     `;
 
+    // 點擊查看
     row.querySelector('.watercolor-view-btn').addEventListener('click', () => openMailReader(mail));
+    
+        // 點擊刪除
+    row.querySelector('.mail-delete-btn').addEventListener('click', (e) => {
+      e.stopPropagation(); // 阻止事件冒泡
+      
+      // 🚨 呼叫通用彈窗
+      showConfirmDelete(async () => {
+        try {
+          await fetch(`${CHAT_API_URL}/api/mail/delete`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mailId: mail.id }),
+          });
+          cloudMails = cloudMails.filter(m => m.id !== mail.id);
+          renderWatercolorInbox();
+          showToast('🗑️ 信件已刪除');
+        } catch (err) {
+          showToast('刪除失敗，請稍後再試');
+        }
+      });
+    });
+
     listEl.appendChild(row);
   });
 }
 
 async function openMailReader(mail) {
   soundEngine.playChime(840, 0.18);
-  document.getElementById('reader-mail-title').textContent = mail.title;
+  
+  const modalTitle = document.getElementById('reader-mail-title');
+  if (modalTitle) {
+    const rawText = mail.title || '信件內容';
+    // 🚨 正則表達式：尋找逗號（全形或半形），後面接任意空格，然後換行
+    const formattedText = rawText.replace(/(，|,)\s*/g, '$1<br>');
+    modalTitle.innerHTML = formattedText;
+  }
+  
   document.getElementById('reader-mail-time').textContent = mail.formattedTime || '';
   document.getElementById('reader-mail-body').textContent = mail.content;
+  
+  const replyInput = document.getElementById('reader-reply-input');
+  if (replyInput) replyInput.value = ''; 
+
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');
 
+  // 標記為已讀
   if (!mail.isRead) {
     mail.isRead = true;
     renderWatercolorInbox();
@@ -542,19 +655,67 @@ async function openMailReader(mail) {
       });
     } catch (_) {}
   }
-}
 
+  // 🚨 綁定「送出回覆」按鈕 (先移除舊的監聽器避免重複觸發)
+  const replyBtn = document.getElementById('btn-submit-reply');
+  const newReplyBtn = replyBtn.cloneNode(true);
+  replyBtn.parentNode.replaceChild(newReplyBtn, replyBtn);
+
+  newReplyBtn.addEventListener('click', async () => {
+    const replyContent = document.getElementById('reader-reply-input').value.trim();
+    if (!replyContent) {
+      showToast('請先輸入回覆內容喔！');
+      return;
+    }
+
+    newReplyBtn.disabled = true;
+    newReplyBtn.textContent = '傳送中...';
+
+    try {
+      // 這裡假設你的 API 有支援回覆信件，或者你是把它當作一封新信寄出
+      const res = await fetch(`${CHAT_API_URL}/api/mail`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `Re: ${mail.title}`,
+          content: replyContent,
+          moodId: null, 
+        }),
+      });
+      
+      const data = await res.json();
+      if (data.success) {
+        showToast('💌 回覆已送出！');
+        document.getElementById('mail-reader-modal')?.classList.add('hidden');
+      } else {
+        showToast('送出失敗，請稍後再試');
+      }
+    } catch (err) {
+      showToast('網路錯誤，無法送出回覆');
+    } finally {
+      newReplyBtn.disabled = false;
+      newReplyBtn.textContent = '送出回覆';
+    }
+  });
+}
 function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false }) {
   activeReplyMoodId = moodId;
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
   const modalTitle = document.getElementById('compose-modal-title');
+  
   if (titleInput) {
     titleInput.value = presetTitle;
     titleInput.readOnly = lockTitle;
   }
   if (bodyInput) bodyInput.value = '';
-  if (modalTitle) modalTitle.textContent = lockTitle ? '針對心情回信' : '主動寫信給美莓';
+  
+  if (modalTitle) {
+    const text = lockTitle ? '我要回信給美莓拉' : '我要寫信給美莓拉';
+    // 🚨 用 split 拆開，包成 span，這樣弧形字才會生效
+    modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
+  }
+  
   document.getElementById('compose-mail-modal')?.classList.remove('hidden');
 }
 
@@ -720,6 +881,10 @@ function switchTab(tabName) {
     const pos = posMap[tabName] || posMap.camp;
     statusImg.style.left = pos.left;
     statusImg.style.width = pos.width;
+
+    statusImg.classList.remove('is-bouncing');
+    void statusImg.offsetWidth;
+    statusImg.classList.add('is-bouncing');
   }
 }
 
@@ -741,17 +906,19 @@ function bindCampPage() {
 
   document.getElementById('campfire-btn')?.addEventListener('click', () => {
     soundEngine.playChime(740, 0.2);
-    document.getElementById('mood-text-input').focus();
+    const input = document.getElementById('mood-text-input');
+    input.focus();
+    
+    setTimeout(() => {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+    
     showToast('🔥 營火劈啪作響，寫下今天的心情吧！');
   });
 
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
     soundEngine.playChime(880, 0.15);
-    const pat = document.getElementById('pat-hearts');
-    if (pat) {
-      pat.classList.remove('hidden');
-      setTimeout(() => pat.classList.add('hidden'), 1100);
-    }
+    
     if (isBirthdayActive()) {
       setMoodBubbleText('今天是你生日呀，應該是我摸摸你才對！♡');
     }
@@ -768,14 +935,7 @@ function bindCampPage() {
     }
 
     const tagLabel = selectedMood ? (MOOD_LABELS[selectedMood] || selectedMood) : '';
-    let explicitMoodText = '';
-    if (tagLabel && customText) {
-      explicitMoodText = `${tagLabel}：${customText}`;
-    } else if (tagLabel) {
-      explicitMoodText = tagLabel;
-    } else {
-      explicitMoodText = customText;
-    }
+    let explicitMoodText = tagLabel && customText ? `${tagLabel}：${customText}` : (tagLabel || customText);
 
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -790,9 +950,6 @@ function bindCampPage() {
     state.moodLogs.unshift(entry);
     saveState(state);
 
-    // 按下送出心情同時：角色立刻切換至 Action3（1.5 秒）且右上角氣泡框播放動畫（1.5 秒）
-    triggerMoodSubmitReaction('小精靈正在聽妳說…');
-
     input.value = '';
     const prevSelectedMood = selectedMood;
     selectedMood = null;
@@ -801,6 +958,24 @@ function bindCampPage() {
     addHearts(15);
     soundEngine.playChime(780, 0.22);
 
+    // 🚨 3. 動作切換到 Action3，並隱藏氣泡框（思考中）
+    const action1 = document.querySelector('#camp-chars-wrap .action-frame-1');
+    const action2 = document.querySelector('#camp-chars-wrap .action-frame-2');
+    const action3 = document.getElementById('action-frame-3');
+    const staticBubble = document.getElementById('bubble-static');
+    const animBubble = document.getElementById('bubble-anim');
+    
+    if (action1 && action2 && action3) {
+      action1.classList.add('hidden');
+      action2.classList.add('hidden');
+      action3.classList.remove('hidden');
+    }
+    if (staticBubble && animBubble) {
+      staticBubble.classList.add('hidden');
+      animBubble.classList.add('hidden'); // 先隱藏
+      animBubble.classList.remove('fade-in');
+    }
+
     await syncMoodToCloud(entry);
 
     let aiReplyText = '';
@@ -808,18 +983,11 @@ function bindCampPage() {
       const res = await fetch(`${CHAT_API_URL}/api/mood`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mood: explicitMoodText,
-          formattedTime,
-        }),
+        body: JSON.stringify({ mood: explicitMoodText, formattedTime }),
       });
       if (res.ok) {
         const data = await res.json();
         aiReplyText = data.mascotReply || '';
-        const avatarImg = document.getElementById('camp-mascot-avatar');
-        if (avatarImg && data.mascot?.avatar) {
-          avatarImg.src = data.mascot.avatar;
-        }
       }
     } catch (_) {}
 
@@ -827,15 +995,50 @@ function bindCampPage() {
     const fallbackReply = replies[Math.floor(Math.random() * replies.length)];
     const rawReply = state.customDevReply || aiReplyText || fallbackReply;
 
-    setMoodBubbleText(rawReply);
-    const animText = document.getElementById('bubble-anim-text');
-    if (animText) {
-      animText.innerHTML = formatBubbleText(rawReply, MAX_BUBBLE_CHARS, BUBBLE_LINE_CHARS);
-    }
+    // 🚨 3. 等待 2 秒後才顯示文字與氣泡框
+    setTimeout(() => {
+      // 恢復 Action1 & 2
+      if (action1 && action2 && action3) {
+        action3.classList.add('hidden');
+        action1.classList.remove('hidden');
+        action2.classList.remove('hidden');
+      }
 
+      // 顯示並淡入氣泡
+      if (animBubble) {
+        const animText = document.getElementById('bubble-anim-text');
+        if (animText) {
+          animText.textContent = rawReply; // 放入 AI 回覆
+          
+          // 根據字數動態調整字體大小
+          const len = rawReply.length;
+          if (len > 80) animText.style.fontSize = '2.2cqw';
+          else if (len > 50) animText.style.fontSize = '2.5cqw';
+          else animText.style.fontSize = '2.8cqw';
+        }
+        
+        animBubble.classList.remove('hidden');
+        animBubble.offsetHeight; // 強制重繪
+        animBubble.classList.add('fade-in');
+      }
+
+      // 4 秒後淡出，恢復預設氣泡
+      setTimeout(() => {
+        if (animBubble) {
+          animBubble.classList.remove('fade-in');
+          setTimeout(() => {
+            animBubble.classList.add('hidden');
+            if (staticBubble) staticBubble.classList.remove('hidden');
+          }, 800); // 等淡出動畫結束
+        }
+      }, 10000);
+
+    }, 2000); // 等待 2 秒
+    
     await syncCloudCampData(true);
+    
   });
-}
+} // 🚨 修正：這裡補上了 bindCampPage 的結尾大括號
 
 // ================= 頁面 2：回憶牆 =================
 function renderMemories() {
@@ -881,15 +1084,20 @@ function renderMemories() {
 
 function openMemoryModal(mem) {
   soundEngine.playChime(820, 0.25);
-  document.getElementById('modal-mem-img').src = mem.img;
+  
   document.getElementById('modal-mem-title').textContent = mem.title;
   document.getElementById('modal-mem-date').textContent = mem.date;
   document.getElementById('modal-mem-desc').textContent = mem.desc;
-  document.getElementById('memory-modal').classList.remove('hidden');
+  
+  const modal = document.getElementById('memory-modal');
+  modal.classList.remove('hidden');
 
-  document.getElementById('btn-play-mem-voice').onclick = () => {
-    soundEngine.speakFallback(mem.desc);
-  };
+  const flipCard = modal.querySelector('.flip-card-inner');
+  if (flipCard) {
+    flipCard.style.animation = 'none'; 
+    flipCard.offsetHeight;
+    flipCard.style.animation = 'flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
+  }
 }
 
 // ================= 頁面 3：LINE 風 AI 聊天室 =================
@@ -1567,6 +1775,35 @@ function bindSettingsModal() {
       lockTitle: false,
     });
   });
+
+  // 🚨 1. 綁定「返回」按鈕事件 (取代原本的關閉)
+document.getElementById('btn-back-to-settings')?.addEventListener('click', () => {
+  document.getElementById('compose-mail-modal')?.classList.add('hidden');
+  document.getElementById('settings-modal')?.classList.remove('hidden');
+});
+
+// 🚨 2. 如果你原本的 openComposeMailModal 會修改標題，需要讓它保持弧形字
+// 找到你的 openComposeMailModal 函式，把修改標題的地方改成：
+function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false }) {
+  activeReplyMoodId = moodId;
+  const titleInput = document.getElementById('compose-mail-title-input');
+  const bodyInput = document.getElementById('compose-mail-body-input');
+  const modalTitle = document.getElementById('compose-modal-title');
+  
+  if (titleInput) {
+    titleInput.value = presetTitle;
+    titleInput.readOnly = lockTitle;
+  }
+  if (bodyInput) bodyInput.value = '';
+  
+  if (modalTitle) {
+    const text = lockTitle ? '我要回信給美莓拉' : '我要寫信給美莓拉';
+    // 🚨 用 split('') 把字串拆成陣列，再用 map 包成 <span>，這樣弧形效果才不會壞掉
+    modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
+  }
+  
+  document.getElementById('compose-mail-modal')?.classList.remove('hidden');
+}
 }
 
 function renderDevLogs() {
@@ -1591,23 +1828,64 @@ function renderDevLogs() {
   list.forEach((m) => {
     const timeLabel = m.formattedTime || '';
     const moodText = (m.mood && m.mood !== 'null') ? m.mood : '心情小記';
+    
+    // 🚨 這是心情紀錄的卡片（套用 admin-mood-row）
+        // 🚨 這是心情紀錄的卡片（套用 admin-mood-row）
     const row = document.createElement('div');
     row.className = 'admin-mood-row';
-    row.innerHTML = `
+        row.innerHTML = `
       <div class="admin-mood-info">
         <div><strong>${escapeText(moodText)}</strong></div>
         <div class="admin-mood-sub">${escapeText(timeLabel)}</div>
       </div>
-      <button type="button" class="mini-pill-btn">${m.replied ? '已回信 ✓' : '回信'}</button>
+      <div class="admin-row-actions">
+        <!-- 🚨 如果已回信，加上 disabled 屬性與 disabled 的 class -->
+        <button type="button" class="mini-pill-btn reply-btn" ${m.replied ? 'disabled' : ''}>
+          ${m.replied ? '已回信' : '回信'}
+        </button>
+        <button type="button" class="admin-delete-btn" title="刪除紀錄">
+          <img src="./assets/web/01_campsite/Close-btn.png" alt="刪除" />
+        </button>
+      </div>
     `;
 
-    row.querySelector('button').addEventListener('click', () => {
+    // 回信按鈕事件
+    row.querySelector('.reply-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
       document.getElementById('settings-modal')?.classList.add('hidden');
       const presetTitle = `Re: ${moodText}, ${timeLabel}`;
       openComposeMailModal({
         presetTitle,
         moodId: m.id,
         lockTitle: true,
+      });
+    });
+
+        // 刪除按鈕事件
+    row.querySelector('.admin-delete-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      
+      // 🚨 呼叫通用彈窗
+      showConfirmDelete(async () => {
+        try {
+          if (!m.id.startsWith('local_')) {
+            await fetch(`${CHAT_API_URL}/api/mood/delete`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ moodId: m.id }),
+            });
+          }
+          cloudMoods = cloudMoods.filter(item => item.id !== m.id);
+          if (m.id.startsWith('local_')) {
+            const localIdx = parseInt(m.id.replace('local_', ''));
+            state.moodLogs.splice(localIdx, 1);
+            saveState(state);
+          }
+          renderDevLogs();
+          showToast('🗑️ 已刪除紀錄');
+        } catch (err) {
+          showToast('刪除失敗，請稍後再試');
+        }
       });
     });
 
@@ -1627,6 +1905,35 @@ function bindModals() {
     showToast(msg);
     setMoodBubbleText(msg);
   });
+
+  // 🚨 1. 綁定「返回」按鈕事件 (取代原本的關閉)
+document.getElementById('btn-back-to-settings')?.addEventListener('click', () => {
+  document.getElementById('compose-mail-modal')?.classList.add('hidden');
+  document.getElementById('settings-modal')?.classList.remove('hidden');
+});
+
+// 🚨 2. 如果你原本的 openComposeMailModal 會修改標題，需要讓它保持弧形字
+// 找到你的 openComposeMailModal 函式，把修改標題的地方改成：
+function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false }) {
+  activeReplyMoodId = moodId;
+  const titleInput = document.getElementById('compose-mail-title-input');
+  const bodyInput = document.getElementById('compose-mail-body-input');
+  const modalTitle = document.getElementById('compose-modal-title');
+  
+  if (titleInput) {
+    titleInput.value = presetTitle;
+    titleInput.readOnly = lockTitle;
+  }
+  if (bodyInput) bodyInput.value = '';
+  
+  if (modalTitle) {
+    const text = lockTitle ? '我要回信給美莓拉' : '我要寫信給美莓拉';
+    // 🚨 用 split('') 把字串拆成陣列，再用 map 包成 <span>，這樣弧形效果才不會壞掉
+    modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
+  }
+  
+  document.getElementById('compose-mail-modal')?.classList.remove('hidden');
+}
 
   document.getElementById('btn-open-birthday').addEventListener('click', () => {
     document.getElementById('birthday-welcome-modal').classList.add('hidden');
@@ -1731,3 +2038,4 @@ function bindSleepPage() {
     if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
   });
 }
+
