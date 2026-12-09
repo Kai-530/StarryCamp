@@ -2198,7 +2198,7 @@ function bindChat() {
     } catch (err) {
       typingRow.remove();
       const fallbackReply = {
-        text: '對不起呀美莓，現在網路好像有點卡卡，等一下再跟我說一次哦！',
+        text: '對不起呀美莓！我的網路好像不太順耶，等一下再跟我說一次哦！',
         avatar: CHAT_AVATARS.happy,
       };
       state.chatHistory.push({
