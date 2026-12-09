@@ -3450,6 +3450,13 @@ img {
   }
 }
 
+/* 防止鍵盤彈出時壓縮整個畫面 */
+@media screen and (max-width: 600px) {
+  #app-shell {
+    height: 100vh !important;
+    height: 100lvh !important; /* 鎖定最大可視高度，鍵盤彈出時不縮小 */
+  }
+}
 
 /* 鎖定聊天室，不讓外層跟著滾動 */
 #page-chat {
@@ -4584,7 +4591,25 @@ button:active,
   padding-left: 0 !important;
 }
 
+/* 鍵盤互動：整個情緒回收站作為單一區塊平移，其餘露營地畫面固定 */
+#page-camp {
+  --camp-mood-shift: 0px;
+}
 
+#page-camp #mood-section-wrapper {
+  z-index: 40 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
+  transform-origin: center top;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+#page-camp #mood-section-wrapper .mood-btn,
+#page-camp #mood-section-wrapper .mood-input-container,
+#page-camp #mood-section-wrapper #btn-submit-mood {
+  pointer-events: auto !important;
+}
 
 /* 子元素不再各自套用鍵盤位移 */
 #page-camp #mood-section-wrapper img,
@@ -4614,47 +4639,4 @@ button:active,
 #page-camp #mood-section-wrapper #btn-submit-mood:active,
 #page-camp #mood-section-wrapper #btn-submit-mood.is-pressing {
   transform: scale(0.92) !important;
-}
-
-
-
-
-
-/* 防止鍵盤彈出時壓縮整個露營地畫面，只讓情緒回收站上下平移 */
-@media screen and (max-width: 600px) {
-  html,
-  body,
-  #app-shell,
-  #app-shell.keyboard-open,
-  #main-viewport {
-    height: 100lvh !important;
-    min-height: 100lvh !important;
-    max-height: 100lvh !important;
-    top: 0 !important;
-  }
-}
-
-#page-camp {
-  --camp-mood-shift: 0px;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-}
-
-#page-camp #mood-section-wrapper {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 40 !important;
-  pointer-events: none !important;
-  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
-}
-
-#page-camp #mood-section-wrapper .mood-btn,
-#page-camp #mood-section-wrapper .mood-input-container,
-#page-camp #mood-section-wrapper #btn-submit-mood {
-  pointer-events: auto !important;
 }
