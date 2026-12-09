@@ -1942,29 +1942,39 @@ function bindChat() {
   };
 
     const syncViewportAndKeyboard = () => {
-    const vv = window.visualViewport;
-    const currentHeight = vv ? vv.height : window.innerHeight;
+  const vv = window.visualViewport;
+  const currentHeight = vv ? vv.height : window.innerHeight;
+  const offsetTop = vv ? vv.offsetTop : 0;
 
-    if (!isInputFocused && currentHeight > baseViewportHeight) {
-      baseViewportHeight = currentHeight;
+  if (!isInputFocused && currentHeight > baseViewportHeight) {
+    baseViewportHeight = currentHeight;
+  }
+
+  const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
+  const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
+  const isKeyboardOpen = isInputFocused || isKeyboardVisible;
+
+  if (appShell) {
+    appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
+    // iOS 鍵盤彈出時若 visualViewport 產生 offsetTop，讓 #page-chat 對齊可視頂部、背景仍維持 fixed 100lvh
+    const chatPage = document.getElementById('page-chat');
+    if (chatPage && isChatActive) {
+      chatPage.style.height = `${Math.round(currentHeight)}px`;
+      chatPage.style.transform = offsetTop > 0 ? `translateY(${Math.round(offsetTop)}px)` : 'none';
     }
 
-    const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
-    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
-    const isKeyboardOpen = isInputFocused || isKeyboardVisible;
-
-    if (appShell) {
-      // 🚨 只要給高度，不要給 top
-      appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
-
-      if (isKeyboardOpen) {
-        appShell.classList.add('keyboard-open');
-        if (isChatActive) scrollChatToBottom();
-      } else {
-        appShell.classList.remove('keyboard-open');
+    if (isKeyboardOpen) {
+      appShell.classList.add('keyboard-open');
+      if (isChatActive) scrollChatToBottom();
+    } else {
+      appShell.classList.remove('keyboard-open');
+      if (chatPage) {
+        chatPage.style.height = '';
+        chatPage.style.transform = '';
       }
     }
-  };
+  }
+};
 
   syncViewportAndKeyboard();
 
