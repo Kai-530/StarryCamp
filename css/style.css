@@ -4658,7 +4658,3 @@ button:active,
 #page-camp #mood-section-wrapper #btn-submit-mood {
   pointer-events: auto !important;
 }
-
-#mood-section-wrapper {
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
-}

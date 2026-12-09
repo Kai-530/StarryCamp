@@ -534,45 +534,69 @@
 </div>
 
     <!-- ================= 設定彈窗 ================= -->
-    <div id="settings-modal" class="modal-backdrop hidden">
-      <div class="notebook-card modal-card settings-bg-card">
-        <!-- 背景圖 -->
-        <img src="./assets/web/01_campsite/Setting.png" alt="" class="settings-bg-img" aria-hidden="true" />
-        
-        <!-- 頂部標題 -->
-        <div class="settings-ribbon-header">
-          <h3 class="curved-title">
-            <span>露</span><span>營</span><span>地</span><span>設</span><span>定</span><span>與</span><span>預</span><span>覽</span>
-          </h3>
-        </div>
+<div id="settings-modal" class="modal-backdrop hidden">
+  <div class="notebook-card modal-card settings-bg-card">
+    <!-- 背景圖 -->
+    <img src="./assets/web/01_campsite/Setting.png" alt="" class="settings-bg-img" aria-hidden="true" />
+    
+    <!-- 頂部標題 -->
+    <div class="settings-ribbon-header">
+      <h3 class="curved-title">
+        <span>露</span><span>營</span><span>地</span><span>設</span><span>定</span><span>與</span><span>預</span><span>覽</span>
+      </h3>
+    </div>
 
-        <!-- 關閉按鈕 -->
-        <button type="button" class="close-modal-btn settings-close-btn bounce-tap" data-close="settings-modal" aria-label="關閉">
-          <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
-        </button>
+    <!-- 🚨 按鈕搬到這裡！跟標題平級 -->
+    <button type="button" class="close-modal-btn settings-close-btn bounce-tap" data-close="settings-modal" aria-label="關閉">
+      <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
+    </button>
 
-        <!-- 生日限定活動預覽區塊 -->
-        <div class="setting-section">
-          <label>生日限定活動預覽</label>
-          <div class="custom-select-frame">
-            <select id="select-birthday-override">
-              <option value="auto">自動（依日期 8/9）</option>
-              <option value="countdown">階段一：生日前 7 天倒數</option>
-              <option value="birthday">階段二～四：8/9 生日當天慶典</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- 列表區塊 -->
-        <div class="setting-section settings-mood-section">
-          <div class="admin-section-top">
-            <label>美莓的心情紀錄與回信</label>
-            <button type="button" id="btn-open-new-mail" class="mini-pill-btn settings-img-btn-pill">寫信</button>
-          </div>
-          <div id="dev-mood-logs" class="dev-mood-logs settings-mail-logs"></div>
-        </div>
+    <!-- 生日限定活動預覽區塊 -->
+    <div class="setting-section">
+      <label>生日限定活動預覽</label>
+      <div class="custom-select-frame">
+        <select id="select-birthday-override">
+          <option value="auto">自動（依日期 8/9）</option>
+          <option value="countdown">階段一：生日前 7 天倒數</option>
+          <option value="birthday">階段二～四：8/9 生日當天慶典</option>
+        </select>
       </div>
     </div>
+
+    <!-- 列表區塊 -->
+    <div class="setting-section settings-mood-section">
+      <div class="admin-section-top">
+        <label>美莓的心情紀錄與回信</label>
+        <button type="button" id="btn-open-new-mail" class="mini-pill-btn settings-img-btn-pill">寫信</button>
+      </div>
+      <div id="dev-mood-logs" class="dev-mood-logs settings-mail-logs"></div>
+    </div>
+  </div>
+</div>
+
+    <!-- 下拉選單區塊 -->
+    <div class="setting-section">
+      <label>生日限定活動預覽</label>
+      <div class="custom-select-frame">
+        <select id="select-birthday-override">
+          <option value="auto">自動（依日期 8/9）</option>
+          <option value="countdown">階段一：生日前 7 天倒數</option>
+          <option value="birthday">階段二～四：8/9 生日當天慶典</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 列表區塊 -->
+    <div class="setting-section settings-mood-section">
+      <div class="admin-section-top">
+        <label>美莓的心情紀錄與回信</label>
+        <button type="button" id="btn-open-new-mail" class="mini-pill-btn settings-img-btn-pill">寫信</button>
+      </div>
+      <!-- 這裡就是 JS 會塞入心情紀錄的地方 -->
+      <div id="dev-mood-logs" class="dev-mood-logs settings-mail-logs"></div>
+    </div>
+  </div>
+</div>
 
     <!-- 拍立得詳細資訊彈窗 -->
 <div id="memory-modal" class="modal-backdrop hidden">
