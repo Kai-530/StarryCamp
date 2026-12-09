@@ -1563,73 +1563,81 @@ function bindCampMoodKeyboardShift() {
   const moodWrapper = document.getElementById('mood-section-wrapper');
   if (!campPage || !moodInput || !moodWrapper) return;
 
-  // 抓情緒回收站的筆記本底板，用它的實際底部來對齊鍵盤上方
+  // 抓出那個筆記本的圖片（用來計算位置）
   const diaryCard = moodWrapper.querySelector('img[src*="Diary.png"]') || moodWrapper;
 
   let isMoodInputFocused = false;
   let currentShift = 0;
-  let timers = [];
 
-  const clearTimers = () => {
-    timers.forEach((t) => clearTimeout(t));
-    timers = [];
-  };
+  // 🚨 這裡設定你想要讓筆記本底部距離鍵盤上方多少距離（單位：px）
+  // 如果你覺得貼太近，就把這個數字改大（例如 20）
+  const GAP_ABOVE_KEYBOARD = 10; 
 
   const setShift = (px) => {
     currentShift = Math.max(0, Math.round(px));
-    campPage.style.setProperty('--camp-mood-shift', `${currentShift}px`);
+    moodWrapper.style.transform = `translateY(-${currentShift}px)`;
   };
 
   const updateShift = () => {
+    // 如果不在露營地，就把位移歸零
     if (!campPage.classList.contains('active')) {
       setShift(0);
       return;
     }
 
+    // 確保頁面沒有被瀏覽器預設捲動
     if (campPage.scrollTop !== 0) campPage.scrollTop = 0;
     if (window.scrollY !== 0) window.scrollTo(0, 0);
 
     const vv = window.visualViewport;
+    if (!vv) return;
+
+    // 計算「被鍵盤擋住的高度」
     const layoutHeight = window.innerHeight;
-    const visibleBottom = vv ? (vv.offsetTop + vv.height) : layoutHeight;
+    const visibleBottom = vv.offsetTop + vv.height;
     const keyboardHeight = Math.max(0, layoutHeight - visibleBottom);
 
-    if (!isMoodInputFocused && keyboardHeight < 40) {
+    // 如果沒點擊輸入框，或者鍵盤高度小於 50（代表沒彈出），就恢復原位
+    if (!isMoodInputFocused || keyboardHeight < 50) {
       setShift(0);
       return;
     }
 
-    // 用日記本卡片的實際上下緣來算，不再用 100% 滿版 wrapper
+    // 🚨 核心計算：用「筆記本當下的底部位置」去推算需要往上推多少
+    // 先算出如果沒有位移時，筆記本原本的底部在哪裡
     const rect = diaryCard.getBoundingClientRect();
     const unshiftedBottom = rect.bottom + currentShift;
-    const unshiftedTop = rect.top + currentShift;
+    
+    // 計算「可視區域的底部」（也就是鍵盤的頂端）
+    const visualBottom = vv.offsetTop + vv.height;
 
-    // 距離鍵盤（含上方密碼工具列）保留 8px 的微小間距，想更貼就改 0 或 -4
-    const gapAboveKeyboard = 2;
-    const desiredShift = Math.max(0, unshiftedBottom - (visibleBottom - gapAboveKeyboard));
-    const maxShift = Math.max(0, unshiftedTop - 16);
-
-    setShift(Math.min(desiredShift, maxShift));
+    // 需要的位移 = 原本的底部 - 可視底部 + 保留的間距
+    const desiredShift = unshiftedBottom - visualBottom + GAP_ABOVE_KEYBOARD;
+    
+    setShift(desiredShift);
   };
 
+  // 監聽輸入框的 Focus / Blur 狀態
   moodInput.addEventListener('focus', () => {
     isMoodInputFocused = true;
-    clearTimers();
-    updateShift();
-    [60, 160, 300, 480].forEach((ms) => timers.push(setTimeout(updateShift, ms)));
+    // 延遲一點點讓鍵盤彈出動畫跑完，再計算高度
+    setTimeout(updateShift, 100);
+    setTimeout(updateShift, 300);
   });
 
   moodInput.addEventListener('blur', () => {
     isMoodInputFocused = false;
-    clearTimers();
-    [60, 180, 340].forEach((ms) => timers.push(setTimeout(updateShift, ms)));
+    // 鍵盤收起的動畫需要時間，稍微等一下再歸零
+    setTimeout(() => {
+      setShift(0);
+    }, 100);
   });
 
+  // 監聽視窗大小改變（包含鍵盤彈出與收起）
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', updateShift);
     window.visualViewport.addEventListener('scroll', updateShift);
   }
-  window.addEventListener('resize', updateShift);
 }
 
 function initModalBackAndBackdropNavigation() {
