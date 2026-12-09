@@ -1564,71 +1564,70 @@ function bindCampMoodKeyboardShift() {
   if (!campPage || !moodInput || !moodWrapper) return;
 
   let isMoodInputFocused = false;
-  let baselineHeight = window.visualViewport
-    ? window.visualViewport.height
-    : window.innerHeight;
   let currentShift = 0;
+  let timers = [];
 
-  const updateCampMoodShift = () => {
-    const isCampActive = campPage.classList.contains('active');
-    const vv = window.visualViewport;
-    const currentHeight = vv ? vv.height : window.innerHeight;
-    const offsetTop = vv ? vv.offsetTop : 0;
+  const clearTimers = () => {
+    timers.forEach((t) => clearTimeout(t));
+    timers = [];
+  };
 
-    if (!isMoodInputFocused && currentHeight > baselineHeight) {
-      baselineHeight = currentHeight;
-    }
+  const setShift = (px) => {
+    currentShift = Math.max(0, Math.round(px));
+    campPage.style.setProperty('--camp-mood-shift', `${currentShift}px`);
+  };
 
-    const keyboardHeight = Math.max(
-      0,
-      Math.round(baselineHeight - currentHeight - offsetTop)
-    );
-
-    if (!isCampActive || (!isMoodInputFocused && keyboardHeight <= 60)) {
-      currentShift = 0;
-      campPage.style.setProperty('--camp-mood-shift', '0px');
+  const updateShift = () => {
+    if (!campPage.classList.contains('active')) {
+      setShift(0);
       return;
     }
 
-    // 用整個情緒回收站容器的底部計算位移，不再逐個移動子元素。
-    // 加回目前位移，避免連續 resize 時重複累加。
-    const wrapperRect = moodWrapper.getBoundingClientRect();
-    const unshiftedBottom = wrapperRect.bottom + currentShift;
-    const visibleBottom = vv ? (vv.offsetTop + vv.height) : currentHeight;
-    const safeGap = 14;
-    const neededShift = Math.max(0, unshiftedBottom - (visibleBottom - safeGap));
+    if (campPage.scrollTop !== 0) campPage.scrollTop = 0;
+    if (window.scrollY !== 0) window.scrollTo(0, 0);
 
-    // 保留畫面頂部安全距離，避免整個區塊被推出畫面。
-    const appTop = document.getElementById('app-shell')?.getBoundingClientRect().top || 0;
-    const safeTop = appTop + 12;
-    const maxShift = Math.max(0, wrapperRect.top + currentShift - safeTop);
-    currentShift = Math.min(neededShift, maxShift);
+    const vv = window.visualViewport;
+    const layoutHeight = window.innerHeight;
+    const visibleBottom = vv ? (vv.offsetTop + vv.height) : layoutHeight;
+    const keyboardHeight = Math.max(0, layoutHeight - visibleBottom);
 
-    campPage.style.setProperty('--camp-mood-shift', `${Math.round(currentShift)}px`);
+    if (!isMoodInputFocused && keyboardHeight < 40) {
+      setShift(0);
+      return;
+    }
+
+    // 算出情緒回收站底部距離鍵盤上緣還差多少，只往上推這段距離
+    const rect = moodWrapper.getBoundingClientRect();
+    const unshiftedBottom = rect.bottom + currentShift;
+    const unshiftedTop = rect.top + currentShift;
+
+    const gapAboveKeyboard = 12;
+    const desiredShift = Math.max(0, unshiftedBottom - (visibleBottom - gapAboveKeyboard));
+    const maxShift = Math.max(0, unshiftedTop - 16);
+
+    setShift(Math.min(desiredShift, maxShift));
   };
 
   moodInput.addEventListener('focus', () => {
     isMoodInputFocused = true;
-    campPage.scrollTop = 0;
-    updateCampMoodShift();
-    setTimeout(updateCampMoodShift, 100);
-    setTimeout(updateCampMoodShift, 220);
-    setTimeout(updateCampMoodShift, 360);
+    clearTimers();
+    updateShift();
+    [60, 160, 300, 480].forEach((ms) => timers.push(setTimeout(updateShift, ms)));
   });
 
   moodInput.addEventListener('blur', () => {
     isMoodInputFocused = false;
-    // 等鍵盤真正收起後，visualViewport 回復才會把區塊平移回原位。
-    setTimeout(updateCampMoodShift, 100);
-    setTimeout(updateCampMoodShift, 260);
+    clearTimers();
+    [60, 180, 340].forEach((ms) => timers.push(setTimeout(updateShift, ms)));
   });
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateCampMoodShift);
-    window.visualViewport.addEventListener('scroll', updateCampMoodShift);
+    window.visualViewport.addEventListener('resize', updateShift);
+    window.visualViewport.addEventListener('scroll', updateShift);
   }
-  window.addEventListener('resize', updateCampMoodShift);
+  window.addEventListener('resize', updateShift);
 }
+
 function initModalBackAndBackdropNavigation() {
   const modalOrder = [
     'global-confirm-delete',

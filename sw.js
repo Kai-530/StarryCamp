@@ -1,4 +1,4 @@
-const CACHE_NAME = 'starry-camp-v7';
+const CACHE_NAME = 'starry-camp-v16';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
