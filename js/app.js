@@ -1605,7 +1605,7 @@ function bindCampMoodKeyboardShift() {
     const unshiftedTop = rect.top + currentShift;
 
     // 距離鍵盤（含上方密碼工具列）保留 8px 的微小間距，想更貼就改 0 或 -4
-    const gapAboveKeyboard = 8;
+    const gapAboveKeyboard = 2;
     const desiredShift = Math.max(0, unshiftedBottom - (visibleBottom - gapAboveKeyboard));
     const maxShift = Math.max(0, unshiftedTop - 16);
 
