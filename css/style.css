@@ -936,6 +936,7 @@ body {
 
 .svg-polaroid-layer .polaroid-card {
   position: absolute;
+  margin-left: -8px !important;
 }
 
 .polaroid-card {
@@ -946,7 +947,8 @@ body {
   box-shadow: none;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: transform 0.16s ease-out, filter 0.16s ease-out !important;
+  transform-origin: center center !important;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -4476,6 +4478,37 @@ button:active,
   transform: scale(0.88) !important;
 }
 
+.polaroid-card:active,
+.polaroid-card.is-pressing {
+  transform: scale(0.95) translateY(2px) !important;
+  filter: brightness(0.97) !important;
+}
+
+
+/* 2. 拍立得被點按時，卡片內或附近的星星跟著移動 */
+.polaroid-card .polaroid-star,
+.polaroid-card .mem-star {
+  transition: transform 0.16s ease-out !important;
+  transform-origin: center center !important;
+}
+
+.polaroid-card:active .polaroid-star,
+.polaroid-card.is-pressing .polaroid-star,
+.polaroid-card:active .mem-star,
+.polaroid-card.is-pressing .mem-star {
+  transform: translate(2px, -3px) rotate(14deg) scale(1.08) !important;
+}
+
+/* 星星像黏在拍立得上一樣：跟卡片一起往下微沉、微縮，不亂轉 */
+#memory-stars .mem-star {
+  transition: transform 0.14s ease-out !important;
+  transform-origin: center center !important;
+}
+
+#memory-stars .mem-star.is-star-pop {
+  transform: translate(1px, 3px) scale(0.96) !important;
+}
+
 
 
 #page-camp #mood-text-input {
@@ -4639,4 +4672,49 @@ button:active,
 #page-camp #mood-section-wrapper #btn-submit-mood:active,
 #page-camp #mood-section-wrapper #btn-submit-mood.is-pressing {
   transform: scale(0.92) !important;
+}
+
+#page-chat #btn-clear-chat {
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s ease !important;
+  transform-origin: center center !important;
+}
+
+#page-chat #btn-clear-chat:active,
+#page-chat #btn-clear-chat.is-pressing {
+  transform: scale(0.84) rotate(-8deg) !important;
+  filter: brightness(0.92) !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn {
+  transition: transform 0.14s ease-out, filter 0.14s ease-out !important;
+  transform-origin: center center !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn:active,
+#page-chat #chat-form .chat-send-img-btn.is-pressing {
+  transform: translateY(calc(-50% + 0px)) scale(0.94) !important;
+  filter: brightness(0.93) !important;
+}
+
+/* 星星對齊拍立得頂端偏左中線，並在點按時跟著拍立得一起轉向、位移 */
+#memory-stars .mem-star {
+  --press-x: 0px;
+  --press-y: 0px;
+  --press-rot: 0deg;
+  --press-scale: 1;
+  margin-left: -4px; /* 往左微調，更貼近拍立得頂端中間 */
+  transform-origin: center center !important;
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+#memory-stars .mem-star:nth-child(1) { transform: translate(var(--press-x), var(--press-y)) rotate(calc(-10deg + var(--press-rot))) scale(var(--press-scale)) !important; }
+#memory-stars .mem-star:nth-child(2) { transform: translate(var(--press-x), var(--press-y)) rotate(calc(15deg + var(--press-rot))) scale(var(--press-scale)) !important; }
+#memory-stars .mem-star:nth-child(3) { transform: translate(var(--press-x), var(--press-y)) rotate(calc(5deg + var(--press-rot))) scale(var(--press-scale)) !important; }
+#memory-stars .mem-star:nth-child(4) { transform: translate(var(--press-x), var(--press-y)) rotate(calc(-20deg + var(--press-rot))) scale(var(--press-scale)) !important; }
+
+#memory-stars .mem-star.is-star-pop {
+  --press-x: -2px;
+  --press-y: 2px;
+  --press-rot: -6deg; /* 跟著拍立得一起轉向的角度，可改正負值調整方向 */
+  --press-scale: 0.96;
 }

@@ -1,6 +1,5 @@
 import {
   CONFIG,
-  MOOD_REPLIES,
   MEMORIES_DATA,
   FOOD_ITEMS,
   BIRTHDAY_CAKES,
@@ -1732,6 +1731,26 @@ function renderMemories() {
     const slot = svgSlots[idx];
     const isLocked = !mem.unlocked && state.hearts < mem.unlockHearts;
     const card = document.createElement('div');
+    const stars = document.querySelectorAll('#memory-stars .mem-star');
+    const pairedStar = stars[idx] || null;
+    const baseDeg = parseFloat(slot.rot) || 0;
+    const turnDelta = -6; // 拍立得被點到時的轉向角度，可依喜好調整
+
+    const pressTogether = (down) => {
+      if (down) {
+        card.style.transform = `translate(-2px, 2px) rotate(${baseDeg + turnDelta}deg) scale(0.96)`;
+        pairedStar?.classList.add('is-star-pop');
+      } else {
+        card.style.transform = `rotate(${slot.rot})`;
+        clearTimeout(pairedStar?._popTimer);
+        if (pairedStar) {
+          pairedStar._popTimer = setTimeout(() => {
+            pairedStar.classList.remove('is-star-pop');
+          }, 160);
+        }
+      }
+    };
+
     card.className = `svg-el polaroid-card ${isLocked ? 'locked' : ''}`;
     card.style.left = slot.left;
     card.style.top = slot.top;
@@ -1747,7 +1766,14 @@ function renderMemories() {
       <div class="polaroid-title">${mem.title}</div>
       <div class="polaroid-date">${mem.date}</div>
     `;
+
+    card.addEventListener('pointerdown', () => pressTogether(true));
+    card.addEventListener('pointerup', () => pressTogether(false));
+    card.addEventListener('pointerleave', () => pressTogether(false));
+    card.addEventListener('pointercancel', () => pressTogether(false));
+
     card.addEventListener('click', () => {
+      pressTogether(false);
       if (isLocked) {
         showToast(`🔒 需要 ${mem.unlockHearts} 愛心才能解鎖「${mem.title}」`);
         return;
@@ -2031,21 +2057,27 @@ function bindChat() {
         <img src="./assets/web/06_general/Frame/Delete.png" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
         <div style="
           position: absolute;
-          bottom: 8%;
+          bottom: 3%;
           display: flex;
-          gap: 12px;
-          width: 87%;
+          width: 90%;
           justify-content: center;
+          align-items: center;
         ">
           <button class="modal-btn-anim" id="btn-cancel-clear" style="
-            background: none; border: none; padding: 0; cursor: pointer; width: 42%;
+            background: none; border: none; padding: 0; cursor: pointer;
+            flex: 0 1 44%; height: 105px;
+            margin-right: -10px;
+            display: inline-flex; align-items: center; justify-content: center;
           ">
-            <img src="./assets/web/06_general/Frame/No.png" alt="取消" style="width: 100%; height: auto; display: block;" />
+            <img src="./assets/web/06_general/Frame/No.png" alt="取消" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
           </button>
           <button class="modal-btn-anim" id="btn-confirm-clear" style="
-            background: none; border: none; padding: 0; cursor: pointer; width: 45%;
+            background: none; border: none; padding: 0; cursor: pointer;
+            flex: 0 1 44%; height: 170px;
+            margin-left: -10px;
+            display: inline-flex; align-items: center; justify-content: center;
           ">
-            <img src="./assets/web/06_general/Frame/Yes.png" alt="確認刪除" style="width: 100%; height: auto; display: block;" />
+            <img src="./assets/web/06_general/Frame/Yes.png" alt="確認刪除" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
           </button>
         </div>
       </div>
@@ -2134,9 +2166,11 @@ function bindChat() {
     const typingRow = document.createElement('div');
     typingRow.className = 'chat-row left';
     typingRow.innerHTML = `
-      <img src="${CHAT_AVATARS.happy}" class="chat-avatar" />
-      <div class="chat-bubble">正在輸入中<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>
-    `;
+  <div class="chat-avatar-wrap">
+    <img src="${CHAT_AVATARS.happy}" alt="正在輸入中" class="chat-avatar" />
+  </div>
+  <div class="chat-bubble">正在輸入中<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>
+`;
     const box = document.getElementById('chat-messages');
     box?.appendChild(typingRow);
     if (box) box.scrollTop = box.scrollHeight;
@@ -2591,3 +2625,4 @@ function bindSleepPage() {
     if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
   });
 }
+
