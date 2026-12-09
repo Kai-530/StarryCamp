@@ -1944,7 +1944,6 @@ function bindChat() {
     const syncViewportAndKeyboard = () => {
     const vv = window.visualViewport;
     const currentHeight = vv ? vv.height : window.innerHeight;
-    const offsetTop = vv ? vv.offsetTop : 0;
 
     if (!isInputFocused && currentHeight > baseViewportHeight) {
       baseViewportHeight = currentHeight;
@@ -1955,19 +1954,11 @@ function bindChat() {
     const isKeyboardOpen = isInputFocused || isKeyboardVisible;
 
     if (appShell) {
-      // 關鍵 1：不要在鍵盤彈出時強制把畫面 scroll 到 0，這會讓頂部列晃動
-      // 原本的 window.scrollTo(0, 0); 都刪掉或註解掉
-
-      // 關鍵 2：把計算好的高度設定給 CSS 變數
-      appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
+      // 🚨 只要給高度，不要給 top
       appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
-      
-      // 🚨 這裡改成 0，確保頂部列不會被平移
-      appShell.style.setProperty('--vv-top', '0px');
 
       if (isKeyboardOpen) {
         appShell.classList.add('keyboard-open');
-        // 只有聊天室需要自己滾動到底部
         if (isChatActive) scrollChatToBottom();
       } else {
         appShell.classList.remove('keyboard-open');
