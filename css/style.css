@@ -1892,7 +1892,7 @@ body {
   overflow-x: hidden;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
-  scroll-behavior: smooth;
+  scroll-behavior: auto !important;
 }
 
 .chat-messages-svg::-webkit-scrollbar {
@@ -1919,7 +1919,7 @@ body {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch;
   z-index: 10 !important;
-  transition: bottom 0.22s ease !important;
+  transition: none !important;
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent 0%,
@@ -1949,7 +1949,7 @@ body {
   display: flex !important;
   align-items: center !important;
   z-index: 120 !important;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 0.16s ease-out !important;
   will-change: transform;
 }
 

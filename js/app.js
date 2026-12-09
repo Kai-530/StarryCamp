@@ -1926,15 +1926,16 @@ function bindChat() {
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
 
+  let rafId = null;
+
   const scrollChatToBottom = () => {
     if (!chatBox) return;
-    requestAnimationFrame(() => {
-      chatBox.scrollTop = chatBox.scrollHeight;
-    });
+    chatBox.scrollTop = chatBox.scrollHeight;
   };
 
-  // 只單純平移輸入框（#chat-form）與調整訊息區底部留白，不改 #page-chat 的 height / transform，頂部列也不會動
-  const updateChatInputShift = () => {
+  // 只單純平移輸入框（#chat-form），頂部列與背景完全不動
+  const applyShiftNow = () => {
+    rafId = null;
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const vv = window.visualViewport;
     let keyboardHeight = 0;
@@ -1949,37 +1950,31 @@ function bindChat() {
 
     if (!isChatActive || !isOpen) {
       form.style.transform = 'translate3d(0, 0, 0)';
-      if (chatBox) {
-        chatBox.style.bottom = '';
-      }
       return;
     }
 
-    // 輸入框原本在 bottom: 10px（高 46px），往上平移 keyboardHeight 即可穩穩貼在鍵盤上方
     form.style.transform = `translate3d(0, ${-keyboardHeight}px, 0)`;
-    if (chatBox) {
-      chatBox.style.bottom = `${keyboardHeight + 66}px`;
-    }
     scrollChatToBottom();
+  };
+
+  const scheduleShift = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(applyShiftNow);
   };
 
   input.addEventListener('focus', () => {
     appShell?.classList.add('keyboard-open');
-    requestAnimationFrame(updateChatInputShift);
+    scheduleShift();
   });
 
   input.addEventListener('blur', () => {
-    requestAnimationFrame(() => {
-      form.style.transform = 'translate3d(0, 0, 0)';
-      if (chatBox) {
-        chatBox.style.bottom = '';
-      }
-      appShell?.classList.remove('keyboard-open');
-    });
+    if (rafId) cancelAnimationFrame(rafId);
+    form.style.transform = 'translate3d(0, 0, 0)';
+    appShell?.classList.remove('keyboard-open');
   });
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateChatInputShift);
+    window.visualViewport.addEventListener('resize', scheduleShift);
   }
 
   if (sendBtn) {
