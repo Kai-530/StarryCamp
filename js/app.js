@@ -1926,56 +1926,76 @@ function bindChat() {
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
 
-  let rafId = null;
+  let baseViewportHeight = window.visualViewport
+    ? window.visualViewport.height
+    : window.innerHeight;
+  let isInputFocused = false;
 
   const scrollChatToBottom = () => {
     if (!chatBox) return;
-    chatBox.scrollTop = chatBox.scrollHeight;
+    requestAnimationFrame(() => {
+      chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(() => {
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }, 120);
+    });
   };
 
-  // 只單純平移輸入框（#chat-form），頂部列與背景完全不動
-  const applyShiftNow = () => {
-    rafId = null;
-    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
+  const syncViewportAndKeyboard = () => {
     const vv = window.visualViewport;
-    let keyboardHeight = 0;
+    const currentHeight = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
 
-    if (isChatActive && vv) {
-      const visibleBottom = vv.offsetTop + vv.height;
-      keyboardHeight = Math.max(0, Math.round(window.innerHeight - visibleBottom));
+    if (!isInputFocused && currentHeight > baseViewportHeight) {
+      baseViewportHeight = currentHeight;
     }
 
-    const isOpen = keyboardHeight > 40;
-    appShell?.classList.toggle('keyboard-open', Boolean(isChatActive && isOpen));
+    const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
+    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
+    const isKeyboardOpen = isInputFocused || isKeyboardVisible;
+    const safeTop = (isChatActive && isKeyboardOpen) ? 0 : Math.round(offsetTop);
 
-    if (!isChatActive || !isOpen) {
-      form.style.transform = 'translate3d(0, 0, 0)';
-      return;
+    if (isChatActive && isKeyboardOpen) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
     }
 
-    form.style.transform = `translate3d(0, ${-keyboardHeight}px, 0)`;
-    scrollChatToBottom();
+    if (appShell) {
+      appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
+      appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
+      appShell.style.setProperty('--vv-top', `${safeTop}px`);
+
+      if (isKeyboardOpen) {
+        appShell.classList.add('keyboard-open');
+        scrollChatToBottom();
+      } else {
+        appShell.classList.remove('keyboard-open');
+      }
+    }
   };
 
-  const scheduleShift = () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(applyShiftNow);
-  };
+  syncViewportAndKeyboard();
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
+    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
+  }
+  window.addEventListener('resize', syncViewportAndKeyboard);
 
   input.addEventListener('focus', () => {
+    isInputFocused = true;
     appShell?.classList.add('keyboard-open');
-    scheduleShift();
+    syncViewportAndKeyboard();
+    scrollChatToBottom();
   });
 
   input.addEventListener('blur', () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    form.style.transform = 'translate3d(0, 0, 0)';
-    appShell?.classList.remove('keyboard-open');
+    isInputFocused = false;
+    setTimeout(() => {
+      syncViewportAndKeyboard();
+    }, 90);
   });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', scheduleShift);
-  }
 
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {
