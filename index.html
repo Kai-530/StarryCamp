@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=14" />
+  <link rel="stylesheet" href="./css/style.css?v=15" />
 
   <!-- OneSignal Web SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -51,7 +51,7 @@
       <div id="splash-bar-clip" class="svg-el splash-bar-clip" style="left:9.57%; top:67.75%; width:20%; height:9.01%;">
         <img src="./assets/web/00_loading/Loading progress.png" alt="進度" class="splash-progress-img" />
       </div>
-      <img id="splash-star-deco" src="./assets/web/00_loading/Load decoration.png" alt="星星" class="svg-el svg-img" style="left:4%; top:69.69%; width:17.93%; height:8.28%;" />
+      <img id="splash-star-deco" src="./assets/web/00_loading/Load decoration.png" alt="星星" class="svg-el svg-img" style="left:9.57%; top:69.69%; width:17.93%; height:8.28%;" />
       <img src="./assets/web/00_loading/Loading.png" alt="Loading" class="svg-el svg-img" style="left:20.15%; top:73.66%; width:60.08%; height:11.14%;" />
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-1" style="left:62.30%; top:79.40%; width:1.68%; height:0.81%;" />
       <img src="./assets/web/00_loading/Load point.png" alt="." class="svg-el svg-img load-dot-2" style="left:63.39%; top:79.40%; width:1.68%; height:0.81%;" />
@@ -178,46 +178,36 @@
           </div>
         </div>
 
-        <div id="mood-section-wrapper" class="svg-el" style="left: 0; top: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; transition: transform 0.3s ease;"></div>
+        <div id="mood-section-wrapper" class="svg-el mood-section-wrapper" style="left:0; top:0; width:100%; height:100%; z-index:40; pointer-events:none;">
+          <!-- 情緒回收站筆記本與互動元件 -->
+          <img src="./assets/web/01_campsite/Diary.png" alt="心情筆記本" class="svg-el svg-img" style="left:3.98%; top:49.19%; width:93.07%; height:36.89%; z-index:5;" />
+          <img src="./assets/web/01_campsite/Emotional recycling station.png" alt="心情標題" class="svg-el svg-img" style="left:8.22%; top:48.83%; width:38.72%; height:17.89%; z-index:6;" />
+          <img id="camp-mascot-avatar" src="./assets/web/06_general/Texture/Texture3.png" alt="兔兔" class="svg-el svg-img" style="left:45%; top:53.5%; width:20%; height:10%; object-fit:contain; z-index:6;" />
 
-        <!-- 情緒回收站筆記本與互動元件 -->
-        <img src="./assets/web/01_campsite/Diary.png" alt="心情筆記本" class="svg-el svg-img" style="left:3.98%; top:49.19%; width:93.07%; height:36.89%; z-index:5;" />
-        <img src="./assets/web/01_campsite/Emotional recycling station.png" alt="心情標題" class="svg-el svg-img" style="left:8.22%; top:48.83%; width:38.72%; height:17.89%; z-index:6;" />
-        <img id="camp-mascot-avatar" src="./assets/web/06_general/Texture/Texture3.png" alt="兔兔" class="svg-el svg-img" style="left:45%; top:53.5%; width:20%; height:10%; object-fit:contain; z-index:6;" />
-        
-        <!-- 🚨 2. 情緒回收站小人旁邊的氣泡（替換為 Frame4 結構） -->
-<div class="svg-el" style="left: 63%; top: 54%; width: 27%; height: 8%; z-index: 6; pointer-events: none;">
-  <div class="camp-bubble-box" style="width: 100%; height: 100%;">
-    <img src="./assets/web/06_general/Frame/Frame4.png" class="camp-bubble-bg" />
-    <!-- 加入專屬 class 用於覆蓋 padding -->
-    <div id="bunny-mood-bubble-text" class="camp-bubble-text frame4-bubble-text">美莓！<br>辛苦你了呀！</div>
-  </div>
-</div>
-        <!-- 心情選項與輸入框 -->
-        <div id="mood-options">
-          <button type="button" class="svg-el mood-btn" data-mood="happy" data-label="嘻之" style="left:9.6%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">嘻之</button>
-          <button type="button" class="svg-el mood-btn" data-mood="sad" data-label="嗚之" style="left:30.5%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">嗚之</button>
-          <button type="button" class="svg-el mood-btn" data-mood="tired" data-label="累之" style="left:51%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">累之</button>
-          <button type="button" class="svg-el mood-btn" data-mood="angry" data-label="怒之" style="left:71.5%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">怒之</button>
-        </div>
+          <!-- 兔兔旁邊的小對話框 -->
+          <div class="svg-el" style="left:63%; top:54%; width:27%; height:8%; z-index:6; pointer-events:none;">
+            <div class="camp-bubble-box" style="width:100%; height:100%;">
+              <img src="./assets/web/06_general/Frame/Frame4.png" class="camp-bubble-bg" />
+              <div id="bunny-mood-bubble-text" class="camp-bubble-text frame4-bubble-text">美莓！<br>辛苦你了呀！</div>
+            </div>
+          </div>
 
-        <!-- 我把這張 Mood-input frame.png 當作背景圖，然後把透明的 input 疊在上面 -->
-        <div class="svg-el mood-input-container" style="left: 8.7%; top: 71.5%; width: 85%; height: 5.5%; z-index: 10;">
-          <!-- 顯示你畫好的輸入框圖片 -->
-          <img src="./assets/web/01_campsite/Mood-input frame.png" alt="輸入框" class="mood-input-bg" />
-          <!-- 真正的輸入框，背景透明，讓使用者打字 -->
-          <input 
-            type="text" 
-            id="mood-text-input" 
-            placeholder="輸入現在的心情..." 
-            autocomplete="off"
-            class="mood-real-input"
-          />
+          <div id="mood-options">
+            <button type="button" class="svg-el mood-btn" data-mood="happy" data-label="嘻之" style="left:9.6%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">嘻之</button>
+            <button type="button" class="svg-el mood-btn" data-mood="sad" data-label="嗚之" style="left:30.5%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">嗚之</button>
+            <button type="button" class="svg-el mood-btn" data-mood="tired" data-label="累之" style="left:51%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">累之</button>
+            <button type="button" class="svg-el mood-btn" data-mood="angry" data-label="怒之" style="left:71.5%; top:64.03%; width:20.51%; height:7.70%; z-index:10;">怒之</button>
+          </div>
+
+          <div class="svg-el mood-input-container" style="left:8.7%; top:71.5%; width:85%; height:5.5%; z-index:10; pointer-events:auto;">
+            <img src="./assets/web/01_campsite/Mood-input frame.png" alt="輸入框" class="mood-input-bg" />
+            <input type="text" id="mood-text-input" placeholder="輸入現在的心情..." autocomplete="off" class="mood-real-input" />
+          </div>
+
+          <button id="btn-submit-mood" type="button" class="svg-el svg-submit-btn" style="left:33.81%; top:75.87%; width:31.36%; height:6.55%; z-index:10; pointer-events:auto;">
+            送出心情
+          </button>
         </div>
-        
-        <button id="btn-submit-mood" type="button" class="svg-el svg-submit-btn" style="left:33.81%; top:75.87%; width:31.36%; height:6.55%; z-index:10;">
-          送出心情
-        </button>
         
         
         <img id="floral-deco-layer" src="./assets/web/06_general/Decoration/Floral decorations.png" alt="花朵裝飾" class="svg-el floral-deco-layer" />

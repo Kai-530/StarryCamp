@@ -4591,75 +4591,52 @@ button:active,
   padding-left: 0 !important;
 }
 
-/* 露營地：鍵盤彈出時讓情緒回收站整塊往上移，其餘介面固定 */
+/* 鍵盤互動：整個情緒回收站作為單一區塊平移，其餘露營地畫面固定 */
 #page-camp {
   --camp-mood-shift: 0px;
 }
 
-#page-camp img[src*="01_campsite/Diary.png"],
-#page-camp img[src*="01_campsite/Emotional recycling station.png"],
-#page-camp #camp-mascot-avatar,
-#page-camp #bunny-mood-bubble-text,
-#page-camp .mood-btn,
-#page-camp .mood-input-container,
-#page-camp #btn-submit-mood {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-#page-camp img[src*="01_campsite/Diary.png"],
-#page-camp img[src*="01_campsite/Emotional recycling station.png"],
-#page-camp #camp-mascot-avatar,
-#page-camp .mood-input-container {
-  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
-}
-
-/* 原本就有 rotate(-3.8deg) 的按鈕，保留角度再疊加垂直位移 */
-#page-camp .mood-btn {
-  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
-}
-
-/* 送出按鈕保持原樣，只加垂直位移 */
-#page-camp #btn-submit-mood {
-  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
-}
-
-/* 兔兔旁邊的 Frame4 氣泡框外層 */
-#page-camp .svg-el:has(#bunny-mood-bubble-text) {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
-}
-
-/* =========================================================
-   情緒回收站最終微調
-   1. 筆記本區塊層級高於信箱入口與右上方氣泡
-   2. 按鈕縮放動畫與鍵盤上移 transform 合併，避免互相覆蓋
-   ========================================================= */
-#page-camp img[src*="01_campsite/Diary.png"] { z-index: 31 !important; }
-#page-camp img[src*="01_campsite/Emotional recycling station.png"] { z-index: 32 !important; }
-#page-camp #camp-mascot-avatar { z-index: 33 !important; }
-#page-camp .svg-el:has(#bunny-mood-bubble-text) { z-index: 34 !important; }
-
-#page-camp #mood-options .mood-btn,
-#page-camp .mood-input-container,
-#page-camp #btn-submit-mood {
+#page-camp #mood-section-wrapper {
   z-index: 40 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
+  transform-origin: center top;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
 }
 
-/* 情緒按鈕：保留鍵盤上移，並恢復選取／按下縮放動畫 */
-#page-camp .mood-btn {
+#page-camp #mood-section-wrapper .mood-btn,
+#page-camp #mood-section-wrapper .mood-input-container,
+#page-camp #mood-section-wrapper #btn-submit-mood {
+  pointer-events: auto !important;
+}
+
+/* 子元素不再各自套用鍵盤位移 */
+#page-camp #mood-section-wrapper img,
+#page-camp #mood-section-wrapper .mood-input-container,
+#page-camp #mood-section-wrapper > .svg-el {
+  transition: none;
+}
+
+/* 情緒選項保留原本選取放大與按下回彈 */
+#page-camp #mood-section-wrapper .mood-btn {
   --mood-btn-scale: 1;
-  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) scale(var(--mood-btn-scale)) !important;
+  transform: scale(var(--mood-btn-scale)) !important;
   transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s ease !important;
 }
-#page-camp .mood-btn.active { --mood-btn-scale: 1.06; }
-#page-camp .mood-btn.is-pressing,
-#page-camp .mood-btn:active { --mood-btn-scale: 0.88; }
+#page-camp #mood-section-wrapper .mood-btn.active {
+  --mood-btn-scale: 1.06;
+}
+#page-camp #mood-section-wrapper .mood-btn.is-pressing,
+#page-camp #mood-section-wrapper .mood-btn:active {
+  --mood-btn-scale: 0.88;
+}
 
-/* 送出按鈕：保留鍵盤位移與按下回彈 */
-#page-camp #btn-submit-mood {
-  --mood-submit-scale: 1;
-  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) scale(var(--mood-submit-scale)) !important;
+/* 送出心情按鈕保留按下動畫 */
+#page-camp #mood-section-wrapper #btn-submit-mood {
   transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }
-#page-camp #btn-submit-mood.is-pressing,
-#page-camp #btn-submit-mood:active { --mood-submit-scale: 0.88; }
+#page-camp #mood-section-wrapper #btn-submit-mood:active,
+#page-camp #mood-section-wrapper #btn-submit-mood.is-pressing {
+  transform: scale(0.92) !important;
+}

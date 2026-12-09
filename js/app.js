@@ -1560,13 +1560,14 @@ function bindCampPage() {
 function bindCampMoodKeyboardShift() {
   const campPage = document.getElementById('page-camp');
   const moodInput = document.getElementById('mood-text-input');
-  const submitBtn = document.getElementById('btn-submit-mood');
-  if (!campPage || !moodInput) return;
+  const moodWrapper = document.getElementById('mood-section-wrapper');
+  if (!campPage || !moodInput || !moodWrapper) return;
 
   let isMoodInputFocused = false;
   let baselineHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
+  let currentShift = 0;
 
   const updateCampMoodShift = () => {
     const isCampActive = campPage.classList.contains('active');
@@ -1578,40 +1579,48 @@ function bindCampMoodKeyboardShift() {
       baselineHeight = currentHeight;
     }
 
-    // 計算鍵盤彈出的高度
-    const keyboardHeight = Math.max(0, Math.round(baselineHeight - currentHeight - offsetTop));
+    const keyboardHeight = Math.max(
+      0,
+      Math.round(baselineHeight - currentHeight - offsetTop)
+    );
 
     if (!isCampActive || (!isMoodInputFocused && keyboardHeight <= 60)) {
+      currentShift = 0;
       campPage.style.setProperty('--camp-mood-shift', '0px');
       return;
     }
 
-    // 讓「送出心情」按鈕底部剛好落在鍵盤上方留一點呼吸空間（12px）
-    const anchorEl = submitBtn || moodInput;
-    const rect = anchorEl.getBoundingClientRect();
+    // 用整個情緒回收站容器的底部計算位移，不再逐個移動子元素。
+    // 加回目前位移，避免連續 resize 時重複累加。
+    const wrapperRect = moodWrapper.getBoundingClientRect();
+    const unshiftedBottom = wrapperRect.bottom + currentShift;
     const visibleBottom = vv ? (vv.offsetTop + vv.height) : currentHeight;
-    const overlap = rect.bottom - (visibleBottom - 12);
+    const safeGap = 14;
+    const neededShift = Math.max(0, unshiftedBottom - (visibleBottom - safeGap));
 
-    // 若 visualViewport 還沒縮小時，退回直接用鍵盤高度的比例/數值做位移
-    const shiftPx = overlap > 0
-      ? Math.min(overlap, Math.max(keyboardHeight, overlap))
-      : Math.min(keyboardHeight, Math.round(campPage.clientHeight * 0.42));
+    // 保留畫面頂部安全距離，避免整個區塊被推出畫面。
+    const appTop = document.getElementById('app-shell')?.getBoundingClientRect().top || 0;
+    const safeTop = appTop + 12;
+    const maxShift = Math.max(0, wrapperRect.top + currentShift - safeTop);
+    currentShift = Math.min(neededShift, maxShift);
 
-    campPage.style.setProperty('--camp-mood-shift', `${Math.max(0, Math.round(shiftPx))}px`);
+    campPage.style.setProperty('--camp-mood-shift', `${Math.round(currentShift)}px`);
   };
 
   moodInput.addEventListener('focus', () => {
     isMoodInputFocused = true;
-    // 防止瀏覽器自動把整個 page 捲動跑掉
     campPage.scrollTop = 0;
     updateCampMoodShift();
-    setTimeout(updateCampMoodShift, 120);
-    setTimeout(updateCampMoodShift, 300);
+    setTimeout(updateCampMoodShift, 100);
+    setTimeout(updateCampMoodShift, 220);
+    setTimeout(updateCampMoodShift, 360);
   });
 
   moodInput.addEventListener('blur', () => {
     isMoodInputFocused = false;
-    setTimeout(updateCampMoodShift, 80);
+    // 等鍵盤真正收起後，visualViewport 回復才會把區塊平移回原位。
+    setTimeout(updateCampMoodShift, 100);
+    setTimeout(updateCampMoodShift, 260);
   });
 
   if (window.visualViewport) {
@@ -1620,7 +1629,6 @@ function bindCampMoodKeyboardShift() {
   }
   window.addEventListener('resize', updateCampMoodShift);
 }
-
 function initModalBackAndBackdropNavigation() {
   const modalOrder = [
     'global-confirm-delete',
