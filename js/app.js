@@ -1571,7 +1571,7 @@ function bindCampMoodKeyboardShift() {
 
   // 🚨 這裡設定你想要讓筆記本底部距離鍵盤上方多少距離（單位：px）
   // 如果你覺得貼太近，就把這個數字改大（例如 20）
-  const GAP_ABOVE_KEYBOARD = 10; 
+  const GAP_ABOVE_KEYBOARD = 0.5; 
 
   const setShift = (px) => {
     currentShift = Math.max(0, Math.round(px));
