@@ -2175,20 +2175,24 @@ function bindChat() {
     box?.appendChild(typingRow);
     if (box) box.scrollTop = box.scrollHeight;
 
+    const formatHM = (d = new Date()) =>
+      `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
     try {
       const reply = await requestAIReply(text);
       typingRow.remove();
 
+      const replyTime = formatHM(new Date());
       const replyAvatar = reply.avatar || CHAT_AVATARS[reply.emotion] || CHAT_AVATARS.happy;
       state.chatHistory.push({
         sender: 'bunny',
         text: reply.text,
-        time,
+        time: replyTime,
         avatar: replyAvatar,
         timestamp: Date.now(),
       });
       saveState(state);
-      appendChatDOM('bunny', reply.text, time, replyAvatar);
+      appendChatDOM('bunny', reply.text, replyTime, replyAvatar);
 
       if (reply.moodBadge) {
         const badgeEl = document.getElementById('chat-companion-bubble');
@@ -2197,19 +2201,20 @@ function bindChat() {
       if (typeof addHearts === 'function') addHearts(5);
     } catch (err) {
       typingRow.remove();
+      const replyTime = formatHM(new Date());
       const fallbackReply = {
-        text: '對不起呀美莓！我的網路好像不太順耶，等一下再跟我說一次哦！',
+        text: '對不起呀美莓，我的網路好像不太順耶，要等一下再跟我說一次哦！',
         avatar: CHAT_AVATARS.happy,
       };
       state.chatHistory.push({
         sender: 'bunny',
         text: fallbackReply.text,
-        time,
+        time: replyTime,
         avatar: fallbackReply.avatar,
         timestamp: Date.now(),
       });
       saveState(state);
-      appendChatDOM('bunny', fallbackReply.text, time, fallbackReply.avatar);
+      appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar);
       if (typeof addHearts === 'function') addHearts(5);
     } finally {
       setReplyingState(false);
