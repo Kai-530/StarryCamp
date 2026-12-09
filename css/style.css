@@ -110,7 +110,7 @@ body {
 .splash-screen {
   position: absolute;
   inset: 0;
-  z-index: 900;
+  z-index: 700;
   background: var(--night-bg);
   transition: opacity 0.55s ease;
 }
@@ -320,7 +320,7 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   pointer-events: none;
 }
@@ -343,7 +343,7 @@ body {
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   padding-top: 12px;
   z-index: 10;
@@ -723,7 +723,7 @@ body {
   z-index: 6;
   box-shadow: var(--shadow-soft);
 }
-.candles-89 { display: flex; justify-content: center; gap: 8px; font-weight: 900; font-size: 16px; color: var(--pink-deep); }
+.candles-89 { display: flex; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--pink-deep); }
 .candle-digit { position: relative; }
 .candle-digit .flame { font-style: normal; font-size: 12px; vertical-align: super; }
 .candle-digit.blown .flame { opacity: 0.15; filter: grayscale(1); }
@@ -869,7 +869,7 @@ body {
   border-radius: 999px;
   padding: 20px 30px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   box-shadow: 0 3px 8px rgba(232, 122, 144, 0.25);
@@ -1043,7 +1043,7 @@ body {
 
 /* ================= 頁面 3：聊天室基礎樣式 ================= */
 .chat-header-info { flex: 1; }
-.chat-name-row { font-size: 16px; font-weight: 900; }
+.chat-name-row { font-size: 16px; font-weight: 700; }
 .chat-status-row { display: flex; align-items: center; gap: 5px; font-size: 12px; opacity: 0.9; }
 .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #5be38c; display: inline-block; }
 
@@ -1114,7 +1114,7 @@ body {
 
 .typing-dots span {
   display: inline-block;
-  font-weight: 900;
+  font-weight: 700;
   animation: typingDotBounce 1.2s infinite ease-in-out;
 }
 
@@ -1187,6 +1187,30 @@ body {
   background: #fff;
 }
 
+.chat-avatar-wrap {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 內層圖片獨立放大，白框邊緣被 overflow: hidden 裁掉，只放大裡面的角色 */
+.chat-avatar-wrap .chat-avatar {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  object-fit: cover;
+  transform: scale(1.1);
+  transform-origin: center 50%;
+}
+
 .chat-row .chat-bubble {
   position: relative;
   display: inline-block;
@@ -1253,7 +1277,7 @@ body {
   border-radius: 16px;
   padding: 5px 14px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
@@ -1277,14 +1301,14 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 2.8cqw;
-  font-weight: 900;
+  font-weight: 700;
   padding-left: 11%;
   white-space: nowrap;
 }
 
 .fullness-label-svg {
   font-size: 2.6cqw;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   text-align: center;
   white-space: nowrap;
@@ -1346,7 +1370,7 @@ body {
   align-items: center;
   justify-content: center;
   font-size: 2.4cqw;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--brown);
   text-align: center;
@@ -1548,7 +1572,7 @@ body {
   height: 32px;
   object-fit: contain;
 }
-.nav-label { font-size: 11px; font-weight: 900; }
+.nav-label { font-size: 11px; font-weight: 700; }
 .nav-tab.active { color: var(--brown); }
 
 /* ================= 彈窗共用 ================= */
@@ -1587,14 +1611,14 @@ body {
   border: 1.5px solid #d9b5a6;
   background: #fff;
   cursor: pointer;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .setting-section { margin-bottom: 14px; }
 .setting-section label {
   display: block;
   font-size: 12.5px;
-  font-weight: 900;
+  font-weight: 700;
   margin-bottom: 5px;
 }
 
@@ -1628,7 +1652,7 @@ body {
   border-radius: 999px;
   padding: 5px 10px;
   font-size: 11.5px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1709,7 +1733,7 @@ body {
   background: linear-gradient(180deg, #ffb4c4 0%, #ea7992 100%);
   color: #fff;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   padding: 12px 22px;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(234, 121, 146, 0.45);
@@ -1756,7 +1780,7 @@ body {
   margin-top: 2.5px !important;
   margin-left: 3.5px !important;
   font-size: 3cqw;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   text-align: center;
   line-height: 1;
@@ -2115,14 +2139,21 @@ img {
 
 /* 情緒回收站輸入框文字靠左對齊 */
 #page-camp .mood-input-row {
-  padding: 12px 24px 12px 44px !important;
+  /* 🚨 關鍵 1：控制整個輸入框的內距 */
+  /* 上 右 下 左。左邊設 44px 會把打字區域往右推，你可以改成 50px 或 60px 試試看 */
+  padding: 12px 20px 12px 50px !important; 
+  box-sizing: border-box !important;
 }
 
 #page-camp #mood-text-input,
 #page-camp input[placeholder*="輸入現在的心情"] {
   position: static !important;
   left: auto !important;
-  width: 100% !important;
+  
+  /* 🚨 關鍵 2：限制打字區域的寬度 */
+  /* 不要用 100%，改成 95% 或 90%，讓右邊留一點白，就不會超出紅框了 */
+  width: 80% !important; 
+  
   padding-left: 0 !important;
   padding-right: 0 !important;
   text-align: left !important;
@@ -2133,6 +2164,8 @@ img {
 #page-camp #mood-text-input::placeholder,
 #page-camp input[placeholder*="輸入現在的心情"]::placeholder {
   text-align: left !important;
+  /* 如果你的提示文字還是太偏左，可以加 padding-left 微調 */
+  padding-left: 5px;
 }
 
 /* =========================================================
@@ -2468,28 +2501,49 @@ img {
   transform: translate(0px, -20px);
 }
 
-.inbox-unread-badge {
+#btn-open-inbox {
+  position: relative; /* 作為徽章定位的基準 */
+}
+
+#inbox-unread-badge {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
+  top: 30px !important;      /* 往上/往下微調：負數往上，正數往下 */
+  right: 5px !important;    /* 往左/往右微調：負數往右，正數往左 */
+  left: auto;
+  bottom: auto;
+  transform: none;
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
   border-radius: 999px;
-  background: #ff5c8a;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 900;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #fff6ee;
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+
+  /* 暖橘／珊瑚紅漸層（可依喜好改單色或漸層） */
+  background: linear-gradient(135deg, #ff9f43, #ff5e62);
+  border: 2px solid #fff8f0;
+  box-shadow: 0 2px 6px rgba(255, 94, 98, 0.4);
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* 若原本有 .hidden 控制顯示/隱藏，確保加上 !important 避免被其他 display 蓋掉 */
+#inbox-unread-badge.hidden {
+  display: none !important;
 }
 
 .splash-percent-overlay {
   color: #fff8f0;
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
   pointer-events: none;
 }
@@ -2541,7 +2595,7 @@ img {
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 11.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   z-index: 8;
 }
@@ -2608,7 +2662,7 @@ img {
 
 .watercolor-mail-title {
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   white-space: nowrap;
   overflow: hidden;
@@ -2692,7 +2746,7 @@ img {
 .reader-mail-title {
   padding-right: 36px;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
 }
 
@@ -2754,9 +2808,7 @@ img {
   align-items: center;
   justify-content: center;
   height: 46px;
-  margin-top: -10px;
-  margin-bottom: 16px;
-   margin-top: -28px; /* 原本是 -10px，改成負更多字會往上 */
+   margin-top: -28px; /* 標題彩帶上移 */
   margin-bottom: 40px;
 }
 
@@ -2772,27 +2824,19 @@ img {
 }
 
 /* 每個字的基本設定 */
-.curved-title span {
-  display: inline-block;
-  font-size: 16.5px;
-  font-weight: 900;
-  color: var(--brown);
-  /* 🚨 加上 transform-origin 讓字從底部旋轉，比較自然 */
-  transform-origin: 50% 100%; 
-  transition: transform 0.2s;
-}
+
 
 /* 左半邊：往上抬、逆時針旋轉 */
-.curved-title span:nth-child(1) { transform: translateY(4px) rotate(-12deg); }
-.curved-title span:nth-child(2) { transform: translateY(1px) rotate(-8deg); }
-.curved-title span:nth-child(3) { transform: translateY(0px) rotate(-4deg); }
-.curved-title span:nth-child(4) { transform: translateY(-1px) rotate(0deg); }
+
+
+
+
 
 /* 右半邊：順時針旋轉、往下放 */
-.curved-title span:nth-child(5) { transform: translateY(-1px) rotate(0deg); }
-.curved-title span:nth-child(6) { transform: translateY(0px) rotate(4deg); }
-.curved-title span:nth-child(7) { transform: translateY(1px) rotate(8deg); }
-.curved-title span:nth-child(8) { transform: translateY(4px) rotate(12deg); }
+
+
+
+
 
 
 
@@ -2800,30 +2844,15 @@ img {
 .settings-bg-card .setting-section { margin-bottom: 12px; }
 .settings-bg-card .setting-section label {
   font-size: 13.5px; 
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown); 
   margin-bottom: 6px; 
   display: block;
 }
 
 /* 下拉選單外框 */
-.custom-select-frame {
-  position: relative;
-  width: 100%;
-  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat;
-  padding: 2px 6px;
-}
-.custom-select-frame select {
-  width: 100%;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  padding: 10px 12px !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  cursor: pointer;
-}
+
+
 
 /* --- 列表區域 --- */
 .settings-bg-card .dev-mood-logs.settings-mail-logs {
@@ -3021,7 +3050,7 @@ img {
   border-radius: 0 !important;
   color: var(--brown) !important;
   font-size: 12px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   padding: 7px 14px !important;
   min-width: 68px;
   text-align: center;
@@ -3075,7 +3104,7 @@ img {
   box-sizing: border-box !important;
   
   font-size: 15px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   color: var(--brown) !important;
   cursor: pointer;
 }
@@ -3167,7 +3196,7 @@ img {
   justify-content: center;
   text-align: center;
   font-size: 3cqw;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.3;
   color: var(--brown);
 }
@@ -3202,7 +3231,7 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 54px 12px 12px;
+  padding: 140px 12px 12px;
   text-align: center;
   color: var(--brown-soft);
   font-size: 14px;
@@ -3362,7 +3391,7 @@ img {
 .push-prompt-inner h3 {
   margin: 8px 0 0;
   font-size: clamp(16px, 4.2vw, 19px);
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.45;
 }
 
@@ -3402,7 +3431,7 @@ img {
   /* 4. 清除多餘的留白，避免撐大按鈕 */
   padding: 0 !important; 
   font-size: 14px !important; 
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   color: var(--brown) !important;
 }
 
@@ -3517,7 +3546,7 @@ body {
 /* 標題與文字 */
 .memory-title {
   font-size: 20px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   margin: 5px 0;
 }
@@ -3559,7 +3588,7 @@ body {
   position: relative;
   z-index: 2;
   text-align: center;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   line-height: 1.3;
   padding: 0 15%;
@@ -3573,12 +3602,8 @@ body {
 }
 
 /* 動畫版氣泡的浮現效果 */
-#bubble-anim.fade-in {
-  opacity: 1 !important;
-}
-#bubble-anim.fade-out {
-  opacity: 0 !important;
-}
+
+
 
 /* ================= 統一氣泡框樣式 ================= */
 .camp-bubble-box {
@@ -3615,7 +3640,7 @@ body {
   box-sizing: border-box;
   /* 🚨 關鍵：上下留白 15%，左右留白 22%，確保字在雲朵內 */
   padding: 15% 22%; 
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   line-height: 1.3;
   word-break: break-word;
@@ -3700,12 +3725,7 @@ body {
 }
 
 /* 確保按鈕圖片填滿且不會擋住點擊 */
-.settings-close-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
+
 
 /* 🚨 讓它有跟信箱一樣的點擊縮放動畫 */
 .settings-close-btn.bounce-tap:active {
@@ -3859,7 +3879,7 @@ textarea.custom-frame-input {
 .curved-title span {
   display: inline-block;
   font-size: 16.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
   transform-origin: 50% 100%; 
   transition: transform 0.2s;
@@ -3929,7 +3949,7 @@ textarea.custom-frame-input {
   scrollbar-width: none !important; 
   -ms-overflow-style: none !important;
 }
-.watercolor-mail-scroll::-webkit-scrollbar { display: none !important; }
+
 
 /* 2. 單一信件卡片大小 */
 .watercolor-mail-row {
@@ -4001,17 +4021,14 @@ textarea.custom-frame-input {
 
 /* 收到的訊息（往內縮，不貼邊界） */
 #mail-reader-modal #reader-mail-body {
-  flex: 1;
-  background-color: transparent !important; 
-  border: none !important; 
-  padding: 0 10px !important; /* 🚨 往內縮一點 */
-  font-size: 14px !important;
-  color: var(--brown) !important;
-  overflow-y: auto;
-  margin-bottom: 10px;
-  line-height: 1.6 !important; /* 增加行距比較好讀 */
+  flex: 1 1 auto !important;
+  min-height: 140px !important;
+  max-height: 220px !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
 }
-
 /* 回覆框（保留虛線，但不貼邊） */
 #mail-reader-modal #reader-reply-input {
   min-height: 80px !important;
@@ -4041,7 +4058,7 @@ textarea.custom-frame-input {
   padding: 0 !important;
   box-sizing: border-box !important;
   font-size: 15px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   color: var(--brown) !important;
   cursor: pointer;
 }
@@ -4133,7 +4150,7 @@ textarea.custom-frame-input {
   box-sizing: border-box !important;
   
   font-size: 15px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   color: var(--brown) !important;
   cursor: pointer;
 }
@@ -4181,7 +4198,7 @@ textarea.custom-frame-input {
   margin-top: 5px;
   margin-bottom: 8px;
   font-size: 13.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--brown);
 }
 
@@ -4221,7 +4238,7 @@ textarea.custom-frame-input {
   box-sizing: border-box !important;
   
   font-size: 15px !important;
-  font-weight: 900 !important;
+  font-weight: 700 !important;
   color: var(--brown) !important;
   cursor: pointer;
 }
@@ -4442,3 +4459,207 @@ img[src*="Close-btn.png"]:active {
   color: var(--brown) !important;
   transform: translate(var(--quote-x), var(--quote-y)) rotate(var(--quote-rotate)) !important;
 }
+
+button,
+.nav-tab,
+.mood-btn,
+.polaroid-card,
+.custom-frame-btn,
+.mini-pill-btn {
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.is-pressing,
+button:active,
+.mood-btn:active,
+.polaroid-card:active {
+  transform: scale(0.88) !important;
+}
+
+
+
+#page-camp #mood-text-input {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 28px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+}
+/* 拿掉閱讀信件區塊最外面的虛線外框 */
+#mail-reader-modal #reader-mail-body,
+#mail-reader-modal .mail-thread-box,
+#mail-reader-modal .reader-body-box {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* 縮小閱讀信件裡黑色內文字體 */
+#mail-reader-modal #reader-mail-body,
+#mail-reader-modal #reader-mail-body * {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* 讓「機緣巧合 / 美莓」與時間小字稍微比內文更小一點，層次更清楚 */
+#mail-reader-modal #reader-mail-body .mail-msg-meta {
+  font-size: 11px !important;
+}
+
+/* --- 心情輸入框區塊 --- */
+.mood-input-container {
+  position: absolute;
+  display: flex;
+  align-items: center; /* 讓文字垂直置中 */
+  justify-content: center;
+}
+
+.mood-input-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1; /* 在底層 */
+  pointer-events: none; /* 讓滑鼠點擊可以穿透到 input */
+}
+
+.mood-real-input {
+  position: relative;
+  z-index: 2; /* 在圖片上層 */
+  width: 80%; /* 留一點邊距，不要打到框框邊緣 */
+  height: 100%;
+  background: transparent; /* 背景透明，才看得到你的圖片 */
+  border: none; /* 移除預設邊框 */
+  outline: none; /* 點擊時不要有藍色外框 */
+  text-align: center; /* 文字置中（如果你希望靠左，可以改 left） */
+  font-family: 'Zen Maru Gothic', sans-serif; /* 用你設定的可愛字體 */
+  font-size: 3.2cqw; /* 調整字體大小，配合你的圖片高度 */
+  color: #5c4a42; /* 字體顏色（深咖啡色，配合筆記本風格） */
+}
+
+/* 修改 placeholder 的顏色，讓它看起來淡淡的 */
+.mood-real-input::placeholder {
+  color: #a8958c;
+  opacity: 0.8;
+}
+
+/* 送出按鈕的微調 */
+.mood-submit-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.mood-submit-btn:active {
+  transform: scale(0.95) translateY(2px);
+}
+
+/* 讓實際輸入文字與游標落在紅框內，不改動外框本身 */
+#page-camp .mood-input-container {
+  display: block !important;
+}
+
+#page-camp .mood-input-container #mood-text-input {
+  position: absolute !important;
+  left: 13% !important;       /* 往左/往右對齊鉛筆右側起點 */
+  top: 12% !important;        /* 垂直位置微調 */
+  width: 80% !important;      /* 控制打字區寬度，不超出右側框線 */
+  height: 76% !important;
+  min-height: 0 !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: 13.5px !important;
+  line-height: 1.3 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#page-camp .mood-input-container #mood-text-input::placeholder {
+  text-align: left !important;
+  padding-left: 0 !important;
+}
+
+/* 露營地：鍵盤彈出時讓情緒回收站整塊往上移，其餘介面固定 */
+#page-camp {
+  --camp-mood-shift: 0px;
+}
+
+#page-camp img[src*="01_campsite/Diary.png"],
+#page-camp img[src*="01_campsite/Emotional recycling station.png"],
+#page-camp #camp-mascot-avatar,
+#page-camp #bunny-mood-bubble-text,
+#page-camp .mood-btn,
+#page-camp .mood-input-container,
+#page-camp #btn-submit-mood {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#page-camp img[src*="01_campsite/Diary.png"],
+#page-camp img[src*="01_campsite/Emotional recycling station.png"],
+#page-camp #camp-mascot-avatar,
+#page-camp .mood-input-container {
+  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
+}
+
+/* 原本就有 rotate(-3.8deg) 的按鈕，保留角度再疊加垂直位移 */
+#page-camp .mood-btn {
+  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
+}
+
+/* 送出按鈕保持原樣，只加垂直位移 */
+#page-camp #btn-submit-mood {
+  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
+}
+
+/* 兔兔旁邊的 Frame4 氣泡框外層 */
+#page-camp .svg-el:has(#bunny-mood-bubble-text) {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) !important;
+}
+
+/* =========================================================
+   情緒回收站最終微調
+   1. 筆記本區塊層級高於信箱入口與右上方氣泡
+   2. 按鈕縮放動畫與鍵盤上移 transform 合併，避免互相覆蓋
+   ========================================================= */
+#page-camp img[src*="01_campsite/Diary.png"] { z-index: 31 !important; }
+#page-camp img[src*="01_campsite/Emotional recycling station.png"] { z-index: 32 !important; }
+#page-camp #camp-mascot-avatar { z-index: 33 !important; }
+#page-camp .svg-el:has(#bunny-mood-bubble-text) { z-index: 34 !important; }
+
+#page-camp #mood-options .mood-btn,
+#page-camp .mood-input-container,
+#page-camp #btn-submit-mood {
+  z-index: 40 !important;
+}
+
+/* 情緒按鈕：保留鍵盤上移，並恢復選取／按下縮放動畫 */
+#page-camp .mood-btn {
+  --mood-btn-scale: 1;
+  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) scale(var(--mood-btn-scale)) !important;
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s ease !important;
+}
+#page-camp .mood-btn.active { --mood-btn-scale: 1.06; }
+#page-camp .mood-btn.is-pressing,
+#page-camp .mood-btn:active { --mood-btn-scale: 0.88; }
+
+/* 送出按鈕：保留鍵盤位移與按下回彈 */
+#page-camp #btn-submit-mood {
+  --mood-submit-scale: 1;
+  transform: translateY(calc(-1 * var(--camp-mood-shift, 0px))) scale(var(--mood-submit-scale)) !important;
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+#page-camp #btn-submit-mood.is-pressing,
+#page-camp #btn-submit-mood:active { --mood-submit-scale: 0.88; }

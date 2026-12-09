@@ -49,7 +49,6 @@ class SoundEngine {
       let lastOut = 0;
       for (let i = 0; i < bufferSize; i++) {
         const white = Math.random() * 2 - 1;
-        // 根據不同白噪音調整濾波質感
         if (type === 'ocean') {
           data[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = data[i];
@@ -94,7 +93,6 @@ class SoundEngine {
     this.noiseType = null;
   }
 
-  // 預錄語音播放（若有真實音檔可傳入 url，否則使用溫柔語音提示）
   speakFallback(text) {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
