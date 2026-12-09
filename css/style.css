@@ -2187,11 +2187,11 @@ img {
 
   #app-shell {
     position: fixed;
-    top: var(--vv-top, 0px) !important;
+    top: 0 !important; /* 🚨 改成 0，永遠不跟著鍵盤往上跑 */
     left: 0 !important;
     width: 100vw !important;
     max-width: 100vw !important;
-    height: var(--vv-height, 100dvh) !important;
+    height: 100dvh !important; /* 建議改用 100dvh 或 var(--vv-height) 配合底層 */
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0;
@@ -2203,7 +2203,7 @@ img {
   }
 
   #app-shell.keyboard-open {
-    top: 0px !important;
+    top: 0 !important; /* 🚨 這裡也是 */
     height: var(--vv-height, 100dvh) !important;
   }
 
@@ -4661,4 +4661,41 @@ button:active,
 
 #mood-section-wrapper {
   transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
+
+/* 🚨 確保聊天室頂部列絕對不被推走 */
+#page-chat.active::before,
+#page-chat.active #btn-back-to-camp,
+#page-chat.active #chat-header-avatar,
+#page-chat.active .chat-header-text-svg,
+#page-chat.active #btn-clear-chat {
+  position: fixed !important; /* 改成 fixed，相對於視窗固定 */
+  z-index: 125 !important;
+}
+
+/* 但因為我們的外層是 #app-shell，用 absolute 相對於 app-shell 比較安全 */
+#app-shell #page-chat.active::before,
+#app-shell #page-chat.active #btn-back-to-camp,
+#app-shell #page-chat.active #chat-header-avatar,
+#app-shell #page-chat.active .chat-header-text-svg,
+#app-shell #page-chat.active #btn-clear-chat {
+  position: absolute !important; 
+  top: max(12px, env(safe-area-inset-top)) !important; /* 保持在最上方 */
+}
+
+/* 讓聊天訊息區塊隨著鍵盤縮小，並且底部貼齊輸入框 */
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  position: absolute !important;
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  bottom: 70px !important; /* 留給輸入框的空間 */
+  height: auto !important;
+}
+
+/* 輸入框固定在底部 */
+#page-chat #chat-form,
+#app-shell.keyboard-open #page-chat #chat-form {
+  position: absolute !important;
+  bottom: 10px !important; 
+  /* 如果鍵盤彈出時，輸入框還是離鍵盤有點距離，可以改 bottom 或利用 vv-height 計算 */
 }

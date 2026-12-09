@@ -1941,7 +1941,7 @@ function bindChat() {
     });
   };
 
-  const syncViewportAndKeyboard = () => {
+    const syncViewportAndKeyboard = () => {
     const vv = window.visualViewport;
     const currentHeight = vv ? vv.height : window.innerHeight;
     const offsetTop = vv ? vv.offsetTop : 0;
@@ -1953,22 +1953,22 @@ function bindChat() {
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isKeyboardOpen = isInputFocused || isKeyboardVisible;
-    const safeTop = (isChatActive && isKeyboardOpen) ? 0 : Math.round(offsetTop);
-
-    if (isChatActive && isKeyboardOpen) {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
 
     if (appShell) {
+      // 關鍵 1：不要在鍵盤彈出時強制把畫面 scroll 到 0，這會讓頂部列晃動
+      // 原本的 window.scrollTo(0, 0); 都刪掉或註解掉
+
+      // 關鍵 2：把計算好的高度設定給 CSS 變數
       appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
       appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
-      appShell.style.setProperty('--vv-top', `${safeTop}px`);
+      
+      // 🚨 這裡改成 0，確保頂部列不會被平移
+      appShell.style.setProperty('--vv-top', '0px');
 
       if (isKeyboardOpen) {
         appShell.classList.add('keyboard-open');
-        scrollChatToBottom();
+        // 只有聊天室需要自己滾動到底部
+        if (isChatActive) scrollChatToBottom();
       } else {
         appShell.classList.remove('keyboard-open');
       }
