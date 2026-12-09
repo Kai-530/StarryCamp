@@ -1926,77 +1926,61 @@ function bindChat() {
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
 
-  let baseViewportHeight = window.visualViewport
-    ? window.visualViewport.height
-    : window.innerHeight;
-  let isInputFocused = false;
-
   const scrollChatToBottom = () => {
     if (!chatBox) return;
     requestAnimationFrame(() => {
       chatBox.scrollTop = chatBox.scrollHeight;
-      setTimeout(() => {
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }, 120);
     });
   };
 
-    const syncViewportAndKeyboard = () => {
-  const vv = window.visualViewport;
-  const currentHeight = vv ? vv.height : window.innerHeight;
-  const offsetTop = vv ? vv.offsetTop : 0;
+  // 只單純平移輸入框（#chat-form）與調整訊息區底部留白，不改 #page-chat 的 height / transform，頂部列也不會動
+  const updateChatInputShift = () => {
+    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
+    const vv = window.visualViewport;
+    let keyboardHeight = 0;
 
-  if (!isInputFocused && currentHeight > baseViewportHeight) {
-    baseViewportHeight = currentHeight;
-  }
-
-  const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
-  const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
-  const isKeyboardOpen = isInputFocused || isKeyboardVisible;
-
-  if (appShell) {
-    appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
-    // iOS 鍵盤彈出時若 visualViewport 產生 offsetTop，讓 #page-chat 對齊可視頂部、背景仍維持 fixed 100lvh
-    const chatPage = document.getElementById('page-chat');
-    if (chatPage && isChatActive) {
-      chatPage.style.height = `${Math.round(currentHeight)}px`;
-      chatPage.style.transform = offsetTop > 0 ? `translateY(${Math.round(offsetTop)}px)` : 'none';
+    if (isChatActive && vv) {
+      const visibleBottom = vv.offsetTop + vv.height;
+      keyboardHeight = Math.max(0, Math.round(window.innerHeight - visibleBottom));
     }
 
-    if (isKeyboardOpen) {
-      appShell.classList.add('keyboard-open');
-      if (isChatActive) scrollChatToBottom();
-    } else {
-      appShell.classList.remove('keyboard-open');
-      if (chatPage) {
-        chatPage.style.height = '';
-        chatPage.style.transform = '';
+    const isOpen = keyboardHeight > 40;
+    appShell?.classList.toggle('keyboard-open', Boolean(isChatActive && isOpen));
+
+    if (!isChatActive || !isOpen) {
+      form.style.transform = 'translate3d(0, 0, 0)';
+      if (chatBox) {
+        chatBox.style.bottom = '';
       }
+      return;
     }
-  }
-};
 
-  syncViewportAndKeyboard();
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
-    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
-  }
-  window.addEventListener('resize', syncViewportAndKeyboard);
+    // 輸入框原本在 bottom: 10px（高 46px），往上平移 keyboardHeight 即可穩穩貼在鍵盤上方
+    form.style.transform = `translate3d(0, ${-keyboardHeight}px, 0)`;
+    if (chatBox) {
+      chatBox.style.bottom = `${keyboardHeight + 66}px`;
+    }
+    scrollChatToBottom();
+  };
 
   input.addEventListener('focus', () => {
-    isInputFocused = true;
     appShell?.classList.add('keyboard-open');
-    syncViewportAndKeyboard();
-    scrollChatToBottom();
+    requestAnimationFrame(updateChatInputShift);
   });
 
   input.addEventListener('blur', () => {
-    isInputFocused = false;
-    setTimeout(() => {
-      syncViewportAndKeyboard();
-    }, 90);
+    requestAnimationFrame(() => {
+      form.style.transform = 'translate3d(0, 0, 0)';
+      if (chatBox) {
+        chatBox.style.bottom = '';
+      }
+      appShell?.classList.remove('keyboard-open');
+    });
   });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateChatInputShift);
+  }
 
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {

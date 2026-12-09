@@ -15,6 +15,9 @@
   --font-main: 'Zen Maru Gothic', 'Fredoka', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --vv-height: 100dvh;
   --vv-top: 0px;
+  --ui-sat: 1.3;
+  --ui-con: 1.2;
+  --ui-bri: 0.95;
 }
 
 * {
@@ -43,6 +46,8 @@ body {
   margin: 0;
   padding: 0;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   background-color: #1e2148 !important;
   font-family: var(--font-main);
   color: var(--brown);
@@ -210,6 +215,42 @@ body {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
 }
 
+.splash-percent-overlay {
+  color: #fff8f0;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+#splash-percent-text.splash-percent-overlay {
+  left: 50% !important;
+  top: 81% !important;
+  width: auto !important;
+  min-width: 60px;
+  text-align: center !important;
+  font-size: 17px !important;
+  font-weight: 500 !important;
+  transform: translateX(-50%) !important;
+}
+
+#splash-screen img[src*="background/00_loading.png"] {
+  filter: saturate(0.7);
+}
+
+#splash-screen img[src*="00_loading/Icon.png"] {
+  animation: breatheGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes breatheGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px #ffe47a) brightness(1);
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px #ffe47a) brightness(1.2);
+    transform: scale(1.02);
+  }
+}
+
 /* ================= 日夜動態背景層 ================= */
 .sky-backdrop {
   position: absolute;
@@ -227,20 +268,33 @@ body {
   background-position: 47.87% 76%;
   background-size: 125% 110%;
 }
+
 .sky-backdrop.bg-chat {
   background-image: url('../assets/web/background/03_chat.png');
   background-position: 40% 0%;
   background-size: 125.90% 100.02%;
 }
+
+#sky-backdrop.bg-chat {
+  opacity: 0 !important;
+}
+
 .sky-backdrop.bg-eat {
   background-image: url('../assets/web/background/04_meal.png');
   background-position: 49.91% 55.56%;
   background-size: 127.23% 101.08%;
 }
+
 .sky-backdrop.bg-sleep {
   background-image: url('../assets/web/background/05_sleep.png');
   background-position: 3% 6.62%;
   background-size: 133.52% 105.89%;
+}
+
+.sky-backdrop.bg-memories,
+.sky-backdrop.bg-chat,
+.sky-backdrop.bg-eat {
+  filter: brightness(0.95) saturate(0.85) !important;
 }
 
 .sky-tint-layer {
@@ -272,6 +326,37 @@ body {
   50% { opacity: 1; transform: scale(1.3); }
 }
 
+.meteor {
+  position: absolute;
+  top: 10%;
+  right: 10%;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 2px #fff, 0 0 20px 4px #ffe47a;
+  animation: meteorShower 3s linear infinite;
+  opacity: 0;
+  z-index: 10;
+}
+
+.meteor::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
+}
+
+@keyframes meteorShower {
+  0% { transform: translate(0, 0) rotate(-45deg); opacity: 1; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
+}
+
 .fireworks-canvas {
   position: absolute;
   inset: 0;
@@ -298,6 +383,20 @@ body {
   padding: calc(env(safe-area-inset-top, 12px) + 10px) 14px 115px;
   overflow-y: auto;
   scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+  display: none;
+}
+
+.page.active {
+  display: flex;
+  animation: pageFadeIn 0.25s ease;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .svg-canvas-page {
@@ -373,10 +472,31 @@ body {
 
 .svg-quote-bubble span {
   position: relative;
-  top: -9px !important;
+  top: -4px !important;
+  left: -2px !important;
   display: inline-block;
-  font-weight: 700;
-  transform: rotate(-3deg);
+  font-size: 3.3cqw;
+  font-weight: 800;
+  color: var(--brown);
+  line-height: 1.35;
+  transform: rotate(-4deg);
+}
+
+.svg-quote-bubble .memoir-quote-text {
+  --quote-size: 3.3cqw;
+  --quote-weight: 700;
+  --quote-x: -2px;
+  --quote-y: -4px;
+  --quote-rotate: -7deg;
+
+  position: relative !important;
+  display: inline-block !important;
+  font-size: var(--quote-size) !important;
+  font-weight: var(--quote-weight) !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  color: var(--brown) !important;
+  transform: translate(var(--quote-x), var(--quote-y)) rotate(var(--quote-rotate)) !important;
 }
 
 .chat-header-avatar-svg {
@@ -417,20 +537,6 @@ body {
 .svg-nav-tab .nav-img-icon {
   position: relative;
   top: 4px !important;
-}
-
-.page::-webkit-scrollbar {
-  display: none;
-}
-
-.page.active {
-  display: flex;
-  animation: pageFadeIn 0.25s ease;
-}
-
-@keyframes pageFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ================= 頂部氣泡列 ================= */
@@ -587,6 +693,13 @@ body {
 }
 
 /* ================= 頁面 1：露營地 ================= */
+#page-camp {
+  --camp-mood-shift: 0px;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
 .camp-stage {
   position: relative;
   flex: 1;
@@ -829,6 +942,158 @@ body {
   color: var(--brown);
 }
 
+#page-camp .mood-input-row {
+  padding: 12px 20px 12px 50px !important;
+  box-sizing: border-box !important;
+}
+
+#page-camp input[placeholder*="輸入現在的心情"] {
+  position: static !important;
+  left: auto !important;
+  width: 80% !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  text-align: left !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#page-camp input[placeholder*="輸入現在的心情"]::placeholder {
+  text-align: left !important;
+  padding-left: 5px;
+}
+
+.mood-input-container {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mood-input-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.mood-real-input {
+  position: relative;
+  z-index: 2;
+  width: 80%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  text-align: center;
+  font-family: 'Zen Maru Gothic', sans-serif;
+  font-size: 3.2cqw;
+  color: #5c4a42;
+}
+
+.mood-real-input::placeholder {
+  color: #a8958c;
+  opacity: 0.8;
+}
+
+#page-camp .mood-input-container {
+  display: block !important;
+}
+
+#page-camp .mood-input-container #mood-text-input {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: absolute !important;
+  left: 13% !important;
+  top: 12% !important;
+  width: 80% !important;
+  height: 76% !important;
+  min-height: 0 !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  text-align: left !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: var(--brown) !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#page-camp .mood-input-container #mood-text-input::placeholder {
+  text-align: left !important;
+  padding-left: 0 !important;
+}
+
+/* 情緒回收站整體與鍵盤平移動畫 */
+#page-camp #mood-section-wrapper {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 40 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+#page-camp #mood-section-wrapper img,
+#page-camp #mood-section-wrapper .mood-input-container,
+#page-camp #mood-section-wrapper > .svg-el {
+  transition: none;
+}
+
+#page-camp #mood-section-wrapper .mood-btn,
+#page-camp #mood-section-wrapper .mood-input-container,
+#page-camp #mood-section-wrapper #btn-submit-mood {
+  pointer-events: auto !important;
+}
+
+#page-camp #mood-section-wrapper .mood-btn {
+  --mood-btn-scale: 1;
+  transform: scale(var(--mood-btn-scale)) !important;
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s ease !important;
+}
+
+#page-camp #mood-section-wrapper .mood-btn.active {
+  --mood-btn-scale: 1.06;
+}
+
+#page-camp #mood-section-wrapper .mood-btn.is-pressing,
+#page-camp #mood-section-wrapper .mood-btn:active {
+  --mood-btn-scale: 0.88;
+}
+
+#page-camp #mood-section-wrapper #btn-submit-mood {
+  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+#page-camp #mood-section-wrapper #btn-submit-mood:active,
+#page-camp #mood-section-wrapper #btn-submit-mood.is-pressing {
+  transform: scale(0.92) !important;
+}
+
+.mood-submit-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.mood-submit-btn:active {
+  transform: scale(0.95) translateY(2px);
+}
+
 .mood-reply-row {
   display: flex;
   align-items: center;
@@ -876,6 +1141,222 @@ body {
 }
 
 .btn-pink-pill:active { transform: scale(0.96); }
+
+/* ================= 露營地思考泡泡與統一氣泡框 ================= */
+.camp-sky-bubble {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.camp-sky-bubble .bubble-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.camp-sky-bubble .bubble-step-1 {
+  animation: bubbleFade1 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-step-2 {
+  animation: bubbleFade2 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-step-3 {
+  animation: bubbleFade3 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-cloud-text {
+  position: absolute;
+  top: 8%;
+  left: 14%;
+  right: 8%;
+  bottom: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 3cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--brown);
+}
+
+@keyframes bubbleFade1 {
+  0%, 4%   { opacity: 0; transform: translateY(3px); }
+  16%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+@keyframes bubbleFade2 {
+  0%, 16%  { opacity: 0; transform: translateY(3px); }
+  28%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+@keyframes bubbleFade3 {
+  0%, 28%  { opacity: 0; transform: translateY(4px); }
+  42%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+.camp-bubble-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camp-bubble-box .camp-bubble-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.camp-bubble-box .camp-bubble-text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 15% 22%;
+  font-weight: 700;
+  color: var(--brown);
+  line-height: 1.3;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+#bubble-anim.fade-in { opacity: 1 !important; }
+#bubble-anim.fade-out { opacity: 0 !important; }
+
+.frame4-bubble-text {
+  font-size: 3cqw !important;
+  padding: 5% 10% 5% 20% !important;
+  line-height: 1.25 !important;
+}
+
+#bubble-static-text,
+#bubble-anim-text {
+  font-size: 3.5cqw !important;
+  padding: 12% 26% !important;
+  line-height: 1.3 !important;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(0.99); }
+}
+
+.breathing {
+  animation: breathe 2.5s ease-in-out infinite;
+}
+
+.breathing.hidden {
+  animation: none;
+}
+
+/* ================= 左上角水彩信箱觸發鈕 ================= */
+.inbox-trigger-btn {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  z-index: 30 !important;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.inbox-trigger-btn img {
+  width: 100%;
+  height: 76%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.25));
+}
+
+.inbox-label {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(250, 244, 209, 0.92);
+  border: 1.5px solid #d9b5a6;
+  color: var(--brown);
+  font-size: 3cqw;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  transform: translate(0px, -20px);
+}
+
+#btn-open-inbox {
+  position: relative;
+}
+
+#inbox-unread-badge {
+  position: absolute;
+  top: 30px !important;
+  right: 5px !important;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff9f43, #ff5e62);
+  border: 2px solid #fff8f0;
+  box-shadow: 0 2px 6px rgba(255, 94, 98, 0.4);
+  z-index: 20;
+  pointer-events: none;
+}
+
+#inbox-unread-badge.hidden {
+  display: none !important;
+}
+
+#btn-open-inbox,
+#btn-push-bell,
+#btn-open-settings {
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
+}
+
+#btn-open-inbox:active,
+#btn-push-bell:active,
+#btn-open-settings:active {
+  transform: scale(0.9) !important;
+}
 
 /* ================= 頁面 2：回憶牆 ================= */
 .page-top-header {
@@ -1041,7 +1522,122 @@ body {
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
 }
 
-/* ================= 頁面 3：聊天室基礎樣式 ================= */
+#memory-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+
+.mem-star {
+  position: absolute;
+  width: 24px;
+  height: auto;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+  animation: twinkle 3s infinite ease-in-out;
+}
+
+/* 回憶牆卡片翻轉彈窗 */
+#memory-modal .memory-card-container {
+  position: relative;
+  width: min(70vw, 290px) !important;
+  max-width: 290px !important;
+  max-height: 68dvh !important;
+  aspect-ratio: 3 / 4.2;
+  perspective: 1000px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.memory-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1;
+}
+
+.memory-card-content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 52px 32px 44px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.memory-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  padding: 0;
+}
+
+.memory-photo {
+  width: 85%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.memory-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--brown);
+  margin: 5px 0;
+}
+
+.memory-date {
+  font-size: 13px;
+  color: var(--brown-soft);
+  margin-bottom: 10px;
+}
+
+.memory-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--brown);
+  max-height: 80px;
+  overflow-y: auto;
+  margin-bottom: 15px;
+}
+
+.memory-play-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+@keyframes flipIn {
+  0% {
+    transform: rotateY(90deg) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ================= 頁面 3：聊天室（郝無聊） ================= */
 .chat-header-info { flex: 1; }
 .chat-name-row { font-size: 16px; font-weight: 700; }
 .chat-status-row { display: flex; align-items: center; gap: 5px; font-size: 12px; opacity: 0.9; }
@@ -1103,7 +1699,6 @@ body {
   color: var(--pink-deep);
 }
 
-/* 正在輸入中... 動態點點 */
 .typing-dots {
   display: inline-flex;
   align-items: center;
@@ -1118,13 +1713,8 @@ body {
   animation: typingDotBounce 1.2s infinite ease-in-out;
 }
 
-.typing-dots span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typing-dots span:nth-child(3) {
-  animation-delay: 0.4s;
-}
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
 
 @keyframes typingDotBounce {
   0%, 60%, 100% {
@@ -1137,14 +1727,168 @@ body {
   }
 }
 
-/* 聊天訊息氣泡排版 */
+/* 聊天室容器、背景、頂部列、訊息區與輸入框（固定版） */
+#app-shell.in-chat-page .bottom-nav,
+#app-shell.keyboard-open .bottom-nav,
+#app-shell:has(#page-chat.active) .bottom-nav,
+#app-shell:has(#clear-chat-confirm-modal) .bottom-nav {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#page-chat:not(.active)::before,
+#page-chat:not(.active) #btn-back-to-camp,
+#page-chat:not(.active) #chat-header-avatar,
+#page-chat:not(.active) .chat-header-text-svg,
+#page-chat:not(.active) #btn-clear-chat {
+  display: none !important;
+}
+
+#page-chat {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100lvh !important;
+  overflow: hidden !important;
+  background: #171a3b !important;
+  touch-action: pan-y !important;
+  transform: none !important;
+}
+
+#page-chat.active {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100lvh !important;
+  overflow: hidden !important;
+  transform: none !important;
+}
+
+#page-chat.active::after {
+  content: '' !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100lvh !important;
+  background-image: url('../assets/web/background/03_chat.png') !important;
+  background-position: 40% 0% !important;
+  background-size: 125.90% 100.02% !important;
+  background-repeat: no-repeat !important;
+  filter: brightness(0.95) saturate(0.85) !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+#page-chat.active::before,
+#app-shell.keyboard-open #page-chat.active::before {
+  content: '' !important;
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
+  z-index: 110 !important;
+  pointer-events: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(30, 27, 68, 0.92) 0%,
+    rgba(48, 43, 96, 0.68) 72%,
+    rgba(48, 43, 96, 0) 100%
+  ) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+#page-chat.active #btn-back-to-camp,
+#app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: fixed !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  left: 3.5% !important;
+  width: auto !important;
+  height: 36px !important;
+  padding: 4px 8px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #fff8f0 !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  z-index: 125 !important;
+  transform: none !important;
+}
+
+#page-chat.active #btn-back-to-camp:active {
+  transform: scale(0.92) !important;
+}
+
+#page-chat.active #chat-header-avatar,
+#app-shell.keyboard-open #page-chat.active #chat-header-avatar {
+  display: block !important;
+  position: fixed !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  left: 13.5% !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  z-index: 125 !important;
+  transform: none !important;
+}
+
+#page-chat.active .chat-header-text-svg,
+#app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  position: fixed !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  left: 28% !important;
+  width: 54% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  z-index: 125 !important;
+  transform: none !important;
+}
+
+#page-chat.active .chat-header-text-svg .chat-name-row,
+#page-chat.active .chat-header-text-svg .chat-status-row {
+  white-space: nowrap !important;
+  line-height: 1.2 !important;
+}
+
+#page-chat.active #btn-clear-chat,
+#app-shell.keyboard-open #page-chat.active #btn-clear-chat {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: fixed !important;
+  top: max(14px, env(safe-area-inset-top)) !important;
+  right: 6% !important;
+  left: auto !important;
+  width: 34px !important;
+  height: 38px !important;
+  min-width: 34px !important;
+  min-height: 38px !important;
+  max-width: 34px !important;
+  max-height: 38px !important;
+  z-index: 125 !important;
+  transform: none !important;
+}
+
 .chat-messages-svg {
-  position: absolute;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  height: auto !important;
-  overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
@@ -1154,6 +1898,97 @@ body {
 .chat-messages-svg::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
+}
+
+#chat-messages {
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+
+#page-chat #chat-messages.chat-messages-svg,
+#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  position: fixed !important;
+  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  left: 2.5% !important;
+  right: 2.5% !important;
+  bottom: 66px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 6px 6px 10px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  z-index: 10 !important;
+  transition: bottom 0.22s ease !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 3.5%,
+    #000 96.5%,
+    transparent 100%
+  ) !important;
+}
+
+#page-chat #chat-form,
+#app-shell.in-chat-page #page-chat #chat-form,
+#app-shell.keyboard-open #page-chat #chat-form {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 10px !important;
+  left: 4.48% !important;
+  width: 91.20% !important;
+  height: 46px !important;
+  padding: 0 44px 0 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  z-index: 120 !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  will-change: transform;
+}
+
+#page-chat #chat-form #chat-input {
+  display: block !important;
+  opacity: 1 !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  font-size: 14px !important;
+  color: var(--brown) !important;
+  padding: 0 6px !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 4px !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  width: 38px !important;
+  height: 38px !important;
+  z-index: 125 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#page-chat #chat-form .chat-send-img-btn img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
 }
 
 .chat-row {
@@ -1200,7 +2035,6 @@ body {
   justify-content: center;
 }
 
-/* 內層圖片獨立放大，白框邊緣被 overflow: hidden 裁掉，只放大裡面的角色 */
 .chat-avatar-wrap .chat-avatar {
   width: 100%;
   height: 100%;
@@ -1389,56 +2223,6 @@ body {
   object-fit: contain;
 }
 
-.story-progress-clip {
-  overflow: hidden;
-  transition: width 0.3s linear;
-}
-
-.story-progress-img {
-  width: 53.78cqw;
-  height: 100%;
-  object-fit: fill;
-  display: block;
-}
-
-.sleep-goodnight-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--brown);
-  line-height: 1.35;
-  padding-right: 8px !important;
-}
-
-/* ================= 導覽列 Click status 微微滑動與微彈 ================= */
-.nav-click-status {
-  position: absolute;
-  pointer-events: none;
-  z-index: 0;
-  transform-origin: center center;
-  transition: left 0.28s cubic-bezier(0.25, 1.15, 0.5, 1),
-              width 0.28s cubic-bezier(0.25, 1.15, 0.5, 1) !important;
-}
-
-.nav-click-status.is-bouncing {
-  animation: navClickSoftPop 0.26s ease-out !important;
-}
-
-@keyframes navClickSoftPop {
-  0% {
-    transform: scale(0.97, 1.02);
-  }
-  50% {
-    transform: scale(1.025, 0.98);
-  }
-  100% {
-    transform: scale(1, 1);
-  }
-}
-
 .eat-chars-img {
   width: 100%;
   max-width: none;
@@ -1480,7 +2264,243 @@ body {
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
 }
 
+.menu-header-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6.0cqw;
+  font-weight: 700;
+  color: var(--brown);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.food-name-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2.5px !important;
+  margin-left: 3.5px !important;
+  font-size: 3cqw;
+  font-weight: 700;
+  color: var(--brown);
+  text-align: center;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 吃飯頁微調 */
+#page-eat #eat-title-sign {
+  position: absolute !important;
+  top: 0% !important;
+  left: 24% !important;
+  width: 50% !important;
+  height: 10% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 6 !important;
+}
+
+#page-eat #eat-title-sign .eat-title-bg-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+#page-eat #eat-title-sign .eat-title-text {
+  position: absolute !important;
+  z-index: 2 !important;
+  top: 46% !important;
+  left: 44% !important;
+  font-size: 5.5cqw !important;
+  font-weight: 800 !important;
+  color: var(--brown) !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  transform: translateY(4%) rotate(0deg) !important;
+  pointer-events: none !important;
+}
+
+#page-eat img[src*="04_meal/Menu.png"],
+#page-eat .menu-header-overlay,
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item,
+#page-eat #food-menu-grid .food-name-label {
+  transform-origin: 0 0 !important;
+}
+
+#page-eat img[src*="04_meal/Menu.png"] {
+  transform: translate(12px, -22px) !important;
+}
+
+#page-eat .menu-header-overlay {
+  transform: translate(12px, -22px) rotate(-3.8deg) !important;
+}
+
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item,
+#page-eat #food-menu-grid .food-name-label {
+  transform: translate(12px, -26px) rotate(-3.8deg) !important;
+}
+
+#page-eat #food-menu-grid .svg-food-drag-item {
+  margin-top: 3px !important;
+  margin-left: -3px !important;
+}
+
+#page-eat .pill-badge.hand-pill.heart-pill {
+  position: absolute !important;
+  top: 13% !important;
+  left: 64% !important;
+  width: 35.5% !important;
+  height: 4.3% !important;
+  transform-origin: 0 0 !important;
+  transform: scale(1) !important;
+}
+
+#page-eat .pill-badge.hand-pill.heart-pill span {
+  position: relative !important;
+  top: 0px !important;
+  left: 0px !important;
+  font-size: 3.8cqw !important;
+}
+
+#page-eat img[src*="04_meal/Full frame.png"],
+#page-eat .fullness-label-svg,
+#page-eat img[src*="04_meal/Hunger bar.png"],
+#page-eat #fullness-bar-clip {
+  transform-origin: 0 0 !important;
+  transform: translate(6px, -4px) scale(1) !important;
+}
+
+#page-eat .fullness-label-svg {
+  font-size: 3.5cqw !important;
+  margin-top: 8px !important;
+  margin-left: 9px !important;
+}
+
+#page-eat #eat-drop-zone {
+  position: absolute !important;
+  top: 32.5% !important;
+  left: -6.46% !important;
+  width: 120% !important;
+  height: 50% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-end !important;
+  z-index: 4 !important;
+}
+
+#page-eat #eat-chars-img {
+  width: 108% !important;
+  max-width: 400px !important;
+  height: auto !important;
+  transform: translate(-16px, -90px) !important;
+}
+
+#page-eat .hand-drag-hint-wrap {
+  position: absolute !important;
+  transform-origin: center center;
+}
+
+#page-eat .hand-drag-hint {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 3.8cqw !important;
+  padding: 30px 0 0 42px !important;
+  transform: translateX(7%) !important;
+  box-sizing: border-box;
+}
+
+#page-eat .drag-mouse-anim {
+  position: absolute;
+  left: 29%;
+  bottom: -2%;
+  width: 10%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 8;
+  filter: drop-shadow(0 3px 6px rgba(92, 67, 56, 0.25));
+  animation: mouseSlideHorizontal 1.6s ease-in-out infinite;
+}
+
+@keyframes mouseSlideHorizontal {
+  0%, 100% { transform: translateX(-10px); }
+  50% { transform: translateX(22px); }
+}
+
+#page-eat #eat-frame2-quote {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 10 !important;
+  transform-origin: 50% 50% !important;
+  transform: translate(0px, 0px) scale(1) rotate(0deg) !important;
+}
+
+#page-eat #eat-frame2-quote .eat-frame2-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+}
+
+#page-eat #eat-frame2-quote .eat-frame2-text {
+  position: relative !important;
+  z-index: 2 !important;
+  width: auto !important;
+  text-align: center !important;
+  font-size: 3.1cqw !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  transform: translate(0px, 0px) rotate(0deg) !important;
+  pointer-events: none !important;
+  margin: 0 auto !important;
+}
+
 /* ================= 頁面 5：睡覺 ================= */
+.story-progress-clip {
+  overflow: hidden;
+  transition: width 0.3s linear;
+}
+
+.story-progress-img {
+  width: 53.78cqw;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.sleep-goodnight-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brown);
+  line-height: 1.35;
+  padding-right: 8px !important;
+}
+
 .sleep-dark-overlay {
   position: absolute;
   inset: 0;
@@ -1575,6 +2595,25 @@ body {
 .nav-label { font-size: 11px; font-weight: 700; }
 .nav-tab.active { color: var(--brown); }
 
+.nav-click-status {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: center center;
+  transition: left 0.28s cubic-bezier(0.25, 1.15, 0.5, 1),
+              width 0.28s cubic-bezier(0.25, 1.15, 0.5, 1) !important;
+}
+
+.nav-click-status.is-bouncing {
+  animation: navClickSoftPop 0.26s ease-out !important;
+}
+
+@keyframes navClickSoftPop {
+  0% { transform: scale(0.97, 1.02); }
+  50% { transform: scale(1.025, 0.98); }
+  100% { transform: scale(1, 1); }
+}
+
 /* ================= 彈窗共用 ================= */
 .modal-backdrop {
   position: absolute;
@@ -1666,17 +2705,6 @@ body {
   animation: flipIn 0.65s ease;
 }
 
-@keyframes flipIn {
-  0% { 
-    transform: perspective(700px) rotateY(90deg) scale(0.85); 
-    opacity: 0; 
-  }
-  100% { 
-    transform: perspective(700px) rotateY(0deg) scale(1); 
-    opacity: 1; 
-  }
-}
-
 .polaroid-large img {
   width: 100%;
   max-height: 240px;
@@ -1750,802 +2778,15 @@ body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 700;
-  background: #F9DFE5;;
+  background: #F9DFE5;
   border: 2px solid #EBC0CD;
   border-radius: 999px;
-  padding: 4px 10px;     /* 🚨 改這裡：上下 8px，左右 16px。想變大就改 10px 20px */
-  font-size: 11px;       /* 🚨 改這裡：字體大小，想變大改成 14px 或 15px */
+  padding: 4px 10px;
+  font-size: 11px;
   font-weight: 700;
   box-shadow: var(--shadow-soft);
-  white-space: nowrap;   /* 🚨 如果不想要它是一長條，可以把這行刪掉，讓它變兩行 */
-  max-width: 90%;        /* 🚨 新增這行，避免字太長超出螢幕 */
-}
-
-.menu-header-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 6.0cqw;
-  font-weight: 700;
-  color: var(--brown);
-  letter-spacing: 0.04em;
-  pointer-events: none;
   white-space: nowrap;
-}
-
-.food-name-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 2.5px !important;
-  margin-left: 3.5px !important;
-  font-size: 3cqw;
-  font-weight: 700;
-  color: var(--brown);
-  text-align: center;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-/* ================= 吃飯頁微調 ================= */
-#page-eat #eat-title-sign {
-  position: absolute !important;
-  top: 0% !important;
-  left: 24% !important;
-  width: 50% !important;
-  height: 10% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 6 !important;
-}
-
-#page-eat #eat-title-sign .eat-title-bg-img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important;
-  display: block !important;
-  pointer-events: none !important;
-}
-
-#page-eat #eat-title-sign .eat-title-text {
-  position: absolute !important;
-  z-index: 2 !important;
-  top: 46% !important;
-  left: 44% !important;
-  font-size: 5.5cqw !important;
-  font-weight: 800 !important;
-  color: var(--brown) !important;
-  line-height: 1.1 !important;
-  white-space: nowrap !important;
-  transform: translateY(4%) rotate(0deg) !important;
-  pointer-events: none !important;
-}
-
-#page-eat img[src*="04_meal/Menu.png"],
-#page-eat .menu-header-overlay,
-#page-eat #food-menu-grid .svg-food-btn-bg,
-#page-eat #food-menu-grid .svg-food-drag-item,
-#page-eat #food-menu-grid .food-name-label {
-  transform-origin: 0 0 !important;
-}
-
-#page-eat img[src*="04_meal/Menu.png"] {
-  transform: translate(12px, -22px) !important;
-}
-
-#page-eat .menu-header-overlay {
-  transform: translate(12px, -22px) rotate(-3.8deg) !important;
-}
-
-#page-eat #food-menu-grid .svg-food-btn-bg,
-#page-eat #food-menu-grid .svg-food-drag-item {
-  transform: translate(12px, -26px) rotate(-3.8deg) !important;
-}
-
-#page-eat #food-menu-grid .food-name-label {
-  transform: translate(12px, -26px) rotate(-3.8deg) !important;
-}
-
-#page-eat #food-menu-grid .svg-food-drag-item {
-  margin-top: 3px !important;
-  margin-left: -3px !important;
-}
-
-#page-eat .pill-badge.hand-pill.heart-pill {
-  position: absolute !important;
-  top: 13% !important;
-  left: 64% !important;
-  width: 35.5% !important;
-  height: 4.3% !important;
-  transform-origin: 0 0 !important;
-  transform: scale(1) !important;
-}
-
-#page-eat .pill-badge.hand-pill.heart-pill span {
-  position: relative !important;
-  top: 0px !important;
-  left: 0px !important;
-  font-size: 3.8cqw !important;
-}
-
-#page-eat img[src*="04_meal/Full frame.png"],
-#page-eat .fullness-label-svg,
-#page-eat img[src*="04_meal/Hunger bar.png"],
-#page-eat #fullness-bar-clip {
-  transform-origin: 0 0 !important;
-  transform: translate(6px, -4px) scale(1) !important;
-}
-
-#page-eat .fullness-label-svg {
-  font-size: 3.5cqw !important;
-  margin-top: 8px !important;
-  margin-left: 9px !important;
-}
-
-#page-eat #eat-drop-zone {
-  position: absolute !important;
-  top: 32.5% !important;
-  left: -6.46% !important;
-  width: 120% !important;
-  height: 50% !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: flex-end !important;
-  z-index: 4 !important;
-}
-
-#page-eat #eat-chars-img {
-  width: 108% !important;
-  max-width: 400px !important;
-  height: auto !important;
-  transform: translate(-16px, -90px) !important;
-}
-
-#page-eat .hand-drag-hint-wrap {
-  position: absolute !important;
-  transform-origin: center center;
-}
-#page-eat .hand-drag-hint {
-  position: relative !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  transform: none !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 10px 10px 10px 10px !important; /* 數字改大 -> 文字往下移 */
-  font-size: 3.5cqw !important;
-  box-sizing: border-box;
-}
-
-/* 2. 鼠標起點位置與大小 */
-#page-eat .drag-mouse-anim {
-  position: absolute;
-  left: 29%;    /* 【鼠標左右起點】數字越小越往左、越大越往右 */
-  bottom: -2%;  /* 【鼠標上下位置】數字越大越往上、越小越往下 */
-  width: 10%;  /* 【鼠標大小】數字越大鼠標越大，越小鼠標越小 */
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 8;
-  filter: drop-shadow(0 3px 6px rgba(92, 67, 56, 0.25));
-  animation: mouseSlideHorizontal 1.6s ease-in-out infinite;
-}
-
-/* 3. 鼠標左右移動的區域（箭頭長度） */
-@keyframes mouseSlideHorizontal {
-  0%, 100% {
-    transform: translateX(-10px); /* 【往左最遠距離】數字越大（如 -20px）越往左 */
-  }
-  50% {
-    transform: translateX(22px);  /* 【往右最遠距離】數字越大（如 35px）越往右 */
-  }
-}
-
-#page-eat #eat-frame2-quote {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 10 !important;
-  transform-origin: 50% 50% !important;
-  transform: translate(0px, 0px) scale(1) rotate(0deg) !important;
-}
-
-#page-eat #eat-frame2-quote .eat-frame2-bg {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important;
-  display: block !important;
-  pointer-events: none !important;
-}
-
-#page-eat #eat-frame2-quote .eat-frame2-text {
-  position: relative !important;
-  z-index: 2 !important;
-  width: auto !important;
-  text-align: center !important;
-  font-size: 3.1cqw !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  line-height: 1.3 !important;
-  white-space: nowrap !important;
-  transform: translate(0px, 0px) rotate(0deg) !important;
-  pointer-events: none !important;
-  margin: 0 auto !important;
-}
-
-#page-eat .hand-drag-hint {
-  position: relative !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  font-size: 3.8cqw !important; /* 【文字大小】數字越大字越大，越小字越小 */
-  padding: 30px 0 0 42px !important; /* 【文字上下位置】數字越大越往下，越小越往上 */
-  transform: translateX(7%) !important; /* 【文字左右位置】正數往右（例如 10%），負數往左 */
-  box-sizing: border-box;
-}
-
-/* ================= UI 素材統一調色 ================= */
-:root {
-  --ui-sat: 1.3;
-  --ui-con: 1.2;
-  --ui-bri: 0.95;
-}
-
-img[src*="assets/web/00_loading/"],
-img[src*="assets/web/01_campsite/"],
-img[src*="assets/web/03_chat/"],
-img[src*="assets/web/04_meal/"],
-img[src*="assets/web/05_sleep/"],
-img[src*="assets/web/06_general/Texture/"],
-img[src*="assets/web/06_general/Decoration/"],
-img[src*="assets/web/06_general/Guided/"],
-img[src*="assets/web/06_general/Frame/"],
-img[src*="assets/ui/03_chat/"] {
-  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
-}
-
-.pill-badge.date-pill,
-.pill-badge.time-pill,
-.pill-badge.heart-pill,
-.mood-btn,
-.mood-input-row,
-.svg-submit-btn,
-.svg-reply-bubble,
-.svg-quote-bubble,
-.feed-log-line,
-.hand-drag-hint,
-.chat-input-hand,
-.bottom-nav.svg-bottom-nav {
-  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
-}
-
-.floral-deco-layer {
-  left: -6%;
-  right: 0;
-  top: 70%;
-  bottom: 10%;
-  width: 125%;
-  height: 125%;
-  max-height: 25%;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 18;
-}
-
-img[src*="06_general/Frame/Frame2"],
-.svg-quote-bubble {
-  filter: saturate(1) contrast(1) brightness(var(--ui-bri)) !important;
-}
-
-.sky-backdrop.bg-memories,
-.sky-backdrop.bg-chat,
-.sky-backdrop.bg-eat {
-  filter: brightness(0.95) saturate(0.85) !important;
-}
-
-img {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-  pointer-events: none;
-}
-
-#splash-screen img[src*="background/00_loading.png"] {
-  filter: saturate(0.7);
-}
-
-.modal-btn-anim {
-  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.modal-btn-anim:active {
-  transform: scale(0.85);
-  filter: brightness(0.9);
-}
-
-#memory-stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 999;
-}
-
-.mem-star {
-  position: absolute;
-  width: 24px;
-  height: auto;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
-  animation: twinkle 3s infinite ease-in-out;
-}
-
-#splash-screen img[src*="00_loading/Icon.png"] {
-  animation: breatheGlow 2.5s infinite ease-in-out;
-}
-
-@keyframes breatheGlow {
-  0%, 100% {
-    filter: drop-shadow(0 0 5px #ffe47a) brightness(1);
-    transform: scale(1);
-  }
-  50% {
-    filter: drop-shadow(0 0 20px #ffe47a) brightness(1.2);
-    transform: scale(1.02);
-  }
-}
-
-.meteor {
-  position: absolute;
-  top: 10%;
-  right: 10%;
-  width: 2px;
-  height: 2px;
-  background: #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 10px 2px #fff, 0 0 20px 4px #ffe47a;
-  animation: meteorShower 3s linear infinite;
-  opacity: 0;
-  z-index: 10;
-}
-
-.meteor::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 100px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
-}
-
-@keyframes meteorShower {
-  0% { transform: translate(0, 0) rotate(-45deg); opacity: 1; }
-  20% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
-}
-
-/* 情緒回收站輸入框文字靠左對齊 */
-#page-camp .mood-input-row {
-  /* 🚨 關鍵 1：控制整個輸入框的內距 */
-  /* 上 右 下 左。左邊設 44px 會把打字區域往右推，你可以改成 50px 或 60px 試試看 */
-  padding: 12px 20px 12px 50px !important; 
-  box-sizing: border-box !important;
-}
-
-#page-camp #mood-text-input,
-#page-camp input[placeholder*="輸入現在的心情"] {
-  position: static !important;
-  left: auto !important;
-  
-  /* 🚨 關鍵 2：限制打字區域的寬度 */
-  /* 不要用 100%，改成 95% 或 90%，讓右邊留一點白，就不會超出紅框了 */
-  width: 80% !important; 
-  
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  text-align: left !important;
-  transform: none !important;
-  box-sizing: border-box !important;
-}
-
-#page-camp #mood-text-input::placeholder,
-#page-camp input[placeholder*="輸入現在的心情"]::placeholder {
-  text-align: left !important;
-  /* 如果你的提示文字還是太偏左，可以加 padding-left 微調 */
-  padding-left: 5px;
-}
-
-/* =========================================================
-   手機版自適應修正（含 visualViewport 鍵盤高度同步）
-   ========================================================= */
-@media screen and (max-width: 600px) {
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    min-height: 100%;
-    margin: 0;
-    padding: 0;
-    display: block !important;
-    overflow: hidden;
-    overscroll-behavior: none;
-    background: var(--night-bg);
-  }
-
-  #app-shell {
-    position: fixed;
-    top: 0 !important; /* 🚨 改成 0，永遠不跟著鍵盤往上跑 */
-    left: 0 !important;
-    width: 100vw !important;
-    max-width: 100vw !important;
-    height: 100dvh !important; /* 建議改用 100dvh 或 var(--vv-height) 配合底層 */
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0;
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    overflow: hidden;
-    container-type: inline-size;
-  }
-
-  #app-shell.keyboard-open {
-    top: 0 !important; /* 🚨 這裡也是 */
-    height: var(--vv-height, 100dvh) !important;
-  }
-
-  #main-viewport {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .svg-bottom-nav {
-    max-width: 100%;
-  }
-
-  input,
-  textarea,
-  button {
-    max-width: 100%;
-  }
-}
-
-/* =========================================================
-   聊天室（郝無聊）統一版：頂部列、背景與鍵盤完全固定
-   ========================================================= */
-#app-shell.in-chat-page .bottom-nav,
-#app-shell.keyboard-open .bottom-nav,
-#app-shell:has(#page-chat.active) .bottom-nav,
-#app-shell:has(#clear-chat-confirm-modal) .bottom-nav {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-
-#page-chat:not(.active)::before,
-#page-chat:not(.active) #btn-back-to-camp,
-#page-chat:not(.active) #chat-header-avatar,
-#page-chat:not(.active) .chat-header-text-svg,
-#page-chat:not(.active) #btn-clear-chat {
-  display: none !important;
-}
-
-#page-chat {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  background: #171a3b !important;
-}
-
-#sky-backdrop.bg-chat {
-  opacity: 0 !important;
-}
-
-#page-chat.active::after {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: var(--base-height, 100%) !important;
-  background-image: url('../assets/web/background/03_chat.png') !important;
-  background-position: 40% 0% !important;
-  background-size: 125.90% 100.02% !important;
-  background-repeat: no-repeat !important;
-  filter: brightness(0.95) saturate(0.85) !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-}
-
-#page-chat.active::before,
-#app-shell.keyboard-open #page-chat.active::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  z-index: 110 !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    180deg,
-    rgba(30, 27, 68, 0.92) 0%,
-    rgba(48, 43, 96, 0.68) 72%,
-    rgba(48, 43, 96, 0) 100%
-  ) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
-}
-
-#page-chat.active #btn-back-to-camp,
-#app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: absolute !important;
-  top: max(16px, env(safe-area-inset-top)) !important;
-  left: 3.5% !important;
-  width: auto !important;
-  height: 36px !important;
-  padding: 4px 8px !important;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #fff8f0 !important;
-  font-size: 26px !important;
-  font-weight: 600 !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-  z-index: 125 !important;
-  transform: none !important;
-}
-
-#page-chat.active #btn-back-to-camp:active {
-  transform: scale(0.92) !important;
-}
-
-#page-chat.active #chat-header-avatar,
-#app-shell.keyboard-open #page-chat.active #chat-header-avatar {
-  display: block !important;
-  position: absolute !important;
-  top: max(12px, env(safe-area-inset-top)) !important;
-  left: 13.5% !important;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  z-index: 125 !important;
-  transform: none !important;
-}
-
-#page-chat.active .chat-header-text-svg,
-#app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  position: absolute !important;
-  top: max(12px, env(safe-area-inset-top)) !important;
-  left: 28% !important;
-  width: 54% !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
-  z-index: 125 !important;
-  transform: none !important;
-}
-
-#page-chat.active .chat-header-text-svg .chat-name-row,
-#page-chat.active .chat-header-text-svg .chat-status-row {
-  white-space: nowrap !important;
-  line-height: 1.2 !important;
-}
-
-#page-chat.active #btn-clear-chat,
-#app-shell.keyboard-open #page-chat.active #btn-clear-chat {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: absolute !important;
-  top: max(14px, env(safe-area-inset-top)) !important;
-  right: 6% !important;
-  left: auto !important;
-  width: 34px !important;
-  height: 38px !important;
-  min-width: 34px !important;
-  min-height: 38px !important;
-  max-width: 34px !important;
-  max-height: 38px !important;
-  z-index: 125 !important;
-  transform: none !important;
-}
-
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  position: absolute !important;
-  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  left: 2.5% !important;
-  right: 2.5% !important;
-  bottom: 64px !important;
-  width: auto !important;
-  height: auto !important;
-  padding: 6px 6px 10px !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  z-index: 10 !important;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 3.5%,
-    #000 96.5%,
-    transparent 100%
-  ) !important;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 3.5%,
-    #000 96.5%,
-    transparent 100%
-  ) !important;
-}
-
-#page-chat #chat-form,
-#app-shell.in-chat-page #page-chat #chat-form,
-#app-shell.keyboard-open #page-chat #chat-form {
-  position: absolute !important;
-  top: auto !important;
-  bottom: 10px !important;
-  left: 4.48% !important;
-  width: 91.20% !important;
-  height: 46px !important;
-  padding: 0 44px 0 14px !important;
-  display: flex !important;
-  align-items: center !important;
-  z-index: 120 !important;
-}
-
-#page-chat #chat-form #chat-input {
-  display: block !important;
-  opacity: 1 !important;
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  font-size: 14px !important;
-  color: var(--brown) !important;
-  padding: 0 6px !important;
-}
-
-#page-chat #chat-form .chat-send-img-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  position: absolute !important;
-  top: 50% !important;
-  right: 4px !important;
-  left: auto !important;
-  transform: translateY(-50%) !important;
-  width: 38px !important;
-  height: 38px !important;
-  z-index: 125 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-#page-chat #chat-form .chat-send-img-btn img {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-}
-
-/* ================= 左上角水彩信箱觸發鈕 ================= */
-.inbox-trigger-btn {
-  position: absolute;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  z-index: 30 !important;
-  pointer-events: auto;
-  touch-action: manipulation;
-}
-
-.inbox-trigger-btn img {
-  width: 100%;
-  height: 76%;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.25));
-}
-
-.inbox-label {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: rgba(250, 244, 209, 0.92);
-  border: 1.5px solid #d9b5a6;
-  color: var(--brown);
-  font-size: 3cqw;
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-  pointer-events: none;
-  transform: translate(0px, -20px);
-}
-
-#btn-open-inbox {
-  position: relative; /* 作為徽章定位的基準 */
-}
-
-#inbox-unread-badge {
-  position: absolute;
-  top: 30px !important;      /* 往上/往下微調：負數往上，正數往下 */
-  right: 5px !important;    /* 往左/往右微調：負數往右，正數往左 */
-  left: auto;
-  bottom: auto;
-  transform: none;
-
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
-  border-radius: 999px;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  color: #ffffff;
-
-  /* 暖橘／珊瑚紅漸層（可依喜好改單色或漸層） */
-  background: linear-gradient(135deg, #ff9f43, #ff5e62);
-  border: 2px solid #fff8f0;
-  box-shadow: 0 2px 6px rgba(255, 94, 98, 0.4);
-  z-index: 20;
-  pointer-events: none;
-}
-
-/* 若原本有 .hidden 控制顯示/隱藏，確保加上 !important 避免被其他 display 蓋掉 */
-#inbox-unread-badge.hidden {
-  display: none !important;
-}
-
-.splash-percent-overlay {
-  color: #fff8f0;
-  font-size: 13px;
-  font-weight: 700;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
-  pointer-events: none;
+  max-width: 90%;
 }
 
 /* ================= 手繪水彩信箱彈窗 ================= */
@@ -2558,6 +2799,12 @@ img {
   flex-direction: column;
 }
 
+#inbox-modal .watercolor-inbox-box {
+  height: 61vh !important;
+  max-height: 600px !important;
+  aspect-ratio: auto !important;
+}
+
 .watercolor-inbox-bg {
   position: absolute;
   inset: 0;
@@ -2567,97 +2814,132 @@ img {
   pointer-events: none;
 }
 
-.watercolor-close-btn {
-  position: absolute;
-  top: 7.5%;
-  right: 4.5%;
+.inbox-ribbon-header {
+  position: absolute !important;
+  top: 1% !important;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.inbox-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.inbox-title span {
+  display: inline-block;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  transform: none !important;
+}
+
+.watercolor-close-btn,
+.watercolor-reader-close {
   width: 42px;
   height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  z-index: 10;
 }
 
-.watercolor-close-btn img {
+#inbox-modal .watercolor-close-btn {
+  position: absolute !important;
+  top: 1% !important;
+  right: -1% !important;
+  width: 42px !important;
+  height: 42px !important;
+  z-index: 20 !important;
+}
+
+.watercolor-close-btn img,
+.watercolor-reader-close img,
+.unified-close-img-btn img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
 .watercolor-count-badge {
-  position: absolute;
-  top: 19.5%;
-  right: 11%;
-  background: #f8eadc;
-  border: 1.5px solid #d5b69a;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--brown);
-  z-index: 8;
+  display: none !important;
 }
 
-/* 🚨 隱藏右側粉色捲軸，並讓列表撐滿 */
+.empty-inbox-placeholder {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 140px 12px 12px;
+  text-align: center;
+  color: var(--brown-soft);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.9;
+}
+
 .watercolor-mail-scroll {
-  /* 隱藏 Webkit 捲軸 */
-  &::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-  }
-  /* 隱藏 Firefox / IE 捲軸 */
-  scrollbar-width: none !important; 
+  position: absolute !important;
+  top: 15% !important;
+  bottom: 16% !important;
+  left: 12% !important;
+  right: 12% !important;
+  overflow-y: auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  scrollbar-width: none !important;
   -ms-overflow-style: none !important;
-  gap: 1px !important; 
-  
-  /* 確保列表內容貼齊左右邊界 */
-  padding-right: 0 !important;
-  right: 9.5% !important; /* 讓右邊界一致 */
-}
-
-/* 確保單一信件卡片寬度 100% 填滿 */
-.watercolor-mail-row {
-  width: 100% !important;
 }
 
 .watercolor-mail-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-.watercolor-mail-scroll::-webkit-scrollbar-thumb {
-  background: #f59bb8;
-  border-radius: 999px;
+  display: none !important;
+  width: 0 !important;
 }
 
 .watercolor-mail-row {
-  position: relative;
-  min-height: 68px;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: relative !important;
+  width: 100% !important;
+  min-height: 70px !important;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
   gap: 8px;
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }
 
 .watercolor-mail-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
   pointer-events: none;
+  z-index: 0 !important;
 }
 
 .watercolor-mail-meta {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  min-width: 0;
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 1 !important;
+  min-width: 0 !important;
   text-align: left;
-  padding-left: 12px !important; 
+  padding-left: 8px !important;
 }
 
 .watercolor-mail-title {
@@ -2676,16 +2958,26 @@ img {
   margin-top: 2px;
 }
 
-.watercolor-view-btn {
+.mail-actions-wrap {
   position: relative;
   z-index: 2;
-  width: 66px;
-  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 80px;
+}
+
+.watercolor-view-btn {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 85px !important;
+  height: 38px !important;
+  margin-left: 8px !important;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  flex-shrink: 0;
+  flex-shrink: 0 !important;
 }
 
 .watercolor-view-btn img {
@@ -2694,17 +2986,39 @@ img {
   object-fit: contain;
 }
 
+.mail-delete-btn {
+  position: absolute !important;
+  top: -16px !important;
+  right: -10px !important;
+  width: 24px !important;
+  height: 24px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  cursor: pointer;
+  z-index: 10 !important;
+  box-shadow: none !important;
+}
+
+.mail-delete-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+}
+
 .watercolor-read-all-btn {
-  position: absolute;
-  bottom: 5.5%;
-  right: 10%;
-  width: 104px;
-  height: 35px;
+  position: absolute !important;
+  bottom: 5% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 150px !important;
+  height: 46px !important;
   background: none;
   border: none;
   padding: 0;
   cursor: pointer;
-  z-index: 10;
+  z-index: 10 !important;
 }
 
 .watercolor-read-all-btn img {
@@ -2713,7 +3027,11 @@ img {
   object-fit: contain;
 }
 
-/* 信件閱讀彈窗 */
+.watercolor-read-all-btn:active {
+  transform: translateX(-50%) scale(0.95) !important;
+}
+
+/* ================= 信件閱讀彈窗 ================= */
 .watercolor-reader-card {
   position: relative;
   width: 90vw;
@@ -2731,16 +3049,6 @@ img {
   right: 10px;
   width: 34px;
   height: 34px;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-}
-
-.watercolor-reader-close img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .reader-mail-title {
@@ -2767,7 +3075,123 @@ img {
   overflow-y: auto;
 }
 
-/* ================= 露營地設定彈窗 ================= */
+#mail-reader-modal .settings-bg-card {
+  padding: 60px 24px 20px 24px !important;
+  height: auto !important;
+  min-height: 55vh !important;
+  max-height: 70vh !important;
+  aspect-ratio: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#mail-reader-modal #reader-mail-title {
+  margin-top: 5px !important;
+  margin-bottom: -15px !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  text-align: center !important;
+}
+
+#mail-reader-modal #reader-mail-title span {
+  transform: none !important;
+  font-size: inherit !important;
+}
+
+#mail-reader-modal #reader-mail-time {
+  margin-bottom: 10px !important;
+  text-align: center !important;
+}
+
+#mail-reader-modal #reader-mail-body {
+  flex: none !important;
+  min-height: 100px !important;
+  max-height: 140px !important;
+  height: auto !important;
+  overflow-y: auto !important;
+  margin-bottom: 15px !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+#mail-reader-modal #reader-mail-body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+#mail-reader-modal #reader-mail-body,
+#mail-reader-modal .mail-thread-box,
+#mail-reader-modal .reader-body-box {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+#mail-reader-modal #reader-mail-body,
+#mail-reader-modal #reader-mail-body * {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+
+#mail-reader-modal #reader-mail-body .mail-msg-meta {
+  font-size: 11px !important;
+}
+
+#mail-reader-modal .setting-section label {
+  display: block;
+  margin-top: 5px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brown);
+}
+
+#mail-reader-modal #reader-reply-input {
+  width: 100% !important;
+  min-height: 80px !important;
+  max-height: 100px !important;
+  background-color: rgba(255, 250, 240, 0.6) !important;
+  border: 2px dashed #d9b5a6 !important;
+  border-radius: 12px !important;
+  margin-bottom: 15px !important;
+  padding: 12px 14px !important;
+  font-size: 13.5px !important;
+  scrollbar-width: none !important;
+}
+
+#mail-reader-modal #reader-reply-input::-webkit-scrollbar {
+  display: none !important;
+}
+
+#mail-reader-modal .compose-modal-footer {
+  position: relative !important;
+  margin-top: 10px !important;
+  bottom: 0 !important;
+  padding-bottom: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  width: 100% !important;
+}
+
+#mail-reader-modal #btn-submit-reply {
+  width: 60% !important;
+  height: 42px !important;
+  min-width: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
+}
+
+/* ================= 露營地設定與寫信彈窗 ================= */
 .settings-bg-card {
   position: relative;
   background: transparent !important;
@@ -2777,19 +3201,38 @@ img {
   width: 94% !important;
   max-width: 400px !important;
   height: auto !important;
-  max-height: 60vh !important; /* 限制最大高度，超過就滑動 */
+  max-height: 60vh !important;
   overflow: visible !important;
-  padding: 50px 24px 44px 24px !important; /* 左右留白調小，讓卡片更寬 */
+  padding: 50px 24px 44px 24px !important;
   display: flex !important;
   flex-direction: column !important;
 }
 
 .settings-bg-card::before { display: none !important; }
 
+#settings-modal .settings-bg-card,
+#compose-mail-modal .settings-bg-card {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: 94% !important;
+  max-width: 400px !important;
+  height: 60vh !important;
+  max-height: 650px !important;
+  overflow: visible !important;
+  padding: 50px 24px 60px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
 .settings-bg-img {
   position: absolute;
-  top: 50%; left: 50%;
-  width: 104%; height: 104%;
+  top: 50%;
+  left: 50%;
+  width: 104%;
+  height: 104%;
   transform: translate(-50%, -50%);
   object-fit: fill;
   pointer-events: none;
@@ -2801,18 +3244,16 @@ img {
   z-index: 2;
 }
 
-/* 標題彩帶區 */
 .settings-ribbon-header {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 46px;
-   margin-top: -28px; /* 標題彩帶上移 */
-  margin-bottom: 40px;
+  margin-top: -44px !important;
+  margin-bottom: 25px !important;
 }
 
-/* 🚨 弧形文字容器 */
 .curved-title {
   display: flex;
   align-items: center;
@@ -2820,134 +3261,64 @@ img {
   margin: 0;
   padding: 0;
   position: relative;
-  top: -5px; /* 整體往上移，對準彩帶 */
+  top: 0px;
 }
 
-/* 每個字的基本設定 */
+.curved-title span,
+#compose-modal-title.curved-title span {
+  display: inline-block;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--brown);
+  transform-origin: 50% 100%;
+  transition: transform 0.2s;
+}
 
+.curved-title span:nth-child(1) { transform: translateY(4px) rotate(-12deg); }
+.curved-title span:nth-child(2) { transform: translateY(1px) rotate(-8deg); }
+.curved-title span:nth-child(3) { transform: translateY(0px) rotate(-4deg); }
+.curved-title span:nth-child(4) { transform: translateY(-1px) rotate(0deg); }
+.curved-title span:nth-child(5) { transform: translateY(-1px) rotate(0deg); }
+.curved-title span:nth-child(6) { transform: translateY(0px) rotate(4deg); }
+.curved-title span:nth-child(7) { transform: translateY(1px) rotate(8deg); }
+.curved-title span:nth-child(8) { transform: translateY(4px) rotate(12deg); }
 
-/* 左半邊：往上抬、逆時針旋轉 */
+.settings-close-btn {
+  position: absolute !important;
+  top: -2px !important;
+  right: 3px !important;
+  width: 42px !important;
+  height: 42px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0;
+  cursor: pointer;
+  z-index: 20 !important;
+  transform: none !important;
+}
 
+.settings-close-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
 
+.settings-close-btn.bounce-tap:active {
+  transform: scale(0.85) !important;
+  transition: transform 0.1s ease !important;
+}
 
-
-
-/* 右半邊：順時針旋轉、往下放 */
-
-
-
-
-
-
-
-/* 設定區塊標題 */
 .settings-bg-card .setting-section { margin-bottom: 12px; }
 .settings-bg-card .setting-section label {
-  font-size: 13.5px; 
+  font-size: 13.5px;
   font-weight: 700;
-  color: var(--brown); 
-  margin-bottom: 6px; 
+  color: var(--brown);
+  margin-bottom: 6px;
   display: block;
 }
 
-/* 下拉選單外框 */
-
-
-
-/* --- 列表區域 --- */
-.settings-bg-card .dev-mood-logs.settings-mail-logs {
-  width: 100%; 
-  min-width: 0; 
-  max-height: 40vh !important; /* 列表最大高度，超過會出現滑動條 */
-  overflow-y: auto; 
-  overflow-x: hidden;
-  scrollbar-width: none; 
-  display: flex; 
-  flex-direction: column; 
-  gap: -2px !important; /* 每一筆紀錄之間的距離 */
-  padding: 4px 6px !important;
-}
-.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar { display: none; }
-
-/* --- 單一紀錄卡片 --- */
-.settings-bg-card .admin-mood-row {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center; /* 垂直置中 */
-  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
-  border: none !important;
-  min-height: 56px; 
-  padding: 8px 14px !important; 
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-/* 左側文字 */
-.settings-bg-card .admin-mood-info {
-  flex: 1; 
-  min-width: 0; 
-  text-align: left; 
-}
-.settings-bg-card .admin-mood-info strong {
-  font-size: 13.5px; 
-  color: var(--brown); 
-  display: block;
-  white-space: nowrap; 
-  overflow: hidden; 
-  text-overflow: ellipsis;
-}
-.settings-bg-card .admin-mood-sub {
-  font-size: 11px; 
-  color: var(--brown-soft); 
-  margin-top: 2px;
-  white-space: nowrap; 
-}
-
-/* 右側區塊（按鈕群） */
-.admin-row-actions {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 100%;
-}
-
-/* 回信按鈕 */
-.settings-bg-card .mini-pill-btn.reply-btn {
-  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
-  border: none !important; 
-  color: var(--brown) !important; 
-  font-size: 12.5px !important; 
-  font-weight: 700 !important;
-  padding: 8px 16px !important; 
-  min-width: 80px !important; 
-  min-height: 35px !important; 
-  cursor: pointer;
-  margin-right: 2px;
-}
-
-/* 🚨 刪除鍵：乾淨無外框，浮在右上角 */
-.admin-delete-btn {
-  position: absolute;
-  top: -14px;    
-  right: -12px;  
-  width: 26px; 
-  height: 26px;
-  background: transparent !important; 
-  border: none !important; 
-  padding: 0 !important;
-  cursor: pointer; 
-  z-index: 5;
-  box-shadow: none !important;
-}
-.admin-delete-btn img {
-  width: 100%; 
-  height: 100%; 
-  object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); 
-}
-
-/* 生日限定活動預覽外框（套用 Mail-unread.png） */
 .custom-select-frame {
   position: relative;
   width: 100%;
@@ -2988,31 +3359,54 @@ img {
   white-space: nowrap;
 }
 
-/* 心情紀錄列表：縮小每筆紀錄間距 */
+.settings-bg-card .admin-section-top .settings-img-btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 12.5px !important;
+  padding: 8px 20px !important;
+  min-width: 90px !important;
+  min-height: 40px !important;
+  line-height: 1.25;
+}
+
 .settings-bg-card .dev-mood-logs.settings-mail-logs {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   max-height: none !important;
   min-height: 140px;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   background: transparent !important;
   border: none !important;
-  padding: 2px 2px !important;
+  padding: 2px 0 !important;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
-/* 每筆心情紀錄套用 Mail-unread.png 框框 */
+.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .settings-bg-card .admin-mood-row {
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px !important;
+  gap: 10px;
   background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
   border: none !important;
-  padding: 9px 14px !important;
-  min-height: 54px;
   flex-shrink: 0;
 }
 
@@ -3021,10 +3415,12 @@ img {
   z-index: 2;
   flex: 1;
   min-width: 0;
+  text-align: left;
 }
 
 .settings-bg-card .admin-mood-info strong {
-  font-size: 12.5px;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: var(--brown);
   display: block;
   white-space: nowrap;
@@ -3032,13 +3428,21 @@ img {
   text-overflow: ellipsis;
 }
 
-.admin-mood-sub {
-  font-size: 10.5px;
+.settings-bg-card .admin-mood-sub {
+  font-size: 11px;
+  line-height: 1.35;
   color: var(--brown-soft);
-  margin-top: 1px;
+  margin-top: 2px;
+  white-space: nowrap;
 }
 
-/* 「＋ 主動寫信」與「回信」與彈窗按鍵全部套用 Button.png */
+.admin-row-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
 .settings-bg-card .mini-pill-btn,
 .settings-bg-card .admin-mood-row button,
 .custom-frame-btn {
@@ -3058,279 +3462,6 @@ img {
   white-space: nowrap;
 }
 
-.settings-bg-card .mini-pill-btn:active,
-.settings-bg-card .admin-mood-row button:active,
-.custom-frame-btn:active {
-  transform: scale(0.95);
-}
-
-/* 寫信彈窗內的框框與按鍵也統一套用 Mail-unread.png 與 Button.png */
-.custom-frame-input {
-  width: 100%;
-  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
-  border: none !important;
-  outline: none !important;
-  border-radius: 0 !important;
-  padding: 12px 16px !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  resize: none;
-}
-
-/* 寄送按鈕容器 */
-.compose-modal-footer {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  position: absolute;
-  /* 🚨 調整這裡：bottom 數字越小，按鈕越往下；數字越大，按鈕越往上 */
-  bottom: 25px !important; 
-  left: 0;
-  right: 0;
-}
-
-/* 🚨 寫信與回信的寄送按鈕 */
-#compose-mail-modal .submit-mail-btn {
-  width: 55% !important; /* 🚨 調整這裡：控制按鈕寬度 (數字越大越寬) */
-  min-width: 0 !important; /* 強制清除所有最小寬度限制 */
-  height: 45px !important; /* 固定高度，避免變形 */
-  
-  /* 以下確保文字置中與按鈕不被撐開 */
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important; 
-  box-sizing: border-box !important;
-  
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  cursor: pointer;
-}
-
-/* ================= 首次開啟通知彈窗 ================= */
-.push-prompt-card {
-  text-align: center;
-  max-width: 330px;
-}
-
-.push-prompt-icon {
-  font-size: 36px;
-  line-height: 1.2;
-  margin-bottom: 6px;
-}
-
-.push-prompt-desc {
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--brown-soft);
-  margin: 10px 0 18px;
-}
-
-.push-prompt-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-.push-later-btn {
-  padding: 9px 14px;
-  font-size: 13px;
-}
-
-.push-allow-btn {
-  padding: 9px 18px;
-  font-size: 13.5px;
-}
-
-#splash-percent-text.splash-percent-overlay {
-  left: 50% !important;
-  top: 81% !important;
-  width: auto !important;
-  min-width: 60px;
-  text-align: center !important;
-  font-size: 17px !important;
-  font-weight: 500 !important;
-  transform: translateX(-50%) !important;
-}
-
-/* ================= 露營地右上角：一顆一顆慢慢出現的思考泡泡 ================= */
-.camp-sky-bubble {
-  position: absolute;
-  z-index: 15;
-  pointer-events: none;
-}
-
-.camp-sky-bubble .bubble-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.camp-sky-bubble .bubble-step-1 {
-  animation: bubbleFade1 4.5s ease-in-out infinite;
-}
-
-.camp-sky-bubble .bubble-step-2 {
-  animation: bubbleFade2 4.5s ease-in-out infinite;
-}
-
-.camp-sky-bubble .bubble-step-3 {
-  animation: bubbleFade3 4.5s ease-in-out infinite;
-}
-
-.camp-sky-bubble .bubble-cloud-text {
-  position: absolute;
-  top: 8%;
-  left: 14%;
-  right: 8%;
-  bottom: 22%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 3cqw;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--brown);
-}
-
-@keyframes bubbleFade1 {
-  0%, 4%   { opacity: 0; transform: translateY(3px); }
-  16%, 82% { opacity: 1; transform: translateY(0); }
-  94%, 100%{ opacity: 0; transform: translateY(0); }
-}
-
-@keyframes bubbleFade2 {
-  0%, 16%  { opacity: 0; transform: translateY(3px); }
-  28%, 82% { opacity: 1; transform: translateY(0); }
-  94%, 100%{ opacity: 0; transform: translateY(0); }
-}
-
-@keyframes bubbleFade3 {
-  0%, 28%  { opacity: 0; transform: translateY(4px); }
-  42%, 82% { opacity: 1; transform: translateY(0); }
-  94%, 100%{ opacity: 0; transform: translateY(0); }
-}
-
-/* =========================================================
-   StarryCamp：信箱、心情紀錄與通知彈窗整合修正 v12
-   ========================================================= */
-
-/* 信箱空狀態：文字稍微往下，逗號後換行，並置中顯示 */
-.empty-inbox-placeholder {
-  width: 100%;
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 140px 12px 12px;
-  text-align: center;
-  color: var(--brown-soft);
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.9;
-}
-
-/* 🚨 信箱列表整體往上移 */
-.watercolor-mail-scroll {
-  /* 原本是 25.5%，我們把 top 調小，讓它往上貼齊標題 */
-  top: 22% !important; 
-  /* 底部維持留白給「全部已讀」 */
-  bottom: 16% !important; 
-}
-
-/* 🚨 查看按鈕放大 */
-.watercolor-view-btn {
-  width: 80px !important;   /* 原本 66px，變寬 */
-  height: 36px !important;  /* 原本 30px，變高 */
-}
-
-/* 🚨 全部已讀按鈕放大 */
-.watercolor-read-all-btn {
-  width: 160px !important;  /* 原本 132px，變寬 */
-  height: 50px !important;  /* 原本 44px，變高 */
-  bottom: 5% !important;    /* 稍微往下放一點 */
-}
-
-.watercolor-read-all-btn:active {
-  transform: translateX(-50%) scale(0.95);
-}
-
-/* 信箱關閉圖示統一使用 Close-btn.png，點擊區稍微放大 */
-.watercolor-close-btn,
-.watercolor-reader-close {
-  width: 42px;
-  height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.watercolor-close-btn img,
-.watercolor-reader-close img,
-.unified-close-img-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-/* 寫信按鈕：寬度依文字伸展，避免框框小於文字 */
-.settings-bg-card .admin-section-top .settings-img-btn-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: auto;
-  font-size: 12.5px !important; 
-  padding: 8px 20px !important; /* 🚨 變大變寬 */
-  min-width: 90px !important; 
-  min-height: 40px !important; 
-  line-height: 1.25;
-}
-
-/* 設定內心情紀錄：佔滿可用寬度，間距縮小，文字略放大 */
-.settings-bg-card .dev-mood-logs.settings-mail-logs {
-  width: 100%;
-  min-width: 0;
-  gap: 3px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding: 2px 0 !important;
-}
-
-.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-.settings-bg-card .admin-mood-row {
-  width: 100%;
-  min-height: 60px;
-  padding: 10px 14px !important;
-  gap: 10px;
-}
-
-.settings-bg-card .admin-mood-info strong {
-  font-size: 13.5px;
-  line-height: 1.45;
-}
-
-.settings-bg-card .admin-mood-sub {
-  font-size: 11px;
-  line-height: 1.35;
-}
-
 .settings-bg-card .admin-mood-row button {
   flex: 0 0 auto;
   min-width: 62px;
@@ -3338,22 +3469,119 @@ img {
   padding: 6px 12px !important;
 }
 
-/* 寫信彈窗送出按鈕置中 */
+.settings-bg-card .mini-pill-btn.reply-btn {
+  font-size: 12.5px !important;
+  padding: 8px 16px !important;
+  min-width: 80px !important;
+  min-height: 35px !important;
+  margin-right: 2px;
+}
+
+.settings-bg-card .mini-pill-btn.reply-btn:disabled {
+  filter: brightness(0.9) grayscale(0.1) !important;
+  opacity: 0.8 !important;
+  cursor: default !important;
+  pointer-events: none;
+}
+
+.settings-bg-card .mini-pill-btn:active,
+.settings-bg-card .admin-mood-row button:active,
+.custom-frame-btn:active {
+  transform: scale(0.95);
+}
+
+.settings-bg-card .admin-mood-row .admin-delete-btn {
+  position: absolute !important;
+  top: -10px !important;
+  right: -10px !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.settings-bg-card .admin-mood-row .admin-delete-btn img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  background: transparent !important;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+}
+
+.custom-frame-input,
+#compose-mail-title-input {
+  width: 100%;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  padding: 10px 16px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+}
+
+.custom-textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 120px;
+  max-height: 220px;
+  background-color: rgba(255, 250, 240, 0.6) !important;
+  border: 2px dashed #d9b5a6 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  outline: none !important;
+  resize: none !important;
+  box-sizing: border-box;
+}
+
+.custom-textarea::placeholder {
+  color: #a8958c;
+}
+
 .compose-modal-footer {
+  display: flex;
   justify-content: center;
   width: 100%;
+  position: absolute;
+  bottom: 25px !important;
+  left: 0;
+  right: 0;
 }
 
 .submit-mail-btn {
-  min-width: 160px;
-  min-height: 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  min-width: 180px !important;
+  min-height: 45px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   padding: 10px 24px !important;
+  font-size: 15px !important;
 }
 
-/* 通知彈窗：以 Pop.png 作底圖，按鈕使用 Frame/Button.png */
+#compose-mail-modal .submit-mail-btn {
+  width: 55% !important;
+  min-width: 0 !important;
+  height: 45px !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  cursor: pointer;
+}
+
+/* ================= 首次開啟通知彈窗 ================= */
 .push-prompt-pop-card {
   position: relative;
   width: min(86vw, 350px);
@@ -3413,24 +3641,17 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0px; /* 🚨 這是兩顆按鈕中間的間距，想靠近改小，想分開改大 */
+  gap: 0px;
 }
 
 .push-prompt-actions .custom-frame-btn {
-  /* 1. 取消自動撐滿，設定固定寬度 (兩個按鈕各佔 35%) */
-  flex: 0 0 49% !important; 
-  
-  /* 2. 設定按鈕高度 (必須用 px，用 % 會抓不到) */
-  height: 45px !important; 
-  
-  /* 3. 讓文字在按鈕內完美置中 */
+  flex: 0 0 49% !important;
+  height: 45px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  
-  /* 4. 清除多餘的留白，避免撐大按鈕 */
-  padding: 0 !important; 
-  font-size: 14px !important; 
+  padding: 0 !important;
+  font-size: 14px !important;
   font-weight: 700 !important;
   color: var(--brown) !important;
 }
@@ -3438,6 +3659,16 @@ img {
 .push-prompt-actions .custom-frame-btn:disabled {
   opacity: 0.65;
   cursor: wait;
+}
+
+.push-later-btn {
+  padding: 9px 14px;
+  font-size: 13px;
+}
+
+.push-allow-btn {
+  padding: 9px 18px;
+  font-size: 13.5px;
 }
 
 @media (max-width: 380px) {
@@ -3450,1007 +3681,78 @@ img {
   }
 }
 
-
-/* 鎖定聊天室，不讓外層跟著滾動 */
-#page-chat {
-  position: absolute !important; /* 🚨 改這裡：absolute 才會乖乖待在 #app-shell 裡面 */
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important; 
+/* ================= UI 素材統一調色與互動回饋 ================= */
+img[src*="assets/web/00_loading/"],
+img[src*="assets/web/01_campsite/"],
+img[src*="assets/web/03_chat/"],
+img[src*="assets/web/04_meal/"],
+img[src*="assets/web/05_sleep/"],
+img[src*="assets/web/06_general/Texture/"],
+img[src*="assets/web/06_general/Decoration/"],
+img[src*="assets/web/06_general/Guided/"],
+img[src*="assets/web/06_general/Frame/"],
+img[src*="assets/ui/03_chat/"] {
+  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
-/* 確保只有聊天訊息區可以滑動 */
-#chat-messages {
-  overscroll-behavior: contain !important; /* 阻止滑動穿透 */
-  touch-action: pan-y; /* 只允許垂直滑動 */
+.pill-badge.date-pill,
+.pill-badge.time-pill,
+.pill-badge.heart-pill,
+.mood-btn,
+.mood-input-row,
+.svg-submit-btn,
+.svg-reply-bubble,
+.svg-quote-bubble,
+.feed-log-line,
+.hand-drag-hint,
+.chat-input-hand,
+.bottom-nav.svg-bottom-nav {
+  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
-/* 鎖定 Body 不讓它滑動 */
-body {
-  overscroll-behavior: none !important;
-  touch-action: none !important;
-}
-
-/* 但在聊天室內部要允許滾動 */
-#page-chat,
-#chat-messages {
-  touch-action: pan-y !important;
-}
-
-
-
-/* 翻轉動畫容器 */
-.flip-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  animation: flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-/* 🚨 背景圖大小與位置設定 */
-.memory-card-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill; /* 填滿容器，如果背景會變形，改成 cover 或 contain */
-  z-index: 1;
-}
-
-/* 內容區塊 */
-.memory-card-content {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 45px 30px; /* 🚨 調整文字內容離邊緣的距離 */
-  text-align: center;
-}
-
-/* 關閉按鈕 */
-.memory-close-btn {
-  position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 36px;
-  height: 36px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  z-index: 10;
-  padding: 0;
-}
-
-/* 照片 */
-.memory-photo {
-  width: 85%;
-  max-height: 180px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 10px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-}
-
-/* 標題與文字 */
-.memory-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--brown);
-  margin: 5px 0;
-}
-
-.memory-date {
-  font-size: 13px;
-  color: var(--brown-soft);
-  margin-bottom: 10px;
-}
-
-.memory-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--brown);
-  max-height: 80px;
-  overflow-y: auto;
-  margin-bottom: 15px;
-}
-
-.memory-play-btn {
-  padding: 8px 16px;
-  font-size: 14px;
-}
-
-/* 🚨 翻轉動畫 */
-@keyframes flipIn {
-  0% {
-    transform: rotateY(90deg) scale(0.8);
-    opacity: 0;
-  }
-  100% {
-    transform: rotateY(0deg) scale(1);
-    opacity: 1;
-  }
-}
-
-/* ================= 氣泡框文字與佈局調整 ================= */
-.camp-bubble-text {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  font-weight: 700;
-  color: var(--brown);
-  line-height: 1.3;
-  padding: 0 15%;
-  word-break: break-word; /* 確保長字會換行 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-/* 動畫版氣泡的浮現效果 */
-
-
-
-/* ================= 統一氣泡框樣式 ================= */
-.camp-bubble-box {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* 雲朵底圖 */
-.camp-bubble-box .camp-bubble-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill; 
-  pointer-events: none;
-  z-index: -1;
-}
-
-/* 氣泡文字：置中、自動換行 */
-.camp-bubble-box .camp-bubble-text {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  /* 🚨 關鍵：上下留白 15%，左右留白 22%，確保字在雲朵內 */
-  padding: 15% 22%; 
-  font-weight: 700;
-  color: var(--brown);
-  line-height: 1.3;
-  word-break: break-word;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-/* 動畫版氣泡的浮現效果 */
-#bubble-anim.fade-in { opacity: 1 !important; }
-#bubble-anim.fade-out { opacity: 0 !important; }
-
-.frame4-bubble-text {
-  font-size: 3cqw !important; /* 字體縮小（原本預設可能是 3cqw 以上） */
-  padding: 5% 10% 5% 20% !important; /* 左邊留白多一點，避開對話框的尾巴 */
-  line-height: 1.25 !important;
-}
-
-/* 針對右上角雲朵氣泡的文字大小與邊距 */
-#bubble-static-text,
-#bubble-anim-text {
-  font-size:3.5cqw !important; /* 字體調小 */
-  padding: 12% 26% !important;  /* 上下留白 12%，左右留白 18% */
-  line-height: 1.3 !important;
-}
-
-/* ================= 氣泡框呼吸燈效果 ================= */
-@keyframes breathe {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(0.99); }
-}
-
-.breathing {
-  animation: breathe 2.5s ease-in-out infinite;
-}
-
-/* 當氣泡被隱藏時，停止動畫節省效能 */
-.breathing.hidden {
-  animation: none;
-}
-
-/* 🚨 強制移除刪除鍵的背景，並精準定位 */
-.settings-bg-card .admin-mood-row .admin-delete-btn {
-  position: absolute !important;
-  top: -10px !important;    /* 往上浮出 */
-  right: -10px !important;  /* 往右浮出 */
-  width: 26px !important; 
-  height: 26px !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  background: transparent !important; /* 🚨 拔掉粉紅框框 */
-  border: none !important;
-  box-shadow: none !important;
-  transform: none !important;
-}
-
-/* 確保裡面的圖片不會被影響 */
-.settings-bg-card .admin-mood-row .admin-delete-btn img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  background: transparent !important;
-}
-
-/* 右上角關閉按鈕 */
-.settings-close-btn {
-  position: absolute !important; 
-  top: -2px !important;    /* 數字調大 -> 往下移；調小 -> 往上移 */
-  right: 2px !important;  /* 數字調大 -> 往左移；調小 -> 往右移 */
-  
-  width: 42px !important; 
-  height: 42px !important;
-  background: transparent !important;
-  border: none !important; 
-  box-shadow: none !important;
-  padding: 0; 
-  cursor: pointer;
-  z-index: 20 !important;
-  
-  /* 🚨 移除 transform，避免和點擊動畫打架 */
-  transform: none !important; 
-}
-
-/* 確保按鈕圖片填滿且不會擋住點擊 */
-
-
-/* 🚨 讓它有跟信箱一樣的點擊縮放動畫 */
-.settings-close-btn.bounce-tap:active {
-  transform: scale(0.85) !important;
-  transition: transform 0.1s ease !important;
-}
-
-/* 🚨 已回信按鈕的樣式：變暗、滑鼠顯示不可點擊 */
-.settings-bg-card .mini-pill-btn.reply-btn:disabled {
-  filter: brightness(0.9) grayscale(0.1) !important; /* 調暗並稍微灰階 */
-  opacity: 0.8 !important;
-  cursor: default !important;
-  pointer-events: none; /* 徹底禁止點擊 */
-}
-
-/* 🚨 寫信彈窗內的輸入框微調，讓它不那麼擠 */
-.custom-frame-input {
-  width: 100%;
-  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
-  border: none !important;
-  outline: none !important;
-  border-radius: 0 !important;
-  padding: 10px 16px !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-}
-
-textarea.custom-frame-input {
-  padding: 12px 16px !important; /* 🚨 調整文字離邊框的距離，不要太大 */
-  min-height: 180px !important;  /* 🚨 調整這裡：數字越大，內文框越高 */
-  height: 100% !important;
-  resize: none !important;
-}
-
-/* 🚨 寄送按鈕放大、加高 */
-.submit-mail-btn {
-  min-width: 160px !important;
-  min-height: 48px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 10px 24px !important;
-  font-size: 14px !important; /* 字體稍微放大 */
-}
-
-/* 修正寫信彈窗標題在 JS 動態替換時的弧形效果 (如果你的 JS 會替換成純文字的話) */
-#compose-modal-title.curved-title span {
-  font-size: 16.5px;
-}
-
-/* 🚨 1. 寫信彈窗的輸入框：保持原本的底圖 */
-#compose-mail-title-input {
-  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
-  border: none !important;
-  padding: 10px 16px !important;
-  font-size: 13px !important;
-  outline: none !important;
-}
-
-/* 🚨 2. 信件內文：拔除背景圖，改用 CSS 畫圓角虛線框 */
-.custom-textarea {
-  width: 100%;
-  flex: 1; /* 自動撐滿剩餘空間 */
-  min-height: 150px;
-  /* 畫一個奶油色背景 + 虛線邊框 */
-  background-color: rgba(255, 250, 240, 0.6) !important; 
-  border: 2px dashed #d9b5a6 !important;
-  border-radius: 12px !important;
-  
-  padding: 14px 16px !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  outline: none !important;
-  resize: none !important;
-  box-sizing: border-box;
-}
-
-/* 內文框的 Placeholder 顏色 */
-.custom-textarea::placeholder {
-  color: #a8958c;
-}
-
-/* 🚨 3. 寄送按鈕的容器定位 */
-.compose-modal-footer {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-/* 寄送按鈕大小 */
-.submit-mail-btn {
-  min-width: 180px !important;
-  min-height: 45px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 10px 24px !important;
-  font-size: 15px !important;
-}
-
-/* 確保弧形標題不要被截斷 */
-.settings-ribbon-header {
-  margin-top: -42px !important; /* 標題往上提 */
-  margin-bottom: 15px !important;
-}
-
-/* ================= 🚨 統一三個彈窗的尺寸與排版 ================= */
-
-/* 1. 三個彈窗的背景大小完全一致 */
-#settings-modal .settings-bg-card,
-#compose-mail-modal .settings-bg-card {
-  position: relative;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  width: 94% !important;
-  max-width: 400px !important;
-  height: 60vh !important; /* 🚨 固定高度，讓三個彈窗一樣大 */
-  max-height: 650px !important; 
-  overflow: visible !important;
-  padding: 50px 24px 60px 24px !important; /* 底部留白多一點給按鈕 */
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* 2. 標題彩帶區（修復設定界面的標題位置） */
-.settings-ribbon-header {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 46px;
-  margin-top: -44px !important; /* 🚨 把過度的 -42px 改回 -20px */
-  margin-bottom: 25px !important; 
-}
-
-/* 3. 弧形字體（兩邊共用） */
-.curved-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  position: relative;
-  top: 0px; 
-}
-
-.curved-title span {
-  display: inline-block;
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--brown);
-  transform-origin: 50% 100%; 
-  transition: transform 0.2s;
-}
-
-/* 弧形動態產生的旋轉角度（支援 4~8 個字） */
-.curved-title span:nth-child(1) { transform: translateY(4px) rotate(-12deg); }
-.curved-title span:nth-child(2) { transform: translateY(1px) rotate(-8deg); }
-.curved-title span:nth-child(3) { transform: translateY(0px) rotate(-4deg); }
-.curved-title span:nth-child(4) { transform: translateY(-1px) rotate(0deg); }
-.curved-title span:nth-child(5) { transform: translateY(-1px) rotate(0deg); }
-.curved-title span:nth-child(6) { transform: translateY(0px) rotate(4deg); }
-.curved-title span:nth-child(7) { transform: translateY(1px) rotate(8deg); }
-.curved-title span:nth-child(8) { transform: translateY(4px) rotate(12deg); }
-
-/* 4. 關閉與返回按鈕定位 */
-.settings-close-btn {
-  position: absolute !important; 
-  top: -2px !important;    
-  right: 3px !important;  
-  width: 42px !important; 
-  height: 42px !important;
-  background: transparent !important;
-  border: none !important; 
-  box-shadow: none !important;
-  padding: 0; 
-  cursor: pointer;
-  z-index: 20 !important;
-  transform: none !important; 
-}
-.settings-close-btn img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-.settings-close-btn.bounce-tap:active { transform: scale(0.85) !important; }
-
-/* 5. 信件內文的框框（無背景，虛線框） */
-/* 信件內文的框框 */
-.custom-textarea {
-  width: 100%;
-  flex: 1; 
-  min-height: 120px; /* 最小高度 */
-  max-height: 220px; /* 🚨 限制最大高度，避免把按鈕擠出去 */
-  background-color: rgba(255, 250, 240, 0.6) !important; 
-  border: 2px dashed #d9b5a6 !important;
-  border-radius: 12px !important;
-  padding: 14px 16px !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  outline: none !important;
-  resize: none !important;
-  box-sizing: border-box;
-}
-
-/* ================= 🚨 信箱列表終極修正 ================= */
-
-/* 1. 限制列表範圍，解決每筆資料跑掉的問題 */
-.watercolor-mail-scroll {
-  position: absolute !important;
-  top: 21% !important;     /* 讓第一封信不要卡到上面的紅框 */
-  bottom: 16% !important;  /* 留給全部已讀按鈕空間 */
-  left: 12% !important;    /* 往內縮，對齊虛線框 */
-  right: 12% !important;   /* 往內縮，對齊虛線框 */
-  overflow-y: auto !important;
-  padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;    /* 信件之間的間距 */
-  scrollbar-width: none !important; 
-  -ms-overflow-style: none !important;
-}
-
-
-/* 2. 單一信件卡片大小 */
-.watercolor-mail-row {
-  position: relative !important;
-  width: 100% !important;
-  min-height: 75px !important; 
-  padding: 12px 14px !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-shrink: 0 !important;
-}
-
-.watercolor-mail-frame {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important;
-  z-index: 0 !important; 
-}
-
-.watercolor-mail-meta {
-  position: relative !important;
-  z-index: 1 !important;
-  flex: 1 !important;
-  min-width: 0 !important;
-}
-
-/* 3. 查看按鈕放大 */
-.watercolor-view-btn {
-  position: relative !important;
-  z-index: 1 !important;
-  width: 80px !important;  /* 🚨 放大 */
-  height: 36px !important; /* 🚨 放大 */
-  margin-left: 10px !important; 
-  flex-shrink: 0 !important;
-}
-
-/* 4. 全部已讀按鈕置中並放大 */
-.watercolor-read-all-btn {
-  position: absolute !important;
-  bottom: 5% !important; 
-  left: 50% !important;  
-  transform: translateX(-50%) !important; /* 🚨 完美置中 */
-  width: 150px !important; 
-  height: 46px !important; 
-  z-index: 10 !important;
-}
-.watercolor-read-all-btn:active {
-  transform: translateX(-50%) scale(0.95) !important;
-}
-
-/* 5. 刪除「郵件 6/50」的顯示 */
-.watercolor-count-badge {
-  display: none !important;
-}
-
-/* ================= 🚨 閱讀信件終極修正 ================= */
-#mail-reader-modal .settings-bg-card {
-  height: 60vh !important;
-  max-height: 600px !important;
-  aspect-ratio: auto !important; 
-  padding: 65px 36px 20px 36px !important; /* 🚨 左右加大到 36px，把內容往內鎖 */
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* 收到的訊息（往內縮，不貼邊界） */
-#mail-reader-modal #reader-mail-body {
-  flex: 1 1 auto !important;
-  min-height: 140px !important;
-  max-height: 220px !important;
-  height: auto !important;
-  padding: 10px 12px !important;
-  overflow-y: auto !important;
-  box-sizing: border-box !important;
-}
-/* 回覆框（保留虛線，但不貼邊） */
-#mail-reader-modal #reader-reply-input {
-  min-height: 80px !important;
-  max-height: 120px !important;
-  background-color: rgba(255, 250, 240, 0.6) !important; 
-  border: 2px dashed #d9b5a6 !important; 
-  border-radius: 12px !important;
-  padding: 12px 14px !important;
-  font-size: 13.5px !important;
-  margin-bottom: 10px;
-  width: 100% !important;
-}
-
-/* 送出回覆按鈕（維持之前設定） */
-#mail-reader-modal .compose-modal-footer {
-  position: relative !important; 
-  margin-top: auto !important;
-  bottom: 0 !important;
-  padding-bottom: 10px !important;
-}
-#mail-reader-modal #btn-submit-reply {
-  width: 60% !important; 
-  height: 42px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
-  box-sizing: border-box !important;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  cursor: pointer;
-}
-
-/* ================= 🚨 信箱列表按鈕排版 ================= */
-
-/* 右側按鈕包裹區塊 */
-.mail-actions-wrap {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 80px; /* 確保有足夠空間放按鈕 */
-}
-
-/* 查看按鈕（維持你之前設定的放大版） */
-.watercolor-view-btn {
-  position: relative !important;
-  width: 75px !important; 
-  height: 34px !important;
-  margin-left: 10px !important; 
-  flex-shrink: 0 !important;
-}
-
-/* 🚨 刪除按鈕（浮在右上角） */
-.mail-delete-btn {
-  position: absolute !important;
-  top: -16px !important;    /* 往上浮出卡片 */
-  right: -10px !important;  /* 往右浮出卡片 */
-  width: 24px !important; 
-  height: 24px !important;
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  cursor: pointer;
-  z-index: 10 !important;
-  box-shadow: none !important;
-}
-
-.mail-delete-btn img {
-  width: 100%;
-  height: 100%;
+.floral-deco-layer {
+  left: -6%;
+  right: 0;
+  top: 70%;
+  bottom: 10%;
+  width: 125%;
+  height: 125%;
+  max-height: 25%;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); /* 加點陰影比較立體 */
-}
-
-/* ================= 🚨 信件閱讀彈窗最終微調 ================= */
-
-/* 1. 標題置中並縮小 */
-#mail-reader-modal #reader-mail-title {
-  text-align: center !important;
-  font-size: 14px !important; /* 🚨 縮小字體 */
-  line-height: 1.4 !important;
-  margin-top: 5px !important;
-  margin-bottom: 5px !important;
-}
-
-/* 確保標題在 JS 替換文字後，不會帶有奇怪的旋轉 */
-#mail-reader-modal #reader-mail-title span {
-  transform: none !important;
-  font-size: inherit !important;
-}
-
-/* 2. 內文區域縮短，讓下方回覆框往上提 */
-#mail-reader-modal #reader-mail-body {
-  min-height: 80px !important; /* 原本比較高，改小一點 */
-  max-height: 120px !important;
-  padding: 10px !important;
-  margin-bottom: 15px !important; /* 增加下方距離，把回覆框往下推 */
-}
-
-/* 3. 回覆框微調 */
-#mail-reader-modal #reader-reply-input {
-  min-height: 70px !important;
-  max-height: 90px !important;
-  margin-bottom: 20px !important; /* 跟送出按鈕保持距離 */
-}
-
-/* 4. 送出回覆按鈕（對齊寄送按鈕的設定） */
-#mail-reader-modal #btn-submit-reply {
-  width: 60% !important; /* 跟寄送按鈕一樣的寬度 */
-  height: 45px !important; /* 固定高度 */
-  min-width: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important; 
-  box-sizing: border-box !important;
-  
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  cursor: pointer;
-}
-
-/* 確保按鈕容器置中 */
-#mail-reader-modal .compose-modal-footer {
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-  margin-top: auto !important;
-  padding-bottom: 10px !important;
-}
-
-/* ================= 🚨 閱讀信件彈窗最終排版 (紅框範圍調整) ================= */
-
-/* 1. 彈窗外框：縮短整體高度，讓內容集中 */
-#mail-reader-modal .settings-bg-card {
-  padding: 60px 24px 20px 24px !important; 
-  height: auto !important; 
-  min-height: 55vh !important; /* 設定最小高度 */
-  max-height: 70vh !important; /* 限制最高高度，不讓它無限拉長 */
-}
-
-/* 2. 收到的訊息（時間 + 內文） */
-#mail-reader-modal #reader-mail-body {
-  flex: none !important; /* 取消自動撐滿，避免把回覆框推下去 */
-  min-height: 100px !important; 
-  max-height: 140px !important; 
-  overflow-y: auto !important;
-  margin-bottom: 15px !important; /* 🚨 把 -10px 改回正常正數，讓回覆標籤不要黏上去 */
-  padding: 10px !important;
-  
-  /* 隱藏捲軸 */
-  scrollbar-width: none !important; 
-  -ms-overflow-style: none !important; 
-}
-#mail-reader-modal #reader-mail-body::-webkit-scrollbar {
-  display: none !important; 
-  width: 0 !important;
-}
-
-/* 3. 寫下你的回覆 標籤 */
-#mail-reader-modal .setting-section label {
-  display: block;
-  margin-top: 5px;
-  margin-bottom: 8px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--brown);
-}
-
-/* 4. 回覆框 */
-#mail-reader-modal #reader-reply-input {
-  min-height: 80px !important; /* 稍微縮小一點，讓整體不那麼長 */
-  max-height: 100px !important;
-  margin-bottom: 15px !important; 
-  padding: 12px 14px !important;
-  
-  /* 隱藏捲軸 */
-  scrollbar-width: none !important;
-}
-#mail-reader-modal #reader-reply-input::-webkit-scrollbar {
-  display: none !important;
-}
-
-/* 5. 送出回覆按鈕容器 */
-#mail-reader-modal .compose-modal-footer {
-  position: relative !important; 
-  margin-top: 10px !important; /* 讓按鈕跟回覆框保持距離 */
-  padding-bottom: 0 !important;
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-}
-
-/* 6. 送出回覆按鈕本體 (套用寄送按鈕設定) */
-#mail-reader-modal #btn-submit-reply {
-  width: 60% !important; 
-  height: 42px !important; 
-  min-width: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important; 
-  box-sizing: border-box !important;
-  
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  cursor: pointer;
-}
-
-/* 7. 標題與時間的距離 */
-#mail-reader-modal #reader-mail-title {
-  margin-bottom: -15px !important; 
-  font-size: 14px !important;
-  text-align: center !important;
-}
-#mail-reader-modal #reader-mail-time {
-  margin-bottom: 10px !important;
-  text-align: center !important;
-}
-
-/* ================= 🚨 專屬信箱列表最終設定 ================= */
-
-/* 1. 限制背景高度 (不要讓它無限變長) */
-#inbox-modal .watercolor-inbox-box {
-  height: 61vh !important;      /* 🚨 背景高度限制在螢幕的 70% */
-  max-height: 600px !important; /* 最大不超過 600px */
-  aspect-ratio: auto !important;
-}
-
-/* 2. 列表整體往上移，並縮小卡片中間的間距 */
-.watercolor-mail-scroll {
-  position: absolute !important;
-  top: 15% !important;     /* 🚨 數字調小，整體資料往上移 */
-  bottom: 16% !important;  /* 留給底部「全部已讀」按鈕的空間 */
-  left: 12% !important;    
-  right: 12% !important;   
-  
-  overflow-y: auto !important;
-  padding: 0 !important;
-  
-  display: flex !important;
-  flex-direction: column !important;
-  
-  /* 🚨 就是這個 gap 控制卡片之間的距離！ */
-  gap: 4px !important; /* 原本可能是 12px，改成 4px 就會變得很緊湊 */
-  
-  scrollbar-width: none !important; 
-  -ms-overflow-style: none !important;
-}
-.watercolor-mail-scroll::-webkit-scrollbar { display: none !important; }
-
-/* 3. 單一卡片設定 */
-.watercolor-mail-row {
-  position: relative !important;
-  width: 100% !important;
-  min-height: 70px !important; 
-  
-  /* 拔除卡片本身的 margin，讓 gap 專心控制間距 */
-  margin: 0 !important; 
-  padding: 8px 12px !important;
-  box-sizing: border-box !important;
-  
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-shrink: 0 !important;
-}
-
-/* 4. 文字往右縮進一點 (不要貼著左邊的虛線) */
-.watercolor-mail-meta {
-  position: relative !important;
-  z-index: 1 !important;
-  flex: 1 !important;
-  min-width: 0 !important;
-  padding-left: 8px !important; /* 🚨 往右推 */
-}
-
-/* 5. 查看按鈕放大 */
-.watercolor-view-btn {
-  position: relative !important;
-  z-index: 1 !important;
-  width: 85px !important;  /* 🚨 原本 75px，加寬到 85px */
-  height: 38px !important; /* 🚨 原本 34px，加高到 38px */
-  margin-left: 8px !important; 
-  flex-shrink: 0 !important;
-}
-
-
-
-/* 🚨 專屬信箱標題設定 */
-.inbox-ribbon-header {
-  position: absolute !important;
-  top: 1% !important; /* 🚨 調整高度：數字越大標題越往下 */
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
   pointer-events: none;
-  z-index: 10;
+  z-index: 18;
 }
 
-.inbox-title {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px; /* 字距，想分開一點可以改大 */
+img[src*="06_general/Frame/Frame2"],
+.svg-quote-bubble {
+  filter: saturate(1) contrast(1) brightness(var(--ui-bri)) !important;
 }
 
-/* 拔掉所有旋轉與高低差，改回直的 */
-.inbox-title span {
-  display: inline-block;
-  font-size: 20px !important; /* 🚨 調整字體大小 */
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  transform: none !important; /* 🚨 強制取消弧形效果 */
+img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
 }
 
-/* 🚨 專屬信箱的關閉按鈕位置 */
-#inbox-modal .watercolor-close-btn {
-  position: absolute !important;
-  top: 1% !important;    /* 🚨 數字越小越往上，數字越大越往下 */
-  right: -1% !important;  /* 🚨 數字越小越靠右，數字越大越靠左 */
-  width: 42px !important;
-  height: 42px !important;
-  z-index: 20 !important;
+.modal-btn-anim {
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-/* ================= 🚨 全域 Close-btn.png 專屬點擊動畫 ================= */
+.modal-btn-anim:active {
+  transform: scale(0.85);
+  filter: brightness(0.9);
+}
 
-/* 針對所有包含 Close-btn.png 的按鈕或圖片，加入平滑的過渡效果 */
 button:has(img[src*="Close-btn.png"]),
 img[src*="Close-btn.png"] {
   transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }
 
-/* 當點擊（按下）時，觸發縮小回彈效果 */
 button:has(img[src*="Close-btn.png"]):active,
-button:has(img[src*="Close-btn.png"]):active img[src*="Close-btn.png"] {
-  transform: scale(0.85) !important;
-}
-
-/* 若有些按鈕是自己本身就是 img（沒有包在 button 裡），按下時也有效果 */
+button:has(img[src*="Close-btn.png"]):active img[src*="Close-btn.png"],
 img[src*="Close-btn.png"]:active {
   transform: scale(0.85) !important;
-}
-
-/* ================= 🚨 信箱、鈴鐺、設定按鈕點擊動畫 ================= */
-
-/* 1. 加上平滑的過渡效果 */
-#btn-open-inbox,
-#btn-push-bell,
-#btn-open-settings {
-  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-}
-
-/* 2. 點擊（按下）時縮小回彈 */
-#btn-open-inbox:active,
-#btn-push-bell:active,
-#btn-open-settings:active {
-  transform: scale(0.9) !important;
-}
-
-#memory-modal .memory-card-container {
-  position: relative;
-  width: min(70vw, 290px) !important; /* 想再小就改 240px，想大一點就改 300px */
-  max-width: 290px !important;
-  max-height: 68dvh !important;
-  aspect-ratio: 3 / 4.2;
-  perspective: 1000px;
-}
-
-.memory-card-content {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 52px 32px 44px; /* 避開四角小花與虛線邊框 */
-  text-align: center;
-  box-sizing: border-box;
-}
-
-.memory-close-btn {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 34px;
-  height: 34px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  z-index: 10;
-  padding: 0;
-}
-
-.svg-quote-bubble span {
-  position: relative;
-  top: -4px !important;
-  left: -2px !important;
-  display: inline-block;
-  font-size: 3.3cqw;
-  font-weight: 800;
-  color: var(--brown);
-  line-height: 1.35;
-  transform: rotate(-4deg);
-}
-
-.svg-quote-bubble .memoir-quote-text {
-  --quote-size: 3.3cqw;      /* 文字大小（例如：3cqw、14px） */
-  --quote-weight: 700;     /* 文字粗細（400 ~ 900） */
-  --quote-x: -2px;         /* 左右位置：負數往左、正數往右 */
-  --quote-y: -4px;         /* 上下位置：負數往上、正數往下 */
-  --quote-rotate: -7deg;   /* 斜度：正數順時針、負數逆時針 */
-
-  position: relative !important;
-  display: inline-block !important;
-  font-size: var(--quote-size) !important;
-  font-weight: var(--quote-weight) !important;
-  line-height: 1.35 !important;
-  text-align: center !important;
-  color: var(--brown) !important;
-  transform: translate(var(--quote-x), var(--quote-y)) rotate(var(--quote-rotate)) !important;
 }
 
 button,
@@ -4469,275 +3771,45 @@ button:active,
   transform: scale(0.88) !important;
 }
 
-
-
-#page-camp #mood-text-input {
-  display: block !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 28px !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-}
-/* 拿掉閱讀信件區塊最外面的虛線外框 */
-#mail-reader-modal #reader-mail-body,
-#mail-reader-modal .mail-thread-box,
-#mail-reader-modal .reader-body-box {
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-
-/* 縮小閱讀信件裡黑色內文字體 */
-#mail-reader-modal #reader-mail-body,
-#mail-reader-modal #reader-mail-body * {
-  font-size: 12.5px !important;
-  line-height: 1.45 !important;
-}
-
-/* 讓「機緣巧合 / 美莓」與時間小字稍微比內文更小一點，層次更清楚 */
-#mail-reader-modal #reader-mail-body .mail-msg-meta {
-  font-size: 11px !important;
-}
-
-/* --- 心情輸入框區塊 --- */
-.mood-input-container {
-  position: absolute;
-  display: flex;
-  align-items: center; /* 讓文字垂直置中 */
-  justify-content: center;
-}
-
-.mood-input-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  z-index: 1; /* 在底層 */
-  pointer-events: none; /* 讓滑鼠點擊可以穿透到 input */
-}
-
-.mood-real-input {
-  position: relative;
-  z-index: 2; /* 在圖片上層 */
-  width: 80%; /* 留一點邊距，不要打到框框邊緣 */
-  height: 100%;
-  background: transparent; /* 背景透明，才看得到你的圖片 */
-  border: none; /* 移除預設邊框 */
-  outline: none; /* 點擊時不要有藍色外框 */
-  text-align: center; /* 文字置中（如果你希望靠左，可以改 left） */
-  font-family: 'Zen Maru Gothic', sans-serif; /* 用你設定的可愛字體 */
-  font-size: 3.2cqw; /* 調整字體大小，配合你的圖片高度 */
-  color: #5c4a42; /* 字體顏色（深咖啡色，配合筆記本風格） */
-}
-
-/* 修改 placeholder 的顏色，讓它看起來淡淡的 */
-.mood-real-input::placeholder {
-  color: #a8958c;
-  opacity: 0.8;
-}
-
-/* 送出按鈕的微調 */
-.mood-submit-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.1s ease;
-}
-.mood-submit-btn:active {
-  transform: scale(0.95) translateY(2px);
-}
-
-/* 讓實際輸入文字與游標落在紅框內，不改動外框本身 */
-#page-camp .mood-input-container {
-  display: block !important;
-}
-
-#page-camp .mood-input-container #mood-text-input {
-  position: absolute !important;
-  left: 13% !important;       /* 往左/往右對齊鉛筆右側起點 */
-  top: 12% !important;        /* 垂直位置微調 */
-  width: 80% !important;      /* 控制打字區寬度，不超出右側框線 */
-  height: 76% !important;
-  min-height: 0 !important;
-  padding: 0 6px !important;
-  margin: 0 !important;
-  text-align: left !important;
-  font-size: 13.5px !important;
-  line-height: 1.3 !important;
-  transform: none !important;
-  box-sizing: border-box !important;
-}
-
-#page-camp .mood-input-container #mood-text-input::placeholder {
-  text-align: left !important;
-  padding-left: 0 !important;
-}
-
-
-
-/* 子元素不再各自套用鍵盤位移 */
-#page-camp #mood-section-wrapper img,
-#page-camp #mood-section-wrapper .mood-input-container,
-#page-camp #mood-section-wrapper > .svg-el {
-  transition: none;
-}
-
-/* 情緒選項保留原本選取放大與按下回彈 */
-#page-camp #mood-section-wrapper .mood-btn {
-  --mood-btn-scale: 1;
-  transform: scale(var(--mood-btn-scale)) !important;
-  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s ease !important;
-}
-#page-camp #mood-section-wrapper .mood-btn.active {
-  --mood-btn-scale: 1.06;
-}
-#page-camp #mood-section-wrapper .mood-btn.is-pressing,
-#page-camp #mood-section-wrapper .mood-btn:active {
-  --mood-btn-scale: 0.88;
-}
-
-/* 送出心情按鈕保留按下動畫 */
-#page-camp #mood-section-wrapper #btn-submit-mood {
-  transition: transform 0.16s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
-}
-#page-camp #mood-section-wrapper #btn-submit-mood:active,
-#page-camp #mood-section-wrapper #btn-submit-mood.is-pressing {
-  transform: scale(0.92) !important;
-}
-
-
-
-
-
-/* 防止鍵盤彈出時壓縮整個露營地畫面，只讓情緒回收站上下平移 */
+/* ================= 手機版自適應與鍵盤固定鎖定 ================= */
 @media screen and (max-width: 600px) {
   html,
   body,
   #app-shell,
   #app-shell.keyboard-open,
   #main-viewport {
+    width: 100%;
     height: 100lvh !important;
     min-height: 100lvh !important;
     max-height: 100lvh !important;
     top: 0 !important;
+    margin: 0 !important;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--night-bg);
   }
-}
 
-#page-camp {
-  --camp-mood-shift: 0px;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-}
+  html,
+  body {
+    display: block !important;
+  }
 
-#page-camp #mood-section-wrapper {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 40 !important;
-  pointer-events: none !important;
-  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
-}
+  #app-shell {
+    position: fixed;
+    left: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    container-type: inline-size;
+  }
 
-#page-camp #mood-section-wrapper .mood-btn,
-#page-camp #mood-section-wrapper .mood-input-container,
-#page-camp #mood-section-wrapper #btn-submit-mood {
-  pointer-events: auto !important;
-}
-
-#mood-section-wrapper {
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
-}
-
-/* 聊天室容器與背景：永遠固定在視窗範圍內，不隨鍵盤縮放或位移 */
-#page-chat.active {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: var(--vv-height, 100dvh) !important;
-  overflow: hidden !important;
-}
-
-#page-chat.active::after {
-  content: '' !important;
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100lvh !important; /* 鎖定大視窗高度，鍵盤彈出時背景不壓縮、不平移 */
-  background-image: url('../assets/web/background/03_chat.png') !important;
-  background-position: 40% 0% !important;
-  background-size: 125.90% 100.02% !important;
-  background-repeat: no-repeat !important;
-  filter: brightness(0.95) saturate(0.85) !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-}
-
-/* 頂部列與漸層遮罩：永遠固定在最上方 */
-#page-chat.active::before,
-#app-shell.keyboard-open #page-chat.active::before {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  z-index: 110 !important;
-  pointer-events: none !important;
-}
-
-#page-chat.active #btn-back-to-camp,
-#page-chat.active #chat-header-avatar,
-#page-chat.active .chat-header-text-svg,
-#page-chat.active #btn-clear-chat,
-#app-shell.keyboard-open #page-chat.active #btn-back-to-camp,
-#app-shell.keyboard-open #page-chat.active #chat-header-avatar,
-#app-shell.keyboard-open #page-chat.active .chat-header-text-svg,
-#app-shell.keyboard-open #page-chat.active #btn-clear-chat {
-  position: fixed !important;
-  top: max(14px, env(safe-area-inset-top)) !important;
-  z-index: 125 !important;
-  transform: none !important;
-}
-
-/* 輸入框：固定在目前可視區域（--vv-height）底部，鍵盤彈出時自然往上 */
-#page-chat #chat-form,
-#app-shell.in-chat-page #page-chat #chat-form,
-#app-shell.keyboard-open #page-chat #chat-form {
-  position: fixed !important;
-  top: auto !important;
-  bottom: 10px !important;
-  left: 4.48% !important;
-  width: 91.20% !important;
-  height: 46px !important;
-  z-index: 120 !important;
-}
-
-/* 訊息列表：頂部避開頂部列，底部避開輸入框，高度隨可用空間縮放並可捲動 */
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  position: fixed !important;
-  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  bottom: 66px !important; /* 輸入框 46px + 底部間距 10px + 緩衝 10px */
-  left: 2.5% !important;
-  right: 2.5% !important;
-  width: auto !important;
-  height: auto !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch;
-  z-index: 10 !important;
+  .svg-bottom-nav,
+  input,
+  textarea,
+  button {
+    max-width: 100%;
+  }
 }
