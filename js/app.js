@@ -1563,6 +1563,9 @@ function bindCampMoodKeyboardShift() {
   const moodWrapper = document.getElementById('mood-section-wrapper');
   if (!campPage || !moodInput || !moodWrapper) return;
 
+  // 抓情緒回收站的筆記本底板，用它的實際底部來對齊鍵盤上方
+  const diaryCard = moodWrapper.querySelector('img[src*="Diary.png"]') || moodWrapper;
+
   let isMoodInputFocused = false;
   let currentShift = 0;
   let timers = [];
@@ -1596,12 +1599,13 @@ function bindCampMoodKeyboardShift() {
       return;
     }
 
-    // 算出情緒回收站底部距離鍵盤上緣還差多少，只往上推這段距離
-    const rect = moodWrapper.getBoundingClientRect();
+    // 用日記本卡片的實際上下緣來算，不再用 100% 滿版 wrapper
+    const rect = diaryCard.getBoundingClientRect();
     const unshiftedBottom = rect.bottom + currentShift;
     const unshiftedTop = rect.top + currentShift;
 
-    const gapAboveKeyboard = 12;
+    // 距離鍵盤（含上方密碼工具列）保留 8px 的微小間距，想更貼就改 0 或 -4
+    const gapAboveKeyboard = 8;
     const desiredShift = Math.max(0, unshiftedBottom - (visibleBottom - gapAboveKeyboard));
     const maxShift = Math.max(0, unshiftedTop - 16);
 
