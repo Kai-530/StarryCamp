@@ -1570,11 +1570,12 @@ function bindCampMoodKeyboardShift() {
   let currentShift = 0;
 
   // 🚨 這裡設定你想要讓筆記本底部距離鍵盤上方多少距離（單位：px）
-  // 如果你覺得貼太近，就把這個數字改大（例如 20）
+  // 覺得貼太緊就改大（例如 20），想讓它稍微沉下去一點可以改負數（例如 -10）
   const GAP_ABOVE_KEYBOARD = 0.5; 
 
   const setShift = (px) => {
-    currentShift = Math.max(0, Math.round(px));
+    // 🚨 移除 Math.max(0, ...) 才能允許負數位移，如果怕它變得太奇怪，可以自己給個下限
+    currentShift = Math.round(px);
     moodWrapper.style.transform = `translateY(-${currentShift}px)`;
   };
 
@@ -1603,18 +1604,24 @@ function bindCampMoodKeyboardShift() {
       return;
     }
 
-    // 🚨 核心計算：用「筆記本當下的底部位置」去推算需要往上推多少
-    // 先算出如果沒有位移時，筆記本原本的底部在哪裡
+    // 1. 算出如果沒有位移時，筆記本原本的上下位置在哪裡
     const rect = diaryCard.getBoundingClientRect();
     const unshiftedBottom = rect.bottom + currentShift;
-    
-    // 計算「可視區域的底部」（也就是鍵盤的頂端）
-    const visualBottom = vv.offsetTop + vv.height;
+    const unshiftedTop = rect.top + currentShift;
 
-    // 需要的位移 = 原本的底部 - 可視底部 + 保留的間距
-    const desiredShift = unshiftedBottom - visualBottom + GAP_ABOVE_KEYBOARD;
+    // 2. 計算「理想上」要推多少，才能讓底部貼齊鍵盤
+    const desiredShift = unshiftedBottom - visibleBottom + GAP_ABOVE_KEYBOARD;
     
-    setShift(desiredShift);
+    // 🚨 3. 關鍵修正：計算「極限值」，避免推超過螢幕頂部 (保留 10px 邊距)
+    const maxShift = unshiftedTop - vv.offsetTop - 10; 
+
+    // 4. 判斷：如果算出來的理想位移大於極限值，代表會衝出頂部，就強制停在極限值
+    let finalShift = desiredShift;
+    if (desiredShift > maxShift) {
+      finalShift = maxShift;
+    }
+
+    setShift(finalShift);
   };
 
   // 監聽輸入框的 Focus / Blur 狀態
