@@ -4725,3 +4725,8 @@ button:active,
   --press-rot: -6deg; /* 跟著拍立得一起轉向的角度，可改正負值調整方向 */
   --press-scale: 0.96;
 }
+
+/* ================= 🚨 情緒回收站：鍵盤彈出時的平滑上移效果 ================= */
+#mood-section-wrapper {
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
+}
