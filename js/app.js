@@ -89,19 +89,16 @@ function initMoodBubble() {
 
 // 切換角色動作：true = 思考中，false = 恢復原本動作
 function setCampCharacterThinking(isThinking) {
-  const action1 = document.querySelector('#camp-chars-wrap .action-frame-1');
-  const action2 = document.querySelector('#camp-chars-wrap .action-frame-2');
-  const action3 = document.getElementById('action-frame-3');
-  if (!action1 || !action2 || !action3) return;
+  const idleGif = document.querySelector('#camp-chars-wrap .action-gif');
+  const thinkingGif = document.getElementById('action-frame-3');
+  if (!idleGif || !thinkingGif) return;
 
   if (isThinking) {
-    action1.classList.add('hidden');
-    action2.classList.add('hidden');
-    action3.classList.remove('hidden');
+    idleGif.classList.add('hidden');
+    thinkingGif.classList.remove('hidden');
   } else {
-    action3.classList.add('hidden');
-    action1.classList.remove('hidden');
-    action2.classList.remove('hidden');
+    thinkingGif.classList.add('hidden');
+    idleGif.classList.remove('hidden');
   }
 }
 
@@ -149,9 +146,8 @@ function showAiMoodReplyBubble(replyText) {
 }
 
 function triggerMoodSubmitReaction(replyText) {
-  const action1 = document.querySelector('#camp-chars-wrap .action-frame-1');
-  const action2 = document.querySelector('#camp-chars-wrap .action-frame-2');
-  const action3 = document.getElementById('action-frame-3');
+  const idleGif = document.querySelector('#camp-chars-wrap .action-gif');
+  const thinkingGif = document.getElementById('action-frame-3');
   const staticBubble = document.getElementById('bubble-static');
   const animBubble = document.getElementById('bubble-anim');
   const animText = document.getElementById('bubble-anim-text');
@@ -163,10 +159,9 @@ function triggerMoodSubmitReaction(replyText) {
     }
   }
 
-  if (action1 && action2 && action3) {
-    action1.classList.add('hidden');
-    action2.classList.add('hidden');
-    action3.classList.remove('hidden');
+  if (idleGif && thinkingGif) {
+    idleGif.classList.add('hidden');
+    thinkingGif.classList.remove('hidden');
   }
 
   if (staticBubble && animBubble) {
@@ -176,10 +171,9 @@ function triggerMoodSubmitReaction(replyText) {
 
   clearTimeout(campReactionTimer);
   campReactionTimer = setTimeout(() => {
-    if (action1 && action2 && action3) {
-      action3.classList.add('hidden');
-      action1.classList.remove('hidden');
-      action2.classList.remove('hidden');
+    if (idleGif && thinkingGif) {
+      thinkingGif.classList.add('hidden');
+      idleGif.classList.remove('hidden');
     }
     if (staticBubble && animBubble) {
       animBubble.classList.add('hidden');
@@ -785,13 +779,10 @@ async function initSplash() {
     './assets/web/05_sleep/Story frame.png',
     './assets/web/05_sleep/Waves sound.png',
     './assets/web/05_sleep/White noise.png',
-    './assets/web/06_general/Action/00_loading/Action1.png',
-    './assets/web/06_general/Action/00_loading/Action2.png',
-    './assets/web/06_general/Action/01_campsite/Action1.png',
-    './assets/web/06_general/Action/01_campsite/Action2.png',
-    './assets/web/06_general/Action/01_campsite/Action3.png',
-    './assets/web/06_general/Action/02_memoir/Action1.png',
-    './assets/web/06_general/Action/02_memoir/Action2.png',
+    './assets/web/06_general/Action/00_loading/Action-gif.gif',
+    './assets/web/06_general/Action/01_campsite/Action-gif.gif',
+    './assets/web/06_general/Action/01_campsite/Action-gif2.gif',
+    './assets/web/06_general/Action/02_memoir/Action-gif.gif',
     './assets/web/06_general/Action/04_meal/Cappuccino.png',
     './assets/web/06_general/Action/04_meal/Caramel pudding.png',
     './assets/web/06_general/Action/04_meal/Honey milk.png',
@@ -857,7 +848,7 @@ async function initSplash() {
       markOneDone();
       resolve();
     };
-    const timer = setTimeout(finish, 15000);
+    const timer = setTimeout(finish, 60000);
 
     img.onload = () => {
       if (typeof img.decode === 'function') {
@@ -866,7 +857,10 @@ async function initSplash() {
         finish();
       }
     };
-    img.onerror = finish;
+    img.onerror = () => {
+      console.warn('[StarryCamp] 素材載入失敗：', url);
+      finish();
+    };
     img.src = url;
   });
 

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=15" />
+  <link rel="stylesheet" href="./css/style.css?v=16" />
 
   <!-- OneSignal Web SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -40,9 +40,7 @@
       </div>
       <img src="./assets/web/background/00_loading.png" alt="載入背景" class="svg-el svg-img" style="left:-16.99%; top:-0.81%; width:129.11%; height:102.38%;" />
       <img src="./assets/web/00_loading/Icon.png" alt="Starry Camp" class="svg-el svg-img" style="left:15.01%; top:12.23%; width:69.80%; height:28.35%; z-index: 2;" />
-      <div class="svg-el action-anim-wrap" style="left:-15%; top:33%; width:140%; height:45%;">
-        <img src="./assets/web/06_general/Action/00_loading/Action1.png" alt="兔兔與小狗狗" class="action-frame action-frame-1" />
-        <img src="./assets/web/06_general/Action/00_loading/Action2.png" alt="兔兔與小狗狗" class="action-frame action-frame-2" />
+      <div class="svg-el action-anim-wrap" style="left:-28%; top:32%; width:155%; height:50%;">        <img src="./assets/web/06_general/Action/00_loading/Action-gif.gif" alt="兔兔與小狗狗動畫" class="action-frame action-gif" decoding="async" fetchpriority="high" />
       </div>
       <img src="./assets/web/00_loading/Sleep.png" alt="Z" class="svg-el svg-img" style="left:51.67%; top:41.88%; width:13.10%; height:6.05%; transform:rotate(-12.79deg); transform-origin:0 0;" />
       <img src="./assets/web/00_loading/Sleep.png" alt="Z" class="svg-el svg-img" style="left:54.79%; top:40.44%; width:14.88%; height:6.88%; transform:rotate(-16.10deg); transform-origin:0 0;" />
@@ -147,11 +145,9 @@
         </div>
 
         <!-- 兔兔與小狗狗（平時 Action1 & Action2，送出心情時切至 Action3） -->
-        <div id="camp-chars-wrap" class="svg-el camp-chars-hotspot" style="left:-20%; top: 20%; width: 155%; height: 65%; z-index: 2;">
-          <div class="action-anim-wrap">
-            <img src="./assets/web/06_general/Action/01_campsite/Action1.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame action-frame-1" />
-            <img src="./assets/web/06_general/Action/01_campsite/Action2.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame action-frame-2" />
-            <img id="action-frame-3" src="./assets/web/06_general/Action/01_campsite/Action3.png" alt="兔兔與小狗狗" class="camp-chars-img action-frame hidden" />
+          <div id="camp-chars-wrap" class="svg-el camp-chars-hotspot" style="left:-15%; top: 13%; width: 155%; height: 50%; z-index: 2;">          <div class="action-anim-wrap">
+            <img src="./assets/web/06_general/Action/01_campsite/Action-gif.gif" alt="兔兔與小狗狗日常動畫" class="camp-chars-img action-frame action-gif" decoding="async" fetchpriority="high" />
+            <img id="action-frame-3" src="./assets/web/06_general/Action/01_campsite/Action-gif2.gif" alt="兔兔與小狗狗思考動畫" class="camp-chars-img action-frame hidden" decoding="async" />
           </div>
           <div id="party-hats" class="party-hats hidden">
             <span class="hat-bunny">🥳</span>
@@ -226,9 +222,8 @@
   <span class="memoir-quote-text">每一段回憶，<br>都是我們的星空</span>
   <img id="memoir-texture1-img" src="./assets/web/06_general/Texture/Texture1.png" alt="兔兔與狗狗貼紙" class="svg-el memoir-texture1-box" style="left:85%; top:40%; width:110%; height:55%;" />
 </div>
-        <div class="svg-el action-anim-wrap" style="left:-45%; top:-2%; width:190%; height:105%;">
-          <img src="./assets/web/06_general/Action/02_memoir/Action1.png" alt="兔兔與狗狗貼紙" class="action-frame action-frame-1" />
-          <img src="./assets/web/06_general/Action/02_memoir/Action2.png" alt="兔兔與狗狗貼紙" class="action-frame action-frame-2" />
+        <div class="svg-el action-anim-wrap" style="left:11%; top:-9%; width:80%; height:40%;">
+          <img src="./assets/web/06_general/Action/02_memoir/Action-gif.gif" alt="兔兔與狗狗回憶動畫" class="action-frame action-gif" decoding="async" fetchpriority="high" />
         </div>
       </section>
 
@@ -678,6 +673,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=15"></script>
+  <script type="module" src="./js/app.js?v=16"></script>
 </body>
 </html>

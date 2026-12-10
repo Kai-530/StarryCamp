@@ -4745,3 +4745,8 @@ button:active,
     pointer-events: auto !important;
   }
 }
+
+#action-frame-3 {
+  transform: translate(0, -2%) scale(0.68);
+  transform-origin: center center;
+}
