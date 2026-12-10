@@ -1573,43 +1573,50 @@ function bindCampMoodKeyboardShift() {
     ? window.visualViewport.height
     : window.innerHeight;
   let currentShift = 0;
+  let shiftFrame = 0;
 
   const updateCampMoodShift = () => {
-    const isCampActive = campPage.classList.contains('active');
-    const vv = window.visualViewport;
-    const currentHeight = vv ? vv.height : window.innerHeight;
-    const offsetTop = vv ? vv.offsetTop : 0;
+    if (shiftFrame) cancelAnimationFrame(shiftFrame);
+    shiftFrame = requestAnimationFrame(() => {
+      const isCampActive = campPage.classList.contains('active');
+      const vv = window.visualViewport;
+      const currentHeight = vv ? vv.height : window.innerHeight;
+      const offsetTop = vv ? vv.offsetTop : 0;
 
-    if (!isMoodInputFocused && currentHeight > baselineHeight) {
-      baselineHeight = currentHeight;
-    }
+      if (!isMoodInputFocused && currentHeight > baselineHeight) {
+        baselineHeight = currentHeight;
+      }
 
-    const keyboardHeight = Math.max(
-      0,
-      Math.round(baselineHeight - currentHeight - offsetTop)
-    );
+      const keyboardHeight = Math.max(
+        0,
+        Math.round(baselineHeight - currentHeight - offsetTop)
+      );
 
-    if (!isCampActive || (!isMoodInputFocused && keyboardHeight <= 60)) {
-      currentShift = 0;
-      campPage.style.setProperty('--camp-mood-shift', '0px');
-      return;
-    }
+      if (!isCampActive || !isMoodInputFocused || keyboardHeight <= 60) {
+        currentShift = 0;
+        campPage.style.setProperty('--camp-mood-shift', '0px');
+        return;
+      }
 
-    // 用整個情緒回收站容器的底部計算位移，不再逐個移動子元素。
-    // 加回目前位移，避免連續 resize 時重複累加。
-    const wrapperRect = moodWrapper.getBoundingClientRect();
-    const unshiftedBottom = wrapperRect.bottom + currentShift;
-    const visibleBottom = vv ? (vv.offsetTop + vv.height) : currentHeight;
-    const safeGap = 14;
-    const neededShift = Math.max(0, unshiftedBottom - (visibleBottom - safeGap));
+      // 以筆記本圖片的實際底部為準；wrapper 本身是全畫面大小，不能拿它的底部計算。
+      const diary = moodWrapper.querySelector('img[alt="心情筆記本"]');
+      if (!diary) return;
 
-    // 保留畫面頂部安全距離，避免整個區塊被推出畫面。
-    const appTop = document.getElementById('app-shell')?.getBoundingClientRect().top || 0;
-    const safeTop = appTop + 12;
-    const maxShift = Math.max(0, wrapperRect.top + currentShift - safeTop);
-    currentShift = Math.min(neededShift, maxShift);
+      const diaryRect = diary.getBoundingClientRect();
+      const unshiftedBottom = diaryRect.bottom + currentShift;
+      const unshiftedTop = diaryRect.top + currentShift;
+      // visualViewport 底部就是瀏覽器鍵盤上方黑色區域的上緣。
+      const visibleBottom = vv ? (vv.offsetTop + vv.height) : currentHeight;
+      const safeGap = 0;
+      const neededShift = Math.max(0, unshiftedBottom - (visibleBottom - safeGap));
 
-    campPage.style.setProperty('--camp-mood-shift', `${Math.round(currentShift)}px`);
+      // 保留筆記本上緣，避免整個回收站被推到畫面外。
+      const appTop = document.getElementById('app-shell')?.getBoundingClientRect().top || 0;
+      const safeTop = appTop + 12;
+      const maxShift = Math.max(0, unshiftedTop - safeTop);
+      currentShift = Math.min(neededShift, maxShift);
+      campPage.style.setProperty('--camp-mood-shift', `${Math.round(currentShift)}px`);
+    });
   };
 
   moodInput.addEventListener('focus', () => {
@@ -1623,7 +1630,8 @@ function bindCampMoodKeyboardShift() {
 
   moodInput.addEventListener('blur', () => {
     isMoodInputFocused = false;
-    // 等鍵盤真正收起後，visualViewport 回復才會把區塊平移回原位。
+    currentShift = 0;
+    campPage.style.setProperty('--camp-mood-shift', '0px');
     setTimeout(updateCampMoodShift, 100);
     setTimeout(updateCampMoodShift, 260);
   });
@@ -1634,6 +1642,7 @@ function bindCampMoodKeyboardShift() {
   }
   window.addEventListener('resize', updateCampMoodShift);
 }
+
 function initModalBackAndBackdropNavigation() {
   const modalOrder = [
     'global-confirm-delete',
@@ -1972,8 +1981,11 @@ function bindChat() {
 
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
-    const isKeyboardOpen = isInputFocused || isKeyboardVisible;
-    const safeTop = (isChatActive && isKeyboardOpen) ? 0 : Math.round(offsetTop);
+    const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
+    const isKeyboardOpen = isInputFocused || isKeyboardVisible || isMoodInputActive;
+    // 心情輸入時固定整個露營畫布的原始高度，只讓情緒回收站自行平移。
+    const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
+    const safeTop = (isChatActive && isKeyboardOpen) || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
 
     if (isChatActive && isKeyboardOpen) {
       window.scrollTo(0, 0);
@@ -1983,7 +1995,7 @@ function bindChat() {
 
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
-      appShell.style.setProperty('--vv-height', `${Math.round(currentHeight)}px`);
+      appShell.style.setProperty('--vv-height', `${Math.round(keepCampCanvasFixed ? baseViewportHeight : currentHeight)}px`);
       appShell.style.setProperty('--vv-top', `${safeTop}px`);
 
       if (isKeyboardOpen) {
@@ -1992,6 +2004,7 @@ function bindChat() {
       } else {
         appShell.classList.remove('keyboard-open');
       }
+      appShell.classList.toggle('camp-mood-keyboard-open', keepCampCanvasFixed);
     }
   };
 

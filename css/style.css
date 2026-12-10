@@ -4730,3 +4730,18 @@ button:active,
 #mood-section-wrapper {
   transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
+
+/* 露營地心情輸入：保留完整畫布與底部導覽，只平移情緒回收站 */
+@media screen and (max-width: 600px) {
+  #app-shell.camp-mood-keyboard-open {
+    top: 0 !important;
+    height: var(--base-height, 100dvh) !important;
+  }
+
+  #app-shell.camp-mood-keyboard-open .bottom-nav {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+}
