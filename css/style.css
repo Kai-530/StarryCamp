@@ -1209,7 +1209,13 @@ body {
   border: none;
   border-radius: 0;
   object-fit: cover;
-  transform: scale(1.1);
+  transform: scale(1);
+  transform-origin: center 50%;
+}
+
+/* 只放大左側女孩頭像裡面的女孩比例，白色圓框大小不變 */
+.chat-row.left .chat-avatar-wrap .chat-avatar {
+  transform: scale(1.05); /* 數字越大女孩越放大，例如 1.15 ~ 1.3 */
   transform-origin: center 50%;
 }
 
@@ -1245,6 +1251,7 @@ body {
   color: #684A50 !important;
   border: 1.5px solid #EBC0CD !important;
   border-radius: 22px 5px 22px 22px !important;
+  
 }
 
 .chat-row .chat-time {

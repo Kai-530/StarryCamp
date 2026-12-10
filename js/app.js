@@ -745,10 +745,16 @@ async function initSplash() {
     './assets/web/02_memoir/Stationery.png',
     "./assets/web/03_chat/Dog's photo_ happy.png",
     './assets/web/03_chat/Garbage can.png',
-    './assets/web/03_chat/Girl\'s _ head.png',
+    "./assets/web/03_chat/Girl's _ head.png",
+    "./assets/web/03_chat/Girl's photo_ angry.png",
+    "./assets/web/03_chat/Girl's photo_ cry.png",
     "./assets/web/03_chat/Girl's photo_ happy.png",
+    "./assets/web/03_chat/Girl's photo_ panic.png",
+    "./assets/web/03_chat/Girl's photo_ playful.png",
     "./assets/web/03_chat/Girl's photo_ shy.png",
+    "./assets/web/03_chat/Girl's photo_ sleep.png",
     "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
+    "./assets/web/03_chat/Girl's photo_ talk.png",
     './assets/web/03_chat/Message send button.png',
     './assets/web/03_chat/Message sending box.png',
     './assets/web/04_meal/Cappuccino.png',
@@ -1802,10 +1808,16 @@ function openMemoryModal(mem) {
 
 // ================= 頁面 3：LINE 風 AI 聊天室 =================
 const CHAT_AVATARS = {
-  puppy: "./assets/web/03_chat/Dog's photo_ happy.png",
+  puppy: "./assets/web/03_chat/Dog's photo_ happy.png?v=2",
+  angry: "./assets/web/03_chat/Girl's photo_ angry.png",
+  cry: "./assets/web/03_chat/Girl's photo_ cry.png",
   happy: "./assets/web/03_chat/Girl's photo_ happy.png",
+  panic: "./assets/web/03_chat/Girl's photo_ panic.png",
+  playful: "./assets/web/03_chat/Girl's photo_ playful.png",
   shy: "./assets/web/03_chat/Girl's photo_ shy.png",
+  sleep: "./assets/web/03_chat/Girl's photo_ sleep.png",
   heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
+  talk: "./assets/web/03_chat/Girl's photo_ talk.png",
 };
 
 const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
@@ -2163,14 +2175,15 @@ function bindChat() {
     saveState(state);
     appendChatDOM('puppy', text, time);
 
+    // 在 bindChat() 的 submit 事件中，將「正在輸入中...」頭像改為 CHAT_AVATARS.talk：
     const typingRow = document.createElement('div');
     typingRow.className = 'chat-row left';
     typingRow.innerHTML = `
-  <div class="chat-avatar-wrap">
-    <img src="${CHAT_AVATARS.happy}" alt="正在輸入中" class="chat-avatar" />
-  </div>
-  <div class="chat-bubble">正在輸入中<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>
-`;
+      <div class="chat-avatar-wrap">
+        <img src="${CHAT_AVATARS.talk}" alt="正在輸入中" class="chat-avatar" />
+      </div>
+      <div class="chat-bubble">正在輸入中<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>
+    `;
     const box = document.getElementById('chat-messages');
     box?.appendChild(typingRow);
     if (box) box.scrollTop = box.scrollHeight;
