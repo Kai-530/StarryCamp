@@ -18,7 +18,7 @@ let storyTimer = null;
 let storyProgressSec = 0;
 let storyPageIdx = 0;
 
-// 三種權限：admin（管理者）、user（使用者）、tester（測試帳號）
+// 三種權限：admin（管理者）、user（使用者 / 美莓）、tester（測試帳號）
 const RAW_ROLE_PARAM = (new URLSearchParams(window.location.search).get('role') || 'user').toLowerCase();
 const ACCOUNT_ROLE =
   RAW_ROLE_PARAM === 'admin'
@@ -32,11 +32,235 @@ const USER_ROLE = ACCOUNT_ROLE === 'admin' ? 'USER_ME' : 'USER_MEIMEI';
 const HAS_SETTINGS_BUTTON = ACCOUNT_ROLE === 'admin';
 const IS_TESTER_ACCOUNT = ACCOUNT_ROLE === 'tester';
 
+const SEEN_ADMIN_MOOD_IDS_KEY = 'starry_camp_seen_admin_mood_ids_v1';
+const SEEN_INBOX_MAIL_IDS_KEY = `starry_camp_seen_inbox_mail_ids_${ACCOUNT_ROLE}_v2`;
+const UNREAD_HEART_ICON_SRC = './assets/web/06_general/Decoration/Heart filling.png';
+
+// 【3. 未讀愛心大小與位置設定區】
+// width / height：愛心大小
+// top：上下位置（負數往上、正數往下）
+// left：左右位置（負數往左、正數往右）
+// marginRight：與後方信件標題的間距
+const UNREAD_HEART_CONFIG = {
+  width: '20px',
+  height: '20px',
+  top: '-2px',
+  left: '-5px',
+  marginRight: '-5px',
+};
+
+function getUnreadHeartStyle() {
+  return [
+    `width:${UNREAD_HEART_CONFIG.width}`,
+    `height:${UNREAD_HEART_CONFIG.height}`,
+    'object-fit:contain',
+    'position:relative',
+    `top:${UNREAD_HEART_CONFIG.top}`,
+    `left:${UNREAD_HEART_CONFIG.left}`,
+    `margin-right:${UNREAD_HEART_CONFIG.marginRight}`,
+    'vertical-align:middle',
+    'display:inline-block',
+  ].join('; ') + ';';
+}
+
+function getRoleDisplayName(roleKeyOrSenderRole) {
+  if (roleKeyOrSenderRole === 'admin' || roleKeyOrSenderRole === 'USER_ME') {
+    return '機緣巧合';
+  }
+  if (roleKeyOrSenderRole === 'tester') {
+    return '測試';
+  }
+  return '美莓';
+}
+
+function getRecordChannel(record) {
+  const ch = record?.accountChannel || record?.targetRole || 'user';
+  return String(ch).toLowerCase() === 'tester' ? 'tester' : 'user';
+}
+
+function getRoleReplyCount(record, viewerRole = ACCOUNT_ROLE) {
+  if (!record) return 0;
+  if (record.replyCounts && typeof record.replyCounts === 'object') {
+    return Number(record.replyCounts[viewerRole]) || 0;
+  }
+  return Number(record.replyCount) || 0;
+}
+
+function getDisplayTitleForRole(record, viewerRole = ACCOUNT_ROLE) {
+  const baseTitle = String(record?.baseTitle || record?.mood || record?.title || '')
+    .replace(/\s*\(test\)\s*$/gi, '')
+    .replace(/\s*\(\d+\)\s*$/g, '')
+    .trim();
+  const count = getRoleReplyCount(record, viewerRole);
+  const counted = formatTitleWithReplyCount(baseTitle, count);
+  if (viewerRole === 'admin' && getRecordChannel(record) === 'tester') {
+    return `${counted} (test)`;
+  }
+  return counted;
+}
+
+function loadSeenInboxMailIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SEEN_INBOX_MAIL_IDS_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw.map(String) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function saveSeenInboxMailIds(idSet) {
+  try {
+    localStorage.setItem(SEEN_INBOX_MAIL_IDS_KEY, JSON.stringify([...idSet]));
+  } catch (_) {}
+}
+
+function getMailBadgeKey(mail) {
+  const lastMsg =
+    Array.isArray(mail?.messages) && mail.messages.length > 0
+      ? mail.messages[mail.messages.length - 1]
+      : null;
+  const versionTag =
+    mail?.updatedAt ||
+    lastMsg?.id ||
+    `${mail?.formattedTime || ''}_${Array.isArray(mail?.messages) ? mail.messages.length : 0}`;
+  return `${mail?.id || 'mail'}::${versionTag}`;
+}
+
+function markCurrentMailsSeenInInbox() {
+  const seen = loadSeenInboxMailIds();
+  cloudMails.forEach((m) => {
+    seen.add(getMailBadgeKey(m));
+  });
+  saveSeenInboxMailIds(seen);
+  renderInboxBadgeOnly();
+}
+
+function renderInboxBadgeOnly() {
+  const badgeEl = document.getElementById('inbox-unread-badge');
+  const countEl = document.getElementById('inbox-count-badge');
+
+  styleEnvelopeUnreadBadge();
+
+  if (countEl) {
+    countEl.textContent = `郵件 ${cloudMails.length} / 50`;
+  }
+
+  const seen = loadSeenInboxMailIds();
+  const newUnreadCount = cloudMails.filter(
+    (m) => !m.isRead && !seen.has(getMailBadgeKey(m))
+  ).length;
+
+  if (badgeEl) {
+    if (newUnreadCount > 0) {
+      badgeEl.textContent = newUnreadCount;
+      badgeEl.classList.remove('hidden');
+    } else {
+      badgeEl.classList.add('hidden');
+    }
+  }
+}
+
+function loadSeenAdminMoodIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SEEN_ADMIN_MOOD_IDS_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw.map(String) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function saveSeenAdminMoodIds(idSet) {
+  try {
+    localStorage.setItem(SEEN_ADMIN_MOOD_IDS_KEY, JSON.stringify([...idSet]));
+  } catch (_) {}
+}
+
+function getIncomingMoodKey(m) {
+  return String(m?.id || `${m?.formattedTime || ''}_${m?.baseTitle || m?.mood || ''}`);
+}
+
+// 只有真正從「情緒回收站按送出心情」建立的首次記錄，才算設定裡的心情記錄與紅點來源
+function isInitialRecyclingMoodRecord(m) {
+  if (!m || typeof m !== 'object') return false;
+  if (m.isDirectMail === true || m.isAdminComposedOnly === true) return false;
+  if (m.origin !== 'mood_station') return false;
+  const senderAcc = m.initialAccountRole || getRecordChannel(m);
+  return senderAcc !== 'admin';
+}
+
+function getInitialMoodsList() {
+  return cloudMoods.filter((m) => isInitialMoodEntry(m));
+}
+
+function isInitialMoodEntry(m) {
+  if (!m || typeof m !== 'object') return false;
+  if (m.isDirectMail === true || m.isAdminComposedOnly === true) return false;
+  if (m.origin && m.origin !== 'mood_station') return false;
+  const initialRole = m.initialAccountRole || getRecordChannel(m);
+  return initialRole !== 'admin';
+}
+
+function markAllIncomingMoodsAsSeen() {
+  if (!HAS_SETTINGS_BUTTON) return;
+  const seen = loadSeenAdminMoodIds();
+  getInitialMoodsList().forEach((m) => {
+    if (isInitialRecyclingMoodRecord(m)) {
+      seen.add(getIncomingMoodKey(m));
+    }
+  });
+  saveSeenAdminMoodIds(seen);
+  updateSettingsUnreadDot();
+}
+
+function ensureSettingsDotElement() {
+  const settingsBtn = document.getElementById('btn-open-settings');
+  if (!settingsBtn) return null;
+
+  settingsBtn.style.position = settingsBtn.style.position || 'relative';
+  let dot = document.getElementById('settings-unread-dot');
+  if (!dot) {
+    dot = document.createElement('span');
+    dot.id = 'settings-unread-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.style.position = 'absolute';
+    dot.style.top = '-3px';
+    dot.style.right = '-3px';
+    dot.style.width = '12px';
+    dot.style.height = '12px';
+    dot.style.borderRadius = '999px';
+    dot.style.background = 'linear-gradient(135deg, #ff7b7b, #ff3b5c)';
+    dot.style.border = '2px solid #fff8f0';
+    dot.style.boxShadow = '0 2px 6px rgba(255, 59, 92, 0.55)';
+    dot.style.pointerEvents = 'none';
+    dot.style.zIndex = '25';
+    settingsBtn.appendChild(dot);
+  }
+  return dot;
+}
+
+function updateSettingsUnreadDot() {
+  const dot = ensureSettingsDotElement();
+  if (!dot) return;
+
+  if (!HAS_SETTINGS_BUTTON) {
+    dot.classList.add('hidden');
+    return;
+  }
+
+  const seen = loadSeenAdminMoodIds();
+  const hasUnseenMood = getInitialMoodsList().some(
+    (m) => isInitialRecyclingMoodRecord(m) && !seen.has(getIncomingMoodKey(m))
+  );
+
+  dot.classList.toggle('hidden', !hasUnseenMood);
+}
+
 function applyRoleLayout() {
   const shell = document.getElementById('app-shell');
   const settingsBtn = document.getElementById('btn-open-settings');
   const settingsModal = document.getElementById('settings-modal');
   const heartPill = document.querySelector('#page-camp .heart-pill');
+  const inboxBtn = document.getElementById('btn-open-inbox');
 
   if (shell) {
     shell.dataset.accountRole = ACCOUNT_ROLE;
@@ -48,19 +272,24 @@ function applyRoleLayout() {
     settingsBtn.classList.toggle('hidden', !HAS_SETTINGS_BUTTON);
   }
 
-  // 使用者與測試帳號不可開啟設定彈窗
   if (!HAS_SETTINGS_BUTTON && settingsModal) {
     settingsModal.classList.add('hidden');
   }
 
-  // 愛心框框：管理者維持原位，使用者/測試帳號往設定原本的位置移動
   if (heartPill) {
-    if (HAS_SETTINGS_BUTTON) {
-      heartPill.style.left = '50.74%';
-    } else {
-      heartPill.style.left = '58%';
-    }
+    heartPill.style.left = HAS_SETTINGS_BUTTON ? '50.74%' : '58%';
   }
+
+  // 所有權限的專屬信箱使用完全相同的定位與尺寸
+  if (inboxBtn) {
+    inboxBtn.style.left = '0.8%';
+    inboxBtn.style.top = '12%';
+    inboxBtn.style.width = '24%';
+    inboxBtn.style.height = '15%';
+    inboxBtn.style.transform = 'none';
+  }
+
+  updateSettingsUnreadDot();
 }
 
 const MOOD_LABELS = {
@@ -74,7 +303,6 @@ let cloudMoods = [];
 let cloudMails = [];
 let activeReplyMoodId = null;
 let activeMailTargetRole = 'user';
-let latestKnownMoodId = null;
 let campReactionTimer = null;
 
 const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
@@ -99,27 +327,12 @@ function setBubbleContent(containerId, textId, rawText) {
 
   const text = String(rawText || '').trim();
   textEl.textContent = text;
-
-  const len = text.length;
-  if (len <= 10) {
-    textEl.style.fontSize = '3.8cqw';
-  } else if (len <= 20) {
-    textEl.style.fontSize = '3.2cqw';
-  } else if (len <= 30) {
-    textEl.style.fontSize = '2.8cqw';
-  } else if (len <= 40) {
-    textEl.style.fontSize = '2.4cqw';
-  } else {
-    textEl.style.fontSize = '2.0cqw';
-  }
 }
 
 function initMoodBubble() {
   const skyDefault = '可以輸入心情來和我聊聊哦！機緣巧合收到訊息後會儘快回覆的！';
   setSkyBubbleText(skyDefault);
 
-  // 天氣版型由 HTML 提供，初始化時不要覆蓋其中的圖示與數值。
-  // 若管理者有設定自訂兔兔訊息，則保留原本自訂訊息行為。
   const bubbleEl = document.getElementById('bunny-mood-bubble-text');
   if (bubbleEl && state.customDevReply) {
     bubbleEl.classList.remove('weather-display');
@@ -128,7 +341,6 @@ function initMoodBubble() {
 }
 
 // ================= 露營地即時天氣（Open-Meteo） =================
-// 使用瀏覽器定位取得裝置所在區域；不將座標寫入 Cloudflare KV 或其他儲存空間。
 const weatherState = {
   latitude: null,
   longitude: null,
@@ -195,33 +407,30 @@ async function fetchWeatherForCurrentLocation() {
       throw new Error('Weather API response is incomplete');
     }
 
-    // 以 API 回傳的當地時區時間，找出目前這個小時的降雨機率。
-    const localNow = new Date();
-    const currentHour = `${localNow.getFullYear()}-${String(localNow.getMonth() + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}T${String(localNow.getHours()).padStart(2, '0')}:00`;
-    let hourIndex = hourlyTimes.indexOf(currentHour);
-    if (hourIndex < 0) {
-      hourIndex = hourlyTimes.findIndex((time) => {
-        const parsed = new Date(time);
-        return parsed.getFullYear() === localNow.getFullYear() &&
-          parsed.getMonth() === localNow.getMonth() &&
-          parsed.getDate() === localNow.getDate() &&
-          parsed.getHours() === localNow.getHours();
-      });
+    const apiCurrentTime = data?.current?.time;
+    if (!apiCurrentTime) {
+      throw new Error('Current time is unavailable');
     }
-    if (hourIndex < 0 || hourlyProbabilities[hourIndex] === null || hourlyProbabilities[hourIndex] === undefined) {
+
+    const currentHour = `${apiCurrentTime.slice(0, 13)}:00`;
+    const hourIndex = hourlyTimes.indexOf(currentHour);
+
+    if (
+      hourIndex < 0 ||
+      hourlyProbabilities[hourIndex] === null ||
+      hourlyProbabilities[hourIndex] === undefined
+    ) {
       throw new Error('Current-hour precipitation probability is unavailable');
     }
 
     setWeatherValues(temperature, hourlyProbabilities[hourIndex]);
     weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
   } catch (error) {
-    // API 暫時失敗時保留畫面上最後一次成功取得的數值。
     console.warn('[StarryCamp Weather] 更新失敗，保留上次天氣資料：', error);
   } finally {
     weatherState.isFetching = false;
   }
 }
-
 
 function syncGpsShortcutVisibility() {
   const shortcutBtn = document.getElementById('btn-gps-shortcut');
@@ -232,7 +441,6 @@ function syncGpsShortcutVisibility() {
 
 function requestDeviceLocation({ onSuccess } = {}) {
   if (!navigator.geolocation) {
-    showToast('此瀏覽器不支援定位功能');
     setWeatherValues(null, null);
     syncGpsShortcutVisibility();
     return;
@@ -249,7 +457,6 @@ function requestDeviceLocation({ onSuccess } = {}) {
       if (typeof onSuccess === 'function') onSuccess();
     },
     (error) => {
-      // 定位失敗或被拒絕時，保持 --° 與 --%，並保留小 icon 讓玩家可再點開嘗試
       console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
       setWeatherValues(null, null);
       syncGpsShortcutVisibility();
@@ -285,26 +492,24 @@ function initWeather() {
 
   dismissBtn?.addEventListener('click', () => {
     gpsModal?.classList.add('hidden');
-    showToast('之後想開啟定位，隨時可以點右上角 GPS 圖示哦！');
+    showToast('之後想開啓定位，可以點擊右上角 GPS 圖示哦！');
   });
 
   confirmBtn?.addEventListener('click', () => {
     gpsModal?.classList.add('hidden');
     requestDeviceLocation({
       onSuccess: () => {
-        showToast('📍 已開啟定位並更新即時天氣！');
+        showToast('已開啓定位並更新即時天氣拉！');
       },
     });
   });
 
-  // 剛進頁面不自動跳彈窗；若先前已開啟過定位，靜默更新天氣並隱藏小 icon
   if (localStorage.getItem(getRoleGpsStorageKey()) === '1') {
-  requestDeviceLocation();
-} else {
-  syncGpsShortcutVisibility();
-}
+    requestDeviceLocation();
+  } else {
+    syncGpsShortcutVisibility();
+  }
 
-  // 手機休眠或切換分頁期間可能暫停計時；回到頁面時檢查是否跨過整點。
   const refreshIfHourChanged = () => {
     if (document.visibilityState !== 'visible' || weatherState.latitude === null) return;
     if (weatherState.lastSuccessfulUpdateHour !== getLocalHourKey()) {
@@ -316,7 +521,6 @@ function initWeather() {
   window.addEventListener('focus', refreshIfHourChanged);
 }
 
-// 切換角色動作：true = 思考中，false = 恢復原本動作
 function setCampCharacterThinking(isThinking) {
   const idleGif = document.querySelector('#camp-chars-wrap .action-gif');
   const thinkingGif = document.getElementById('action-frame-3');
@@ -331,7 +535,6 @@ function setCampCharacterThinking(isThinking) {
   }
 }
 
-// 送出當下：隱藏原本氣泡框，等待 AI 回覆
 function hideMoodBubblesWhileThinking() {
   const staticBubble = document.getElementById('bubble-static');
   const animBubble = document.getElementById('bubble-anim');
@@ -342,16 +545,13 @@ function hideMoodBubblesWhileThinking() {
   }
 }
 
-// AI 回覆完成後：恢復原本動作，顯示回覆氣泡 15 秒，再換回原本氣泡框
 function showAiMoodReplyBubble(replyText) {
   const staticBubble = document.getElementById('bubble-static');
   const animBubble = document.getElementById('bubble-anim');
   const animText = document.getElementById('bubble-anim-text');
 
-  // 恢復原本動作
   setCampCharacterThinking(false);
 
-  // 顯示 AI 回覆氣泡框
   if (animText) {
     setAnimBubbleText(replyText);
   }
@@ -361,7 +561,6 @@ function showAiMoodReplyBubble(replyText) {
     animBubble.style.opacity = '1';
   }
 
-  // 持續 15 秒後換回原本的氣泡框
   clearTimeout(campReactionTimer);
   campReactionTimer = setTimeout(() => {
     if (animBubble) {
@@ -374,43 +573,6 @@ function showAiMoodReplyBubble(replyText) {
   }, 15000);
 }
 
-function triggerMoodSubmitReaction(replyText) {
-  const idleGif = document.querySelector('#camp-chars-wrap .action-gif');
-  const thinkingGif = document.getElementById('action-frame-3');
-  const staticBubble = document.getElementById('bubble-static');
-  const animBubble = document.getElementById('bubble-anim');
-  const animText = document.getElementById('bubble-anim-text');
-
-  if (replyText) {
-    setMoodBubbleText(replyText);
-    if (animText) {
-      animText.innerHTML = formatBubbleText(replyText);
-    }
-  }
-
-  if (idleGif && thinkingGif) {
-    idleGif.classList.add('hidden');
-    thinkingGif.classList.remove('hidden');
-  }
-
-  if (staticBubble && animBubble) {
-    staticBubble.classList.add('hidden');
-    animBubble.classList.remove('hidden');
-  }
-
-  clearTimeout(campReactionTimer);
-  campReactionTimer = setTimeout(() => {
-    if (idleGif && thinkingGif) {
-      thinkingGif.classList.add('hidden');
-      idleGif.classList.remove('hidden');
-    }
-    if (staticBubble && animBubble) {
-      animBubble.classList.add('hidden');
-      staticBubble.classList.remove('hidden');
-    }
-  }, 10000);
-}
-
 function formatCampTimestamp(dateObj = new Date()) {
   const y = dateObj.getFullYear();
   const m = dateObj.getMonth() + 1;
@@ -420,15 +582,15 @@ function formatCampTimestamp(dateObj = new Date()) {
   return `${y}年${m}月${d}日 ${hh}:${mm}`;
 }
 
-// 在日期前面標註或更新回覆次數 (1)、(2)...
 function formatTitleWithReplyCount(rawTitle, count) {
-  const cleanTitle = String(rawTitle || '').trim();
-  const baseTitle = cleanTitle.replace(/\s*\(\d+\)\s*$/g, '').trim();
-  if (!count || count < 1) return baseTitle;
-  return `${baseTitle}(${count})`;
+  const cleanTitle = String(rawTitle || '')
+    .replace(/\s*\(test\)\s*$/gi, '')
+    .replace(/\s*\(\d+\)\s*$/g, '')
+    .trim();
+  if (!count || count < 1) return cleanTitle;
+  return `${cleanTitle}(${count})`;
 }
 
-// 渲染往來對話串 HTML（讓信箱閱讀器與設定外框共用）
 function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime = '') {
   if (!Array.isArray(messages) || messages.length === 0) {
     const safeFallback = String(fallbackBody || '').trim();
@@ -450,9 +612,17 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
 
   return messages
     .map((msg) => {
-      const role = msg.senderRole || 'USER_ME';
-      const isMe = role === USER_ROLE;
-      const who = msg.senderName || (role === 'USER_ME' ? '機緣巧合' : '美莓');
+      const msgAccountRole =
+        msg.accountRole ||
+        (msg.senderRole === 'USER_ME' ? 'admin' : 'user');
+      const isMe = msgAccountRole === ACCOUNT_ROLE;
+      const who =
+        msg.senderName ||
+        (msgAccountRole === 'admin'
+          ? '機緣巧合'
+          : msgAccountRole === 'tester'
+            ? '測試'
+            : '美莓');
       const bodyText = msg.content ?? msg.text ?? msg.message ?? '';
       return `
         <div style="
@@ -474,30 +644,40 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
     .join('');
 }
 
-// 點擊「設定 → 美莓的心情紀錄與回信」的外框，打開該話題完整紀錄
 function openMoodThreadReader(moodItem) {
+  const channel = getRecordChannel(moodItem);
   const linkedMail = cloudMails.find((mail) => mail.moodId === moodItem.id);
+  const displayTitle = getDisplayTitleForRole(moodItem, ACCOUNT_ROLE);
+  const baseCleanTitle = String(moodItem.baseTitle || moodItem.mood || '心情紀錄')
+    .replace(/\s*\(test\)\s*$/gi, '')
+    .replace(/\s*\(\d+\)\s*$/g, '')
+    .trim();
+
+  const initialMsg = {
+    id: `init_${moodItem.id}`,
+    senderRole: 'USER_MEIMEI',
+    accountRole: channel,
+    senderName: getRoleDisplayName(channel),
+    content: moodItem.mood || '',
+    formattedTime: moodItem.formattedTime || '',
+  };
+
+  // 設定裡的心情記錄只顯示第一次按送出心情的那筆記錄；後續回覆請在專屬信箱查看
   const threadRecord = {
     id: linkedMail ? linkedMail.id : moodItem.id,
     moodId: moodItem.id,
+    accountChannel: channel,
+    targetRole: channel,
     isVirtualMoodThread: !linkedMail,
-    title: moodItem.mood || '心情紀錄',
+    title: displayTitle || '心情紀錄',
+    baseTitle: baseCleanTitle || '心情紀錄',
     formattedTime: moodItem.formattedTime || '',
     content: moodItem.mood || '',
-    lastSenderRole: moodItem.lastSenderRole || 'USER_MEIMEI',
-    replyCount: moodItem.replyCount || 0,
-    messages:
-      Array.isArray(moodItem.messages) && moodItem.messages.length > 0
-        ? moodItem.messages
-        : [
-            {
-              id: `init_${moodItem.id}`,
-              senderRole: 'USER_MEIMEI',
-              senderName: '美莓',
-              content: moodItem.mood || '',
-              formattedTime: moodItem.formattedTime || '',
-            },
-          ],
+    lastSenderRole: 'USER_MEIMEI',
+    lastAccountRole: channel,
+    replyCounts: moodItem.replyCounts || { admin: 0, user: 0, tester: 0 },
+    replyCount: 0,
+    messages: [initialMsg],
     isRead: true,
   };
 
@@ -509,15 +689,8 @@ function renderDevLogs() {
   const el = document.getElementById('dev-mood-logs');
   if (!el) return;
 
-  const list =
-    cloudMoods.length > 0
-      ? cloudMoods.slice(0, 30)
-      : state.moodLogs.slice(0, 20).map((l, idx) => ({
-          id: `local_${idx}`,
-          mood: l.text || l.mood,
-          formattedTime: l.formattedTime || l.time,
-          lastSenderRole: 'USER_MEIMEI',
-        }));
+  // 設定裏面的心情記錄只收別人在情緒回收站按送出心情後的首次記錄
+  const list = getInitialMoodsList().slice(0, 40);
 
   if (list.length === 0) {
     el.innerHTML = `<div style="color:#85685b; text-align:center; padding:12px;">目前還沒有心情紀錄</div>`;
@@ -527,9 +700,19 @@ function renderDevLogs() {
   el.innerHTML = '';
   list.forEach((m) => {
     const timeLabel = m.formattedTime || '';
-    const moodText = m.mood && m.mood !== 'null' ? m.mood : '心情小記';
-    // 回合制：只要最後發言不是當前角色（USER_ROLE），就能繼續回信！
-    const canReplyNow = (m.lastSenderRole || 'USER_MEIMEI') !== USER_ROLE;
+    const moodText = getDisplayTitleForRole(m, ACCOUNT_ROLE) || '心情小記';
+    const recordCh = getRecordChannel(m);
+    const initialRole = m.initialAccountRole || recordCh;
+    const isAlreadyRepliedInSettings = hasRepliedMoodInSettings(m.id);
+    const canReplyNow = !isAlreadyRepliedInSettings && initialRole !== ACCOUNT_ROLE;
+
+    const btnLabel = isAlreadyRepliedInSettings
+      ? '已回信'
+      : (initialRole !== ACCOUNT_ROLE ? '回信' : '待回覆');
+
+    const btnStyle = isAlreadyRepliedInSettings
+      ? 'filter: brightness(0.9); opacity: 0.9; pointer-events: none; cursor: default;'
+      : '';
 
     const row = document.createElement('div');
     row.className = 'admin-mood-row';
@@ -540,8 +723,8 @@ function renderDevLogs() {
         <div class="admin-mood-sub">${escapeText(timeLabel)}</div>
       </div>
       <div class="admin-row-actions">
-        <button type="button" class="mini-pill-btn reply-btn" ${canReplyNow ? '' : 'disabled'}>
-          ${canReplyNow ? '回信' : '待回覆'}
+        <button type="button" class="mini-pill-btn reply-btn" style="${btnStyle}" ${canReplyNow ? '' : 'disabled'}>
+          ${btnLabel}
         </button>
         <button type="button" class="admin-delete-btn" title="刪除紀錄">
           <img src="./assets/web/01_campsite/Close-btn.png" alt="刪除" />
@@ -549,7 +732,6 @@ function renderDevLogs() {
       </div>
     `;
 
-    // 點擊整個外框即可查看完整對話紀錄
     row.addEventListener('click', (e) => {
       if (e.target.closest('.admin-delete-btn')) return;
       openMoodThreadReader(m);
@@ -558,7 +740,7 @@ function renderDevLogs() {
     row.querySelector('.reply-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!canReplyNow) {
-        showToast('對方還沒回覆這則話題，先等對方回信吧！');
+        showToast('對方還沒回覆這則話題，先等對方回信哦！');
         return;
       }
       openMoodThreadReader(m);
@@ -572,7 +754,12 @@ function renderDevLogs() {
             const res = await fetch(`${CHAT_API_URL}/api/mood/delete`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ moodId: m.id, id: m.id }),
+              body: JSON.stringify({
+                moodId: m.id,
+                id: m.id,
+                deleteBothSides: true,
+                role: ACCOUNT_ROLE,
+              }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || data.success === false) {
@@ -580,12 +767,14 @@ function renderDevLogs() {
             }
           }
 
-          cloudMoods = cloudMoods.filter((item) => item.id !== m.id);
+          cloudMoods = cloudMoods.filter((item) => item.id !== m.id && item.moodId !== m.id);
+          cloudMails = cloudMails.filter((mail) => mail.moodId !== m.id);
           saveState(state);
+          renderWatercolorInbox();
           renderDevLogs();
-          showToast('🗑️ 已刪除紀錄');
+          updateSettingsUnreadDot();
         } catch (_) {
-          showToast('刪除紀錄失敗，請稍後再試');
+          showToast('刪除紀錄失敗，需要稍後再試哦！');
         }
       });
     });
@@ -600,7 +789,6 @@ function setMoodBubbleText(rawText) {
   el.textContent = String(rawText || '').trim();
 }
 
-// 將未讀數字徽章定位到信封右上角並換色
 function styleEnvelopeUnreadBadge() {
   const badgeEl = document.getElementById('inbox-unread-badge');
   const inboxBtn = document.getElementById('btn-open-inbox');
@@ -611,10 +799,9 @@ function styleEnvelopeUnreadBadge() {
     inboxBtn.appendChild(badgeEl);
   }
 
-  // 移到信封右上角並改成暖橘／珊瑚紅漸層
   badgeEl.style.position = 'absolute';
-  badgeEl.style.top = '-6px';
-  badgeEl.style.right = '-6px';
+  badgeEl.style.top = '30px';
+  badgeEl.style.right = '5px';
   badgeEl.style.left = 'auto';
   badgeEl.style.bottom = 'auto';
   badgeEl.style.transform = 'none';
@@ -634,7 +821,6 @@ function styleEnvelopeUnreadBadge() {
   badgeEl.style.pointerEvents = 'none';
 }
 
-// 讓「全部已讀」與「取消」按鈕只單純往下壓，不跑位
 function applySimplePressStyle(el, isPressed) {
   if (!el) return;
   el.style.transition = 'transform 0.12s ease, filter 0.12s ease';
@@ -686,7 +872,6 @@ function bindSimplePressButtons() {
   });
 }
 
-// 通用確認刪除彈窗
 function showConfirmDelete(onConfirm) {
   const modal = document.getElementById('global-confirm-delete');
   const btnCancel = document.getElementById('btn-global-cancel');
@@ -717,7 +902,6 @@ function showConfirmDelete(onConfirm) {
   }
 }
 
-// ================= 初始化 =================
 document.addEventListener('DOMContentLoaded', () => {
   registerSW();
   initMoodBubble();
@@ -805,15 +989,11 @@ function setSplashProgress(percent) {
 
   if (starDeco) {
     starDeco.style.transition = 'none';
-    const trackStart = 6;  // 進度條起點
-    const trackWidth = 86;  // 進度條可用總寬度
-    const starWidth = 17.93;   // 星星圖片本身的寬度
-
-    // 星星從進度條左端移動到右端，並扣除自身寬度，
-    // 確保整張星星圖片始終完整留在進度條範圍內。
+    const trackStart = 6;
+    const trackWidth = 86;
+    const starWidth = 17.93;
     const availableTravel = trackWidth - starWidth;
     const starLeft = trackStart + (clamped / 100) * availableTravel;
-
     starDeco.style.left = `${starLeft}%`;
   }
 
@@ -835,7 +1015,6 @@ function bindDelayedButtonActions() {
 
     if (btn.id === 'btn-chat-send') return;
 
-    // 全部已讀與取消按鈕交由單純往下壓處理，不套用跑位/跳動延遲
     if (btn.id === 'btn-inbox-read-all' || btn.id === 'btn-global-cancel' || btn.id === 'btn-cancel-clear') {
       return;
     }
@@ -1127,19 +1306,24 @@ function registerSW() {
 function showToast(msg) {
   const el = document.getElementById('toast-banner');
   if (!el) return;
+
+  if (el.parentElement !== document.body) {
+    document.body.appendChild(el);
+  }
+
+  el.style.position = 'fixed';
+  el.style.zIndex = '100000';
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
-// ================= OneSignal 通知綁定與水彩信箱 =================
 const PUSH_ENABLED_KEY = 'starry_camp_push_enabled_v2';
 
 function maybeShowFirstLaunchPushPrompt() {
   const isBrowserGranted =
     typeof Notification !== 'undefined' && Notification.permission === 'granted';
-
   const bellBtn = document.getElementById('btn-push-bell');
 
   if (localStorage.getItem(PUSH_ENABLED_KEY) === '1' && isBrowserGranted) {
@@ -1152,11 +1336,16 @@ function maybeShowFirstLaunchPushPrompt() {
 }
 
 function loginOneSignalRole() {
-  const label = USER_ROLE === 'USER_ME' ? '管理員（我）' : '美莓';
+  const externalId =
+    ACCOUNT_ROLE === 'admin'
+      ? 'USER_ME'
+      : ACCOUNT_ROLE === 'tester'
+        ? 'USER_TESTER'
+        : 'USER_MEIMEI';
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
     try {
-      await OneSignal.login(USER_ROLE);
+      await OneSignal.login(externalId);
       const playerId = await OneSignal.User.PushSubscription.id;
       console.log("此裝置的 OneSignal ID:", playerId);
     } catch (_) {}
@@ -1170,7 +1359,7 @@ function bindInboxAndPush() {
 
   document.getElementById('btn-dismiss-push-prompt')?.addEventListener('click', () => {
     document.getElementById('push-prompt-modal')?.classList.add('hidden');
-    showToast('之後想開啟通知，隨時可以點擊鈴鐺哦！');
+    showToast('之後想開啓通知，隨時都可以點擊鈴鐺開啓哦！');
   });
 
   document.getElementById('btn-confirm-push-prompt')?.addEventListener('click', () => {
@@ -1184,20 +1373,22 @@ function bindInboxAndPush() {
         const permissionGranted =
           typeof Notification !== 'undefined' && Notification.permission === 'granted';
 
+        const externalId =
+          ACCOUNT_ROLE === 'admin'
+            ? 'USER_ME'
+            : ACCOUNT_ROLE === 'tester'
+              ? 'USER_TESTER'
+              : 'USER_MEIMEI';
+
         if (permissionGranted) {
           localStorage.setItem(PUSH_ENABLED_KEY, '1');
-          await OneSignal.login(USER_ROLE);
+          await OneSignal.login(externalId);
 
-          const playerId = await OneSignal.User.PushSubscription.id;
-          console.log("✅ 成功開啟通知！此裝置 ID 為:", playerId);
-
-          const label = USER_ROLE === 'USER_ME' ? '管理員（我）' : '美莓';
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
           document.getElementById('btn-push-bell')?.classList.add('hidden');
-          showToast(`🔔 已開啟通知並綁定「${label}」`);
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
-          showToast('尚未允許通知權限，下次開啟會再詢問喔');
+          showToast('尚未允許通知權限，下次開啓時會再詢問一次哦！');
         }
       } catch (error) {
         const permissionGranted =
@@ -1206,10 +1397,8 @@ function bindInboxAndPush() {
           localStorage.setItem(PUSH_ENABLED_KEY, '1');
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
           document.getElementById('btn-push-bell')?.classList.add('hidden');
-          showToast('通知權限已開啟，但裝置綁定稍後再試即可');
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
-          showToast('請確認瀏覽器通知權限已開啟');
         }
       } finally {
         if (confirmBtn) confirmBtn.disabled = false;
@@ -1224,7 +1413,8 @@ function bindInboxAndPush() {
     const modal = document.getElementById('inbox-modal');
     if (modal) modal.classList.remove('hidden');
 
-    styleEnvelopeUnreadBadge();
+    markCurrentMailsSeenInInbox();
+    renderWatercolorInbox();
     syncCloudCampData(false);
   });
 
@@ -1234,12 +1424,13 @@ function bindInboxAndPush() {
 
   document.getElementById('btn-inbox-read-all')?.addEventListener('click', async () => {
     cloudMails = cloudMails.map((m) => ({ ...m, isRead: true }));
+    markCurrentMailsSeenInInbox();
     renderWatercolorInbox();
     try {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ readAll: true }),
+        body: JSON.stringify({ readAll: true, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
   });
@@ -1253,18 +1444,22 @@ function bindInboxAndPush() {
 
 async function syncCloudCampData(isInitial = false) {
   try {
-    const res = await fetch(`${CHAT_API_URL}/api/sync`);
+    const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
+    const res = await fetch(`${CHAT_API_URL}/api/sync${query}`);
     if (!res.ok) return;
     const data = await res.json();
 
-    const incomingMoods = Array.isArray(data.moods) ? data.moods : [];
-    const incomingMails = Array.isArray(data.mails) ? data.mails : [];
+    cloudMoods = Array.isArray(data.moods) ? data.moods : [];
+    cloudMails = Array.isArray(data.mails) ? data.mails : [];
 
-    cloudMoods = incomingMoods;
-    cloudMails = incomingMails;
+    const inboxModal = document.getElementById('inbox-modal');
+    if (inboxModal && !inboxModal.classList.contains('hidden')) {
+      markCurrentMailsSeenInInbox();
+    }
 
     renderWatercolorInbox();
     renderDevLogs();
+    updateSettingsUnreadDot();
   } catch (err) {
     console.error("同步失敗:", err);
   }
@@ -1272,27 +1467,15 @@ async function syncCloudCampData(isInitial = false) {
 
 function renderWatercolorInbox() {
   const listEl = document.getElementById('inbox-mail-list');
-  const badgeEl = document.getElementById('inbox-unread-badge');
   const countEl = document.getElementById('inbox-count-badge');
 
-  styleEnvelopeUnreadBadge();
-
-  const unreadCount = cloudMails.filter((m) => !m.isRead).length;
   if (countEl) countEl.textContent = `郵件 ${cloudMails.length} / 50`;
-
-  if (badgeEl) {
-    if (unreadCount > 0) {
-      badgeEl.textContent = unreadCount;
-      badgeEl.classList.remove('hidden');
-    } else {
-      badgeEl.classList.add('hidden');
-    }
-  }
+  renderInboxBadgeOnly();
 
   if (!listEl) return;
   listEl.innerHTML = '';
   if (cloudMails.length === 0) {
-    listEl.innerHTML = `<div class="empty-inbox-placeholder">信箱目前空空的，<br>等待星光送來信件 ✨</div>`;
+    listEl.innerHTML = `<div class="empty-inbox-placeholder">信箱目前空空的，<br>等待星光送來信件！</div>`;
     return;
   }
 
@@ -1302,6 +1485,10 @@ function renderWatercolorInbox() {
       : './assets/web/01_campsite/Mail-unread.png';
 
     const imgStyle = mail.isRead ? 'filter: brightness(0.9);' : '';
+    const displayTitle = getDisplayTitleForRole(mail, ACCOUNT_ROLE) || mail.title;
+    const unreadHeartHtml = mail.isRead
+      ? ''
+      : `<img src="${UNREAD_HEART_ICON_SRC}" alt="未讀" class="unread-heart-icon" style="${getUnreadHeartStyle()}" />`;
 
     const row = document.createElement('div');
     row.className = 'watercolor-mail-row';
@@ -1309,7 +1496,7 @@ function renderWatercolorInbox() {
     row.innerHTML = `
       <img src="${frameSrc}" alt="信件框" class="watercolor-mail-frame" style="${imgStyle}" />
       <div class="watercolor-mail-meta">
-        <div class="watercolor-mail-title">${mail.isRead ? '' : '💗 '}${escapeText(mail.title)}</div>
+        <div class="watercolor-mail-title">${unreadHeartHtml}${escapeText(displayTitle)}</div>
         <div class="watercolor-mail-time">${escapeText(mail.formattedTime || '')}</div>
       </div>
       <div class="mail-actions-wrap">
@@ -1324,7 +1511,6 @@ function renderWatercolorInbox() {
 
     row.querySelector('.watercolor-view-btn')?.addEventListener('click', () => openMailReader(mail));
 
-    // 正確刪除信件（使用 mail.id 與 /api/mail/delete）
     row.querySelector('.mail-delete-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       showConfirmDelete(async () => {
@@ -1333,7 +1519,13 @@ function renderWatercolorInbox() {
             const res = await fetch(`${CHAT_API_URL}/api/mail/delete`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ mailId: mail.id, id: mail.id }),
+              body: JSON.stringify({
+                mailId: mail.id,
+                id: mail.id,
+                moodId: mail.moodId || null,
+                deleteBothSides: true,
+                role: ACCOUNT_ROLE,
+              }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok || data.success === false) {
@@ -1341,12 +1533,16 @@ function renderWatercolorInbox() {
             }
           }
 
+          const linkedMoodId = mail.moodId;
           cloudMails = cloudMails.filter((item) => item.id !== mail.id);
+          if (linkedMoodId) {
+            cloudMoods = cloudMoods.filter((m) => m.id !== linkedMoodId);
+          }
           renderWatercolorInbox();
           renderDevLogs();
-          showToast('🗑️ 信件已刪除');
+          updateSettingsUnreadDot();
         } catch (err) {
-          showToast('刪除信件失敗，請稍後再試');
+          showToast('刪除信件失敗，需要稍後再試哦！');
         }
       });
     });
@@ -1357,28 +1553,33 @@ function renderWatercolorInbox() {
 
 async function openMailReader(mail, options = {}) {
   const modalTitle = document.getElementById('reader-mail-title');
+  const displayTitle = getDisplayTitleForRole(mail, ACCOUNT_ROLE) || mail.title;
   if (modalTitle) {
-    modalTitle.textContent = mail.title || '信件內容';
+    modalTitle.textContent = displayTitle || '信件內容';
   }
 
   const timeEl = document.getElementById('reader-mail-time');
   const bodyEl = document.getElementById('reader-mail-body');
   if (timeEl) timeEl.textContent = mail.formattedTime || '';
   if (bodyEl) {
-    bodyEl.innerHTML = renderThreadHistoryHTML(mail.messages, mail.content, mail.formattedTime);
+    const visibleMessages = options.fromSettings && Array.isArray(mail.messages)
+      ? mail.messages.slice(0, 1)
+      : mail.messages;
+    bodyEl.innerHTML = renderThreadHistoryHTML(visibleMessages, mail.content, mail.formattedTime);
   }
 
-  const lastMsgRole =
+  const boundChannel = getRecordChannel(mail);
+  const lastMsg =
     Array.isArray(mail.messages) && mail.messages.length > 0
-      ? mail.messages[mail.messages.length - 1]?.senderRole
+      ? mail.messages[mail.messages.length - 1]
       : null;
 
-  const lastSender =
-    mail.lastSenderRole ||
-    lastMsgRole ||
-    (options.fromSettings ? 'USER_MEIMEI' : 'USER_ME');
+  const lastAccountRole =
+    mail.lastAccountRole ||
+    lastMsg?.accountRole ||
+    (lastMsg?.senderRole === 'USER_ME' ? 'admin' : boundChannel);
 
-  const canReplyNow = lastSender !== USER_ROLE;
+  const canReplyNow = lastAccountRole !== ACCOUNT_ROLE;
 
   const replyInput = document.getElementById('reader-reply-input');
   const replyBtn = document.getElementById('btn-submit-reply');
@@ -1400,7 +1601,7 @@ async function openMailReader(mail, options = {}) {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mailId: mail.id }),
+        body: JSON.stringify({ mailId: mail.id, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
   }
@@ -1419,7 +1620,7 @@ async function openMailReader(mail, options = {}) {
     const inputEl = document.getElementById('reader-reply-input');
     const replyContent = (inputEl?.value || '').trim();
     if (!replyContent) {
-      showToast('請先輸入回覆內容喔！');
+      showToast('請先輸入回覆內容哦！');
       return;
     }
 
@@ -1427,12 +1628,35 @@ async function openMailReader(mail, options = {}) {
     const origText = newReplyBtn.textContent;
     newReplyBtn.textContent = '傳送中...';
 
+    const cleanBaseTitle = String(mail.baseTitle || mail.title || '')
+      .replace(/\s*\(test\)\s*$/gi, '')
+      .replace(/\s*\(\d+\)\s*$/g, '')
+      .trim();
+
     try {
-      // 如果是從設定點進來的初始心情（還沒建立過 mail），走 /api/mail；否則走 /api/mail/reply
-      const endpoint = mail.isVirtualMoodThread ? `${CHAT_API_URL}/api/mail` : `${CHAT_API_URL}/api/mail/reply`;
+      const endpoint = mail.isVirtualMoodThread
+        ? `${CHAT_API_URL}/api/mail`
+        : `${CHAT_API_URL}/api/mail/reply`;
       const payload = mail.isVirtualMoodThread
-        ? { title: mail.title, content: replyContent, moodId: mail.moodId }
-        : { mailId: mail.id, content: replyContent, senderRole: USER_ROLE };
+        ? {
+            title: cleanBaseTitle,
+            content: replyContent,
+            moodId: mail.moodId,
+            targetRole: boundChannel,
+            channel: boundChannel,
+            accountRole: ACCOUNT_ROLE,
+            senderRole: USER_ROLE,
+            senderName: getRoleDisplayName(ACCOUNT_ROLE),
+            replyOnlyToInbox: true,
+          }
+        : {
+            mailId: mail.id,
+            content: replyContent,
+            accountRole: ACCOUNT_ROLE,
+            senderRole: USER_ROLE,
+            senderName: getRoleDisplayName(ACCOUNT_ROLE),
+            replyOnlyToInbox: true,
+          };
 
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -1442,52 +1666,29 @@ async function openMailReader(mail, options = {}) {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success !== false) {
-        const nowFormatted = formatCampTimestamp(new Date());
-        const senderLabel = USER_ROLE === 'USER_ME' ? '機緣巧合' : '美莓';
-        const appendedMsg = {
-          id: `local_msg_${Date.now()}`,
-          senderRole: USER_ROLE,
-          senderName: senderLabel,
-          content: replyContent,
-          formattedTime: nowFormatted,
-        };
-
+        if (options.fromSettings && mail.moodId) {
+          markMoodAsRepliedInSettings(mail.moodId);
+        }
         if (Array.isArray(data.mails)) {
           cloudMails = data.mails;
-        } else {
-          const targetMail = cloudMails.find((m) => m.id === mail.id);
-          if (targetMail) {
-            targetMail.messages = Array.isArray(targetMail.messages)
-              ? [...targetMail.messages, appendedMsg]
-              : [appendedMsg];
-            targetMail.lastSenderRole = USER_ROLE;
-          }
         }
-
         if (Array.isArray(data.moods)) {
           cloudMoods = data.moods;
-        } else if (mail.moodId) {
-          const targetMood = cloudMoods.find((m) => m.id === mail.moodId);
-          if (targetMood) {
-            targetMood.messages = Array.isArray(targetMood.messages)
-              ? [...targetMood.messages, appendedMsg]
-              : [appendedMsg];
-            targetMood.lastSenderRole = USER_ROLE;
-          }
         }
-
         renderWatercolorInbox();
         renderDevLogs();
-        showToast('💌 回覆已成功送出！');
+        updateSettingsUnreadDot();
+        showToast('回覆送出拉！！');
         document.getElementById('mail-reader-modal')?.classList.add('hidden');
         if (options.fromSettings) {
+          markAllIncomingMoodsAsSeen();
           document.getElementById('settings-modal')?.classList.remove('hidden');
         }
       } else {
-        showToast(data.error || '送出失敗，請稍後再試');
+        showToast(data.error || '送出失敗，需要稍後再試哦！');
       }
     } catch (_) {
-      showToast('網路錯誤，無法送出回覆');
+      showToast('網路卡卡嘟，送不出去呀，稍後再試哦！');
     } finally {
       newReplyBtn.disabled = false;
       newReplyBtn.textContent = origText || '送出回覆';
@@ -1495,13 +1696,44 @@ async function openMailReader(mail, options = {}) {
   });
 }
 
+const SETTINGS_REPLIED_MOOD_IDS_KEY = `starry_camp_settings_replied_mood_ids_${ACCOUNT_ROLE}_v1`;
+
+function loadSettingsRepliedMoodIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_REPLIED_MOOD_IDS_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw.map(String) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function saveSettingsRepliedMoodIds(idSet) {
+  try {
+    localStorage.setItem(SETTINGS_REPLIED_MOOD_IDS_KEY, JSON.stringify([...idSet]));
+  } catch (_) {}
+}
+
+function markMoodAsRepliedInSettings(moodId) {
+  if (!moodId) return;
+  const repliedSet = loadSettingsRepliedMoodIds();
+  repliedSet.add(String(moodId));
+  saveSettingsRepliedMoodIds(repliedSet);
+}
+
+function hasRepliedMoodInSettings(moodId) {
+  if (!moodId) return false;
+  return loadSettingsRepliedMoodIds().has(String(moodId));
+}
+
 function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false, targetRole = 'user' }) {
   activeReplyMoodId = moodId;
+  const isNewAdminCompose = ACCOUNT_ROLE === 'admin' && !moodId;
   activeMailTargetRole = targetRole === 'tester' ? 'tester' : 'user';
 
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
   const modalTitle = document.getElementById('compose-modal-title');
+  const targetWrap = document.getElementById('compose-mail-target-wrap');
   const targetSelect = document.getElementById('compose-mail-target-select');
 
   if (titleInput) {
@@ -1510,14 +1742,17 @@ function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = fal
   }
   if (bodyInput) bodyInput.value = '';
 
+  if (targetWrap) {
+    targetWrap.classList.toggle('hidden', !isNewAdminCompose);
+  }
   if (targetSelect) {
     targetSelect.value = activeMailTargetRole;
-    targetSelect.disabled = Boolean(moodId);
+    targetSelect.disabled = !isNewAdminCompose;
   }
 
   if (modalTitle) {
-    const targetLabel = activeMailTargetRole === 'tester' ? '測試帳號' : '使用者';
-    const text = lockTitle ? `回信給${targetLabel}` : `寫信給${targetLabel}`;
+    const targetLabel = activeMailTargetRole === 'tester' ? '測試' : '美莓';
+    const text = lockTitle ? `回信給${targetLabel}` : '寫信';
     modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
   }
 
@@ -1531,12 +1766,13 @@ async function submitCloudMail() {
 
   const title = titleInput?.value.trim() || '';
   const content = bodyInput?.value.trim() || '';
-  const targetRole = activeReplyMoodId
-    ? activeMailTargetRole
-    : (targetSelect?.value === 'tester' ? 'tester' : 'user');
+  const isNewAdminCompose = ACCOUNT_ROLE === 'admin' && !activeReplyMoodId;
+  const targetRole = isNewAdminCompose
+    ? (targetSelect?.value === 'tester' ? 'tester' : 'user')
+    : activeMailTargetRole;
 
   if (!title || !content) {
-    showToast('請先填寫信件標題與內文！');
+    showToast('請先填寫信件標題與內文呀！');
     return;
   }
 
@@ -1551,20 +1787,25 @@ async function submitCloudMail() {
         title,
         content,
         moodId: activeReplyMoodId,
+        isDirectMail: !activeReplyMoodId,
+        inboxOnly: isNewAdminCompose,
+        fromMood: Boolean(activeReplyMoodId),
         targetRole,
         channel: targetRole,
-        senderRole: 'USER_ME',
+        accountRole: ACCOUNT_ROLE,
+        senderRole: USER_ROLE,
+        senderName: getRoleDisplayName(ACCOUNT_ROLE),
       }),
     });
     const data = await res.json();
     if (data.success) {
       document.getElementById('compose-mail-modal')?.classList.add('hidden');
       await syncCloudCampData(false);
-      const targetLabel = targetRole === 'tester' ? '測試帳號' : '使用者';
-      showToast(`💌 信件已寄出給「${targetLabel}」！`);
+      const targetLabel = targetRole === 'tester' ? '測試' : '美莓';
+      showToast(`信件已寄出給${targetLabel}拉！`);
     }
   } catch (_) {
-    showToast('寄信失敗，請稍後再試');
+    showToast('寄出失敗嗚嗚嗚，需要稍後再試哦！');
   } finally {
     if (sendBtn) sendBtn.disabled = false;
   }
@@ -1577,7 +1818,6 @@ function escapeText(str) {
     .replace(/>/g, '&gt;');
 }
 
-// ================= 日期與愛心數值 =================
 function getDaysTogether() {
   const start = new Date(CONFIG.anniversaryDate);
   const now = new Date();
@@ -1634,7 +1874,6 @@ function addHearts(amount) {
   renderMemories();
 }
 
-// ================= 五段日夜系統 =================
 function resolveTimePhase() {
   if (timeOverride !== 'auto') return timeOverride;
   const h = new Date().getHours();
@@ -1645,7 +1884,6 @@ function resolveTimePhase() {
   return 'midnight';
 }
 
-// ================= 導覽列切換 =================
 function bindNavigation() {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1692,7 +1930,6 @@ function switchTab(tabName) {
   }
 }
 
-// ================= 頁面 1：露營地 & 心情紀錄 =================
 function bindCampPage() {
   document.querySelectorAll('.mood-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1715,7 +1952,6 @@ function bindCampPage() {
     setTimeout(() => {
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 300);
-    showToast('🔥 營火劈啪作響，寫下今天的心情吧！');
   });
 
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
@@ -1730,7 +1966,7 @@ function bindCampPage() {
     const customText = (input?.value || '').trim();
 
     if (!selectedMood && !customText) {
-      showToast('先點選心情或輸入文字再送出喔 ✨');
+      showToast('請先點選心情或輸入文字再送出哦！');
       return;
     }
 
@@ -1756,32 +1992,43 @@ function bindCampPage() {
 
     addHearts(15);
 
-    // 1. 送出心情後，立刻切換成 Action3.png（AI 思考中）
-    // 送出心情當下：原本氣泡框消失 + 切換成思考動作
-  clearTimeout(campReactionTimer);
-  hideMoodBubblesWhileThinking();
-  setCampCharacterThinking(true);
+    clearTimeout(campReactionTimer);
+    hideMoodBubblesWhileThinking();
+    setCampCharacterThinking(true);
 
-  let replyText = `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
-  try {
-    const res = await fetch(`${CHAT_API_URL}/api/mood`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mood: explicitMoodText, formattedTime }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (data?.mascotReply) {
-      replyText = fitMoodReplyWithin45Chars(data.mascotReply, 45);
-    }
-    if (data?.mood) {
-      cloudMoods.unshift(data.mood);
-    }
-  } catch (_) {}
+    let replyText = `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
+    try {
+      const roleChannel = ACCOUNT_ROLE === 'tester' ? 'tester' : 'user';
+      const res = await fetch(`${CHAT_API_URL}/api/mood`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mood: explicitMoodText,
+          formattedTime,
+          origin: 'mood_station',
+          role: ACCOUNT_ROLE,
+          channel: roleChannel,
+          senderName: getRoleDisplayName(ACCOUNT_ROLE),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data?.mascotReply) {
+        replyText = fitMoodReplyWithin45Chars(data.mascotReply, 45);
+      }
+      if (data?.mood) {
+        cloudMoods.unshift({
+          ...data.mood,
+          origin: 'mood_station',
+          initialAccountRole: roleChannel,
+          isDirectMail: false,
+        });
+      }
+    } catch (_) {}
 
-  // AI 回覆完後：恢復原本動作 + 顯示回覆氣泡 15 秒，再換回原本氣泡框
-  showAiMoodReplyBubble(replyText);
+    showAiMoodReplyBubble(replyText);
 
     renderDevLogs();
+    updateSettingsUnreadDot();
     await syncCloudCampData(true);
   });
 }
@@ -1822,19 +2069,16 @@ function bindCampMoodKeyboardShift() {
         return;
       }
 
-      // 以筆記本圖片的實際底部為準；wrapper 本身是全畫面大小，不能拿它的底部計算。
       const diary = moodWrapper.querySelector('img[alt="心情筆記本"]');
       if (!diary) return;
 
       const diaryRect = diary.getBoundingClientRect();
       const unshiftedBottom = diaryRect.bottom + currentShift;
       const unshiftedTop = diaryRect.top + currentShift;
-      // visualViewport 底部就是瀏覽器鍵盤上方黑色區域的上緣。
       const visibleBottom = vv ? (vv.offsetTop + vv.height) : currentHeight;
       const safeGap = 0;
       const neededShift = Math.max(0, unshiftedBottom - (visibleBottom - safeGap));
 
-      // 保留筆記本上緣，避免整個回收站被推到畫面外。
       const appTop = document.getElementById('app-shell')?.getBoundingClientRect().top || 0;
       const safeTop = appTop + 12;
       const maxShift = Math.max(0, unshiftedTop - safeTop);
@@ -1892,6 +2136,7 @@ function initModalBackAndBackdropNavigation() {
 
     if (modalEl.id === 'compose-mail-modal') {
       modalEl.classList.add('hidden');
+      markAllIncomingMoodsAsSeen();
       document.getElementById('settings-modal')?.classList.remove('hidden');
       return;
     }
@@ -1954,7 +2199,6 @@ function initModalBackAndBackdropNavigation() {
   });
 }
 
-// ================= 頁面 2：回憶牆 =================
 function renderMemories() {
   const grid = document.getElementById('polaroid-grid');
   if (!grid) return;
@@ -1974,7 +2218,7 @@ function renderMemories() {
     const stars = document.querySelectorAll('#memory-stars .mem-star');
     const pairedStar = stars[idx] || null;
     const baseDeg = parseFloat(slot.rot) || 0;
-    const turnDelta = -6; // 拍立得被點到時的轉向角度，可依喜好調整
+    const turnDelta = -6;
 
     const pressTogether = (down) => {
       if (down) {
@@ -2015,7 +2259,6 @@ function renderMemories() {
     card.addEventListener('click', () => {
       pressTogether(false);
       if (isLocked) {
-        showToast(`🔒 需要 ${mem.unlockHearts} 愛心才能解鎖「${mem.title}」`);
         return;
       }
       openMemoryModal(mem);
@@ -2040,7 +2283,6 @@ function openMemoryModal(mem) {
   }
 }
 
-// ================= 頁面 3：LINE 風 AI 聊天室 =================
 const CHAT_AVATARS = {
   puppy: "./assets/web/03_chat/Dog's photo_ happy.png?v=2",
   angry: "./assets/web/03_chat/Girl's photo_ angry.png",
@@ -2208,7 +2450,6 @@ function bindChat() {
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
     const isKeyboardOpen = isInputFocused || isKeyboardVisible || isMoodInputActive;
-    // 心情輸入時固定整個露營畫布的原始高度，只讓情緒回收站自行平移。
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
     const safeTop = (isChatActive && isKeyboardOpen) || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
 
@@ -2413,7 +2654,6 @@ function bindChat() {
     saveState(state);
     appendChatDOM('puppy', text, time);
 
-    // 在 bindChat() 的 submit 事件中，將「正在輸入中...」頭像改為 CHAT_AVATARS.talk：
     const typingRow = document.createElement('div');
     typingRow.className = 'chat-row left';
     typingRow.innerHTML = `
@@ -2473,7 +2713,6 @@ function bindChat() {
   });
 }
 
-// ================= 頁面 4：吃飯（Pointer Events 拖拉餵食） =================
 function renderFoodMenu() {
   const grid = document.getElementById('food-menu-grid');
   if (!grid) return;
@@ -2621,7 +2860,6 @@ function renderStoryPage() {
   document.getElementById('story-page-num').textContent = `${storyPageIdx + 1} / ${STORYBOOK_PAGES.length}`;
 }
 
-// ================= 🎂 8/9 生日限定活動 =================
 function isBirthdayActive() {
   if (birthdayOverride === 'birthday') return true;
   if (birthdayOverride === 'auto' && getBirthdayDaysLeft() === 0) return true;
@@ -2677,8 +2915,6 @@ function renderShootingStarsHunt() {
       btn.remove();
       if (state.foundStars.length >= 5) {
         openLetterModal('💌 神秘箱子的超長告白信', BIRTHDAY_LETTER);
-      } else {
-        showToast(`🌠 找到第 ${state.foundStars.length}/5 顆流星！`);
       }
     });
     container.appendChild(btn);
@@ -2739,13 +2975,14 @@ function startFireworks() {
   requestAnimationFrame(loop);
 }
 
-// ================= 設定與彈窗控制 =================
 function bindSettingsModal() {
   document.getElementById('btn-open-settings')?.addEventListener('click', async () => {
     if (!HAS_SETTINGS_BUTTON) return;
+    markAllIncomingMoodsAsSeen();
     renderDevLogs();
     document.getElementById('settings-modal')?.classList.remove('hidden');
     await syncCloudCampData(false);
+    markAllIncomingMoodsAsSeen();
   });
 
   document.getElementById('btn-open-new-mail')?.addEventListener('click', () => {
@@ -2760,11 +2997,10 @@ function bindSettingsModal() {
 
   document.getElementById('btn-back-to-settings')?.addEventListener('click', () => {
     document.getElementById('compose-mail-modal')?.classList.add('hidden');
+    markAllIncomingMoodsAsSeen();
     document.getElementById('settings-modal')?.classList.remove('hidden');
   });
 }
-
-
 
 function bindModals() {
   document.querySelectorAll('[data-close]').forEach((btn) => {
@@ -2775,7 +3011,6 @@ function bindModals() {
 
   document.getElementById('mystery-box-btn')?.addEventListener('click', () => {
     const msg = '這是秘密！不告訴你嘻嘻嘻！';
-    showToast(msg);
     setMoodBubbleText(msg);
   });
 
@@ -2833,7 +3068,6 @@ function initPuzzle() {
   render();
 }
 
-// ================= 頁面 5：睡覺（白噪音、故事書） =================
 function bindSleepPage() {
   document.querySelectorAll('.wn-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2878,4 +3112,3 @@ function bindSleepPage() {
     if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
   });
 }
-

@@ -7,7 +7,25 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Starry Camp" />
   <title>星空露營地 Starry Camp</title>
-  <link rel="manifest" href="./manifest.json" />
+  <!-- 根據網址角色載入不同的 PWA Manifest -->
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get('role');
+
+    const manifestFiles = {
+      admin: './manifest-admin.json',
+      user: './manifest-user.json',
+      tester: './manifest-tester.json'
+    };
+
+    const selectedManifest = manifestFiles[role] || manifestFiles.user;
+
+    document.write(
+      `<link rel="manifest" href="${selectedManifest}">`
+    );
+  })();
+</script>
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="icon" type="image/png" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -75,22 +93,22 @@
       </div>
     </div>
 
-    <!-- 首次開啟 App 通知授權彈窗（底圖 Pop.png，按鍵 Button.png） -->
+    <!-- 首次開啓 App 通知授權彈窗（底圖 Pop.png，按鍵 Button.png） -->
     <div id="push-prompt-modal" class="modal-backdrop hidden" style="z-index: 1050;">
       <div class="push-prompt-pop-card">
         <img src="./assets/web/01_campsite/Pop.png" alt="" class="push-prompt-bg-img" aria-hidden="true" />
         <div class="push-prompt-inner">
           
-          <h3>開啟星空露營地通知</h3>
+          <h3>開啓星空露營地通知</h3>
           <p class="push-prompt-desc">
-            美莓更新心情、或是收到專屬信件時，<br>第一時間跳出提醒給你！
+            每當收到專屬信件時<br>會即時跳出通知給您哦！
           </p>
           <div class="push-prompt-actions">
             <button type="button" id="btn-dismiss-push-prompt" class="custom-frame-btn push-later-btn bounce-tap">
               我就不
             </button>
             <button type="button" id="btn-confirm-push-prompt" class="custom-frame-btn push-allow-btn bounce-tap">
-              開啟
+              我要開
             </button>
           </div>
         </div>
@@ -102,16 +120,16 @@
       <div class="push-prompt-pop-card">
         <img src="./assets/web/01_campsite/Pop.png" alt="" class="push-prompt-bg-img" aria-hidden="true" />
         <div class="push-prompt-inner">
-          <h3>開啟所在位置定位</h3>
+          <h3>開啓所在位置定位</h3>
           <p class="push-prompt-desc">
-            取得你目前所在地區的氣溫與降雨機率，<br>讓情緒回收站顯示即時天氣！
+            會取得您目前所在地區的<br>「氣溫」與「降雨機率」<br>會在情緒回收站顯示即時天氣哦！
           </p>
           <div class="push-prompt-actions">
             <button type="button" id="btn-dismiss-gps-prompt" class="custom-frame-btn push-later-btn bounce-tap">
               我就不
             </button>
             <button type="button" id="btn-confirm-gps-prompt" class="custom-frame-btn push-allow-btn bounce-tap">
-              開啟
+              我要開
             </button>
           </div>
         </div>
@@ -137,16 +155,16 @@
 </button>
 
 <!-- 🚨 新增：通知鈴鐺（與設定按鈕對齊，稍微往下移一點） -->
-<button id="btn-push-bell" class="svg-el settings-img-btn" style="left:82.5%; top:6.9%; width:13%; height:6%; z-index: 20;" aria-label="開啟通知">
+<button id="btn-push-bell" class="svg-el settings-img-btn" style="left:82.5%; top:6.9%; width:13%; height:6%; z-index: 20;" aria-label="開啓通知">
   <img src="./assets/web/01_campsite/Bell.png" alt="通知鈴鐺" />
   <!-- 如果你想加個小紅點提示，可以在這裡加一個 div -->
 </button>
 
-<!-- GPS 定位小按鈕（未開啟定位時顯示，開啟成功後隱藏） -->
-<button id="btn-gps-shortcut" type="button" aria-label="開啟定位"><img src="./assets/web/01_campsite/Gps.png" alt="開啟定位" /></button>
+<!-- GPS 定位小按鈕（未開啓定位時顯示，開啓成功後隱藏） -->
+<button id="btn-gps-shortcut" type="button" aria-label="開啓定位"><img src="./assets/web/01_campsite/Gps.png" alt="開啓定位" /></button>
 
         <!-- 左上角手繪水彩信箱入口 -->
-        <button id="btn-open-inbox" type="button" class="svg-el inbox-trigger-btn" style="left:0.8%; top:12%; width:25%; height:16%; z-index:30;" aria-label="開啟信箱" title="開啟信箱">
+        <button id="btn-open-inbox" type="button" class="svg-el inbox-trigger-btn" style="left:0.8%; top:12%; width:25%; height:16%; z-index:30;" aria-label="開啓信箱">
           <img src="./assets/web/01_campsite/Envelope-icon.png" alt="信箱" />
           <span class="inbox-label">專屬信箱</span>
           <span id="inbox-unread-badge" class="inbox-unread-badge hidden">0</span>
@@ -472,23 +490,51 @@
 
 <!-- ================= 信件閱讀彈窗 ================= -->
 <div id="mail-reader-modal" class="modal-backdrop hidden" style="z-index: 1001;">
-  <!-- 🚨 套用跟寫信一樣的黃色背景卡片 -->
   <div class="notebook-card modal-card settings-bg-card">
-<img src="./assets/web/01_campsite/Inbox-bg-no.png" alt="" class="settings-bg-img" aria-hidden="true" />    
-    <!-- 頂部標題 -->
+    <img src="./assets/web/01_campsite/Inbox-bg-no.png" alt="" class="settings-bg-img" aria-hidden="true" />
+
     <div class="settings-ribbon-header">
       <h3 id="reader-mail-title" class="curved-title"></h3>
     </div>
 
-    <!-- 右上角關閉按鈕 -->
     <button id="btn-close-mail-reader" type="button" class="close-modal-btn settings-close-btn bounce-tap" aria-label="關閉">
       <img src="./assets/web/01_campsite/Close-btn.png" alt="關閉" />
     </button>
 
-    <!-- 寄件時間 -->
     <div id="reader-mail-time" style="font-size: 12px; color: var(--brown-soft); margin-top: 5px; margin-bottom: 10px; text-align: center;"></div>
 
-    <div class="setting-section" style="margin-top: 1px; margin-bottom: 10px;">
+    <!-- 信件內文與往來紀錄（唯讀） -->
+    <div class="setting-section" style="flex: 1; display: flex; flex-direction: column; margin-bottom: 10px;">
+      <div id="reader-mail-body" class="custom-textarea" style="overflow-y: auto; min-height: 100px; max-height: 150px; background-color: rgba(255,255,255,0.4) !important;"></div>
+    </div>
+
+    <!-- 收信人回覆區塊 -->
+    <div class="setting-section" style="margin-bottom: 0;">
+      <label>寫下你的回覆...</label>
+      <textarea id="reader-reply-input" class="custom-textarea" placeholder="在這裡輸入想說的話..." style="min-height: 80px; max-height: 100px;"></textarea>
+    </div>
+
+    <div class="compose-modal-footer" style="position: absolute; bottom: 25px; left: 0; right: 0;">
+      <button type="button" id="btn-submit-reply" class="custom-frame-btn submit-mail-btn">送出回覆</button>
+    </div>
+  </div>
+</div>
+
+<!-- 主動寫信 / 針對心情回信彈窗 -->
+<div id="compose-mail-modal" class="modal-backdrop hidden" style="z-index: 1002;">
+  <div class="notebook-card modal-card settings-bg-card">
+    <img src="./assets/web/01_campsite/Setting.png" alt="" class="settings-bg-img" aria-hidden="true" />
+
+    <div class="settings-ribbon-header">
+      <h3 id="compose-modal-title" class="curved-title"></h3>
+    </div>
+
+    <button type="button" class="close-modal-btn settings-close-btn bounce-tap" id="btn-back-to-settings" aria-label="返回">
+      <img src="./assets/web/01_campsite/Close-btn.png" alt="返回" />
+    </button>
+
+    <!-- 僅在「管理者主動寫信」時顯示；回信或非管理者皆隱藏 -->
+    <div id="compose-mail-target-wrap" class="setting-section hidden" style="margin-top: 1px; margin-bottom: 10px;">
       <label>收件對象</label>
       <div class="custom-select-frame">
         <select id="compose-mail-target-select">
@@ -498,48 +544,16 @@
       </div>
     </div>
 
-    <!-- 信件內文（唯讀） -->
-    <div class="setting-section" style="flex: 1; display: flex; flex-direction: column; margin-bottom: 10px;">
-      <div id="reader-mail-body" class="custom-textarea" style="overflow-y: auto; min-height: 100px; max-height: 150px; background-color: rgba(255,255,255,0.4) !important;"></div>
-    </div>
-
-    <!-- 🚨 新增：收信人回覆區塊 -->
-    <div class="setting-section" style="margin-bottom: 0;">
-      <label>寫下你的回覆...</label>
-      <textarea id="reader-reply-input" class="custom-textarea" placeholder="在這裡輸入想說的話..." style="min-height: 80px; max-height: 100px;"></textarea>
-    </div>
-
-    <!-- 送出回覆按鈕 -->
-    <div class="compose-modal-footer" style="position: absolute; bottom: 25px; left: 0; right: 0;">
-      <button type="button" id="btn-submit-reply" class="custom-frame-btn submit-mail-btn">送出回覆</button>
-    </div>
-  </div>
-</div>
-
-    <!-- 主動寫信 / 針對心情回信彈窗 -->
-<div id="compose-mail-modal" class="modal-backdrop hidden" style="z-index: 1002;">
-  <div class="notebook-card modal-card settings-bg-card">
-    <img src="./assets/web/01_campsite/Setting.png" alt="" class="settings-bg-img" aria-hidden="true" />
-    
-    <div class="settings-ribbon-header">
-      <!-- 🚨 這裡留空，讓 JS 填入弧形字 -->
-      <h3 id="compose-modal-title" class="curved-title"></h3>
-    </div>
-
-    <button type="button" class="close-modal-btn settings-close-btn bounce-tap" id="btn-back-to-settings" aria-label="返回">
-      <img src="./assets/web/01_campsite/Close-btn.png" alt="返回" />
-    </button>
-
     <div class="setting-section" style="margin-top: 1px; margin-bottom: 12px;">
       <label>信件標題</label>
       <input id="compose-mail-title-input" type="text" class="custom-frame-input" placeholder="輸入信件標題..." />
     </div>
-    
+
     <div class="setting-section" style="flex: 1; display: flex; flex-direction: column; margin-bottom: 0;">
       <label>信件內文</label>
-      <textarea id="compose-mail-body-input" class="custom-textarea" placeholder="寫下想對美莓說的話..."></textarea>
+      <textarea id="compose-mail-body-input" class="custom-textarea" placeholder="寫下想對對方說的話..."></textarea>
     </div>
-    
+
     <div class="compose-modal-footer" style="position: absolute; bottom: 30px; left: 0; right: 0;">
       <button type="button" id="btn-submit-mail-send" class="custom-frame-btn submit-mail-btn">寄送與推播</button>
     </div>

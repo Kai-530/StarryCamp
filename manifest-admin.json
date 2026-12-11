@@ -1,0 +1,20 @@
+{
+  "id": "/StarryCamp/?role=admin",
+  "name": "星空露營地 Starry Camp - Admin",
+  "short_name": "Starry Admin",
+  "description": "星空露營地管理者版本",
+  "start_url": "/StarryCamp/?role=admin",
+  "scope": "/StarryCamp/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1b3a",
+  "theme_color": "#1e2148",
+  "icons": [
+    {
+      "src": "./assets/icons/apple-touch-icon-v2.png",
+      "sizes": "1620x1620",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

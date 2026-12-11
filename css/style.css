@@ -2518,10 +2518,6 @@ img {
   transform: translate(0px, -20px);
 }
 
-#btn-open-inbox {
-  position: relative; /* 作為徽章定位的基準 */
-}
-
 #inbox-unread-badge {
   position: absolute;
   top: 30px !important;      /* 往上/往下微調：負數往上，正數往下 */
@@ -4446,9 +4442,9 @@ img[src*="Close-btn.png"]:active {
 
 #btn-gps-shortcut {
   position: absolute;
-  top: 6.88%;
-  right: 15%;
-  width: 12.9%;
+  top: 6.83%;
+  right: 14%;
+  width: 12.5%;
   aspect-ratio: 1 / 1;
   background: none;
   border: none;
@@ -4936,3 +4932,63 @@ button:active,
   justify-content: space-between;
 }
 
+/* 1. 專屬信箱：管理者與使用者／測試者完全一致的尺寸、位置與高度 */
+#btn-open-inbox.inbox-trigger-btn {
+  position: absolute !important;
+  left: 0.8% !important;
+  top: 12.3% !important;
+  width: 24% !important;
+  height: 15% !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 30 !important;
+
+  transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease !important;
+}
+
+#btn-open-inbox.inbox-trigger-btn:hover {
+  transform: scale(1.04) !important;
+  filter: brightness(1.04);
+}
+
+#btn-open-inbox.inbox-trigger-btn:active,
+#btn-open-inbox.inbox-trigger-btn.is-pressed {
+  transform: scale(0.93) !important;
+  filter: brightness(0.95);
+}
+
+#btn-open-inbox.inbox-trigger-btn .inbox-trigger-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+/* 【3. 未讀信愛心樣式】也可直接用 class 微調 */
+.unread-heart-icon {
+  object-fit: contain;
+  vertical-align: middle;
+  display: inline-block;
+}
+
+/* 2. 氣泡框文字往上調整一點 */
+#camp-bubble-container {
+  left: 28%;
+  top: 10%;
+  width: 78%;
+  height: 22%;
+  z-index: 15;
+}
+
+#bubble-static-text,
+#bubble-anim-text {
+  font-size: 3.5cqw !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 15.5% 26% 18% !important; /* 上方 padding 縮小、下方加大，文字區整體往上 */
+  line-height: 1.28 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transform: translateY(-2%) !important; /* 想再往上或往下微調，改這個百分比（如 -8% 或 -4%） */
+}
