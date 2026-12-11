@@ -18,10 +18,50 @@ let storyTimer = null;
 let storyProgressSec = 0;
 let storyPageIdx = 0;
 
-// 雙人身分與雲端信箱/心情狀態
-const USER_ROLE = new URLSearchParams(window.location.search).get('role') === 'admin'
-  ? 'USER_ME'
-  : 'USER_MEIMEI';
+// 三種權限：admin（管理者）、user（使用者）、tester（測試帳號）
+const RAW_ROLE_PARAM = (new URLSearchParams(window.location.search).get('role') || 'user').toLowerCase();
+const ACCOUNT_ROLE =
+  RAW_ROLE_PARAM === 'admin'
+    ? 'admin'
+    : RAW_ROLE_PARAM === 'tester'
+      ? 'tester'
+      : 'user';
+
+// 保留相容舊變數名稱（USER_ME = 管理者, USER_MEIMEI = 使用者/測試者）
+const USER_ROLE = ACCOUNT_ROLE === 'admin' ? 'USER_ME' : 'USER_MEIMEI';
+const HAS_SETTINGS_BUTTON = ACCOUNT_ROLE === 'admin';
+const IS_TESTER_ACCOUNT = ACCOUNT_ROLE === 'tester';
+
+function applyRoleLayout() {
+  const shell = document.getElementById('app-shell');
+  const settingsBtn = document.getElementById('btn-open-settings');
+  const settingsModal = document.getElementById('settings-modal');
+  const heartPill = document.querySelector('#page-camp .heart-pill');
+
+  if (shell) {
+    shell.dataset.accountRole = ACCOUNT_ROLE;
+    shell.classList.toggle('role-has-settings', HAS_SETTINGS_BUTTON);
+    shell.classList.toggle('role-no-settings', !HAS_SETTINGS_BUTTON);
+  }
+
+  if (settingsBtn) {
+    settingsBtn.classList.toggle('hidden', !HAS_SETTINGS_BUTTON);
+  }
+
+  // 使用者與測試帳號不可開啟設定彈窗
+  if (!HAS_SETTINGS_BUTTON && settingsModal) {
+    settingsModal.classList.add('hidden');
+  }
+
+  // 愛心框框：管理者維持原位，使用者/測試帳號往設定原本的位置移動
+  if (heartPill) {
+    if (HAS_SETTINGS_BUTTON) {
+      heartPill.style.left = '50.74%';
+    } else {
+      heartPill.style.left = '58%';
+    }
+  }
+}
 
 const MOOD_LABELS = {
   happy: '嘻之',
@@ -33,6 +73,7 @@ const MOOD_LABELS = {
 let cloudMoods = [];
 let cloudMails = [];
 let activeReplyMoodId = null;
+let activeMailTargetRole = 'user';
 let latestKnownMoodId = null;
 let campReactionTimer = null;
 
@@ -77,14 +118,202 @@ function initMoodBubble() {
   const skyDefault = '可以輸入心情來和我聊聊哦！機緣巧合收到訊息後會儘快回覆的！';
   setSkyBubbleText(skyDefault);
 
-  // 🚨 在這裡加上 <br> 來換行
-  const initialText = state.customDevReply || '美莓！<br>辛苦你了呀！';
-  
-  // 🚨 因為要支援 HTML 標籤，所以要把 textContent 改成 innerHTML
+  // 天氣版型由 HTML 提供，初始化時不要覆蓋其中的圖示與數值。
+  // 若管理者有設定自訂兔兔訊息，則保留原本自訂訊息行為。
   const bubbleEl = document.getElementById('bunny-mood-bubble-text');
-  if (bubbleEl) {
-    bubbleEl.innerHTML = initialText;
+  if (bubbleEl && state.customDevReply) {
+    bubbleEl.classList.remove('weather-display');
+    bubbleEl.innerHTML = state.customDevReply;
   }
+}
+
+// ================= 露營地即時天氣（Open-Meteo） =================
+// 使用瀏覽器定位取得裝置所在區域；不將座標寫入 Cloudflare KV 或其他儲存空間。
+const weatherState = {
+  latitude: null,
+  longitude: null,
+  refreshTimer: null,
+  lastSuccessfulUpdateHour: null,
+  isFetching: false
+};
+
+function setWeatherValues(temperature, precipitation) {
+  const temperatureEl = document.getElementById('weather-temperature-value');
+  const precipitationEl = document.getElementById('weather-rain-probability');
+
+  if (temperatureEl) {
+    const isValidTemp = temperature !== null && temperature !== undefined && Number.isFinite(Number(temperature));
+    temperatureEl.textContent = isValidTemp ? `${Math.round(Number(temperature))}°` : '--°';
+  }
+
+  if (precipitationEl) {
+    const isValidRain = precipitation !== null && precipitation !== undefined && Number.isFinite(Number(precipitation));
+    precipitationEl.textContent = isValidRain ? `${Math.round(Number(precipitation))}` : '--';
+  }
+}
+
+function getLocalHourKey(date = new Date()) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}`;
+}
+
+function scheduleNextWeatherRefresh() {
+  if (weatherState.refreshTimer) clearTimeout(weatherState.refreshTimer);
+  const now = new Date();
+  const nextHour = new Date(now);
+  nextHour.setHours(now.getHours() + 1, 0, 5, 0);
+  const delay = Math.max(1000, nextHour.getTime() - now.getTime());
+  weatherState.refreshTimer = setTimeout(async () => {
+    await fetchWeatherForCurrentLocation();
+    scheduleNextWeatherRefresh();
+  }, delay);
+}
+
+async function fetchWeatherForCurrentLocation() {
+  if (weatherState.isFetching || weatherState.latitude === null || weatherState.longitude === null) return;
+  weatherState.isFetching = true;
+
+  try {
+    const params = new URLSearchParams({
+      latitude: String(weatherState.latitude),
+      longitude: String(weatherState.longitude),
+      current: 'temperature_2m',
+      hourly: 'precipitation_probability',
+      forecast_days: '1',
+      timezone: 'auto'
+    });
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error(`Weather API HTTP ${response.status}`);
+
+    const data = await response.json();
+    const temperature = data?.current?.temperature_2m;
+    const hourlyTimes = data?.hourly?.time;
+    const hourlyProbabilities = data?.hourly?.precipitation_probability;
+    if (temperature === undefined || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
+      throw new Error('Weather API response is incomplete');
+    }
+
+    // 以 API 回傳的當地時區時間，找出目前這個小時的降雨機率。
+    const localNow = new Date();
+    const currentHour = `${localNow.getFullYear()}-${String(localNow.getMonth() + 1).padStart(2, '0')}-${String(localNow.getDate()).padStart(2, '0')}T${String(localNow.getHours()).padStart(2, '0')}:00`;
+    let hourIndex = hourlyTimes.indexOf(currentHour);
+    if (hourIndex < 0) {
+      hourIndex = hourlyTimes.findIndex((time) => {
+        const parsed = new Date(time);
+        return parsed.getFullYear() === localNow.getFullYear() &&
+          parsed.getMonth() === localNow.getMonth() &&
+          parsed.getDate() === localNow.getDate() &&
+          parsed.getHours() === localNow.getHours();
+      });
+    }
+    if (hourIndex < 0 || hourlyProbabilities[hourIndex] === null || hourlyProbabilities[hourIndex] === undefined) {
+      throw new Error('Current-hour precipitation probability is unavailable');
+    }
+
+    setWeatherValues(temperature, hourlyProbabilities[hourIndex]);
+    weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
+  } catch (error) {
+    // API 暫時失敗時保留畫面上最後一次成功取得的數值。
+    console.warn('[StarryCamp Weather] 更新失敗，保留上次天氣資料：', error);
+  } finally {
+    weatherState.isFetching = false;
+  }
+}
+
+
+function syncGpsShortcutVisibility() {
+  const shortcutBtn = document.getElementById('btn-gps-shortcut');
+  if (!shortcutBtn) return;
+  const hasLocation = weatherState.latitude !== null && weatherState.longitude !== null;
+  shortcutBtn.classList.toggle('hidden', hasLocation);
+}
+
+function requestDeviceLocation({ onSuccess } = {}) {
+  if (!navigator.geolocation) {
+    showToast('此瀏覽器不支援定位功能');
+    setWeatherValues(null, null);
+    syncGpsShortcutVisibility();
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      weatherState.latitude = position.coords.latitude;
+      weatherState.longitude = position.coords.longitude;
+      localStorage.setItem(getRoleGpsStorageKey(), '1');
+      await fetchWeatherForCurrentLocation();
+      scheduleNextWeatherRefresh();
+      syncGpsShortcutVisibility();
+      if (typeof onSuccess === 'function') onSuccess();
+    },
+    (error) => {
+      // 定位失敗或被拒絕時，保持 --° 與 --%，並保留小 icon 讓玩家可再點開嘗試
+      console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
+      setWeatherValues(null, null);
+      syncGpsShortcutVisibility();
+      showToast('尚未取得定位，天氣暫時顯示 --° / --%');
+    },
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 60 * 60 * 1000 }
+  );
+}
+
+const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
+
+function getRoleGpsStorageKey() {
+  return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
+}
+
+function initWeather() {
+  setWeatherValues(null, null);
+
+  if (!navigator.geolocation) {
+    console.warn('[StarryCamp Weather] 此瀏覽器不支援定位功能。');
+    syncGpsShortcutVisibility();
+    return;
+  }
+
+  const shortcutBtn = document.getElementById('btn-gps-shortcut');
+  const gpsModal = document.getElementById('gps-prompt-modal');
+  const dismissBtn = document.getElementById('btn-dismiss-gps-prompt');
+  const confirmBtn = document.getElementById('btn-confirm-gps-prompt');
+
+  shortcutBtn?.addEventListener('click', () => {
+    gpsModal?.classList.remove('hidden');
+  });
+
+  dismissBtn?.addEventListener('click', () => {
+    gpsModal?.classList.add('hidden');
+    showToast('之後想開啟定位，隨時可以點右上角 GPS 圖示哦！');
+  });
+
+  confirmBtn?.addEventListener('click', () => {
+    gpsModal?.classList.add('hidden');
+    requestDeviceLocation({
+      onSuccess: () => {
+        showToast('📍 已開啟定位並更新即時天氣！');
+      },
+    });
+  });
+
+  // 剛進頁面不自動跳彈窗；若先前已開啟過定位，靜默更新天氣並隱藏小 icon
+  if (localStorage.getItem(getRoleGpsStorageKey()) === '1') {
+  requestDeviceLocation();
+} else {
+  syncGpsShortcutVisibility();
+}
+
+  // 手機休眠或切換分頁期間可能暫停計時；回到頁面時檢查是否跨過整點。
+  const refreshIfHourChanged = () => {
+    if (document.visibilityState !== 'visible' || weatherState.latitude === null) return;
+    if (weatherState.lastSuccessfulUpdateHour !== getLocalHourKey()) {
+      fetchWeatherForCurrentLocation();
+      scheduleNextWeatherRefresh();
+    }
+  };
+  document.addEventListener('visibilitychange', refreshIfHourChanged);
+  window.addEventListener('focus', refreshIfHourChanged);
 }
 
 // 切換角色動作：true = 思考中，false = 恢復原本動作
@@ -492,6 +721,8 @@ function showConfirmDelete(onConfirm) {
 document.addEventListener('DOMContentLoaded', () => {
   registerSW();
   initMoodBubble();
+  initWeather();
+  applyRoleLayout();
   styleEnvelopeUnreadBadge();
   updateDatesAndStats();
   applyDayNightTheme();
@@ -1265,11 +1496,14 @@ async function openMailReader(mail, options = {}) {
   });
 }
 
-function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false }) {
+function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false, targetRole = 'user' }) {
   activeReplyMoodId = moodId;
+  activeMailTargetRole = targetRole === 'tester' ? 'tester' : 'user';
+
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
   const modalTitle = document.getElementById('compose-modal-title');
+  const targetSelect = document.getElementById('compose-mail-target-select');
 
   if (titleInput) {
     titleInput.value = presetTitle;
@@ -1277,8 +1511,14 @@ function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = fal
   }
   if (bodyInput) bodyInput.value = '';
 
+  if (targetSelect) {
+    targetSelect.value = activeMailTargetRole;
+    targetSelect.disabled = Boolean(moodId);
+  }
+
   if (modalTitle) {
-    const text = lockTitle ? '我要回信給美莓拉' : '我要寫信給美莓拉';
+    const targetLabel = activeMailTargetRole === 'tester' ? '測試帳號' : '使用者';
+    const text = lockTitle ? `回信給${targetLabel}` : `寫信給${targetLabel}`;
     modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
   }
 
@@ -1288,8 +1528,14 @@ function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = fal
 async function submitCloudMail() {
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
+  const targetSelect = document.getElementById('compose-mail-target-select');
+
   const title = titleInput?.value.trim() || '';
   const content = bodyInput?.value.trim() || '';
+  const targetRole = activeReplyMoodId
+    ? activeMailTargetRole
+    : (targetSelect?.value === 'tester' ? 'tester' : 'user');
+
   if (!title || !content) {
     showToast('請先填寫信件標題與內文！');
     return;
@@ -1306,13 +1552,17 @@ async function submitCloudMail() {
         title,
         content,
         moodId: activeReplyMoodId,
+        targetRole,
+        channel: targetRole,
+        senderRole: 'USER_ME',
       }),
     });
     const data = await res.json();
     if (data.success) {
       document.getElementById('compose-mail-modal')?.classList.add('hidden');
       await syncCloudCampData(false);
-      showToast('💌 信件已寄出並推播美莓！');
+      const targetLabel = targetRole === 'tester' ? '測試帳號' : '使用者';
+      showToast(`💌 信件已寄出給「${targetLabel}」！`);
     }
   } catch (_) {
     showToast('寄信失敗，請稍後再試');
@@ -1649,6 +1899,7 @@ function initModalBackAndBackdropNavigation() {
     'puzzle-modal',
     'letter-modal',
     'push-prompt-modal',
+    'gps-prompt-modal',
   ];
 
   const getOpenModals = () =>
@@ -2511,14 +2762,10 @@ function startFireworks() {
 // ================= 設定與彈窗控制 =================
 function bindSettingsModal() {
   document.getElementById('btn-open-settings')?.addEventListener('click', async () => {
+    if (!HAS_SETTINGS_BUTTON) return;
     renderDevLogs();
     document.getElementById('settings-modal')?.classList.remove('hidden');
     await syncCloudCampData(false);
-  });
-
-  document.getElementById('select-birthday-override')?.addEventListener('change', (e) => {
-    birthdayOverride = e.target.value;
-    applyBirthdayMode();
   });
 
   document.getElementById('btn-open-new-mail')?.addEventListener('click', () => {
@@ -2527,6 +2774,7 @@ function bindSettingsModal() {
       presetTitle: '',
       moodId: null,
       lockTitle: false,
+      targetRole: 'user',
     });
   });
 

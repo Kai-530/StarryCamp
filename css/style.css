@@ -517,6 +517,14 @@ body {
   padding-bottom: 0.6cqw !important;
 }
 
+#app-shell.role-no-settings #btn-open-settings {
+  display: none !important;
+}
+
+#app-shell.role-no-settings #page-camp .heart-pill {
+  left: 58% !important;
+}
+
 .settings-img-btn {
   background: transparent;
   border: none;
@@ -1581,7 +1589,7 @@ body {
   height: 32px;
   object-fit: contain;
 }
-.nav-label { font-size: 11px; font-weight: 700; }
+.nav-label { font-size: 11px; font-weight: 900; }
 .nav-tab.active { color: var(--brown); }
 
 /* ================= 彈窗共用 ================= */
@@ -1755,7 +1763,7 @@ body {
 
 .toast-banner {
   position: absolute;
-  top: 14.6%;
+  top: 12.6%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 700;
@@ -4405,6 +4413,60 @@ img[src*="Close-btn.png"]:active {
   transform: scale(0.9) !important;
 }
 
+.gps-shortcut-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.gps-shortcut-btn:active {
+  transform: scale(0.9);
+}
+
+.gps-shortcut-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 246, 238, 0.95);
+  border: 2px solid #d9b5a6;
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+#btn-gps-shortcut {
+  position: absolute;
+  top: 6.88%;
+  right: 15%;
+  width: 12.9%;
+  aspect-ratio: 1 / 1;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 35;
+  pointer-events: auto;
+}
+
+#btn-gps-shortcut img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+
+
 #memory-modal .memory-card-container {
   position: relative;
   width: min(70vw, 290px) !important; /* 想再小就改 240px，想大一點就改 300px */
@@ -4750,3 +4812,125 @@ button:active,
   transform: translate(0, -2%) scale(0.68);
   transform-origin: center center;
 }
+
+/* ================= 露營地兔兔粉色對話框：天氣資訊排版 =================
+   圖示在上、數值在下；中間分隔線貫穿圖示與數值區域。
+   保留原本 Frame4 圖片、外框尺寸與定位，只調整框內內容。 */
+#bunny-mood-bubble-text.weather-display {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  width: 100%;
+  height: 100%;
+  padding: 5% 12% 5% 20% !important;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--brown);
+  line-height: 1;
+  font-size: clamp(10px, 4.1cqw, 20px) !important;
+}
+
+#bunny-mood-bubble-text .weather-item {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 130%;
+  height: 60%;
+  max-width: 90px;
+  object-fit: contain;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  white-space: nowrap;
+}
+
+#bunny-mood-bubble-text .weather-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 78%;
+  height: 68%;
+  max-width: 68px;
+  object-fit: contain;
+  pointer-events: none;
+
+  transform: translate(0px, -3px);
+}
+
+#bunny-mood-bubble-text .weather-item span {
+  display: block;
+  flex: 0 0 auto;
+  font-size: 1em;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(3px) translateY(-4px);
+}
+
+/* 只縮小降雨機率的百分比符號 */
+#bunny-mood-bubble-text .weather-rain span::after {
+  content: "%";
+  font-size: 0.7em;
+}
+
+#bunny-mood-bubble-text .weather-divider {
+  display: block;
+  position: relative;
+  left: 0px;
+  flex: 0 0 1.6px;
+  width: 1.8px;
+  height: 65%;
+  background: var(--brown);
+  border-radius: 99px;
+}
+
+@media (max-width: 380px) {
+  #bunny-mood-bubble-text.weather-display {
+    gap: 2%;
+    font-size: clamp(9px, 3.8cqw, 15px) !important;
+    padding-right: 9% !important;
+  }
+
+  #bunny-mood-bubble-text .weather-icon {
+    width: 78%;
+    height: 68%;
+    max-width: 60px;
+  }
+}
+
+#push-prompt-modal .modal-card,
+#gps-prompt-modal .modal-card {
+  position: relative;
+  height: 500px !important;
+  max-height: 95vh !important;
+  aspect-ratio: auto !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 24px 24px;
+  box-sizing: border-box;
+}
+
+#push-prompt-modal .modal-bg-img,
+#gps-prompt-modal .modal-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill; /* 若圖框四角花紋不想被拉伸，可改用 border-image 或保留固定比例 */
+  pointer-events: none;
+  z-index: 0;
+}
+
+#push-prompt-modal .modal-content,
+#gps-prompt-modal .modal-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
