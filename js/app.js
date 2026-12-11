@@ -725,7 +725,6 @@ document.addEventListener('DOMContentLoaded', () => {
   applyRoleLayout();
   styleEnvelopeUnreadBadge();
   updateDatesAndStats();
-  applyDayNightTheme();
   applyBirthdayMode();
   bindNavigation();
   bindCampPage();
@@ -1644,25 +1643,6 @@ function resolveTimePhase() {
   if (h >= 18 && h <= 20) return 'dusk';
   if (h >= 21 && h <= 23) return 'night';
   return 'midnight';
-}
-
-function applyDayNightTheme() {
-  const shell = document.getElementById('app-shell');
-  if (!shell) return;
-  shell.classList.remove('theme-morning', 'theme-day', 'theme-dusk', 'theme-night', 'theme-midnight');
-  const phase = resolveTimePhase();
-  shell.classList.add(`theme-${phase}`);
-
-  const zzz = document.getElementById('sleepy-zzz');
-  if (phase === 'midnight') {
-    zzz?.classList.remove('hidden');
-    setMoodBubbleText('哈欠…黑眼圈跑出來了啦，美莓快去睡覺覺 🌙');
-  } else {
-    zzz?.classList.add('hidden');
-    if (state.customDevReply) {
-      setMoodBubbleText(state.customDevReply);
-    }
-  }
 }
 
 // ================= 導覽列切換 =================

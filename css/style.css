@@ -4844,6 +4844,7 @@ button:active,
   justify-content: space-between;
   gap: 0;
   white-space: nowrap;
+  font-weight: 700;
 }
 
 #bunny-mood-bubble-text .weather-icon {
@@ -4854,6 +4855,7 @@ button:active,
   max-width: 68px;
   object-fit: contain;
   pointer-events: none;
+  font-weight: 700;
 
   transform: translate(0px, -3px);
 }
