@@ -1981,10 +1981,10 @@ function renderMemories() {
   grid.innerHTML = '';
 
   const svgSlots = [
-    { left: '15.85%', top: '22%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
-    { left: '54.91%', top: '25%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
-    { left: '16.00%', top: '46%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
-    { left: '53.43%', top: '49%', width: '40.91%', height: '22.73%', rot: '4.78deg' }
+    { left: '15.85%', top: '23.5%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
+    { left: '54.91%', top: '27%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
+    { left: '16.00%', top: '47%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
+    { left: '53.43%', top: '50%', width: '40.91%', height: '22.73%', rot: '4.78deg' }
   ];
 
   MEMORIES_DATA.slice(0, 4).forEach((mem, idx) => {
