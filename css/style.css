@@ -5768,93 +5768,43 @@ textarea:disabled {
   object-fit: contain !important;
 }
 
-/* ================= 🚨 還原聊天室固定定位與背景 ================= */
 
-/* 1. 強制聊天室的外框：絕對定位並填滿，且禁止溢出 */
-#page-chat {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  background: #171a3b !important;
-}
+/* =====================================================
+   聊天室鍵盤修復：
+   背景、標題固定，只有訊息區與輸入框移動
+   ===================================================== */
 
-/* 2. 背景圖：絕對定位填滿，不要跟著鍵盤跑 */
-#page-chat.active::after {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  /* 🚨 這裡的高度依賴 --base-height，所以在鍵盤彈出時它不會縮小 */
-  height: var(--base-height, 100%) !important; 
-  background-image: url('../assets/web/background/03_chat.png') !important;
-  background-position: 40% 0% !important;
-  background-size: 125.90% 100.02% !important;
-  background-repeat: no-repeat !important;
-  filter: brightness(0.95) saturate(0.85) !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-}
+@media screen and (max-width: 600px) {
 
-/* 3. 頂部漸層（毛玻璃）：絕對定位固定在最上方 */
-#page-chat.active::before,
-#app-shell.keyboard-open #page-chat.active::before {
-  content: '' !important;
-  display: block !important;
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  height: calc(68px + env(safe-area-inset-top, 0px)) !important;
-  z-index: 110 !important;
-  pointer-events: none !important;
-  background: linear-gradient(
-    180deg,
-    rgba(30, 27, 68, 0.92) 0%,
-    rgba(48, 43, 96, 0.68) 72%,
-    rgba(48, 43, 96, 0) 100%
-  ) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
-}
+  /* 1. 鍵盤彈出時，整個手機畫布維持原始高度 */
+  #app-shell.keyboard-open:has(#page-chat.active) {
+    position: fixed !important;
+    top: 0 !important;
+    height: var(--base-height, 100dvh) !important;
+    min-height: var(--base-height, 100dvh) !important;
+    overflow: hidden !important;
+  }
 
-/* 4. 頂部按鈕與頭像：絕對定位固定，不要跟著鍵盤跑 */
-#page-chat.active #btn-back-to-camp,
-#page-chat.active #chat-header-avatar,
-#page-chat.active .chat-header-text-svg,
-#page-chat.active #btn-clear-chat {
-  position: absolute !important;
-  top: max(12px, env(safe-area-inset-top)) !important;
-  z-index: 125 !important;
-}
+  /* 2. 聊天室背景維持原始位置與高度 */
+  #page-chat.active::after {
+    height: var(--base-height, 100dvh) !important;
+  }
 
-/* 5. 訊息串：絕對定位，讓它隨鍵盤變矮而往上縮 */
-#page-chat #chat-messages.chat-messages-svg,
-#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  position: absolute !important;
-  top: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  left: 2.5% !important;
-  right: 2.5% !important;
-  bottom: 64px !important;
-  width: auto !important;
-  height: auto !important;
-  overflow-y: auto !important;
-  z-index: 10 !important;
-}
+  /* 3. 輸入框：依照鍵盤高度往上移動 */
+  #app-shell.keyboard-open #page-chat.active #chat-form {
+    bottom: calc(
+      var(--base-height, 100dvh) -
+      var(--vv-height, 100dvh) + 10px
+    ) !important;
 
-/* 6. 輸入框：絕對定位在底部，讓它隨鍵盤往上移 */
-#page-chat #chat-form,
-#app-shell.keyboard-open #page-chat #chat-form {
-  position: absolute !important;
-  top: auto !important;
-  bottom: 10px !important;
-  left: 4.48% !important;
-  width: 91.20% !important;
-  height: 46px !important;
-  display: flex !important;
-  align-items: center !important;
-  z-index: 120 !important;
+    transition: bottom 0.2s ease !important;
+  }
+
+  /* 4. 訊息區：隨輸入框上移而縮小 */
+  #app-shell.keyboard-open #page-chat.active #chat-messages {
+    bottom: calc(
+      var(--base-height, 100dvh) -
+      var(--vv-height, 100dvh) + 64px
+    ) !important;
+  }
 }
