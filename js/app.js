@@ -20,13 +20,25 @@ let storyProgressSec = 0;
 let storyPageIdx = 0;
 
 // 三種權限：admin（管理者）、user（使用者 / 美莓）、tester（測試帳號）
-const RAW_ROLE_PARAM = (new URLSearchParams(window.location.search).get('role') || 'user').toLowerCase();
-const ACCOUNT_ROLE =
-  RAW_ROLE_PARAM === 'admin'
-    ? 'admin'
-    : RAW_ROLE_PARAM === 'tester'
-      ? 'tester'
-      : 'user';
+// 通知點擊會開啟不帶 ?role= 的專案首頁，因此必須記住這台裝置原本使用的角色。
+// 若網址明確帶有合法 role，則以網址為準並更新本機記錄，方便同一裝置切換測試帳號。
+const ROLE_STORAGE_KEY = 'starry_camp_account_role_v1';
+const VALID_ACCOUNT_ROLES = ['admin', 'user', 'tester'];
+const ROLE_FROM_URL = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase();
+let savedAccountRole = 'user';
+try {
+  const storedRole = (localStorage.getItem(ROLE_STORAGE_KEY) || '').toLowerCase();
+  if (VALID_ACCOUNT_ROLES.includes(storedRole)) savedAccountRole = storedRole;
+} catch (_) {}
+
+let resolvedAccountRole = savedAccountRole;
+if (VALID_ACCOUNT_ROLES.includes(ROLE_FROM_URL)) {
+  resolvedAccountRole = ROLE_FROM_URL;
+  try {
+    localStorage.setItem(ROLE_STORAGE_KEY, resolvedAccountRole);
+  } catch (_) {}
+}
+const ACCOUNT_ROLE = resolvedAccountRole;
 
 // 保留相容舊變數名稱（USER_ME = 管理者, USER_MEIMEI = 使用者/測試者）
 const USER_ROLE = ACCOUNT_ROLE === 'admin' ? 'USER_ME' : 'USER_MEIMEI';
