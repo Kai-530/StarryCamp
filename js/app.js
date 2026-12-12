@@ -1685,6 +1685,42 @@ function loginOneSignalRole() {
   OneSignalDeferred.push(async function(OneSignal) {
     try {
       await OneSignal.login(externalId);
+
+      // 通知點擊後依照目前裝置登入的角色同步信箱，再開啟指定信件。
+      // 不從通知內容切換角色，信件也必須存在於該角色可讀取的同步結果中。
+      if (!window.__starryCampMailClickBound) {
+        OneSignal.Notifications.addEventListener('click', async (event) => {
+          const notification = event?.notification;
+          const additionalData = notification?.additionalData || notification?.data || {};
+          const mailId = String(additionalData.mailId || '').trim();
+          if (!mailId || additionalData.type && additionalData.type !== 'mail') return;
+
+          try {
+            showToast('正在為你整理新信件…');
+            document.getElementById('settings-modal')?.classList.add('hidden');
+            document.getElementById('inbox-modal')?.classList.remove('hidden');
+
+            const synced = await syncCloudCampData(false);
+            if (!synced) {
+              showToast('信箱同步失敗，請稍後再點一次通知哦！');
+              return;
+            }
+
+            const targetMail = cloudMails.find((mail) => String(mail?.id || '') === mailId);
+            if (!targetMail) {
+              showToast('這封信目前不在此帳號的信箱中哦！');
+              return;
+            }
+
+            await openMailReader(targetMail);
+          } catch (error) {
+            console.error('[StarryCamp] 通知開啟信件失敗：', error);
+            showToast('信件開啟失敗，請從信箱查看哦！');
+          }
+        });
+        window.__starryCampMailClickBound = true;
+      }
+
       const playerId = await OneSignal.User.PushSubscription.id;
       console.log("此裝置的 OneSignal ID:", playerId);
     } catch (_) {}
@@ -1793,7 +1829,7 @@ async function syncCloudCampData(isInitial = false) {
   try {
     const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
     const res = await fetch(`${CHAT_API_URL}/api/sync${query}`);
-    if (!res.ok) return;
+    if (!res.ok) return false;
     const data = await res.json();
 
     cloudMoods = Array.isArray(data.moods) ? data.moods : [];
@@ -1807,8 +1843,10 @@ async function syncCloudCampData(isInitial = false) {
     renderWatercolorInbox();
     renderDevLogs();
     updateSettingsUnreadDot();
+    return true;
   } catch (err) {
     console.error("同步失敗:", err);
+    return false;
   }
 }
 
