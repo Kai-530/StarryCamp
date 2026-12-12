@@ -2933,6 +2933,7 @@ function bindChat() {
     }, 90);
   });
 
+
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
