@@ -2874,7 +2874,7 @@ function bindChat() {
     });
   };
 
-    const syncViewportAndKeyboard = () => {
+  const syncViewportAndKeyboard = () => {
     const vv = window.visualViewport;
     const currentHeight = vv ? vv.height : window.innerHeight;
     const offsetTop = vv ? vv.offsetTop : 0;
@@ -2887,11 +2887,7 @@ function bindChat() {
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
     const isKeyboardOpen = isInputFocused || isKeyboardVisible || isMoodInputActive;
-    
-    // 露營地保持畫布固定
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
-    
-    // 🚨 這裡是關鍵：聊天室開啟鍵盤時，強制 safeTop 為 0，不讓 App 往上跑
     const safeTop = (isChatActive && isKeyboardOpen) || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
 
     if (isChatActive && isKeyboardOpen) {
