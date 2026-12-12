@@ -9,7 +9,7 @@ export const MEMORIES_DATA = [
     id: 1,
     title: '1.小小雙人戰棋',
     date: '2023/03/03', // 保留原本的日期欄位
-    img: './assets/web/02_memoir/Photo1.png',
+    img: './assets/web/02_memoir/Photo1.webp',
     desc: `哦哦哦之前真的沒有想到會匹配到你耶
 那個時候我朋友還跟我説
 你可能是th哥他女朋友哈哈哈哈哈
@@ -29,7 +29,7 @@ export const MEMORIES_DATA = [
     id: 2,
     title: '2.加到美莓好友拉',
     date: '2025/03/03',
-    img: './assets/web/02_memoir/Photo2.png',
+    img: './assets/web/02_memoir/Photo2.webp',
     desc: `當初好像是早上出門前加你的
 結果放學就看到你同意拉哈哈哈
 好迅速好迅速
@@ -48,7 +48,7 @@ export const MEMORIES_DATA = [
     id: 3,
     title: '3.美莓回我了耶耶',
     date: '2025/03/04',
-    img: './assets/web/02_memoir/Photo3.png',
+    img: './assets/web/02_memoir/Photo3.webp',
     desc: `我那個時候真的超奇怪的耶
 哦不對不對 好像一直都很奇怪哦哈哈哈
 原本想說偷偷密一下你 沒有回的話就算拉
@@ -66,7 +66,7 @@ export const MEMORIES_DATA = [
     id: 4,
     title: '4.第一次和美莓玩！',
     date: '2025/03/11',
-    img: './assets/web/02_memoir/Photo4.png',
+    img: './assets/web/02_memoir/Photo4.webp',
     desc: `激動的心 顫抖的手 嘻嘻嘻嘻嘻
 我要忘光光拉 歷史有點久遠
 趕快偷偷翻一下相簿嘿嘿嘿
@@ -88,8 +88,8 @@ export const FOOD_ITEMS = [
     id: 'cake',
     name: '草莓蛋糕',
     emoji: '🍰',
-    img: './assets/web/04_meal/Strawberry cake.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.png',
+    img: './assets/web/04_meal/Strawberry cake.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
     hearts: 40,
     fullness: 12,
     quote: '甜甜的草莓\n好幸福呀！♡',
@@ -100,8 +100,8 @@ export const FOOD_ITEMS = [
     id: 'tiramisu',
     name: '提拉米蘇',
     emoji: '🍫',
-    img: './assets/web/04_meal/Tiramisu.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.png',
+    img: './assets/web/04_meal/Tiramisu.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.webp',
     hearts: 25,
     fullness: 8,
     quote: '濃郁又幸福\n超好吃！♡',
@@ -112,8 +112,8 @@ export const FOOD_ITEMS = [
     id: 'pudding',
     name: '焦糖布丁',
     emoji: '🍮',
-    img: './assets/web/04_meal/Caramel pudding.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.png',
+    img: './assets/web/04_meal/Caramel pudding.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
     hearts: 30,
     fullness: 9,
     quote: 'ㄉㄨㄞㄉㄨㄞ\n好好吃喔！',
@@ -124,8 +124,8 @@ export const FOOD_ITEMS = [
     id: 'cappuccino',
     name: '卡布奇諾',
     emoji: '☕',
-    img: './assets/web/04_meal/Cappuccino.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.png',
+    img: './assets/web/04_meal/Cappuccino.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.webp',
     hearts: 20,
     fullness: 6,
     quote: '暖呼呼的\n好舒服呀～',
@@ -136,8 +136,8 @@ export const FOOD_ITEMS = [
     id: 'honeymilk',
     name: '蜂蜜牛奶',
     emoji: '🥛',
-    img: './assets/web/04_meal/Honey milk.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Honey milk.png',
+    img: './assets/web/04_meal/Honey milk.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Honey milk.webp',
     hearts: 35,
     fullness: 10,
     quote: '香香甜甜的\n牛奶好好喝♡',
@@ -148,8 +148,8 @@ export const FOOD_ITEMS = [
     id: 'water',
     name: '燒心之水',
     emoji: '💧',
-    img: './assets/web/04_meal/Water.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Water.png',
+    img: './assets/web/04_meal/Water.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Water.webp',
     hearts: 15,
     fullness: 5,
     quote: '咕嚕咕嚕～\n好解渴呀！',
@@ -163,8 +163,8 @@ export const BIRTHDAY_CAKES = [
     id: 'bday-straw',
     name: '草莓生日蛋糕',
     emoji: '🎂',
-    img: './assets/web/04_meal/Strawberry cake.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.png',
+    img: './assets/web/04_meal/Strawberry cake.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
     hearts: 100,
     fullness: 20,
     quote: '8/9生日快樂\n呀小寶！♡'
@@ -173,8 +173,8 @@ export const BIRTHDAY_CAKES = [
     id: 'bday-tart',
     name: '莓果派對塔',
     emoji: '🍓',
-    img: './assets/web/04_meal/Tiramisu.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.png',
+    img: './assets/web/04_meal/Tiramisu.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.webp',
     hearts: 80,
     fullness: 15,
     quote: '今天你是\n壽星最大！'
@@ -183,8 +183,8 @@ export const BIRTHDAY_CAKES = [
     id: 'bday-mac',
     name: '壽星馬卡龍',
     emoji: '🧁',
-    img: './assets/web/04_meal/Caramel pudding.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.png',
+    img: './assets/web/04_meal/Caramel pudding.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
     hearts: 75,
     fullness: 12,
     quote: '甜度爆表的\n幸福一天 ♡'
@@ -193,8 +193,8 @@ export const BIRTHDAY_CAKES = [
     id: 'bday-waffle',
     name: '蜂蜜派對鬆餅',
     emoji: '🧇',
-    img: './assets/web/04_meal/Cappuccino.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.png',
+    img: './assets/web/04_meal/Cappuccino.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.webp',
     hearts: 70,
     fullness: 15,
     quote: '吃一口許個\n願望吧！♡'
@@ -203,8 +203,8 @@ export const BIRTHDAY_CAKES = [
     id: 'bday-choco',
     name: '許願鮮奶油蛋糕',
     emoji: '🍰',
-    img: './assets/web/04_meal/Honey milk.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Honey milk.png',
+    img: './assets/web/04_meal/Honey milk.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Honey milk.webp',
     hearts: 90,
     fullness: 18,
     quote: '許的願望\n都會實現！'
@@ -213,8 +213,8 @@ export const BIRTHDAY_CAKES = [
     id: 'bday-snack',
     name: '壽星狗狗大餐',
     emoji: '🥣',
-    img: './assets/web/04_meal/Water.png',
-    actionImg: './assets/web/06_general/Action/04_meal/Water.png',
+    img: './assets/web/04_meal/Water.webp',
+    actionImg: './assets/web/06_general/Action/04_meal/Water.webp',
     hearts: 85,
     fullness: 25,
     quote: '汪嗚～\n最喜歡你了！'
