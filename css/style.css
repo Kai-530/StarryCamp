@@ -2194,6 +2194,19 @@ img {
 }
 
 @media screen and (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    display: block !important;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--night-bg);
+  }
+
   #app-shell {
     position: fixed;
     top: var(--vv-top, 0px) !important;
@@ -2215,7 +2228,7 @@ img {
     top: 0px !important;
     height: var(--vv-height, 100dvh) !important;
   }
-}
+
   #main-viewport {
     width: 100%;
     height: 100%;
@@ -2231,7 +2244,7 @@ img {
   button {
     max-width: 100%;
   }
-
+}
 
 
 /* ================= 左上角水彩信箱觸發鈕 ================= */
