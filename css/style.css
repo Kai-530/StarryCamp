@@ -5767,7 +5767,7 @@ textarea:disabled {
 }
 
 /* =========================================================
-   聊天室（莓煩惱）修正版：頂部列、背景完全固定
+   聊天室（莓煩惱）最終修正版：頂部列、背景完全固定
    ========================================================= */
 
 /* 隱藏底部導覽列 */
@@ -5780,7 +5780,7 @@ textarea:disabled {
   pointer-events: none !important;
 }
 
-/* 背景圖完全固定 */
+/* 聊天室背景圖固定 */
 #page-chat {
   position: absolute !important;
   inset: 0 !important;
@@ -5802,7 +5802,7 @@ textarea:disabled {
   left: 0 !important;
   width: 100% !important;
   height: var(--base-height, 100%) !important;
-  background-image: url('../assets/web/background/03_chat.png') !important;
+  background-image: url('../assets/web/background/03_chat.webp') !important;
   background-position: 40% 0% !important;
   background-size: 125.90% 100.02% !important;
   background-repeat: no-repeat !important;
@@ -5832,7 +5832,7 @@ textarea:disabled {
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
-/* 頂部列（返回鍵、頭像、名字、垃圾桶）死死固定 */
+/* 🚨 關鍵：頂部列（返回鍵、頭像、名字、垃圾桶）死死固定在頂部 */
 #page-chat.active #btn-back-to-camp,
 #page-chat.active #chat-header-avatar,
 #page-chat.active .chat-header-text-svg,
@@ -5868,13 +5868,13 @@ textarea:disabled {
   height: 38px !important;
 }
 
-/* 訊息串：只有它跟輸入框會動 */
+/* 🚨 關鍵：訊息串底部留空間給輸入框 */
 #page-chat #chat-messages.chat-messages-svg {
   position: absolute !important;
   top: calc(72px + env(safe-area-inset-top, 0px)) !important;
   left: 2.5% !important;
   right: 2.5% !important;
-  bottom: 70px !important; /* 留給輸入框的空間 */
+  bottom: 70px !important; 
   width: auto !important;
   height: auto !important;
   padding: 6px 6px 10px !important;
@@ -5883,7 +5883,7 @@ textarea:disabled {
   z-index: 10 !important;
 }
 
-/* 輸入框：固定在底部，鍵盤彈出時自然浮起 */
+/* 🚨 關鍵：輸入框固定在底部，鍵盤彈出時自然被擠上去 */
 #page-chat #chat-form {
   position: absolute !important;
   top: auto !important;
@@ -5895,19 +5895,4 @@ textarea:disabled {
   display: flex !important;
   align-items: center !important;
   z-index: 120 !important;
-}
-
-#page-chat #chat-form #chat-input {
-  display: block !important;
-  opacity: 1 !important;
-  flex: 1 1 auto !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  outline: none !important;
-  font-size: 14px !important;
-  color: var(--brown) !important;
-  padding: 0 6px !important;
 }
