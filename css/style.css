@@ -215,7 +215,7 @@ body {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background-image: url('../assets/web/background/01_campsite.webp');
+  background-image: url('../assets/web/background/01_campsite.png');
   background-position: -0.05% 0.03%;
   background-size: 126.63% 100.42%;
   background-repeat: no-repeat;
@@ -223,22 +223,22 @@ body {
 }
 
 .sky-backdrop.bg-memories {
-  background-image: url('../assets/web/background/02_memoir.webp');
+  background-image: url('../assets/web/background/02_memoir.png');
   background-position: 47.87% 76%;
   background-size: 125% 110%;
 }
 .sky-backdrop.bg-chat {
-  background-image: url('../assets/web/background/03_chat.webp');
+  background-image: url('../assets/web/background/03_chat.png');
   background-position: 40% 0%;
   background-size: 125.90% 100.02%;
 }
 .sky-backdrop.bg-eat {
-  background-image: url('../assets/web/background/04_meal.webp');
+  background-image: url('../assets/web/background/04_meal.png');
   background-position: 49.91% 55.56%;
   background-size: 127.23% 101.08%;
 }
 .sky-backdrop.bg-sleep {
-  background-image: url('../assets/web/background/05_sleep.webp');
+  background-image: url('../assets/web/background/05_sleep.png');
   background-position: 3% 6.62%;
   background-size: 133.52% 105.89%;
 }
@@ -326,7 +326,7 @@ body {
 }
 
 .svg-reply-bubble {
-  background: url('../assets/web/06_general/Frame/Frame4.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame4.png') center/100% 100% no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -338,7 +338,7 @@ body {
 }
 
 .svg-submit-btn {
-  background: url('../assets/web/06_general/Frame/Frame3.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame3.png') center/100% 100% no-repeat;
   border: none;
   cursor: pointer;
   font-family: inherit;
@@ -360,7 +360,7 @@ body {
 }
 
 .svg-quote-bubble {
-  background: url('../assets/web/06_general/Frame/Frame2.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame2.png') center/100% 100% no-repeat;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -486,7 +486,7 @@ body {
   width: 48cqw !important;
   height: 10cqw !important;
   padding: 0 6cqw 0 14cqw;
-  background-image: url('../assets/web/01_campsite/Date frame.webp');
+  background-image: url('../assets/web/01_campsite/Date frame.png');
   background-size: 100% 100%;
   display: inline-flex;
   align-items: center;
@@ -498,7 +498,7 @@ body {
   width: 48cqw !important;
   height: 10cqw !important;
   padding: 0 6cqw 0 14cqw;
-  background-image: url('../assets/web/01_campsite/Time frame.webp');
+  background-image: url('../assets/web/01_campsite/Time frame.png');
   background-size: 100% 100%;
   display: inline-flex;
   align-items: center;
@@ -510,7 +510,7 @@ body {
   width: 40cqw !important;
   height: 10cqw !important;
   padding: 0 5cqw 0 12cqw;
-  background-image: url('../assets/web/06_general/Frame/Heart frame.webp');
+  background-image: url('../assets/web/06_general/Frame/Heart frame.png');
   background-size: 100% 100%;
   display: inline-flex;
   align-items: center;
@@ -758,7 +758,7 @@ body {
 .mood-card {
   margin-top: 4px;
   padding: 20px 18px 18px 26px;
-  background: url('../assets/ui/01_campsite/Diary.webp') center/100% 100% no-repeat;
+  background: url('../assets/ui/01_campsite/Diary.png') center/100% 100% no-repeat;
   border: none;
   box-shadow: none;
 }
@@ -804,10 +804,10 @@ body {
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.mood-btn[data-mood="happy"] { background-image: url('../assets/web/01_campsite/Happy frame.webp'); }
-.mood-btn[data-mood="sad"] { background-image: url('../assets/web/01_campsite/Sad frame.webp'); }
-.mood-btn[data-mood="tired"] { background-image: url('../assets/web/01_campsite/Tired frame.webp'); }
-.mood-btn[data-mood="angry"] { background-image: url('../assets/web/01_campsite/Angry frame.webp'); }
+.mood-btn[data-mood="happy"] { background-image: url('../assets/web/01_campsite/Happy frame.png'); }
+.mood-btn[data-mood="sad"] { background-image: url('../assets/web/01_campsite/Sad frame.png'); }
+.mood-btn[data-mood="tired"] { background-image: url('../assets/web/01_campsite/Tired frame.png'); }
+.mood-btn[data-mood="angry"] { background-image: url('../assets/web/01_campsite/Angry frame.png'); }
 
 .mood-btn.active {
   transform: scale(1.06);
@@ -818,7 +818,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: url('../assets/web/01_campsite/Mood-input frame.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/01_campsite/Mood-input frame.png') center/100% 100% no-repeat;
   border: none;
   padding: 20px 70px;
   margin-bottom: 0;
@@ -931,7 +931,7 @@ body {
 }
 
 .diary-bg-card {
-  background: url('../assets/ui/01_campsite/Diary.webp') center/100% 100% no-repeat;
+  background: url('../assets/ui/01_campsite/Diary.png') center/100% 100% no-repeat;
   border: none;
   box-shadow: none;
   padding: 20px 18px 18px 26px;
@@ -949,7 +949,7 @@ body {
 
 .polaroid-card {
   position: relative;
-  background: url('../assets/web/02_memoir/Polaroid photos.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/02_memoir/Polaroid photos.png') center/100% 100% no-repeat;
   border-radius: 0;
   padding: 12px 10px 20px;
   box-shadow: none;
@@ -1073,7 +1073,7 @@ body {
 }
 
 .chat-input-hand {
-  background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
   border-top: none;
   display: flex;
   align-items: center;
@@ -1307,12 +1307,12 @@ body {
 }
 
 .pill-badge.full-pill {
-  background-image: url('../assets/ui/04_meal/Full frame.webp');
+  background-image: url('../assets/ui/04_meal/Full frame.png');
   padding: 7px 14px 7px 38px;
 }
 
 .hand-drag-hint {
-  background: url('../assets/web/06_general/Frame/Frame1.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Frame/Frame1.png') center/100% 100% no-repeat;
   border: none;
   display: flex;
   align-items: center;
@@ -1377,7 +1377,7 @@ body {
 }
 
 .feed-log-line {
-  background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
+  background: url('../assets/web/03_chat/Message sending box.png') center/100% 100% no-repeat;
   display: flex;
   align-items: center;
   padding: 0 10px;
@@ -1572,7 +1572,7 @@ body {
   position: relative;
   z-index: 25;
   height: 80px;
-  background: url('../assets/web/06_general/Guided/Guided tour.webp') center bottom/100% 100% no-repeat;
+  background: url('../assets/web/06_general/Guided/Guided tour.png') center bottom/100% 100% no-repeat;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   padding: 8px 8px calc(env(safe-area-inset-bottom, 4px) + 4px);
@@ -1789,7 +1789,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 5.0cqw;
+  font-size: 6.0cqw;
   font-weight: 700;
   color: var(--brown);
   letter-spacing: 0.04em;
@@ -1847,7 +1847,7 @@ body {
   pointer-events: none !important;
 }
 
-#page-eat img[src*="04_meal/Menu.webp"],
+#page-eat img[src*="04_meal/Menu.png"],
 #page-eat .menu-header-overlay,
 #page-eat #food-menu-grid .svg-food-btn-bg,
 #page-eat #food-menu-grid .svg-food-drag-item,
@@ -1855,12 +1855,12 @@ body {
   transform-origin: 0 0 !important;
 }
 
-#page-eat img[src*="04_meal/Menu.webp"] {
+#page-eat img[src*="04_meal/Menu.png"] {
   transform: translate(12px, -22px) !important;
 }
 
 #page-eat .menu-header-overlay {
-  transform: translate(26px, -22px) rotate(-2.5deg) !important;
+  transform: translate(12px, -22px) rotate(-3.8deg) !important;
 }
 
 #page-eat #food-menu-grid .svg-food-btn-bg,
@@ -1894,9 +1894,9 @@ body {
   font-size: 3.8cqw !important;
 }
 
-#page-eat img[src*="04_meal/Full frame.webp"],
+#page-eat img[src*="04_meal/Full frame.png"],
 #page-eat .fullness-label-svg,
-#page-eat img[src*="04_meal/Hunger bar.webp"],
+#page-eat img[src*="04_meal/Hunger bar.png"],
 #page-eat #fullness-bar-clip {
   transform-origin: 0 0 !important;
   transform: translate(6px, -4px) scale(1) !important;
@@ -2088,7 +2088,7 @@ img {
   pointer-events: none;
 }
 
-#splash-screen img[src*="background/00_loading.webp"] {
+#splash-screen img[src*="background/00_loading.png"] {
   filter: saturate(0.7);
 }
 
@@ -2116,7 +2116,7 @@ img {
   animation: twinkle 3s infinite ease-in-out;
 }
 
-#splash-screen img[src*="00_loading/Icon.webp"] {
+#splash-screen img[src*="00_loading/Icon.png"] {
   animation: breatheGlow 2.5s infinite ease-in-out;
 }
 
@@ -2274,7 +2274,7 @@ img {
   left: 0 !important;
   width: 100% !important;
   height: var(--base-height, 100%) !important;
-  background-image: url('../assets/web/background/03_chat.webp') !important;
+  background-image: url('../assets/web/background/03_chat.png') !important;
   background-position: 40% 0% !important;
   background-size: 125.90% 100.02% !important;
   background-repeat: no-repeat !important;
@@ -2833,7 +2833,7 @@ img {
   display: flex;
   justify-content: space-between;
   align-items: center; /* 垂直置中 */
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
   border: none !important;
   min-height: 56px; 
   padding: 8px 14px !important; 
@@ -2872,7 +2872,7 @@ img {
 
 /* 回信按鈕 */
 .settings-bg-card .mini-pill-btn.reply-btn {
-  background: url('../assets/web/06_general/Frame/Button.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
   border: none !important; 
   color: var(--brown) !important; 
   font-size: 12.5px !important; 
@@ -2905,11 +2905,11 @@ img {
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); 
 }
 
-/* 生日限定活動預覽外框（套用 Mail-unread.webp */
+/* 生日限定活動預覽外框（套用 Mail-unread.png） */
 .custom-select-frame {
   position: relative;
   width: 100%;
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat;
   padding: 2px 6px;
 }
 
@@ -2960,14 +2960,14 @@ img {
   gap: 4px;
 }
 
-/* 每筆心情紀錄套用 Mail-unread.webp 框框 */
+/* 每筆心情紀錄套用 Mail-unread.png 框框 */
 .settings-bg-card .admin-mood-row {
   position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
   border: none !important;
   padding: 9px 14px !important;
   min-height: 54px;
@@ -2996,13 +2996,13 @@ img {
   margin-top: 1px;
 }
 
-/* 「＋ 主動寫信」與「回信」與彈窗按鍵全部套用 Button.webp */
+/* 「＋ 主動寫信」與「回信」與彈窗按鍵全部套用 Button.png */
 .settings-bg-card .mini-pill-btn,
 .settings-bg-card .admin-mood-row button,
 .custom-frame-btn {
   position: relative;
   z-index: 2;
-  background: url('../assets/web/06_general/Frame/Button.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/06_general/Frame/Button.png') center / 100% 100% no-repeat !important;
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
@@ -3022,10 +3022,10 @@ img {
   transform: scale(0.95);
 }
 
-/* 寫信彈窗內的框框與按鍵也統一套用 Mail-unread.webp 與 Button.webp */
+/* 寫信彈窗內的框框與按鍵也統一套用 Mail-unread.png 與 Button.png */
 .custom-frame-input {
   width: 100%;
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
   border: none !important;
   outline: none !important;
   border-radius: 0 !important;
@@ -3209,7 +3209,7 @@ img {
 
 
 
-/* 信箱關閉圖示統一使用 Close-btn.webp */
+/* 信箱關閉圖示統一使用 Close-btn.png，點擊區稍微放大 */
 .watercolor-close-btn,
 .watercolor-reader-close {
   width: 42px;
@@ -3288,7 +3288,7 @@ img {
   padding: 10px 24px !important;
 }
 
-/* 通知彈窗：以 Pop.webp 作底圖，按鈕使用 Frame/Button.webp */
+/* 通知彈窗：以 Pop.png 作底圖，按鈕使用 Frame/Button.png */
 .push-prompt-pop-card {
   position: relative;
   width: min(60vw, 300px);
@@ -3350,13 +3350,20 @@ img {
 }
 
 .push-prompt-actions .custom-frame-btn {
-  flex: 0 0 42% !important; /* 👈 按鈕寬度：想變窄改小（如 36%），想變寬改大（如 48%） */
-  height: 46px !important;    /* 👈 按鈕高度：想變矮改小（如 36px），想變高改大（如 48px） */
+  /* 1. 取消自動撐滿，設定固定寬度 (兩個按鈕各佔 35%) */
+  flex: 0 0 49% !important; 
+  
+  /* 2. 設定按鈕高度 (必須用 px，用 % 會抓不到) */
+  height: 45px !important; 
+  
+  /* 3. 讓文字在按鈕內完美置中 */
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0 !important;
-  font-size: 14px !important; /* 👈 按鈕字體大小 */
+  
+  /* 4. 清除多餘的留白，避免撐大按鈕 */
+  padding: 0 !important; 
+  font-size: 14px !important; 
   font-weight: 700 !important;
   color: var(--brown) !important;
 }
@@ -3685,7 +3692,7 @@ body {
 /* 🚨 寫信彈窗內的輸入框微調，讓它不那麼擠 */
 .custom-frame-input {
   width: 100%;
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
   border: none !important;
   outline: none !important;
   border-radius: 0 !important;
@@ -3720,7 +3727,7 @@ textarea.custom-frame-input {
 
 /* 🚨 1. 寫信彈窗的輸入框：保持原本的底圖 */
 #compose-mail-title-input {
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
   border: none !important;
   padding: 10px 16px !important;
   font-size: 13px !important;
@@ -3954,13 +3961,10 @@ textarea.custom-frame-input {
   background-color: rgba(255, 250, 240, 0.6) !important; 
   border: 2px dashed #d9b5a6 !important; 
   border-radius: 10px !important;
-  padding: 25px 10px !important;
+  padding: 12px 12px !important;
   font-size: 13.5px !important;
   margin-bottom: 8px;
   width: 100% !important;
-
-  scrollbar-width: none !important; 
-  -ms-overflow-style: none !important; 
 }
 
 /* 送出回覆按鈕（維持之前設定） */
@@ -4226,22 +4230,22 @@ textarea.custom-frame-input {
   z-index: 20 !important;
 }
 
-/* ================= 🚨 全域 Close-btn.webp 專屬點擊動畫 ================= */
+/* ================= 🚨 全域 Close-btn.png 專屬點擊動畫 ================= */
 
-/* 針對所有包含 Close-btn.webp 的按鈕或圖片，加入平滑的過渡效果 */
-button:has(img[src*="Close-btn.webp"]),
-img[src*="Close-btn.webp"] {
+/* 針對所有包含 Close-btn.png 的按鈕或圖片，加入平滑的過渡效果 */
+button:has(img[src*="Close-btn.png"]),
+img[src*="Close-btn.png"] {
   transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }
 
 /* 當點擊（按下）時，觸發縮小回彈效果 */
-button:has(img[src*="Close-btn.webp"]):active,
-button:has(img[src*="Close-btn.webp"]):active img[src*="Close-btn.webp"] {
+button:has(img[src*="Close-btn.png"]):active,
+button:has(img[src*="Close-btn.png"]):active img[src*="Close-btn.png"] {
   transform: scale(0.85) !important;
 }
 
 /* 若有些按鈕是自己本身就是 img（沒有包在 button 裡），按下時也有效果 */
-img[src*="Close-btn.webp"]:active {
+img[src*="Close-btn.png"]:active {
   transform: scale(0.85) !important;
 }
 
@@ -5119,7 +5123,7 @@ button:active,
   width: 33cqw !important;   /* 想更窄可改 30cqw，想寬一點改 35cqw */
   height: 9.6cqw !important;
   padding: 0 5.5cqw 0 10cqw;
-  background-image: url('../assets/web/06_general/Frame/Heart frame.webp');
+  background-image: url('../assets/web/06_general/Frame/Heart frame.png');
   background-size: 100% 100%;
   display: inline-flex;
   align-items: center;
@@ -5167,30 +5171,17 @@ button:active,
   display: block;
 }
 
-#page-camp #btn-gps-shortcut:active,
-#page-camp #btn-gps-shortcut.is-pressing,
-#btn-gps-shortcut:active,
-#btn-gps-shortcut.is-pressing {
-  transform: scale(0.86) !important;
-  filter: brightness(0.92) !important;
-}
-
-/* GPS 在右邊（3.5%）、鈴鐺在左邊（12%） */
+/* GPS 定位圖示與鈴鐺的左右位置（調整 right 就能改變兩者間距） */
 #page-camp #btn-gps-shortcut {
   left: auto !important;
-  right: 3.5% !important;
+  right: 12% !important;  /* 數字越大越往左（離鈴鐺越遠）、數字越小越往右（離鈴鐺越近） */
   transform: none !important;
   margin: 0 !important;
 }
 
 #page-camp #btn-push-bell {
   left: auto !important;
-  right: 12% !important;
-}
-
-/* 當 GPS 隱藏時，鈴鐺自動補到原本 GPS 的右邊位置（3.5%） */
-#page-camp:has(#btn-gps-shortcut.hidden) #btn-push-bell {
-  right: 3.5% !important;
+  right: 3.5% !important;   /* 鈴鐺離螢幕右邊的距離 */
 }
 
 /* 只要加上 .hidden 就強制隱藏定位捷徑按鈕 */
@@ -5198,6 +5189,11 @@ button:active,
 #btn-gps-shortcut.hidden {
   display: none !important;
 }
+
+
+
+
+
 
 
 /* ================= 莓莓記錄：修復單筆記錄被 translate(-60px) 推出框外 ================= */
@@ -5236,7 +5232,7 @@ button:active,
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
+  background: url('../assets/web/01_campsite/Mail-unread.png') center / 100% 100% no-repeat !important;
 }
 
 #settings-modal .dev-mood-logs.settings-mail-logs .empty-inbox-placeholder {
@@ -5323,445 +5319,4 @@ button:active,
 /* 覆蓋 page-camp 中 display: inline-flex !important 的定位樣式 */
 #page-camp #btn-push-bell.hidden {
   display: none !important;
-}
-
-/* ================= 拍立得回憶信紙：跨手機一致排版 ================= */
-#memory-modal .memory-card-container {
-  position: relative;
-  width: min(84vw, 350px) !important;
-  aspect-ratio: 3 / 4.25 !important;
-  height: auto !important;
-  max-height: 78dvh !important;
-  container-type: inline-size; /* 讓內部文字可依卡片寬度等比縮放 */
-  perspective: 1000px;
-}
-
-#memory-modal .memory-card-content {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start; /* 改為從上方開始排，避免因高度不同上下亂飄 */
-  padding: 20% 9% 11% 9% !important; /* 用百分比留白，避開四角花朵與虛線框 */
-  text-align: center;
-  box-sizing: border-box;
-}
-
-#memory-modal .memory-title {
-  margin: 0 0 4px 0 !important;
-  font-size: clamp(16px, 5.6cqw, 20px) !important;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--brown);
-}
-
-#memory-modal .memory-date {
-  margin: 0 0 35px 0 !important;
-  font-size: clamp(11px, 3.6cqw, 13px) !important;
-  line-height: 1.3;
-  color: var(--brown-soft);
-}
-
-#memory-modal .memory-desc {
-  flex: 1 1 auto;
-  width: 100%;
-  min-height: 0;
-  margin: 0 !important;
-  padding: 0 2px;
-  font-size: clamp(12.5px, 3.9cqw, 14.5px) !important;
-  line-height: 1.55 !important;
-  color: var(--brown);
-  white-space: pre-wrap !important;
-  overflow-y: auto;
-  background: transparent !important;
-  border: none !important;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-#memory-modal .memory-desc::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-}
-
-#memory-modal .memory-close-btn {
-  position: absolute;
-  top: 4%;
-  right: 4%;
-  width: clamp(30px, 9.5cqw, 36px);
-  height: clamp(30px, 9.5cqw, 36px);
-  z-index: 10;
-}
-
-/* =========================================================
-   覆蓋修正：等待回覆文字兩行置中 + 跨裝置尺寸一致化
-   ========================================================= */
-
-/* 1. 讓紅框內回覆／提示文字在滿版區塊內「上下左右置中」並支援兩行 */
-textarea,
-[class*="reply"] textarea,
-[id*="reply"] textarea,
-[class*="reply"] [class*="hint"],
-[class*="reply"] [class*="status"],
-[class*="reply"] [class*="placeholder"],
-[class*="waiting"],
-[id*="waiting"] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  white-space: pre-line !important;
-  line-height: 1.5 !important;
-  box-sizing: border-box !important;
-}
-
-/* 若該元素是 <textarea> 且瀏覽器對 flex 支援較嚴格，確保文字水平與垂直視覺置中 */
-textarea[readonly],
-textarea:disabled {
-  text-align: center !important;
-  white-space: pre-line !important;
-  line-height: 1.5 !important;
-  padding-top: 28px !important;
-  padding-bottom: 28px !important;
-  padding-left: 16px !important;
-  padding-right: 16px !important;
-  box-sizing: border-box !important;
-}
-
-/* 2. 跨手機尺寸／電腦預覽：統一外框與卡片比例，減少不同螢幕落差 */
-#app-shell {
-  max-width: 440px !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-  box-sizing: border-box !important;
-}
-
-@media screen and (max-width: 600px) {
-  #app-shell {
-    width: 100vw !important;
-    max-width: 100vw !important;
-    height: var(--vv-height, 100dvh) !important;
-    min-height: 100dvh !important;
-    padding-top: env(safe-area-inset-top, 0px) !important;
-    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-    box-sizing: border-box !important;
-  }
-}
-
-/* 統一彈窗卡片在各尺寸下的比例，避免重複規則互相覆蓋 */
-#memory-modal .memory-card-container,
-[class*="modal"] [class*="card-container"] {
-  width: min(86vw, 360px) !important;
-  max-height: 82dvh !important;
-  height: auto !important;
-  box-sizing: border-box !important;
-}
-
-/* =========================================================
-   覆蓋修正：刪除聊天紀錄彈窗按鈕跨裝置位置一致
-   ========================================================= */
-
-#clear-chat-confirm-modal .modal-card,
-#clear-chat-confirm-modal .confirm-card {
-  position: relative !important;
-  width: min(86vw, 350px) !important;
-  min-height: 290px !important;
-  max-height: 78dvh !important;
-  padding: 24px 20px 68px 20px !important;
-  box-sizing: border-box !important;
-}
-
-#clear-chat-confirm-modal .modal-actions,
-#clear-chat-confirm-modal .confirm-actions,
-#clear-chat-confirm-modal .push-prompt-actions {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: 20px !important;
-  transform: translateX(-50%) !important;
-  width: calc(100% - 40px) !important;
-  margin: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 12px !important;
-  box-sizing: border-box !important;
-}
-
-#clear-chat-confirm-modal .modal-actions button,
-#clear-chat-confirm-modal .confirm-actions button,
-#clear-chat-confirm-modal .push-prompt-actions button {
-  flex: 0 1 46% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-}
-
-/* =========================================================
-   覆蓋修正：放大吃飯頁人物，同時守住 Menu 與下方提示條邊界
-   ========================================================= */
-
-#page-eat #eat-drop-zone {
-  top: 34% !important;       /* 👈 往上留一點空間給角色長大，但仍低於 Menu 底部（想更安全可改 36.5%） */
-  left: 1% !important;
-  width: 98% !important;
-  height: 36% !important;      /* 👈 放大框框高度，讓人物能變大（想再大可改 38%，想保守改 34%） */
-  display: flex !important;
-  align-items: flex-end !important;
-  justify-content: center !important;
-  overflow: hidden !important;
-  z-index: 4 !important;
-}
-
-#page-eat #eat-chars-img {
-  position: relative !important;
-  width: auto !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  object-position: center bottom !important;
-  transform: scale(1.06) !important; /* 👈 微幅放大人物（想再大改 1.1～1.14；若碰到上下邊界就改回 1.0～1.05） */
-  transform-origin: center bottom !important;
-}
-
-/* =========================================================
-   覆蓋修正：吃飯頁提示條與紀錄條文字各自對齊框框正中間
-   ========================================================= */
-
-/* 1. 粉紅色提示條（「拖拉食物到狗狗的嘴巴唷！」）在框內上下左右置中 */
-#page-eat [class*="hint"],
-#page-eat [class*="tip"],
-#page-eat [class*="banner"] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-}
-
-#page-eat [class*="hint"] span,
-#page-eat [class*="hint"] p,
-#page-eat [class*="tip"] span,
-#page-eat [class*="tip"] p,
-#page-eat [class*="banner"] span,
-#page-eat [class*="banner"] p {
-  text-align: center !important;
-  margin-left: auto !important;
-  margin-right: auto !important;
-}
-
-/* 2. 下方三條紀錄框（「焦糖布丁 + 30 愛心 ♡」）在各自膠囊框內上下左右置中 */
-#page-eat [class*="log"] li,
-#page-eat [class*="log"] > div,
-#page-eat [class*="record"] li,
-#page-eat [class*="record"] > div,
-#page-eat [class*="history"] li,
-#page-eat [class*="history"] > div,
-#page-eat [class*="feed"] li,
-#page-eat [class*="feed"] > div {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-}
-
-/* =========================================================
-   覆蓋修正：「飯飯」文字置中木牌 + 菜單第一列與第二列拉開間距
-   ========================================================= */
-
-/* 1. 讓「飯飯」文字在木牌框框內上下左右置中 */
-#page-eat #eat-title-sign {
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-}
-
-#page-eat #eat-title-sign .eat-title-text {
-  top: 52% !important;
-  left: 50% !important;
-  transform: translate(-35%, -25%) !important;
-  text-align: center !important;
-}
-
-
-
-#page-eat #food-menu-grid .svg-food-btn-bg:nth-of-type(n + 4),
-#page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(n + 4),
-#page-eat #food-menu-grid .food-name-label:nth-of-type(n + 4) {
-  transform: translate(12px, -21.5px) rotate(-3.8deg) !important;
-}
-
-/* =========================================================
-   覆蓋修正：菜單單後面的 =)) 往後移 + 燒心之水變小一點
-   ========================================================= */
-
-/* 1. 讓 =)) 往右退開肉球圖示（想更往後可改 14px ~ 20px，想靠近改 6px ~ 8px） */
-#page-eat .menu-header-overlay .menu-smiley-tail {
-  display: inline-block !important;
-  margin-left: 22px !important;
-  white-space: nowrap !important;
-}
-
-/* 若你不想改 HTML、只靠原本純文字的空白/間距，也可保留上面 span 寫法最準確 */
-
-/* 2. 把「燒心之水」（第二列第 3 個食物，即第 6 個 .svg-food-drag-item）縮小一點 */
-#page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(6) img {
-  transform: scale(0.85) !important; /* 👈 想更小改 0.72 ~ 0.75，想微調改 0.82 ~ 0.85 */
-  transform-origin: center center !important;
-}
-
-/* =========================================================
-   覆蓋修正：單獨放大草莓蛋糕（菜單格子內 + 拖曳時）
-   ========================================================= */
-
-/* 1. 菜單格子裡的草莓蛋糕（第 1 個 .svg-food-drag-item） */
-#page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(1) img {
-  transform: scale(1.1) !important; /* 👈 想更大改 1.2 ~ 1.25，想微調改 1.08 ~ 1.12 */
-  transform-origin: center center !important;
-}
-
-/* 2. 拖曳草莓蛋糕時的浮層圖片（若檔名包含 strawberry 或 cake） */
-.drag-ghost img[src*="strawberry" i],
-.drag-ghost img[src*="cake" i] {
-  transform: scale(1.65) !important; /* 👈 拖曳時想再大一點可改 1.3 ~ 1.4 */
-  transform-origin: center center !important;
-}
-
-/* =========================================================
-   覆蓋修正：餵食感應圈往右移 + 隱藏虛線框視覺
-   ========================================================= */
-
-#page-eat .puppy-mouth-target,
-.puppy-mouth-target,
-.puppy-mouth-target.highlight {
-  right: 6% !important;          /* 👈 數字越小越往右（原本 18%，改 10% 會往右靠向狗狗嘴巴） */
-  left: auto !important;
-  top: 26% !important;            /* 可微調上下對齊狗狗嘴巴 */
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-/* =========================================================
-   #global-confirm-delete：對照聊天室刪除聊天紀錄彈窗比例微調
-   ========================================================= */
-
-
-
-#global-confirm-delete #btn-global-cancel img,
-#global-confirm-delete #btn-global-confirm img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important; /* 想維持原圖比例不變形可改 contain */
-  display: block !important;
-}
-
-#global-confirm-delete .delete-card-bg {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important;
-  display: block !important;
-  pointer-events: none !important;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3)) !important;
-  z-index: 0 !important;
-}
-
-/* 文字區放在卡片中下段（插圖下方、按鈕上方），對齊聊天室彈窗節奏 */
-#global-confirm-delete .confirm-delete-text-wrap {
-  position: relative !important;
-  z-index: 1 !important;
-  width: 100% !important;
-  padding: 0 6% !important;
-  margin-bottom: 18px !important;
-  text-align: center !important;
-}
-
-#global-confirm-delete .confirm-delete-title {
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  margin: 0 !important;
-  line-height: 1.45 !important;
-}
-
-#global-confirm-delete .confirm-delete-sub {
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  color: var(--brown-soft) !important;
-  margin: 4px 0 0 !important;
-  line-height: 1.45 !important;
-}
-
-/* 底部「取消 / 確認刪除」按鈕列對齊聊天室彈窗位置 */
-#global-confirm-delete .confirm-actions {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: 24px !important;
-  transform: translateX(-50%) !important;
-  width: calc(100% - 48px) !important;
-  margin: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  z-index: 2 !important;
-  box-sizing: border-box !important;
-}
-
-#global-confirm-delete .confirm-actions button {
-  flex: 0 1 45% !important;
-  min-width: 0 !important;
-  background: none !important;
-  border: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  cursor: pointer !important;
-}
-
-#global-confirm-delete .confirm-actions button img {
-  width: 100% !important;
-  height: auto !important;
-  display: block !important;
-}
-
-#global-confirm-delete #confirm-delete-content.delete-confirm-card {
-  position: relative !important;
-  width: 330px !important;
-  max-width: calc(100vw - 24px) !important;
-  height: 360px !important;
-  padding: 0 !important;
-  overflow: visible !important;
-}
-
-/* 取消按鈕（左邊那顆）：獨立控制寬、高、左右與底部距離 */
-#global-confirm-delete #btn-global-cancel {
-  position: absolute !important;
-  left: 30px !important;    /* 距離卡片左邊：數值越大越往右 */
-  bottom: 32.5px !important;  /* 距離卡片底部：數值越大越往上 */
-  width: 100px !important;  /* 取消按鈕寬度 */
-  height: 105px !important;  /* 取消按鈕高度 */
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-  border: none !important;
-  cursor: pointer !important;
-  z-index: 3 !important;
-}
-
-/* 確認刪除按鈕（右邊那顆）：獨立控制寬、高、左右與底部距離 */
-#global-confirm-delete #btn-global-confirm {
-  position: absolute !important;
-  right: 30px !important;   /* 距離卡片右邊：數值越大越往左 */
-  bottom: 25px !important;  /* 距離卡片底部：數值越大越往上 */
-  width: 110px !important;  /* 確認刪除按鈕寬度 */
-  height: 120px !important;  /* 確認刪除按鈕高度 */
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-  border: none !important;
-  cursor: pointer !important;
-  z-index: 3 !important;
 }
