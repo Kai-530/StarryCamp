@@ -5339,3 +5339,8 @@ button:active,
   }
 }
 
+/* ================= OneSignal 通知鈴鐺隱藏修正 ================= */
+/* 管理者已啟用推播時，確保通知鈴鐺不會被其他按鈕樣式覆蓋 */
+#btn-push-bell.hidden {
+  display: none !important;
+}
