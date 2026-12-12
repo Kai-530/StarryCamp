@@ -5340,13 +5340,7 @@ button:active,
 }
 
 /* ================= OneSignal 通知鈴鐺隱藏修正 ================= */
-/* 管理者已啟用推播時，確保通知鈴鐺不會被其他按鈕樣式覆蓋 */
-#btn-push-bell.hidden {
-  display: none !important;
-}
-
-/* ================= OneSignal 通知鈴鐺：提高隱藏規則優先順序 ================= */
-/* page-camp 的定位樣式使用 display: inline-flex !important，故此處需提高選擇器優先順序 */
+/* 覆蓋 page-camp 中 display: inline-flex !important 的定位樣式 */
 #page-camp #btn-push-bell.hidden {
   display: none !important;
 }

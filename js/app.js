@@ -1647,18 +1647,31 @@ function showToast(msg) {
 
 const PUSH_ENABLED_KEY = 'starry_camp_push_enabled_v2';
 
+// 用 inline !important 控制鈴鐺，避免頁面定位樣式覆蓋 .hidden。
+// 顯示時移除 inline display，讓原本 CSS 繼續負責鈴鐺的位置與排版。
+function setPushBellVisibility(shouldHide) {
+  const bellBtn = document.getElementById('btn-push-bell');
+  if (!bellBtn) return;
+
+  if (shouldHide) {
+    bellBtn.classList.add('hidden');
+    bellBtn.style.setProperty('display', 'none', 'important');
+  } else {
+    bellBtn.style.removeProperty('display');
+    bellBtn.classList.remove('hidden');
+  }
+}
+
 function maybeShowFirstLaunchPushPrompt() {
   const isBrowserGranted =
     typeof Notification !== 'undefined' && Notification.permission === 'granted';
-  const bellBtn = document.getElementById('btn-push-bell');
+  const isPushEnabled = localStorage.getItem(PUSH_ENABLED_KEY) === '1' && isBrowserGranted;
 
-  if (localStorage.getItem(PUSH_ENABLED_KEY) === '1' && isBrowserGranted) {
-    if (bellBtn) bellBtn.classList.add('hidden');
+  setPushBellVisibility(isPushEnabled);
+
+  if (isPushEnabled) {
     loginOneSignalRole();
-    return;
   }
-
-  if (bellBtn) bellBtn.classList.remove('hidden');
 }
 
 function loginOneSignalRole() {
@@ -1711,7 +1724,7 @@ function bindInboxAndPush() {
           await OneSignal.login(externalId);
 
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
-          document.getElementById('btn-push-bell')?.classList.add('hidden');
+          setPushBellVisibility(true);
           showToast('通知開啓成功！有新信件會第一時間通知您哦！');
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
@@ -1723,7 +1736,7 @@ function bindInboxAndPush() {
         if (permissionGranted) {
           localStorage.setItem(PUSH_ENABLED_KEY, '1');
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
-          document.getElementById('btn-push-bell')?.classList.add('hidden');
+          setPushBellVisibility(true);
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
         }
