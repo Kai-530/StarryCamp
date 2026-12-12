@@ -2919,6 +2919,23 @@ function bindChat() {
   }
   window.addEventListener('resize', syncViewportAndKeyboard);
 
+  // 每次點擊輸入框，都讓「聊天訊息區域」重新播放向上滑入動畫。
+  // 不依賴 focus，因為輸入框取得焦點後，後續點擊不會再次觸發 focus。
+  if (chatBox) {
+    input.addEventListener('pointerdown', () => {
+      chatBox.classList.remove('chat-messages-tap-rise');
+      // 強制瀏覽器套用移除後的狀態，讓連續點擊也能重播動畫。
+      void chatBox.offsetWidth;
+      chatBox.classList.add('chat-messages-tap-rise');
+    });
+
+    chatBox.addEventListener('animationend', (event) => {
+      if (event.animationName === 'chatMessagesTapRise') {
+        chatBox.classList.remove('chat-messages-tap-rise');
+      }
+    });
+  }
+
   input.addEventListener('focus', () => {
     isInputFocused = true;
     appShell?.classList.add('keyboard-open');

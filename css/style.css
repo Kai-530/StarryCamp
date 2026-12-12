@@ -5780,3 +5780,18 @@ textarea:disabled {
   height: 100% !important;
   object-fit: contain !important;
 }
+
+
+/* 每次點擊輸入框時，重新播放聊天訊息區域的向上滑動動畫 */
+@keyframes chatMessagesTapRise {
+  from {
+    transform: translateY(26px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+#page-chat #chat-messages.chat-messages-tap-rise {
+  animation: chatMessagesTapRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
