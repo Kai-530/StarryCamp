@@ -40,15 +40,14 @@
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
-      appId: "fd483fd1-d0d7-4deb-869d-296e71599162",
-      allowLocalhostAsSecureOrigin: true,
+  appId: "fd483fd1-d0d7-4deb-869d-296e71599162",
+  allowLocalhostAsSecureOrigin: true,
 
-      // 使用 StarryCamp 原本的 Service Worker
-      serviceWorkerPath: "/StarryCamp/sw.js",
-      serviceWorkerParam: {
-        scope: "/StarryCamp/"
-      }
-    });
+  serviceWorkerPath: "/StarryCamp/OneSignalSDKWorker.js",
+  serviceWorkerParam: {
+    scope: "/StarryCamp/"
+  }
+});
   });
 </script>
 </head>
