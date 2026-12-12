@@ -11,64 +11,6 @@ import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
 
 const state = loadState();
 
-// 這次將既有 1200 愛心歸零並存檔（若之後不想每次重整都歸零，可移除此段）
-if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
-  state.hearts = 0;
-  localStorage.setItem('starry_camp_hearts_reset_v1', '1');
-  saveState(state);
-}
-
-// 飽食度扣減設定：預設每 15 分鐘減 1%（可改為 10 * 60 * 1000 等）
-const FULLNESS_DECAY_INTERVAL_MS = 30 * 60 * 1000;
-const HUNGER_THRESHOLD_PERCENT = 20;
-let fullnessDecayTimer = null;
-
-function syncFullnessByElapsedTime(now = Date.now()) {
-  if (typeof state.fullness !== 'number' || Number.isNaN(state.fullness)) {
-    state.fullness = 70;
-  }
-  if (typeof state.lastFullnessTickAt !== 'number' || Number.isNaN(state.lastFullnessTickAt)) {
-    state.lastFullnessTickAt = now;
-    saveState(state);
-    return false;
-  }
-
-  const elapsed = now - state.lastFullnessTickAt;
-  if (elapsed < FULLNESS_DECAY_INTERVAL_MS) {
-    return false;
-  }
-
-  const steps = Math.floor(elapsed / FULLNESS_DECAY_INTERVAL_MS);
-  state.lastFullnessTickAt += steps * FULLNESS_DECAY_INTERVAL_MS;
-
-  const prevFullness = state.fullness;
-  state.fullness = Math.max(0, state.fullness - steps);
-  saveState(state);
-  return state.fullness !== prevFullness;
-}
-
-function startFullnessDecayLoop() {
-  if (fullnessDecayTimer) clearInterval(fullnessDecayTimer);
-
-  if (syncFullnessByElapsedTime()) {
-    updateDatesAndStats();
-  }
-
-  fullnessDecayTimer = setInterval(() => {
-    if (syncFullnessByElapsedTime()) {
-      updateDatesAndStats();
-    }
-  }, 30 * 1000);
-
-  const onVisibleOrFocus = () => {
-    if (document.visibilityState === 'visible' && syncFullnessByElapsedTime()) {
-      updateDatesAndStats();
-    }
-  };
-  document.addEventListener('visibilitychange', onVisibleOrFocus);
-  window.addEventListener('focus', onVisibleOrFocus);
-}
-
 let selectedMood = null;
 let timeOverride = 'auto';
 let birthdayOverride = 'auto';
@@ -119,12 +61,12 @@ function getUnreadHeartStyle() {
 
 function getRoleDisplayName(roleKeyOrSenderRole) {
   if (roleKeyOrSenderRole === 'admin' || roleKeyOrSenderRole === 'USER_ME') {
-    return '機緣巧合';
+    return 'SerendiPityuu';
   }
   if (roleKeyOrSenderRole === 'tester') {
-    return '測試';
+    return '測試賬號';
   }
-  return '美莓';
+  return '櫻花風美莓拿鐵';
 }
 
 function getRecordChannel(record) {
@@ -160,6 +102,307 @@ function loadSeenInboxMailIds() {
   } catch (_) {
     return new Set();
   }
+}
+
+// ================= 1. 愛心獨立計算（依 ACCOUNT_ROLE 分開存取） =================
+const HEART_RULES = {
+  initialResetValue: 0,
+  campTapReward: 5,
+  moodSubmitReward: 15,
+  chatReplyReward: 5,
+  midnightStartHour: 0,
+  midnightEndHour: 5, // [0, 5) 代表 00:00 ~ 04:59
+  midnightSendCost: 50,
+  midnightErrorBonus: 10,
+};
+
+function getRoleHeartsStorageKey(role = ACCOUNT_ROLE) {
+  return `starry_camp_hearts_v1_${role}`;
+}
+
+function getRoleHearts(role = ACCOUNT_ROLE) {
+  const key = getRoleHeartsStorageKey(role);
+  const raw = localStorage.getItem(key);
+
+  if (raw === null) {
+    const fallback = Number(state.hearts);
+    const initialHearts = Number.isFinite(fallback) ? fallback : HEART_RULES.initialResetValue;
+    setRoleHearts(initialHearts, role);
+    return initialHearts;
+  }
+
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : HEART_RULES.initialResetValue;
+}
+
+function setRoleHearts(nextHearts, role = ACCOUNT_ROLE) {
+  const safeHearts = Math.max(0, Math.floor(Number(nextHearts) || 0));
+  try {
+    localStorage.setItem(getRoleHeartsStorageKey(role), String(safeHearts));
+  } catch (_) {}
+  if (role === ACCOUNT_ROLE) {
+    state.hearts = safeHearts;
+    saveState(state);
+  }
+  return safeHearts;
+}
+
+// 單獨計算愛心加減（只動愛心，不動飽食度、聊天或心情紀錄）
+function calculateAndApplyHearts(delta, role = ACCOUNT_ROLE) {
+  const current = getRoleHearts(role);
+  const next = setRoleHearts(current + Number(delta || 0), role);
+  renderHeartsUI(next);
+  renderMemories();
+  return next;
+}
+
+function renderHeartsUI(heartsValue = getRoleHearts()) {
+  const formatted = Number(heartsValue || 0).toLocaleString();
+  const heartsEl = document.getElementById('stat-hearts');
+  const eatHeartsEl = document.getElementById('eat-hearts');
+  if (heartsEl) heartsEl.textContent = formatted;
+  if (eatHeartsEl) eatHeartsEl.textContent = formatted;
+}
+
+// 一次性歸零（若不再需要每次重整檢查，可刪掉這段）
+if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
+  setRoleHearts(HEART_RULES.initialResetValue, ACCOUNT_ROLE);
+  localStorage.setItem('starry_camp_hearts_reset_v1', '1');
+}
+
+// ================= 2. 飽食度獨立計算（依 ACCOUNT_ROLE 分開存取） =================
+const FULLNESS_RULES = {
+  defaultValue: 70,
+  minValue: 0,
+  maxValue: 100,
+  hungerThresholdPercent: 30,
+  decayIntervalMs: 15 * 60 * 1000,
+  decayAmount: 1,
+  decayCheckIntervalMs: 30 * 1000,
+};
+
+let fullnessDecayTimer = null;
+
+function getRoleFullnessStorageKey(role = ACCOUNT_ROLE) {
+  return `starry_camp_fullness_v1_${role}`;
+}
+
+function getRoleFullnessData(role = ACCOUNT_ROLE, now = Date.now()) {
+  const key = getRoleFullnessStorageKey(role);
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || 'null');
+    if (parsed && typeof parsed === 'object') {
+      const fullnessVal = Number(parsed.fullness);
+      const tickVal = Number(parsed.lastFullnessTickAt);
+      return {
+        fullness: Number.isFinite(fullnessVal)
+          ? Math.min(FULLNESS_RULES.maxValue, Math.max(FULLNESS_RULES.minValue, fullnessVal))
+          : FULLNESS_RULES.defaultValue,
+        lastFullnessTickAt: Number.isFinite(tickVal) && tickVal > 0 ? tickVal : now,
+      };
+    }
+  } catch (_) {}
+
+  const fallbackFullness = Number(state.fullness);
+  const fallbackTick = Number(state.lastFullnessTickAt);
+  const initialData = {
+    fullness: Number.isFinite(fallbackFullness)
+      ? Math.min(FULLNESS_RULES.maxValue, Math.max(FULLNESS_RULES.minValue, fallbackFullness))
+      : FULLNESS_RULES.defaultValue,
+    lastFullnessTickAt: Number.isFinite(fallbackTick) && fallbackTick > 0 ? fallbackTick : now,
+  };
+  saveRoleFullnessData(initialData, role);
+  return initialData;
+}
+
+function saveRoleFullnessData(data, role = ACCOUNT_ROLE) {
+  const cleanData = {
+    fullness: Math.min(
+      FULLNESS_RULES.maxValue,
+      Math.max(FULLNESS_RULES.minValue, Number(data?.fullness) || 0)
+    ),
+    lastFullnessTickAt: Number(data?.lastFullnessTickAt) || Date.now(),
+  };
+  try {
+    localStorage.setItem(getRoleFullnessStorageKey(role), JSON.stringify(cleanData));
+  } catch (_) {}
+  if (role === ACCOUNT_ROLE) {
+    state.fullness = cleanData.fullness;
+    state.lastFullnessTickAt = cleanData.lastFullnessTickAt;
+    saveState(state);
+  }
+  return cleanData;
+}
+
+// 單獨計算經過時間後的飽食度扣減（只動飽食度，不動愛心）
+function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
+  const currentData = getRoleFullnessData(role, now);
+  const elapsed = now - currentData.lastFullnessTickAt;
+  if (elapsed < FULLNESS_RULES.decayIntervalMs) {
+    return false;
+  }
+
+  const steps = Math.floor(elapsed / FULLNESS_RULES.decayIntervalMs);
+  const nextTickAt = currentData.lastFullnessTickAt + steps * FULLNESS_RULES.decayIntervalMs;
+  const nextFullness = Math.max(
+    FULLNESS_RULES.minValue,
+    currentData.fullness - steps * FULLNESS_RULES.decayAmount
+  );
+
+  const changed = nextFullness !== currentData.fullness;
+  saveRoleFullnessData(
+    { fullness: nextFullness, lastFullnessTickAt: nextTickAt },
+    role
+  );
+  return changed;
+}
+
+// 單獨計算餵食後的飽食度變化（只動飽食度，不動愛心）
+function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOUNT_ROLE) {
+  const currentData = getRoleFullnessData(role, now);
+  const nextFullness = Math.min(
+    FULLNESS_RULES.maxValue,
+    Math.max(FULLNESS_RULES.minValue, currentData.fullness + Number(addAmount || 0))
+  );
+  const saved = saveRoleFullnessData(
+    { fullness: nextFullness, lastFullnessTickAt: now },
+    role
+  );
+  renderFullnessUI(saved.fullness);
+  return saved.fullness;
+}
+
+function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
+  const clampedFullness = Math.min(
+    FULLNESS_RULES.maxValue,
+    Math.max(FULLNESS_RULES.minValue, Number(fullnessValue) || 0)
+  );
+  const isHungry = clampedFullness < FULLNESS_RULES.hungerThresholdPercent;
+
+  const fullnessEl = document.getElementById('stat-fullness');
+  if (fullnessEl) fullnessEl.textContent = clampedFullness;
+
+  const eatPage = document.getElementById('page-eat');
+  eatPage?.classList.toggle('is-hungry', isHungry);
+
+  const frameImg = document.getElementById('eat-fullness-frame-img');
+  if (frameImg) {
+    const targetFrameSrc = isHungry
+      ? './assets/web/04_meal/Hungry frame.png'
+      : './assets/web/04_meal/Full frame.png';
+    if (!frameImg.getAttribute('src')?.endsWith(targetFrameSrc.replace('./', ''))) {
+      frameImg.src = targetFrameSrc;
+    }
+  }
+
+  const barImg = document.getElementById('eat-fullness-bar-img');
+  if (barImg) {
+    const targetBarSrc = isHungry
+      ? './assets/web/04_meal/Satiety value_hunger.png'
+      : './assets/web/04_meal/Satiety value_fullness.png';
+    if (!barImg.getAttribute('src')?.endsWith(targetBarSrc.replace('./', ''))) {
+      barImg.src = targetBarSrc;
+    }
+  }
+
+  const fullnessClip = document.getElementById('fullness-bar-clip');
+  if (fullnessClip) {
+    fullnessClip.style.width = `${(clampedFullness / 100) * 25.60}%`;
+  }
+}
+
+function startFullnessDecayLoop() {
+  if (fullnessDecayTimer) clearInterval(fullnessDecayTimer);
+
+  if (syncFullnessByElapsedTime()) {
+    renderFullnessUI();
+  }
+
+  fullnessDecayTimer = setInterval(() => {
+    if (syncFullnessByElapsedTime()) {
+      renderFullnessUI();
+    }
+  }, FULLNESS_RULES.decayCheckIntervalMs);
+
+  const onVisibleOrFocus = () => {
+    if (document.visibilityState === 'visible' && syncFullnessByElapsedTime()) {
+      renderFullnessUI();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibleOrFocus);
+  window.addEventListener('focus', onVisibleOrFocus);
+}
+
+// ================= 3. 聊天紀錄獨立存取（依 ACCOUNT_ROLE 分開） =================
+const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
+const CHAT_HISTORY_CONTEXT_LIMIT = 8;
+
+function getRoleChatStorageKey(role = ACCOUNT_ROLE) {
+  return `starry_camp_chat_history_v1_${role}`;
+}
+
+function getRoleChatHistory(role = ACCOUNT_ROLE) {
+  const key = getRoleChatStorageKey(role);
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch (_) {}
+
+  const fallback = Array.isArray(state.chatHistory) ? [...state.chatHistory] : [];
+  saveRoleChatHistory(fallback, role);
+  return fallback;
+}
+
+function saveRoleChatHistory(messages, role = ACCOUNT_ROLE) {
+  const safeList = Array.isArray(messages) ? messages : [];
+  try {
+    localStorage.setItem(getRoleChatStorageKey(role), JSON.stringify(safeList));
+  } catch (_) {}
+  if (role === ACCOUNT_ROLE) {
+    state.chatHistory = safeList;
+    saveState(state);
+  }
+  return safeList;
+}
+
+// ================= 4. 心情紀錄本機數值獨立存取（依 ACCOUNT_ROLE 分開） =================
+function getRoleMoodLogsStorageKey(role = ACCOUNT_ROLE) {
+  return `starry_camp_mood_logs_v1_${role}`;
+}
+
+function getRoleMoodLogs(role = ACCOUNT_ROLE) {
+  const key = getRoleMoodLogsStorageKey(role);
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    }
+  } catch (_) {}
+
+  const fallback = Array.isArray(state.moodLogs) ? [...state.moodLogs] : [];
+  saveRoleMoodLogs(fallback, role);
+  return fallback;
+}
+
+function saveRoleMoodLogs(logs, role = ACCOUNT_ROLE) {
+  const safeLogs = Array.isArray(logs) ? logs : [];
+  try {
+    localStorage.setItem(getRoleMoodLogsStorageKey(role), JSON.stringify(safeLogs));
+  } catch (_) {}
+  if (role === ACCOUNT_ROLE) {
+    state.moodLogs = safeLogs;
+    saveState(state);
+  }
+  return safeLogs;
+}
+
+function prependRoleMoodLog(entry, role = ACCOUNT_ROLE) {
+  const nextLogs = [entry, ...getRoleMoodLogs(role)];
+  return saveRoleMoodLogs(nextLogs, role);
 }
 
 function saveSeenInboxMailIds(idSet) {
@@ -701,10 +944,10 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
       const who =
         msg.senderName ||
         (msgAccountRole === 'admin'
-          ? '機緣巧合'
+          ? 'SerendiPityuu'
           : msgAccountRole === 'tester'
-            ? '測試'
-            : '美莓');
+            ? '測試賬號'
+            : '櫻花風美莓拿鐵');
       const bodyText = msg.content ?? msg.text ?? msg.message ?? '';
       return `
         <div style="
@@ -849,7 +1092,10 @@ function renderDevLogs() {
 
           cloudMoods = cloudMoods.filter((item) => item.id !== m.id && item.moodId !== m.id);
           cloudMails = cloudMails.filter((mail) => mail.moodId !== m.id);
-          saveState(state);
+          const filteredLocalMoods = getRoleMoodLogs().filter(
+            (item) => item.id !== m.id && item.moodId !== m.id
+          );
+          saveRoleMoodLogs(filteredLocalMoods);
           renderWatercolorInbox();
           renderDevLogs();
           updateSettingsUnreadDot();
@@ -987,6 +1233,7 @@ document.addEventListener('DOMContentLoaded', () => {
   applyRoleLayout();
   styleEnvelopeUnreadBadge();
   startFullnessDecayLoop();
+  renderFeedLogs();
   updateDatesAndStats();
   applyBirthdayMode();
   bindNavigation();
@@ -1624,6 +1871,10 @@ function renderWatercolorInbox() {
           cloudMails = cloudMails.filter((item) => item.id !== mail.id);
           if (linkedMoodId) {
             cloudMoods = cloudMoods.filter((m) => m.id !== linkedMoodId);
+            const filteredLocalMoods = getRoleMoodLogs().filter(
+              (m) => m.id !== linkedMoodId && m.moodId !== linkedMoodId
+            );
+            saveRoleMoodLogs(filteredLocalMoods);
           }
           renderWatercolorInbox();
           renderDevLogs();
@@ -1933,46 +2184,7 @@ function getBirthdayDaysLeft() {
 
 function updateDatesAndStats() {
   const daysEl = document.getElementById('stat-days');
-  const heartsEl = document.getElementById('stat-hearts');
-  const eatHeartsEl = document.getElementById('eat-hearts');
-  const fullnessEl = document.getElementById('stat-fullness');
-
   if (daysEl) daysEl.textContent = getDaysTogether();
-  if (heartsEl) heartsEl.textContent = state.hearts.toLocaleString();
-  if (eatHeartsEl) eatHeartsEl.textContent = state.hearts.toLocaleString();
-
-  const clampedFullness = Math.min(100, Math.max(0, Number(state.fullness) || 0));
-  const isHungry = clampedFullness < HUNGER_THRESHOLD_PERCENT;
-
-  if (fullnessEl) fullnessEl.textContent = clampedFullness;
-
-  const eatPage = document.getElementById('page-eat');
-  eatPage?.classList.toggle('is-hungry', isHungry);
-
-  const frameImg = document.getElementById('eat-fullness-frame-img');
-  if (frameImg) {
-    const targetFrameSrc = isHungry
-      ? './assets/web/04_meal/Hungry frame.png'
-      : './assets/web/04_meal/Full frame.png';
-    if (!frameImg.getAttribute('src')?.endsWith(targetFrameSrc.replace('./', ''))) {
-      frameImg.src = targetFrameSrc;
-    }
-  }
-
-  const barImg = document.getElementById('eat-fullness-bar-img');
-  if (barImg) {
-    const targetBarSrc = isHungry
-      ? './assets/web/04_meal/Satiety value_hunger.png'
-      : './assets/web/04_meal/Satiety value_fullness.png';
-    if (!barImg.getAttribute('src')?.endsWith(targetBarSrc.replace('./', ''))) {
-      barImg.src = targetBarSrc;
-    }
-  }
-
-  const fullnessClip = document.getElementById('fullness-bar-clip');
-  if (fullnessClip) {
-    fullnessClip.style.width = `${(clampedFullness / 100) * 25.60}%`;
-  }
 
   const daysLeft = getBirthdayDaysLeft();
   const countdownEl = document.getElementById('stat-countdown-text');
@@ -1987,13 +2199,13 @@ function updateDatesAndStats() {
       countdownEl.innerHTML = `生日倒數 <strong>${daysLeft}</strong> 天`;
     }
   }
+
+  renderHeartsUI();
+  renderFullnessUI();
 }
 
 function addHearts(amount) {
-  state.hearts += amount;
-  saveState(state);
-  updateDatesAndStats();
-  renderMemories();
+  return calculateAndApplyHearts(amount);
 }
 
 function resolveTimePhase() {
@@ -2020,6 +2232,10 @@ function switchTab(tabName) {
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
   const backdrop = document.getElementById('sky-backdrop');
   if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
+
+  if (tabName === 'eat') {
+    renderFeedLogs();
+  }
 
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
@@ -2080,7 +2296,7 @@ function bindCampPage() {
     if (isBirthdayActive()) {
       setMoodBubbleText('今天是你生日呀，應該是我摸摸你才對！♡');
     }
-    addHearts(5);
+    addHearts(HEART_RULES.campTapReward);
   });
 
   document.getElementById('btn-submit-mood')?.addEventListener('click', async () => {
@@ -2099,20 +2315,21 @@ function bindCampPage() {
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const formattedTime = formatCampTimestamp(now);
 
+    // 心情紀錄本機數值依權限獨立存
     const entry = {
       mood: selectedMood || 'note',
       text: explicitMoodText,
       time: timeStr,
       formattedTime,
+      accountRole: ACCOUNT_ROLE,
     };
-    state.moodLogs.unshift(entry);
-    saveState(state);
+    prependRoleMoodLog(entry);
 
     if (input) input.value = '';
     selectedMood = null;
     document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
 
-    addHearts(15);
+    addHearts(HEART_RULES.moodSubmitReward);
 
     clearTimeout(campReactionTimer);
     hideMoodBubblesWhileThinking();
@@ -2326,6 +2543,8 @@ function renderMemories() {
   if (!grid) return;
   grid.innerHTML = '';
 
+  const currentHearts = getRoleHearts();
+
   const svgSlots = [
     { left: '15.85%', top: '23.5%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
     { left: '54.91%', top: '27%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
@@ -2335,7 +2554,7 @@ function renderMemories() {
 
   MEMORIES_DATA.slice(0, 4).forEach((mem, idx) => {
     const slot = svgSlots[idx];
-    const isLocked = !mem.unlocked && state.hearts < mem.unlockHearts;
+    const isLocked = !mem.unlocked && currentHearts < mem.unlockHearts;
     const card = document.createElement('div');
     const stars = document.querySelectorAll('#memory-stars .mem-star');
     const pairedStar = stars[idx] || null;
@@ -2418,8 +2637,6 @@ const CHAT_AVATARS = {
   talk: "./assets/web/03_chat/Girl's photo_ talk.png",
 };
 
-const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
-
 function createWelcomeChatMessage() {
   const now = new Date();
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -2432,7 +2649,9 @@ function createWelcomeChatMessage() {
 ·有時候回覆會慢一點，要等一下哦
 ·常胡言亂語！希望能包容一下我唷
 🌙深夜模式
-·如果在半夜 12 點到 5 點找我的話，一則訊息會扣除 50 愛心哦～乖乖去睡覺嘛！
+·如果在半夜 12 點到 5 點找我的話，
+一則訊息會扣除 50 愛心哦～
+乖乖去睡覺嘛！
 （記錄最多會存 10 天哦！）`,
     time,
     avatar: CHAT_AVATARS.happy,
@@ -2441,9 +2660,9 @@ function createWelcomeChatMessage() {
   };
 }
 
-function pruneOldChatHistory() {
+function pruneOldChatHistory(role = ACCOUNT_ROLE) {
   const now = Date.now();
-  const list = Array.isArray(state.chatHistory) ? state.chatHistory : [];
+  const list = getRoleChatHistory(role);
 
   const isLegacyDefault =
     (list.length === 3 &&
@@ -2454,9 +2673,9 @@ function pruneOldChatHistory() {
       list[0]?.text === '美莓！聊天聊天！（ 紀錄最多存 10 天哦～ ）');
 
   if (isLegacyDefault || list.length === 0) {
-    state.chatHistory = [createWelcomeChatMessage()];
-    saveState(state);
-    return;
+    const fresh = [createWelcomeChatMessage()];
+    saveRoleChatHistory(fresh, role);
+    return fresh;
   }
 
   let changed = false;
@@ -2467,12 +2686,13 @@ function pruneOldChatHistory() {
       changed = true;
       continue;
     }
-    if (typeof m.timestamp !== 'number') {
-      m.timestamp = now;
+    const nextItem = { ...m };
+    if (typeof nextItem.timestamp !== 'number') {
+      nextItem.timestamp = now;
       changed = true;
     }
-    if (now - m.timestamp <= CHAT_RETENTION_MS) {
-      kept.push(m);
+    if (now - nextItem.timestamp <= CHAT_RETENTION_MS) {
+      kept.push(nextItem);
     } else {
       changed = true;
     }
@@ -2484,17 +2704,24 @@ function pruneOldChatHistory() {
   }
 
   if (changed) {
-    state.chatHistory = kept;
-    saveState(state);
+    saveRoleChatHistory(kept, role);
   }
+  return kept;
+}
+
+function appendRoleChatMessage(msg, role = ACCOUNT_ROLE) {
+  const current = pruneOldChatHistory(role);
+  const next = [...current, msg];
+  saveRoleChatHistory(next, role);
+  return next;
 }
 
 function renderChat() {
-  pruneOldChatHistory();
+  const history = pruneOldChatHistory();
   const box = document.getElementById('chat-messages');
   if (!box) return;
   box.innerHTML = '';
-  state.chatHistory.forEach((m) => appendChatDOM(m.sender, m.text, m.time, m.avatar));
+  history.forEach((m) => appendChatDOM(m.sender, m.text, m.time, m.avatar));
   box.scrollTop = box.scrollHeight;
 }
 
@@ -2518,9 +2745,10 @@ function appendChatDOM(sender, text, time, customAvatar) {
 }
 
 async function requestAIReply(userText) {
-  const recentMessages = state.chatHistory
+  const roleHistory = getRoleChatHistory();
+  const recentMessages = roleHistory
     .filter((m) => !m.isWelcome)
-    .slice(-8)
+    .slice(-CHAT_HISTORY_CONTEXT_LIMIT)
     .map((m) => ({
       role: m.sender === 'puppy' ? 'user' : 'assistant',
       content: m.text,
@@ -2747,8 +2975,7 @@ function bindChat() {
 
   document.getElementById('btn-clear-chat')?.addEventListener('click', () => {
     openConfirmClearChatModal(() => {
-      state.chatHistory = [createWelcomeChatMessage()];
-      saveState(state);
+      saveRoleChatHistory([createWelcomeChatMessage()]);
       renderChat();
     });
   });
@@ -2778,17 +3005,17 @@ function bindChat() {
 
     const isMidnightChatWindow = () => {
       const hour = new Date().getHours();
-      return hour >= 0 && hour < 5;
+      return hour >= HEART_RULES.midnightStartHour && hour < HEART_RULES.midnightEndHour;
     };
 
     const midnightActive = isMidnightChatWindow();
-    const MIDNIGHT_PENALTY = 50;
-    const MIDNIGHT_COMPENSATION = 10;
-    const currentHearts = Number(state.hearts) || 0;
+    const midnightCost = HEART_RULES.midnightSendCost;
+    const midnightBonus = HEART_RULES.midnightErrorBonus;
+    const currentHearts = getRoleHearts();
 
-    // 半夜時段（00:00–04:59）愛心不足 50 則攔截發送，且保留輸入框文字
-    if (midnightActive && currentHearts < MIDNIGHT_PENALTY) {
-      showToast(`🌙 深夜模式（00:00–05:00）需要 ${MIDNIGHT_PENALTY} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
+    // 半夜時段（00:00–04:59）愛心不足門檻則攔截發送，且保留輸入框文字
+    if (midnightActive && currentHearts < midnightCost) {
+      showToast(`🌙 深夜模式（00:00–05:00）需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
       return;
     }
 
@@ -2798,19 +3025,15 @@ function bindChat() {
     pruneOldChatHistory();
 
     const now = new Date();
-    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    state.chatHistory.push({ sender: 'puppy', text, time, timestamp: Date.now() });
-    saveState(state);
+    const time = formatHM(now);
+    appendRoleChatMessage({ sender: 'puppy', text, time, timestamp: Date.now() });
     appendChatDOM('puppy', text, time);
 
     let midnightDeductedAmount = 0;
     if (midnightActive) {
-      midnightDeductedAmount = MIDNIGHT_PENALTY;
-      state.hearts = currentHearts - MIDNIGHT_PENALTY;
-      saveState(state);
-      updateDatesAndStats();
-      renderMemories();
-      showToast(`🌙 深夜模式（00:00–05:00）：已扣除 ${MIDNIGHT_PENALTY} 愛心，聊完早點休息哦～`);
+      midnightDeductedAmount = midnightCost;
+      addHearts(-midnightCost);
+      showToast(`🌙 深夜模式（00:00–05:00）：已扣除 ${midnightCost} 愛心，聊完早點休息哦～`);
     }
 
     const typingRow = document.createElement('div');
@@ -2836,14 +3059,13 @@ function bindChat() {
 
       const replyTime = formatHM(new Date());
       const replyAvatar = reply.avatar || CHAT_AVATARS[reply.emotion] || CHAT_AVATARS.happy;
-      state.chatHistory.push({
+      appendRoleChatMessage({
         sender: 'bunny',
         text: replyText,
         time: replyTime,
         avatar: replyAvatar,
         timestamp: Date.now(),
       });
-      saveState(state);
       appendChatDOM('bunny', replyText, replyTime, replyAvatar);
 
       if (reply.moodBadge) {
@@ -2851,8 +3073,8 @@ function bindChat() {
         if (badgeEl) badgeEl.textContent = reply.moodBadge;
       }
 
-      if (!midnightActive && typeof addHearts === 'function') {
-        addHearts(5);
+      if (!midnightActive) {
+        addHearts(HEART_RULES.chatReplyReward);
       }
     } catch (err) {
       typingRow.remove();
@@ -2861,25 +3083,21 @@ function bindChat() {
         text: '對不起呀美莓，我的網路好像不太順或伺服器有點忙，要等一下再跟我說一次哦！',
         avatar: CHAT_AVATARS.happy,
       };
-      state.chatHistory.push({
+      appendRoleChatMessage({
         sender: 'bunny',
         text: fallbackReply.text,
         time: replyTime,
         avatar: fallbackReply.avatar,
         timestamp: Date.now(),
       });
-      saveState(state);
       appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar);
 
       if (midnightActive) {
-        const refundPlusBonus = midnightDeductedAmount + MIDNIGHT_COMPENSATION;
-        state.hearts = (Number(state.hearts) || 0) + refundPlusBonus;
-        saveState(state);
-        updateDatesAndStats();
-        renderMemories();
-        showToast(`✨ AI 未正常回覆，已返還 ${midnightDeductedAmount} 愛心並補償 +${MIDNIGHT_COMPENSATION} 愛心（共 +${refundPlusBonus}）！`);
-      } else if (typeof addHearts === 'function') {
-        addHearts(5);
+        const refundPlusBonus = midnightDeductedAmount + midnightBonus;
+        addHearts(refundPlusBonus);
+        showToast(`✨ AI 未正常回覆，已返還 ${midnightDeductedAmount} 愛心並補償 +${midnightBonus} 愛心（共 +${refundPlusBonus}）！`);
+      } else {
+        addHearts(HEART_RULES.chatReplyReward);
       }
     } finally {
       setReplyingState(false);
@@ -2976,9 +3194,19 @@ function moveGhost(x, y) {
   ghost.style.top = `${y}px`;
 }
 
+let isFeedingLock = false;
+
 function feedPuppy(item) {
+  if (isFeedingLock) return;
+  isFeedingLock = true;
+  setTimeout(() => {
+    isFeedingLock = false;
+  }, 250);
+
   syncFullnessByElapsedTime();
-  if ((Number(state.fullness) || 0) >= 100) {
+  const currentFullness = getRoleFullnessData().fullness;
+
+  if (currentFullness >= FULLNESS_RULES.maxValue) {
     const quoteEl = document.getElementById('puppy-eat-quote');
     if (quoteEl) {
       quoteEl.innerHTML = '我已經吃飽啦！<br>不可以再餵我拉';
@@ -2987,18 +3215,18 @@ function feedPuppy(item) {
     return;
   }
 
-  state.fullness = Math.min(100, (Number(state.fullness) || 0) + item.fullness);
-  state.lastFullnessTickAt = Date.now();
+  // 1. 飽食度獨立計算
+  calculateAndApplyFeedFullness(item.fullness);
+
+  // 2. 餵食紀錄只寫入與渲染一次
+  const logText = ` ${item.name} + ${item.hearts} 愛心 ♡ `;
+  const nextLogs = [logText, ...getFeedLogs()].slice(0, 3);
+  saveRoleFeedLogs(nextLogs);
+  renderFeedLogs();
+
+  // 3. 愛心獨立計算
   addHearts(item.hearts);
 
-  const l1 = document.getElementById('feed-log-1');
-  const l2 = document.getElementById('feed-log-2');
-  const l3 = document.getElementById('feed-log-3');
-  if (l3 && l2 && l1) {
-    l3.textContent = l2.textContent;
-    l2.textContent = l1.textContent;
-    l1.textContent = ` ${item.name} + ${item.hearts} 愛心 ♡ `;
-  }
   const quoteEl = document.getElementById('puppy-eat-quote');
   if (quoteEl) {
     const raw = String(item.quote || '');
@@ -3038,6 +3266,39 @@ function feedPuppy(item) {
     chew.classList.remove('hidden');
     setTimeout(() => chew.classList.add('hidden'), 1000);
   }
+}
+
+const FEED_LOG_SLOTS = ['feed-log-1', 'feed-log-2', 'feed-log-3'];
+const FEED_LOGS_STORAGE_PREFIX = 'starry_camp_feed_logs_v1';
+
+function getRoleFeedLogsStorageKey() {
+  const role = typeof ACCOUNT_ROLE === 'string' && ACCOUNT_ROLE ? ACCOUNT_ROLE : 'user';
+  return `${FEED_LOGS_STORAGE_PREFIX}_${role}`;
+}
+
+function getFeedLogs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(getRoleFeedLogsStorageKey()) || '[]');
+    if (Array.isArray(raw)) {
+      return raw.slice(0, 3);
+    }
+  } catch (_) {}
+  return [];
+}
+
+function saveRoleFeedLogs(logs) {
+  try {
+    localStorage.setItem(getRoleFeedLogsStorageKey(), JSON.stringify(logs.slice(0, 3)));
+  } catch (_) {}
+}
+
+function renderFeedLogs() {
+  const logs = getFeedLogs();
+  FEED_LOG_SLOTS.forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = logs[idx] || '';
+  });
 }
 
 function renderStoryPage() {

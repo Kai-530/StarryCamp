@@ -5299,3 +5299,43 @@ button:active,
   font-variant-numeric: tabular-nums !important;
 }
 
+/* ================= 手機實機版面跑位修正 ================= */
+@media screen and (max-width: 600px) {
+  /* 1. 讓食物圖示在手機上嚴格遵守自身框線大小，避免放大重疊 */
+  #page-eat #food-menu-grid .svg-food-drag-item {
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #page-eat #food-menu-grid .svg-food-drag-item img {
+    width: 88% !important;
+    height: 88% !important;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain !important;
+  }
+
+  /* 2. 吃飯頁下方三筆餵食記錄框內文字置中、不超出圓角框 */
+  #page-eat .feed-log-line {
+    font-size: clamp(10px, 2.8cqw, 13px) !important;
+    padding: 0 10px !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  /* 3. 拍立得信紙彈窗在窄手機螢幕上的安全邊距 */
+  #memory-modal .memory-card-container {
+    width: 84vw !important;
+    max-width: 350px !important;
+    height: auto !important;
+    aspect-ratio: 3 / 4.3 !important;
+    max-height: 78dvh !important;
+  }
+
+  #memory-modal .memory-card-content {
+    padding: 68px 24px 36px 24px !important;
+  }
+}
+
