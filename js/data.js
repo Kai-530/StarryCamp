@@ -20,8 +20,7 @@ export const MEMORIES_DATA = [
 如果你想要截圖的話也可以跟我說哦
 你們那個時候是第一名耶
 我們是最後哈哈哈哈
-但我只有載入遊戲的截圖 
-沒有最後名次的哦`,
+但我只有載入遊戲的截圖哈哈哈`,
     unlocked: true,
     unlockHearts: 0,
   },
