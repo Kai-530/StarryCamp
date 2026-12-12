@@ -47,7 +47,7 @@ const IS_TESTER_ACCOUNT = ACCOUNT_ROLE === 'tester';
 
 const SEEN_ADMIN_MOOD_IDS_KEY = 'starry_camp_seen_admin_mood_ids_v1';
 const SEEN_INBOX_MAIL_IDS_KEY = `starry_camp_seen_inbox_mail_ids_${ACCOUNT_ROLE}_v2`;
-const UNREAD_HEART_ICON_SRC = './assets/web/06_general/Decoration/Heart filling.png';
+const UNREAD_HEART_ICON_SRC = './assets/web/06_general/Decoration/Heart filling.webp';
 
 const UNREAD_HEART_CONFIG = {
   width: '20px',
@@ -300,8 +300,8 @@ function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const frameImg = document.getElementById('eat-fullness-frame-img');
   if (frameImg) {
     const targetFrameSrc = isHungry
-      ? './assets/web/04_meal/Hungry frame.png'
-      : './assets/web/04_meal/Full frame.png';
+      ? './assets/web/04_meal/Hungry frame.webp'
+      : './assets/web/04_meal/Full frame.webp';
     if (!frameImg.getAttribute('src')?.endsWith(targetFrameSrc.replace('./', ''))) {
       frameImg.src = targetFrameSrc;
     }
@@ -310,8 +310,8 @@ function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const barImg = document.getElementById('eat-fullness-bar-img');
   if (barImg) {
     const targetBarSrc = isHungry
-      ? './assets/web/04_meal/Satiety value_hunger.png'
-      : './assets/web/04_meal/Satiety value_fullness.png';
+      ? './assets/web/04_meal/Satiety value_hunger.webp'
+      : './assets/web/04_meal/Satiety value_fullness.webp';
     if (!barImg.getAttribute('src')?.endsWith(targetBarSrc.replace('./', ''))) {
       barImg.src = targetBarSrc;
     }
@@ -1076,7 +1076,7 @@ function renderDevLogs() {
           ${btnLabel}
         </button>
         <button type="button" class="admin-delete-btn" title="刪除紀錄">
-          <img src="./assets/web/01_campsite/Close-btn.png" alt="刪除" />
+          <img src="./assets/web/01_campsite/Close-btn.webp" alt="刪除" />
         </button>
       </div>
     `;
@@ -1460,131 +1460,131 @@ async function initSplash() {
   dataCollections.forEach(addAssetUrl);
 
   const webAssets = [
-    './assets/web/background/00_loading.png',
-    './assets/web/background/01_campsite.png',
-    './assets/web/background/02_memoir.png',
-    './assets/web/background/03_chat.png',
-    './assets/web/background/04_meal.png',
-    './assets/web/background/05_sleep.png',
-    './assets/web/00_loading/Icon.png',
-    './assets/web/00_loading/Load decoration.png',
-    './assets/web/00_loading/Load point.png',
-    './assets/web/00_loading/Loading progress.png',
-    './assets/web/00_loading/Loading progress bar.png',
-    './assets/web/00_loading/Loading.png',
-    './assets/web/00_loading/Sleep.png',
-    './assets/web/01_campsite/Angry frame.png',
-    './assets/web/01_campsite/Bell.png',
-    './assets/web/01_campsite/Btn-read-all.png',
-    './assets/web/01_campsite/Btn-view.png',
-    './assets/web/01_campsite/Close-btn.png',
-    './assets/web/01_campsite/Date frame.png',
-    './assets/web/01_campsite/Diary.png',
-    './assets/web/01_campsite/Emotional recycling station.png',
-    './assets/web/01_campsite/Envelope-icon.png',
-    './assets/web/01_campsite/Happy frame.png',
-    './assets/web/01_campsite/Inbox-bg.png',
-    './assets/web/01_campsite/Inbox-bg-no.png',
-    './assets/web/01_campsite/Mail-read.png',
-    './assets/web/01_campsite/Mail-unread.png',
-    './assets/web/01_campsite/Mood-input frame.png',
-    './assets/web/01_campsite/Pop.png',
-    './assets/web/01_campsite/Sad frame.png',
-    './assets/web/01_campsite/Setting.png',
-    './assets/web/01_campsite/Time frame.png',
-    './assets/web/01_campsite/Tired frame.png',
-    './assets/web/02_memoir/Photo1.png',
-    './assets/web/02_memoir/Photo2.png',
-    './assets/web/02_memoir/Photo3.png',
-    './assets/web/02_memoir/Photo4.png',
-    './assets/web/02_memoir/Polaroid photos.png',
-    './assets/web/02_memoir/Stationery.png',
-    "./assets/web/03_chat/Dog's photo_ happy.png",
-    './assets/web/03_chat/Garbage can.png',
-    "./assets/web/03_chat/Girl's _ head.png",
-    "./assets/web/03_chat/Girl's photo_ angry.png",
-    "./assets/web/03_chat/Girl's photo_ cry.png",
-    "./assets/web/03_chat/Girl's photo_ happy.png",
-    "./assets/web/03_chat/Girl's photo_ panic.png",
-    "./assets/web/03_chat/Girl's photo_ playful.png",
-    "./assets/web/03_chat/Girl's photo_ shy.png",
-    "./assets/web/03_chat/Girl's photo_ sleep.png",
-    "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
-    "./assets/web/03_chat/Girl's photo_ talk.png",
-    './assets/web/03_chat/Message send button.png',
-    './assets/web/03_chat/Message sending box.png',
-    './assets/web/04_meal/Cappuccino.png',
-    './assets/web/04_meal/Caramel pudding.png',
-    './assets/web/04_meal/Food button.png',
-    './assets/web/04_meal/Full frame.png',
-    './assets/web/04_meal/Honey milk.png',
-    './assets/web/04_meal/Hunger bar.png',
-    './assets/web/04_meal/Hungry frame.png',
-    './assets/web/04_meal/Meal frame.png',
-    './assets/web/04_meal/Menu.png',
-    './assets/web/04_meal/Satiety value_fullness.png',
-    './assets/web/04_meal/Satiety value_hunger.png',
-    './assets/web/04_meal/Strawberry cake.png',
-    './assets/web/04_meal/Tiramisu.png',
-    './assets/web/04_meal/Water.png',
-    './assets/web/05_sleep/Campfire sound.png',
-    './assets/web/05_sleep/Play button.png',
-    './assets/web/05_sleep/Play drag button.png',
-    './assets/web/05_sleep/Playback progress bar.png',
-    './assets/web/05_sleep/Playback progress.png',
-    './assets/web/05_sleep/Rain sound.png',
-    './assets/web/05_sleep/Repeat playback button.png',
-    './assets/web/05_sleep/Sleep frame.png',
-    './assets/web/05_sleep/Story book.png',
-    './assets/web/05_sleep/Story box.png',
-    './assets/web/05_sleep/Story cover.png',
-    './assets/web/05_sleep/Story frame.png',
-    './assets/web/05_sleep/Waves sound.png',
-    './assets/web/05_sleep/White noise.png',
+    './assets/web/background/00_loading.webp',
+    './assets/web/background/01_campsite.webp',
+    './assets/web/background/02_memoir.webp',
+    './assets/web/background/03_chat.webp',
+    './assets/web/background/04_meal.webp',
+    './assets/web/background/05_sleep.webp',
+    './assets/web/00_loading/Icon.webp',
+    './assets/web/00_loading/Load decoration.webp',
+    './assets/web/00_loading/Load point.webp',
+    './assets/web/00_loading/Loading progress.webp',
+    './assets/web/00_loading/Loading progress bar.webp',
+    './assets/web/00_loading/Loading.webp',
+    './assets/web/00_loading/Sleep.webp',
+    './assets/web/01_campsite/Angry frame.webp',
+    './assets/web/01_campsite/Bell.webp',
+    './assets/web/01_campsite/Btn-read-all.webp',
+    './assets/web/01_campsite/Btn-view.webp',
+    './assets/web/01_campsite/Close-btn.webp',
+    './assets/web/01_campsite/Date frame.webp',
+    './assets/web/01_campsite/Diary.webp',
+    './assets/web/01_campsite/Emotional recycling station.webp',
+    './assets/web/01_campsite/Envelope-icon.webp',
+    './assets/web/01_campsite/Happy frame.webp',
+    './assets/web/01_campsite/Inbox-bg.webp',
+    './assets/web/01_campsite/Inbox-bg-no.webp',
+    './assets/web/01_campsite/Mail-read.webp',
+    './assets/web/01_campsite/Mail-unread.webp',
+    './assets/web/01_campsite/Mood-input frame.webp',
+    './assets/web/01_campsite/Pop.webp',
+    './assets/web/01_campsite/Sad frame.webp',
+    './assets/web/01_campsite/Setting.webp',
+    './assets/web/01_campsite/Time frame.webp',
+    './assets/web/01_campsite/Tired frame.webp',
+    './assets/web/02_memoir/Photo1.webp',
+    './assets/web/02_memoir/Photo2.webp',
+    './assets/web/02_memoir/Photo3.webp',
+    './assets/web/02_memoir/Photo4.webp',
+    './assets/web/02_memoir/Polaroid photos.webp',
+    './assets/web/02_memoir/Stationery.webp',
+    "./assets/web/03_chat/Dog's photo_ happy.webp",
+    './assets/web/03_chat/Garbage can.webp',
+    "./assets/web/03_chat/Girl's _ head.webp",
+    "./assets/web/03_chat/Girl's photo_ angry.webp",
+    "./assets/web/03_chat/Girl's photo_ cry.webp",
+    "./assets/web/03_chat/Girl's photo_ happy.webp",
+    "./assets/web/03_chat/Girl's photo_ panic.webp",
+    "./assets/web/03_chat/Girl's photo_ playful.webp",
+    "./assets/web/03_chat/Girl's photo_ shy.webp",
+    "./assets/web/03_chat/Girl's photo_ sleep.webp",
+    "./assets/web/03_chat/Girl's photo_ so heartbreaking.webp",
+    "./assets/web/03_chat/Girl's photo_ talk.webp",
+    './assets/web/03_chat/Message send button.webp',
+    './assets/web/03_chat/Message sending box.webp',
+    './assets/web/04_meal/Cappuccino.webp',
+    './assets/web/04_meal/Caramel pudding.webp',
+    './assets/web/04_meal/Food button.webp',
+    './assets/web/04_meal/Full frame.webp',
+    './assets/web/04_meal/Honey milk.webp',
+    './assets/web/04_meal/Hunger bar.webp',
+    './assets/web/04_meal/Hungry frame.webp',
+    './assets/web/04_meal/Meal frame.webp',
+    './assets/web/04_meal/Menu.webp',
+    './assets/web/04_meal/Satiety value_fullness.webp',
+    './assets/web/04_meal/Satiety value_hunger.webp',
+    './assets/web/04_meal/Strawberry cake.webp',
+    './assets/web/04_meal/Tiramisu.webp',
+    './assets/web/04_meal/Water.webp',
+    './assets/web/05_sleep/Campfire sound.webp',
+    './assets/web/05_sleep/Play button.webp',
+    './assets/web/05_sleep/Play drag button.webp',
+    './assets/web/05_sleep/Playback progress bar.webp',
+    './assets/web/05_sleep/Playback progress.webp',
+    './assets/web/05_sleep/Rain sound.webp',
+    './assets/web/05_sleep/Repeat playback button.webp',
+    './assets/web/05_sleep/Sleep frame.webp',
+    './assets/web/05_sleep/Story book.webp',
+    './assets/web/05_sleep/Story box.webp',
+    './assets/web/05_sleep/Story cover.webp',
+    './assets/web/05_sleep/Story frame.webp',
+    './assets/web/05_sleep/Waves sound.webp',
+    './assets/web/05_sleep/White noise.webp',
     './assets/web/06_general/Action/00_loading/Action-gif.gif',
     './assets/web/06_general/Action/01_campsite/Action-gif.gif',
     './assets/web/06_general/Action/01_campsite/Action-gif2.gif',
     './assets/web/06_general/Action/02_memoir/Action-gif.gif',
-    './assets/web/06_general/Action/04_meal/Cappuccino.png',
-    './assets/web/06_general/Action/04_meal/Caramel pudding.png',
-    './assets/web/06_general/Action/04_meal/Honey milk.png',
-    './assets/web/06_general/Action/04_meal/Normal.png',
-    './assets/web/06_general/Action/04_meal/Strawberry cake.png',
-    './assets/web/06_general/Action/04_meal/Tiramisu.png',
-    './assets/web/06_general/Action/04_meal/Water.png',
-    './assets/web/06_general/Decoration/Claw decoration.png',
-    './assets/web/06_general/Decoration/Floral decorations.png',
-    './assets/web/06_general/Decoration/Heart blank.png',
-    './assets/web/06_general/Decoration/Heart filling.png',
-    './assets/web/06_general/Decoration/Moon decoration.png',
-    './assets/web/06_general/Decoration/Mouse.png',
-    './assets/web/06_general/Decoration/Puppy review.png',
-    './assets/web/06_general/Decoration/Settings.png',
-    './assets/web/06_general/Decoration/Star decorations.png',
-    './assets/web/06_general/Frame/Bubble-box1.png',
-    './assets/web/06_general/Frame/Bubble-box2.png',
-    './assets/web/06_general/Frame/Bubble-box3.png',
-    './assets/web/06_general/Frame/Button.png',
-    './assets/web/06_general/Frame/Delete.png',
-    './assets/web/06_general/Frame/Delete1.png',
-    './assets/web/06_general/Frame/Frame1.png',
-    './assets/web/06_general/Frame/Frame2.png',
-    './assets/web/06_general/Frame/Frame3.png',
-    './assets/web/06_general/Frame/Frame4.png',
-    './assets/web/06_general/Frame/Frame5.png',
-    './assets/web/06_general/Frame/Heart frame.png',
-    './assets/web/06_general/Frame/No.png',
-    './assets/web/06_general/Frame/Yes.png',
-    './assets/web/06_general/Guided/Campsite.png',
-    './assets/web/06_general/Guided/Chat.png',
-    './assets/web/06_general/Guided/Click status.png',
-    './assets/web/06_general/Guided/Guided tour.png',
-    './assets/web/06_general/Guided/Meal.png',
-    './assets/web/06_general/Guided/Memoir.png',
-    './assets/web/06_general/Guided/Sleep.png',
-    './assets/web/06_general/Texture/Texture1.png',
-    './assets/web/06_general/Texture/Texture2.png',
-    './assets/web/06_general/Texture/Texture3.png',
+    './assets/web/06_general/Action/04_meal/Cappuccino.webp',
+    './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
+    './assets/web/06_general/Action/04_meal/Honey milk.webp',
+    './assets/web/06_general/Action/04_meal/Normal.webp',
+    './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
+    './assets/web/06_general/Action/04_meal/Tiramisu.webp',
+    './assets/web/06_general/Action/04_meal/Water.webp',
+    './assets/web/06_general/Decoration/Claw decoration.webp',
+    './assets/web/06_general/Decoration/Floral decorations.webp',
+    './assets/web/06_general/Decoration/Heart blank.webp',
+    './assets/web/06_general/Decoration/Heart filling.webp',
+    './assets/web/06_general/Decoration/Moon decoration.webp',
+    './assets/web/06_general/Decoration/Mouse.webp',
+    './assets/web/06_general/Decoration/Puppy review.webp',
+    './assets/web/06_general/Decoration/Settings.webp',
+    './assets/web/06_general/Decoration/Star decorations.webp',
+    './assets/web/06_general/Frame/Bubble-box1.webp',
+    './assets/web/06_general/Frame/Bubble-box2.webp',
+    './assets/web/06_general/Frame/Bubble-box3.webp',
+    './assets/web/06_general/Frame/Button.webp',
+    './assets/web/06_general/Frame/Delete.webp',
+    './assets/web/06_general/Frame/Delete1.webp',
+    './assets/web/06_general/Frame/Frame1.webp',
+    './assets/web/06_general/Frame/Frame2.webp',
+    './assets/web/06_general/Frame/Frame3.webp',
+    './assets/web/06_general/Frame/Frame4.webp',
+    './assets/web/06_general/Frame/Frame5.webp',
+    './assets/web/06_general/Frame/Heart frame.webp',
+    './assets/web/06_general/Frame/No.webp',
+    './assets/web/06_general/Frame/Yes.webp',
+    './assets/web/06_general/Guided/Campsite.webp',
+    './assets/web/06_general/Guided/Chat.webp',
+    './assets/web/06_general/Guided/Click status.webp',
+    './assets/web/06_general/Guided/Guided tour.webp',
+    './assets/web/06_general/Guided/Meal.webp',
+    './assets/web/06_general/Guided/Memoir.webp',
+    './assets/web/06_general/Guided/Sleep.webp',
+    './assets/web/06_general/Texture/Texture1.webp',
+    './assets/web/06_general/Texture/Texture2.webp',
+    './assets/web/06_general/Texture/Texture3.webp',
   ];
 
   webAssets.forEach(addAssetUrl);
@@ -1893,8 +1893,8 @@ function renderWatercolorInbox() {
 
   cloudMails.forEach((mail) => {
     const frameSrc = mail.isRead
-      ? './assets/web/01_campsite/Mail-read.png'
-      : './assets/web/01_campsite/Mail-unread.png';
+      ? './assets/web/01_campsite/Mail-read.webp'
+      : './assets/web/01_campsite/Mail-unread.webp';
 
     const imgStyle = mail.isRead ? 'filter: brightness(0.9);' : '';
     const displayTitle = getDisplayTitleForRole(mail, ACCOUNT_ROLE) || mail.title;
@@ -1913,10 +1913,10 @@ function renderWatercolorInbox() {
       </div>
       <div class="mail-actions-wrap">
         <button type="button" class="watercolor-view-btn bounce-tap" aria-label="查看信件">
-          <img src="./assets/web/01_campsite/Btn-view.png" alt="查看" />
+          <img src="./assets/web/01_campsite/Btn-view.webp" alt="查看" />
         </button>
         <button type="button" class="mail-delete-btn bounce-tap" aria-label="刪除信件">
-          <img src="./assets/web/01_campsite/Close-btn.png" alt="刪除" />
+          <img src="./assets/web/01_campsite/Close-btn.webp" alt="刪除" />
         </button>
       </div>
     `;
@@ -2013,7 +2013,7 @@ async function openMailReader(mail, options = {}) {
     replyInput.disabled = !canReplyNow;
     replyInput.placeholder = canReplyNow
       ? '輸入你想回覆的話...'
-      : '你已經回覆過拉！等待對方回信哦！';
+      : '你已經回覆過拉！\n要先等待對方回信哦～';
   }
 
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');
@@ -2704,16 +2704,16 @@ function openMemoryModal(mem) {
 }
 
 const CHAT_AVATARS = {
-  puppy: "./assets/web/03_chat/Dog's photo_ happy.png?v=2",
-  angry: "./assets/web/03_chat/Girl's photo_ angry.png",
-  cry: "./assets/web/03_chat/Girl's photo_ cry.png",
-  happy: "./assets/web/03_chat/Girl's photo_ happy.png",
-  panic: "./assets/web/03_chat/Girl's photo_ panic.png",
-  playful: "./assets/web/03_chat/Girl's photo_ playful.png",
-  shy: "./assets/web/03_chat/Girl's photo_ shy.png",
-  sleep: "./assets/web/03_chat/Girl's photo_ sleep.png",
-  heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.png",
-  talk: "./assets/web/03_chat/Girl's photo_ talk.png",
+  puppy: "./assets/web/03_chat/Dog's photo_ happy.webp",
+  angry: "./assets/web/03_chat/Girl's photo_ angry.webp",
+  cry: "./assets/web/03_chat/Girl's photo_ cry.webp",
+  happy: "./assets/web/03_chat/Girl's photo_ happy.webp",
+  panic: "./assets/web/03_chat/Girl's photo_ panic.webp",
+  playful: "./assets/web/03_chat/Girl's photo_ playful.webp",
+  shy: "./assets/web/03_chat/Girl's photo_ shy.webp",
+  sleep: "./assets/web/03_chat/Girl's photo_ sleep.webp",
+  heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.webp",
+  talk: "./assets/web/03_chat/Girl's photo_ talk.webp",
 };
 
 function createWelcomeChatMessage() {
@@ -2888,6 +2888,8 @@ function bindChat() {
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
     const isKeyboardOpen = isInputFocused || isKeyboardVisible || isMoodInputActive;
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
+    
+    // 🚨 這是關鍵：聊天室開啟鍵盤時，safeTop 設為 0，不要讓畫面往上被推
     const safeTop = (isChatActive && isKeyboardOpen) || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
 
     if (isChatActive && isKeyboardOpen) {
@@ -2899,6 +2901,7 @@ function bindChat() {
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
       appShell.style.setProperty('--vv-height', `${Math.round(keepCampCanvasFixed ? baseViewportHeight : currentHeight)}px`);
+      // 🚨 這裡要確保強制設定為 0px
       appShell.style.setProperty('--vv-top', `${safeTop}px`);
 
       if (isKeyboardOpen) {
@@ -2982,7 +2985,7 @@ function bindChat() {
         opacity: 0;
         transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       ">
-        <img src="./assets/web/06_general/Frame/Delete.png" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
+        <img src="./assets/web/06_general/Frame/Delete.webp" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
         <div style="
           position: absolute;
           bottom: 3%;
@@ -2997,7 +3000,7 @@ function bindChat() {
             margin-right: -10px;
             display: inline-flex; align-items: center; justify-content: center;
           ">
-            <img src="./assets/web/06_general/Frame/No.png" alt="取消" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
+            <img src="./assets/web/06_general/Frame/No.webp" alt="取消" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
           </button>
           <button class="modal-btn-anim" id="btn-confirm-clear" style="
             background: none; border: none; padding: 0; cursor: pointer;
@@ -3005,7 +3008,7 @@ function bindChat() {
             margin-left: -10px;
             display: inline-flex; align-items: center; justify-content: center;
           ">
-            <img src="./assets/web/06_general/Frame/Yes.png" alt="確認刪除" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
+            <img src="./assets/web/06_general/Frame/Yes.webp" alt="確認刪除" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
           </button>
         </div>
       </div>
@@ -3196,7 +3199,7 @@ function renderFoodMenu() {
     const iconPos = item.icon || slot.icon;
 
     const btnBg = document.createElement('img');
-    btnBg.src = './assets/web/04_meal/Food button.png';
+    btnBg.src = './assets/web/04_meal/Food button.webp';
     btnBg.alt = '';
     btnBg.className = 'svg-el svg-img svg-food-btn-bg';
     btnBg.style.left = btnPos.left;
@@ -3322,7 +3325,7 @@ function feedPuppy(item) {
   }
 
   const charsImg = document.getElementById('eat-chars-img');
-  const targetSrc = item.actionImg || './assets/web/06_general/Action/04_meal/Strawberry cake.png';
+  const targetSrc = item.actionImg || './assets/web/06_general/Action/04_meal/Strawberry cake.webp';
   if (charsImg) {
     charsImg.style.transition = 'opacity 0.22s ease';
     charsImg.style.opacity = '0.2';
@@ -3334,7 +3337,7 @@ function feedPuppy(item) {
     charsImg._t = setTimeout(() => {
       charsImg.style.opacity = '0.2';
       setTimeout(() => {
-        charsImg.src = './assets/web/06_general/Action/04_meal/Normal.png';
+        charsImg.src = './assets/web/06_general/Action/04_meal/Normal.webp';
         charsImg.style.opacity = '1';
       }, 180);
     }, 1700);
@@ -3590,7 +3593,7 @@ function initPuzzle() {
     order.forEach((tileVal, idx) => {
       const div = document.createElement('div');
       div.className = `puzzle-tile ${selectedIdx === idx ? 'selected' : ''}`;
-      div.style.backgroundImage = "url('./assets/web/06_general/Action/01_campsite/Action1.png')";
+      div.style.backgroundImage = "url('./assets/web/06_general/Action/01_campsite/Action1.webp')";
       const x = (tileVal % 3) * 50;
       const y = Math.floor(tileVal / 3) * 50;
       div.style.backgroundPosition = `${x}% ${y}%`;
