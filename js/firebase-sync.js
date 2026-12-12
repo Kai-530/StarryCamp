@@ -2,8 +2,9 @@
 const STORAGE_KEY = 'starry_camp_state_v1';
 
 const DEFAULT_STATE = {
-  hearts: 1200,
+  hearts: 0,
   fullness: 70,
+  lastFullnessTickAt: Date.now(),
   unlockedMemories: ['m1', 'm2', 'm3', 'm4'],
   moodLogs: [
     { mood: 'happy', text: '今天打開了星空露營地 ✨', time: '21:15' }
@@ -23,7 +24,12 @@ export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
-    return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+    if (typeof merged.hearts !== 'number' || Number.isNaN(merged.hearts)) {
+      merged.hearts = DEFAULT_STATE.hearts;
+    }
+    return merged;
   } catch (_) {
     return structuredClone(DEFAULT_STATE);
   }

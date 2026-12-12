@@ -10,6 +10,65 @@ import { soundEngine } from './audio.js';
 import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
 
 const state = loadState();
+
+// 這次將既有 1200 愛心歸零並存檔（若之後不想每次重整都歸零，可移除此段）
+if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
+  state.hearts = 0;
+  localStorage.setItem('starry_camp_hearts_reset_v1', '1');
+  saveState(state);
+}
+
+// 飽食度扣減設定：預設每 15 分鐘減 1%（可改為 10 * 60 * 1000 等）
+const FULLNESS_DECAY_INTERVAL_MS = 30 * 60 * 1000;
+const HUNGER_THRESHOLD_PERCENT = 20;
+let fullnessDecayTimer = null;
+
+function syncFullnessByElapsedTime(now = Date.now()) {
+  if (typeof state.fullness !== 'number' || Number.isNaN(state.fullness)) {
+    state.fullness = 70;
+  }
+  if (typeof state.lastFullnessTickAt !== 'number' || Number.isNaN(state.lastFullnessTickAt)) {
+    state.lastFullnessTickAt = now;
+    saveState(state);
+    return false;
+  }
+
+  const elapsed = now - state.lastFullnessTickAt;
+  if (elapsed < FULLNESS_DECAY_INTERVAL_MS) {
+    return false;
+  }
+
+  const steps = Math.floor(elapsed / FULLNESS_DECAY_INTERVAL_MS);
+  state.lastFullnessTickAt += steps * FULLNESS_DECAY_INTERVAL_MS;
+
+  const prevFullness = state.fullness;
+  state.fullness = Math.max(0, state.fullness - steps);
+  saveState(state);
+  return state.fullness !== prevFullness;
+}
+
+function startFullnessDecayLoop() {
+  if (fullnessDecayTimer) clearInterval(fullnessDecayTimer);
+
+  if (syncFullnessByElapsedTime()) {
+    updateDatesAndStats();
+  }
+
+  fullnessDecayTimer = setInterval(() => {
+    if (syncFullnessByElapsedTime()) {
+      updateDatesAndStats();
+    }
+  }, 30 * 1000);
+
+  const onVisibleOrFocus = () => {
+    if (document.visibilityState === 'visible' && syncFullnessByElapsedTime()) {
+      updateDatesAndStats();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibleOrFocus);
+  window.addEventListener('focus', onVisibleOrFocus);
+}
+
 let selectedMood = null;
 let timeOverride = 'auto';
 let birthdayOverride = 'auto';
@@ -36,11 +95,6 @@ const SEEN_ADMIN_MOOD_IDS_KEY = 'starry_camp_seen_admin_mood_ids_v1';
 const SEEN_INBOX_MAIL_IDS_KEY = `starry_camp_seen_inbox_mail_ids_${ACCOUNT_ROLE}_v2`;
 const UNREAD_HEART_ICON_SRC = './assets/web/06_general/Decoration/Heart filling.png';
 
-// 【3. 未讀愛心大小與位置設定區】
-// width / height：愛心大小
-// top：上下位置（負數往上、正數往下）
-// left：左右位置（負數往左、正數往右）
-// marginRight：與後方信件標題的間距
 const UNREAD_HEART_CONFIG = {
   width: '20px',
   height: '20px',
@@ -179,7 +233,6 @@ function getIncomingMoodKey(m) {
   return String(m?.id || `${m?.formattedTime || ''}_${m?.baseTitle || m?.mood || ''}`);
 }
 
-// 只有真正從「情緒回收站按送出心情」建立的首次記錄，才算設定裡的心情記錄與紅點來源
 function isInitialRecyclingMoodRecord(m) {
   if (!m || typeof m !== 'object') return false;
   if (m.isDirectMail === true || m.isAdminComposedOnly === true) return false;
@@ -277,10 +330,9 @@ function applyRoleLayout() {
   }
 
   if (heartPill) {
-    heartPill.style.left = HAS_SETTINGS_BUTTON ? '50.74%' : '58%';
+    heartPill.style.left = HAS_SETTINGS_BUTTON ? '48.5%' : '66%';
   }
 
-  // 所有權限的專屬信箱使用完全相同的定位與尺寸
   if (inboxBtn) {
     inboxBtn.style.left = '0.8%';
     inboxBtn.style.top = '12%';
@@ -304,8 +356,7 @@ let cloudMails = [];
 let activeReplyMoodId = null;
 let activeMailTargetRole = 'user';
 let campReactionTimer = null;
-let openedFromSettings = false; // 🚨 新增這個變數，用來記住來源
-
+let openedFromSettings = false;
 
 const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
 
@@ -434,17 +485,30 @@ async function fetchWeatherForCurrentLocation() {
   }
 }
 
+function isGpsActivated() {
+  const hasSavedFlag = localStorage.getItem(getRoleGpsStorageKey()) === '1';
+  const hasCoords = weatherState.latitude !== null && weatherState.longitude !== null;
+  return hasSavedFlag || hasCoords;
+}
+
 function syncGpsShortcutVisibility() {
   const shortcutBtn = document.getElementById('btn-gps-shortcut');
   if (!shortcutBtn) return;
-  const hasLocation = weatherState.latitude !== null && weatherState.longitude !== null;
-  shortcutBtn.classList.toggle('hidden', hasLocation);
+
+  const isActivated =
+    localStorage.getItem(getRoleGpsStorageKey()) === '1' ||
+    (weatherState.latitude !== null && weatherState.longitude !== null);
+
+  shortcutBtn.classList.toggle('hidden', isActivated);
 }
 
-function requestDeviceLocation({ onSuccess } = {}) {
+function requestDeviceLocation({ onSuccess, onError } = {}) {
   if (!navigator.geolocation) {
     setWeatherValues(null, null);
     syncGpsShortcutVisibility();
+    const msg = '此裝置或瀏覽器不支援定位功能，開啓失敗囉！';
+    if (typeof onError === 'function') onError(msg);
+    else showToast(msg);
     return;
   }
 
@@ -456,13 +520,25 @@ function requestDeviceLocation({ onSuccess } = {}) {
       await fetchWeatherForCurrentLocation();
       scheduleNextWeatherRefresh();
       syncGpsShortcutVisibility();
-      if (typeof onSuccess === 'function') onSuccess();
+      if (typeof onSuccess === 'function') {
+        onSuccess();
+      }
     },
     (error) => {
       console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
+      localStorage.removeItem(getRoleGpsStorageKey());
       setWeatherValues(null, null);
       syncGpsShortcutVisibility();
-      showToast('尚未取得定位，天氣暫時顯示 --° / --%');
+
+      let failMsg = '定位開啓失敗，請檢查定位權限或網路後再試一次哦！';
+      if (error && error.code === 1) {
+        failMsg = '定位開啓失敗：尚未允許位置權限，請到設定開啓定位權限哦！';
+      } else if (error && error.code === 3) {
+        failMsg = '定位開啓失敗：取得位置逾時，請稍後再試一次！';
+      }
+
+      if (typeof onError === 'function') onError(failMsg);
+      else showToast(failMsg);
     },
     { enableHighAccuracy: false, timeout: 12000, maximumAge: 60 * 60 * 1000 }
   );
@@ -499,9 +575,13 @@ function initWeather() {
 
   confirmBtn?.addEventListener('click', () => {
     gpsModal?.classList.add('hidden');
+    showToast('正在開啓定位，請稍候...');
     requestDeviceLocation({
       onSuccess: () => {
-        showToast('已開啓定位並更新即時天氣拉！');
+        showToast('定位開啓成功！天氣已經更新拉 ♡');
+      },
+      onError: (errMsg) => {
+        showToast(errMsg || '定位開啓失敗，請稍後再試哦！');
       },
     });
   });
@@ -664,7 +744,6 @@ function openMoodThreadReader(moodItem) {
     formattedTime: moodItem.formattedTime || '',
   };
 
-  // 設定裡的心情記錄只顯示第一次按送出心情的那筆記錄；後續回覆請在專屬信箱查看
   const threadRecord = {
     id: linkedMail ? linkedMail.id : moodItem.id,
     moodId: moodItem.id,
@@ -690,13 +769,12 @@ function renderDevLogs() {
   const el = document.getElementById('dev-mood-logs');
   if (!el) return;
 
-  // 設定裏面的心情記錄只收別人在情緒回收站按送出心情後的首次記錄
   const list = getInitialMoodsList().slice(0, 40);
 
-if (list.length === 0) {
-  el.innerHTML = `<div class="empty-inbox-placeholder" style="color:#85685b; font-size:14px; font-weight:700;">目前還沒有心情紀錄</div>`;
-  return;
-}
+  if (list.length === 0) {
+    el.innerHTML = `<div class="empty-inbox-placeholder" style="color:#85685b; font-size:14px; font-weight:700;">目前還沒有心情紀錄</div>`;
+    return;
+  }
 
   el.innerHTML = '';
   list.forEach((m) => {
@@ -734,10 +812,10 @@ if (list.length === 0) {
     `;
 
     row.addEventListener('click', (e) => {
-  if (e.target.closest('.admin-delete-btn')) return;
-  triggerGlobalClickSound();
-  openMoodThreadReader(m);
-});
+      if (e.target.closest('.admin-delete-btn')) return;
+      triggerGlobalClickSound();
+      openMoodThreadReader(m);
+    });
 
     row.querySelector('.reply-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -802,8 +880,6 @@ function styleEnvelopeUnreadBadge() {
   }
 
   badgeEl.style.position = 'absolute';
-  //badgeEl.style.top = '28px';
-  //badgeEl.style.right = '5px';
   badgeEl.style.left = 'auto';
   badgeEl.style.bottom = 'auto';
   badgeEl.style.transform = 'none';
@@ -910,6 +986,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initWeather();
   applyRoleLayout();
   styleEnvelopeUnreadBadge();
+  startFullnessDecayLoop();
   updateDatesAndStats();
   applyBirthdayMode();
   bindNavigation();
@@ -1078,7 +1155,7 @@ async function initSplash() {
     const trimmed = rawPath.trim();
     if (!trimmed || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) return;
     try {
-      const resolved = new URL(encodeURI(trimmed), document.baseURI).href;
+      const resolved = new URL(trimmed, document.baseURI).href;
       imageUrls.add(resolved);
     } catch (_) {}
   };
@@ -1388,6 +1465,7 @@ function bindInboxAndPush() {
 
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
           document.getElementById('btn-push-bell')?.classList.add('hidden');
+          showToast('通知開啓成功！有新消息會第一時間通知您哦！');
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
           showToast('尚未允許通知權限，下次開啓時會再詢問一次哦！');
@@ -1438,15 +1516,15 @@ function bindInboxAndPush() {
   });
 
   document.getElementById('btn-close-mail-reader')?.addEventListener('click', () => {
-  document.getElementById('mail-reader-modal')?.classList.add('hidden');
-  if (openedFromSettings) {
-    openedFromSettings = false;
-    markAllIncomingMoodsAsSeen();
-    document.getElementById('settings-modal')?.classList.remove('hidden');
-  } else {
-    document.getElementById('inbox-modal')?.classList.remove('hidden');
-  }
-});
+    document.getElementById('mail-reader-modal')?.classList.add('hidden');
+    if (openedFromSettings) {
+      openedFromSettings = false;
+      markAllIncomingMoodsAsSeen();
+      document.getElementById('settings-modal')?.classList.remove('hidden');
+    } else {
+      document.getElementById('inbox-modal')?.classList.remove('hidden');
+    }
+  });
 
   document.getElementById('btn-submit-mail-send')?.addEventListener('click', submitCloudMail);
 }
@@ -1563,8 +1641,8 @@ function renderWatercolorInbox() {
 async function openMailReader(mail, options = {}) {
   openedFromSettings = options.fromSettings || false;
   const readerModal = document.getElementById('mail-reader-modal');
-if (readerModal) readerModal.classList.add('hidden');
-  
+  if (readerModal) readerModal.classList.add('hidden');
+
   if (readerModal) {
     readerModal.dataset.readerSource = openedFromSettings ? 'settings' : 'inbox';
   }
@@ -1578,13 +1656,12 @@ if (readerModal) readerModal.classList.add('hidden');
   const bodyEl = document.getElementById('reader-mail-body');
   if (timeEl) timeEl.textContent = mail.formattedTime || '';
   if (bodyEl) {
-  const visibleMessages = options.fromSettings && Array.isArray(mail.messages)
-    ? mail.messages.slice(0, 1)
-    : mail.messages;
-    
-  // 🚨 加上「回覆記錄：」的標題
-  bodyEl.innerHTML = renderThreadHistoryHTML(visibleMessages, mail.content, mail.formattedTime);
-}
+    const visibleMessages = options.fromSettings && Array.isArray(mail.messages)
+      ? mail.messages.slice(0, 1)
+      : mail.messages;
+
+    bodyEl.innerHTML = renderThreadHistoryHTML(visibleMessages, mail.content, mail.formattedTime);
+  }
 
   const boundChannel = getRecordChannel(mail);
   const lastMsg =
@@ -1607,7 +1684,7 @@ if (readerModal) readerModal.classList.add('hidden');
     replyInput.disabled = !canReplyNow;
     replyInput.placeholder = canReplyNow
       ? '輸入你想回覆的話...'
-      : '你已經回覆過囉！等對方回信後就能繼續聊 ✨';
+      : '你已經回覆過拉！等待對方回信哦！';
   }
 
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');
@@ -1769,10 +1846,10 @@ function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = fal
   }
 
   if (modalTitle) {
-  const targetLabel = activeMailTargetRole === 'tester' ? '測試' : '美莓';
-  const text = lockTitle ? `回信給${targetLabel}` : '莓你不信';
-  modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
-}
+    const targetLabel = activeMailTargetRole === 'tester' ? '測試' : '美莓';
+    const text = lockTitle ? `回信給${targetLabel}` : '莓你不信';
+    modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
+  }
 
   document.getElementById('compose-mail-modal')?.classList.remove('hidden');
 }
@@ -1863,11 +1940,38 @@ function updateDatesAndStats() {
   if (daysEl) daysEl.textContent = getDaysTogether();
   if (heartsEl) heartsEl.textContent = state.hearts.toLocaleString();
   if (eatHeartsEl) eatHeartsEl.textContent = state.hearts.toLocaleString();
-  if (fullnessEl) fullnessEl.textContent = state.fullness;
+
+  const clampedFullness = Math.min(100, Math.max(0, Number(state.fullness) || 0));
+  const isHungry = clampedFullness < HUNGER_THRESHOLD_PERCENT;
+
+  if (fullnessEl) fullnessEl.textContent = clampedFullness;
+
+  const eatPage = document.getElementById('page-eat');
+  eatPage?.classList.toggle('is-hungry', isHungry);
+
+  const frameImg = document.getElementById('eat-fullness-frame-img');
+  if (frameImg) {
+    const targetFrameSrc = isHungry
+      ? './assets/web/04_meal/Hungry frame.png'
+      : './assets/web/04_meal/Full frame.png';
+    if (!frameImg.getAttribute('src')?.endsWith(targetFrameSrc.replace('./', ''))) {
+      frameImg.src = targetFrameSrc;
+    }
+  }
+
+  const barImg = document.getElementById('eat-fullness-bar-img');
+  if (barImg) {
+    const targetBarSrc = isHungry
+      ? './assets/web/04_meal/Satiety value_hunger.png'
+      : './assets/web/04_meal/Satiety value_fullness.png';
+    if (!barImg.getAttribute('src')?.endsWith(targetBarSrc.replace('./', ''))) {
+      barImg.src = targetBarSrc;
+    }
+  }
 
   const fullnessClip = document.getElementById('fullness-bar-clip');
   if (fullnessClip) {
-    fullnessClip.style.width = `${(Math.min(100, Math.max(0, state.fullness)) / 100) * 25.60}%`;
+    fullnessClip.style.width = `${(clampedFullness / 100) * 25.60}%`;
   }
 
   const daysLeft = getBirthdayDaysLeft();
@@ -2669,6 +2773,25 @@ function bindChat() {
     const text = input.value.trim();
     if (!text) return;
 
+    const formatHM = (d = new Date()) =>
+      `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+    const isMidnightChatWindow = () => {
+      const hour = new Date().getHours();
+      return hour >= 0 && hour < 5;
+    };
+
+    const midnightActive = isMidnightChatWindow();
+    const MIDNIGHT_PENALTY = 50;
+    const MIDNIGHT_COMPENSATION = 10;
+    const currentHearts = Number(state.hearts) || 0;
+
+    // 半夜時段（00:00–04:59）愛心不足 50 則攔截發送，且保留輸入框文字
+    if (midnightActive && currentHearts < MIDNIGHT_PENALTY) {
+      showToast(`🌙 深夜模式（00:00–05:00）需要 ${MIDNIGHT_PENALTY} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
+      return;
+    }
+
     setReplyingState(true);
     input.value = '';
 
@@ -2679,6 +2802,16 @@ function bindChat() {
     state.chatHistory.push({ sender: 'puppy', text, time, timestamp: Date.now() });
     saveState(state);
     appendChatDOM('puppy', text, time);
+
+    let midnightDeductedAmount = 0;
+    if (midnightActive) {
+      midnightDeductedAmount = MIDNIGHT_PENALTY;
+      state.hearts = currentHearts - MIDNIGHT_PENALTY;
+      saveState(state);
+      updateDatesAndStats();
+      renderMemories();
+      showToast(`🌙 深夜模式（00:00–05:00）：已扣除 ${MIDNIGHT_PENALTY} 愛心，聊完早點休息哦～`);
+    }
 
     const typingRow = document.createElement('div');
     typingRow.className = 'chat-row left';
@@ -2692,35 +2825,40 @@ function bindChat() {
     box?.appendChild(typingRow);
     if (box) box.scrollTop = box.scrollHeight;
 
-    const formatHM = (d = new Date()) =>
-      `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
     try {
       const reply = await requestAIReply(text);
+      const replyText = typeof reply?.text === 'string' ? reply.text.trim() : '';
+      if (!reply || !replyText) {
+        throw new Error('Empty AI reply');
+      }
+
       typingRow.remove();
 
       const replyTime = formatHM(new Date());
       const replyAvatar = reply.avatar || CHAT_AVATARS[reply.emotion] || CHAT_AVATARS.happy;
       state.chatHistory.push({
         sender: 'bunny',
-        text: reply.text,
+        text: replyText,
         time: replyTime,
         avatar: replyAvatar,
         timestamp: Date.now(),
       });
       saveState(state);
-      appendChatDOM('bunny', reply.text, replyTime, replyAvatar);
+      appendChatDOM('bunny', replyText, replyTime, replyAvatar);
 
       if (reply.moodBadge) {
         const badgeEl = document.getElementById('chat-companion-bubble');
         if (badgeEl) badgeEl.textContent = reply.moodBadge;
       }
-      if (typeof addHearts === 'function') addHearts(5);
+
+      if (!midnightActive && typeof addHearts === 'function') {
+        addHearts(5);
+      }
     } catch (err) {
       typingRow.remove();
       const replyTime = formatHM(new Date());
       const fallbackReply = {
-        text: '對不起呀美莓，我的網路好像不太順耶，要等一下再跟我說一次哦！',
+        text: '對不起呀美莓，我的網路好像不太順或伺服器有點忙，要等一下再跟我說一次哦！',
         avatar: CHAT_AVATARS.happy,
       };
       state.chatHistory.push({
@@ -2732,7 +2870,17 @@ function bindChat() {
       });
       saveState(state);
       appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar);
-      if (typeof addHearts === 'function') addHearts(5);
+
+      if (midnightActive) {
+        const refundPlusBonus = midnightDeductedAmount + MIDNIGHT_COMPENSATION;
+        state.hearts = (Number(state.hearts) || 0) + refundPlusBonus;
+        saveState(state);
+        updateDatesAndStats();
+        renderMemories();
+        showToast(`✨ AI 未正常回覆，已返還 ${midnightDeductedAmount} 愛心並補償 +${MIDNIGHT_COMPENSATION} 愛心（共 +${refundPlusBonus}）！`);
+      } else if (typeof addHearts === 'function') {
+        addHearts(5);
+      }
     } finally {
       setReplyingState(false);
     }
@@ -2829,7 +2977,18 @@ function moveGhost(x, y) {
 }
 
 function feedPuppy(item) {
-  state.fullness = Math.min(100, state.fullness + item.fullness);
+  syncFullnessByElapsedTime();
+  if ((Number(state.fullness) || 0) >= 100) {
+    const quoteEl = document.getElementById('puppy-eat-quote');
+    if (quoteEl) {
+      quoteEl.innerHTML = '我已經吃飽啦！<br>不可以再餵我拉';
+    }
+    showToast('好飽呀！等肚子餓一點再餵食哦 ♡');
+    return;
+  }
+
+  state.fullness = Math.min(100, (Number(state.fullness) || 0) + item.fullness);
+  state.lastFullnessTickAt = Date.now();
   addHearts(item.hearts);
 
   const l1 = document.getElementById('feed-log-1');
@@ -2838,7 +2997,7 @@ function feedPuppy(item) {
   if (l3 && l2 && l1) {
     l3.textContent = l2.textContent;
     l2.textContent = l1.textContent;
-    l1.textContent = `${item.emoji} ${item.name} +${item.hearts} 💗`;
+    l1.textContent = ` ${item.name} + ${item.hearts} 愛心 ♡ `;
   }
   const quoteEl = document.getElementById('puppy-eat-quote');
   if (quoteEl) {
@@ -3027,13 +3186,11 @@ function bindSettingsModal() {
   });
 }
 
-// 🚨 下面這一段是原本的 bindModals 函式，請確保它有自己的 function 宣告
 function bindModals() {
-      document.querySelectorAll('[data-close]').forEach((btn) => {
+  document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.dataset.close;
 
-      // 1. 寫信/回信彈窗 -> 退回設定頁
       if (targetId === 'compose-mail-modal') {
         document.getElementById('compose-mail-modal')?.classList.add('hidden');
         markAllIncomingMoodsAsSeen();
@@ -3041,22 +3198,19 @@ function bindModals() {
         return;
       }
 
-      // 🚨 2. 閱讀信件彈窗 -> 根據來源退回上一頁
       if (targetId === 'mail-reader-modal') {
         document.getElementById('mail-reader-modal')?.classList.add('hidden');
-        
+
         if (openedFromSettings) {
-  openedFromSettings = false;
-  const settingsModal = document.getElementById('settings-modal');
-  if (settingsModal) settingsModal.classList.remove('hidden');
-} else {
-          // 如果是從專屬信箱點進來的，就退回專屬信箱
-          document.getElementById('inbox-modal')?.classList.remove('hidden'); 
+          openedFromSettings = false;
+          const settingsModal = document.getElementById('settings-modal');
+          if (settingsModal) settingsModal.classList.remove('hidden');
+        } else {
+          document.getElementById('inbox-modal')?.classList.remove('hidden');
         }
         return;
       }
 
-      // 其他彈窗維持原本的關閉行為
       document.getElementById(targetId)?.classList.add('hidden');
     });
   });
@@ -3164,5 +3318,3 @@ function bindSleepPage() {
     if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
   });
 }
-
-

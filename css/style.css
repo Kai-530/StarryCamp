@@ -507,7 +507,7 @@ body {
 
 .pill-badge.heart-pill {
   font-size: 4cqw;
-  width: 36.6cqw !important;
+  width: 40cqw !important;
   height: 10cqw !important;
   padding: 0 5cqw 0 12cqw;
   background-image: url('../assets/web/06_general/Frame/Heart frame.png');
@@ -1324,11 +1324,18 @@ body {
 }
 
 .fullness-label-svg {
-  font-size: 2.6cqw;
-  font-weight: 700;
-  color: var(--brown);
-  text-align: center;
-  white-space: nowrap;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 3.5cqw !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+  margin-top: 2px !important;   /* 數字越小越往上（原本是 8px） */
+  margin-left: 9px !important;
+  transform: translateY(-2px) !important; /* 想再往上可改 -3px 或 -4px */
 }
 
 .fullness-bar-clip {
@@ -1521,7 +1528,7 @@ body {
 
 .sleep-header-label {
   font-size: 5.5cqw;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .sleep-book-title {
@@ -1763,7 +1770,7 @@ body {
 
 .toast-banner {
   position: absolute;
-  top: 12.6%;
+  top: 14.5%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 700;
@@ -1829,10 +1836,10 @@ body {
 #page-eat #eat-title-sign .eat-title-text {
   position: absolute !important;
   z-index: 2 !important;
-  top: 46% !important;
+  top: 45% !important;
   left: 44% !important;
   font-size: 5.5cqw !important;
-  font-weight: 800 !important;
+  font-weight: 700 !important;
   color: var(--brown) !important;
   line-height: 1.1 !important;
   white-space: nowrap !important;
@@ -1897,16 +1904,16 @@ body {
 
 #page-eat .fullness-label-svg {
   font-size: 3.5cqw !important;
-  margin-top: 8px !important;
+  margin-top: 4px !important;
   margin-left: 9px !important;
 }
 
 #page-eat #eat-drop-zone {
   position: absolute !important;
-  top: 32.5% !important;
-  left: -6.46% !important;
-  width: 120% !important;
-  height: 50% !important;
+  top: 27% !important;
+  left: -3% !important;
+  width: 105% !important;
+  height: 45% !important;
   display: flex !important;
   justify-content: center !important;
   align-items: flex-end !important;
@@ -1915,9 +1922,10 @@ body {
 
 #page-eat #eat-chars-img {
   width: 108% !important;
-  max-width: 400px !important;
+  max-width: none !important;
   height: auto !important;
-  transform: translate(-16px, -90px) !important;
+  transform: translate(-2.05cqw, -5.33cqw) !important;
+  transform-origin: center bottom !important;
 }
 
 #page-eat .hand-drag-hint-wrap {
@@ -4307,7 +4315,7 @@ img[src*="Close-btn.png"]:active {
   border: 2px solid #d9b5a6;
   color: var(--brown);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }
@@ -4316,7 +4324,6 @@ img[src*="Close-btn.png"]:active {
   position: absolute;
   top: 6.83%;
   right: 20%;
-  width: 12.5%;
   aspect-ratio: 1 / 1;
   background: none;
   border: none;
@@ -4377,7 +4384,7 @@ img[src*="Close-btn.png"]:active {
   left: -2px !important;
   display: inline-block;
   font-size: 3.3cqw;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--brown);
   line-height: 1.35;
   transform: rotate(-4deg);
@@ -4733,7 +4740,7 @@ button:active,
   display: block;
   flex: 0 0 auto;
   font-size: 1em;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -5136,10 +5143,24 @@ button:active,
 }
 
 #page-camp .pill-badge.heart-pill {
-  justify-content: center !important;
-  padding-left: 8cqw !important;   /* 👈 避開左側愛心圖示 */
-  padding-right: 3.5cqw !important; /* 右側留白 */
-  text-align: center !important;
+  font-size: 3.8cqw;
+  width: 33cqw !important;   /* 想更窄可改 30cqw，想寬一點改 35cqw */
+  height: 9.6cqw !important;
+  padding: 0 5.5cqw 0 10cqw;
+  background-image: url('../assets/web/06_general/Frame/Heart frame.png');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.6cqw !important;
+}
+
+#app-shell.role-has-settings #page-camp .heart-pill {
+  left: 53% !important; /* 有設定按鈕時：數值越大越往右（建議維持 48.5%～50%，避免碰到設定齒輪） */
+}
+
+#app-shell.role-no-settings #page-camp .heart-pill {
+  left: 64% !important;   /* 無設定按鈕時：原本 60%，調到 64% 會再往右移一些並留一點空隙 */
 }
 
 /* 確保內部文字不會被撐開或往特定方向偏移 */
@@ -5155,11 +5176,10 @@ button:active,
 #page-camp #btn-gps-shortcut,
 #page-camp #btn-push-bell {
   position: absolute !important;
-  top: 7.2% !important;          /* 👈 兩顆一起控制上下高度（數字越大越往下） */
-  width: 14% !important;       /* 👈 兩顆統一大小 */
+  top: 7.2% !important;          /* 上下位置：若覺得 GPS 略高或略低，可微調這組或單獨調 GPS */
+  width: 12% !important;
   height: auto !important;
   aspect-ratio: 1 / 1 !important;
-  margin-left: -10px !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -5167,30 +5187,38 @@ button:active,
   z-index: 35 !important;
 }
 
-#page-camp #btn-gps-shortcut {
-  right: 18.5% !important;       /* 👈 左邊定位圖標的水平位置 */
-}
-
-#page-camp #btn-push-bell {
-  right: 3.5% !important;        /* 👈 右邊鈴鐺圖標的水平位置（與左邊間距約 1.5%~2%） */
-}
-
 #page-camp #btn-gps-shortcut img,
 #page-camp #btn-push-bell img {
   width: 100% !important;
   height: 100% !important;
   object-fit: contain !important;
-  display: block !important;
+  display: block;
+}
+
+/* GPS 定位圖示與鈴鐺的左右位置（調整 right 就能改變兩者間距） */
+#page-camp #btn-gps-shortcut {
+  left: auto !important;
+  right: 12% !important;  /* 數字越大越往左（離鈴鐺越遠）、數字越小越往右（離鈴鐺越近） */
+  transform: none !important;
+  margin: 0 !important;
+}
+
+#page-camp #btn-push-bell {
+  left: auto !important;
+  right: 3.5% !important;   /* 鈴鐺離螢幕右邊的距離 */
+}
+
+/* 只要加上 .hidden 就強制隱藏定位捷徑按鈕 */
+#page-camp #btn-gps-shortcut.hidden,
+#btn-gps-shortcut.hidden {
+  display: none !important;
 }
 
 
 
-#btn-gps-shortcut img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  display: block !important;
-}
+
+
+
 
 /* ================= 莓莓記錄：修復單筆記錄被 translate(-60px) 推出框外 ================= */
 #settings-modal .dev-mood-logs.settings-mail-logs {
@@ -5239,5 +5267,35 @@ button:active,
   height: 100% !important;
   text-align: center !important;
   transform: translate(0px, px) !important;
+}
+
+/* ================= 吃飯頁：愛心與飽食度文字置中對齊 ================= */
+#page-eat .pill-badge.hand-pill.heart-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding-left: 8cqw !important;
+  padding-right: 3.5cqw !important;
+  text-align: center !important;
+}
+
+#page-eat .pill-badge.hand-pill.heart-pill span,
+#page-eat .pill-badge.hand-pill.heart-pill strong {
+  text-align: center !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+#page-eat .fullness-label-svg {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+#page-eat .fullness-label-svg strong {
+  font-variant-numeric: tabular-nums !important;
 }
 

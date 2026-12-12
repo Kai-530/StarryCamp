@@ -2,8 +2,9 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />  <meta name="theme-color" content="#1e2148" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual" />  <meta name="theme-color" content="#1e2148" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Starry Camp" />
   <title>星空露營地 Starry Camp</title>
@@ -161,8 +162,8 @@
 </button>
 
 <!-- GPS 定位小按鈕（未開啓定位時顯示，開啓成功後隱藏） -->
-<button id="btn-gps-shortcut" type="button" aria-label="開啓定位" style="position: absolute !important; top: 5% !important; right: 15% !important; width: 10% !important; height: 10% !important; background: none !important; border: none !important; padding: 0 !important; cursor: pointer !important; z-index: 50 !important;">
-  <img src="./assets/web/01_campsite/Gps.png" alt="開啓定位" style="width: 125% !important; height: 100% !important; object-fit: contain !important;" />
+<button id="btn-gps-shortcut" type="button" aria-label="開啓定位" style="position: absolute; background: none; border: none; padding: 0; cursor: pointer;">
+  <img src="./assets/web/01_campsite/Gps.png" alt="開啓定位" style="width: 125%; height: 100%; object-fit: contain;" />
 </button>
         <!-- 左上角手繪水彩信箱入口 -->
         <button id="btn-open-inbox" type="button" class="svg-el inbox-trigger-btn" style="left:0.8%; top:12%; width:25%; height:16%; z-index:30;" aria-label="開啓信箱">
@@ -282,7 +283,7 @@
 
       <!-- ================= 頁面 3：專屬聊天室 (03_chat.svg) ================= -->
       <section id="page-chat" class="page svg-canvas-page" data-page="chat">
-        <button id="btn-back-to-camp" type="button" class="svg-el chat-back-btn" aria-label="返回露營地" title="返回露營地">
+        <button id="btn-back-to-camp" type="button" class="svg-el chat-back-btn" aria-label="返回露營地">
           ‹
         </button>
         <img id="chat-header-avatar" src="./assets/web/03_chat/Girl's _ head.png" alt="機緣巧合" class="svg-el chat-header-avatar-svg" style="left:13.5%; top:2%; width:12.82%; height:6.19%;" />
@@ -332,13 +333,13 @@
   </div>
 </div>
 
-        <img src="./assets/web/04_meal/Full frame.png" alt="飽食度" class="svg-el svg-img" style="left:63.99%; top:16.20%; width:32.05%; height:9.94%;" />
+        <img id="eat-fullness-frame-img" src="./assets/web/04_meal/Full frame.png" alt="飽食度" class="svg-el svg-img" style="left:63.99%; top:16.20%; width:32.05%; height:9.94%;" />
         <div class="svg-el fullness-label-svg" style="left:68.5%; top:18.9%; width:24%; height:3%;">
           飽食度 <strong id="stat-fullness">70</strong>%
         </div>
         <img src="./assets/web/04_meal/Hunger bar.png" alt="進度條底" class="svg-el svg-img" style="left:67.44%; top:22.43%; width:25.49%; height:1.98%;" />
         <div id="fullness-bar-clip" class="svg-el fullness-bar-clip" style="left:67.44%; top:22.50%; width:18%; height:1.86%;">
-          <img src="./assets/web/04_meal/Satiety value_fullness.png" alt="飽食度條" class="fullness-fill-img" />
+          <img id="eat-fullness-bar-img" src="./assets/web/04_meal/Satiety value_fullness.png" alt="飽食度條" class="fullness-fill-img" />
         </div>
 
         <img src="./assets/web/04_meal/Menu.png" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%;" />
@@ -356,9 +357,9 @@
 </div>
 
         <img src="./assets/web/06_general/Frame/Frame5.png" alt="餵食紀錄框" class="svg-el svg-img" style="left:4.76%; top:69.88%; width:91.31%; height:16.97%;" />
-        <div id="feed-log-1" class="svg-el feed-log-line" style="left:11.54%; top:73.68%; width:45.45%; height:2.81%;">尚未餵食</div>
-        <div id="feed-log-2" class="svg-el feed-log-line" style="left:11.54%; top:77.07%; width:45.45%; height:2.81%;">快把美食餵給美莓～</div>
-        <div id="feed-log-3" class="svg-el feed-log-line" style="left:11.54%; top:80.60%; width:45.45%; height:2.81%;">♡</div>
+        <div id="feed-log-1" class="svg-el feed-log-line" style="left:11.54%; top:73.68%; width:45.45%; height:2.81%;"></div>
+        <div id="feed-log-2" class="svg-el feed-log-line" style="left:11.54%; top:77.07%; width:45.45%; height:2.81%;"></div>
+        <div id="feed-log-3" class="svg-el feed-log-line" style="left:11.54%; top:80.60%; width:45.45%; height:2.81%;"></div>
         <img src="./assets/web/06_general/Decoration/Puppy review.png" alt="小狗回應" class="svg-el svg-img" style="left:61.91%; top:72.73%; width:24.97%; height:11.54%;" />
       </section>
 
