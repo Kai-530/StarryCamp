@@ -6,59 +6,81 @@ export const CONFIG = {
 
 export const MEMORIES_DATA = [
   {
-    id: 'm1',
-    title: '第一次相遇 ♡',
-    date: '2023/03/03',
+    id: 1,
+    title: '1.小小雙人戰棋',
+    date: '2023/03/03', // 保留原本的日期欄位
     img: './assets/web/02_memoir/Photo1.png',
-    desc: '在茫茫人海中遇見彼此，沒想到後來會一起擁有這片專屬的星空。',
+    desc: `哦哦哦之前真的沒有想到會匹配到你耶
+那個時候我朋友還跟我説
+你可能是th哥他女朋友哈哈哈哈哈
+就是你那個時候的隊友嘿嘿嘿
+因為我們都不會唸他的名字就這麼叫他了
+所以一開始才會以為你是女孩子
+嗚嗚嗚嗚對不起
+如果你想要截圖的話也可以跟我說哦
+你們那個時候是第一名耶
+我們是最後哈哈哈哈
+但我只有載入遊戲的截圖 
+沒有最後名次的哦`,
     unlocked: true,
-    unlockHearts: 0
+    unlockHearts: 0,
   },
   {
-    id: 'm2',
-    title: '加好友成功 ♡',
+    id: 2,
+    title: '2.加到美莓好友拉',
     date: '2025/03/03',
     img: './assets/web/02_memoir/Photo2.png',
-    desc: '按下加好友的那一刻，我們的日常故事也正式展開啦。',
+    desc: `當初好像是早上出門前加你的
+結果放學就看到你同意拉哈哈哈
+好迅速好迅速
+其實一開始會去加你是因為
+那個時候你在鑽一待好久拉
+每次都只差臨門一腳就要上去了
+才會想要幫你墊一下
+不希望你打的那麼辛苦嗚嗚嗚
+結果被拒絕了哈哈哈哈哈
+真是的真是的
+美莓你太有骨氣拉`,
     unlocked: true,
-    unlockHearts: 0
+    unlockHearts: 0,
   },
   {
-    id: 'm3',
-    title: '聊不停的夜晚 ♡',
+    id: 3,
+    title: '3.美莓回我了耶耶',
     date: '2025/03/04',
     img: './assets/web/02_memoir/Photo3.png',
-    desc: '一句又一句的分享與笑聲，把平凡的日子變得好溫暖。',
+    desc: `我那個時候真的超奇怪的耶
+哦不對不對 好像一直都很奇怪哦哈哈哈
+原本想說偷偷密一下你 沒有回的話就算拉
+結果你居然回我訊息了嗚嗚嗚
+我直接狗叫啊啊啊啊啊啊
+謝謝你那個時候沒有封鎖我呀
+如果是別人的話一定會覺得
+這是哪裡來的怪人哈哈哈哈哈
+美莓你快點叫我哥們 
+我也要當你的好哥們 嘿嘿嘿嘿`,
     unlocked: true,
-    unlockHearts: 0
+    unlockHearts: 0,
   },
   {
-    id: 'm4',
-    title: '一起玩戰棋 ♡',
+    id: 4,
+    title: '4.第一次和美莓玩！',
     date: '2025/03/11',
     img: './assets/web/02_memoir/Photo4.png',
-    desc: '並肩作戰、互相加油的快樂時光，永遠都記得。',
+    desc: `激動的心 顫抖的手 嘻嘻嘻嘻嘻
+我要忘光光拉 歷史有點久遠
+趕快偷偷翻一下相簿嘿嘿嘿
+美莓你那個時候好可惜哦
+那個老男人差一隻就要三星了嗚嗚嗚
+忘記他叫什麼名字拉 
+不好意思哈哈哈哈哈 不要打我
+美莓你那個柔伊下次輪換回來的時候
+能不能叫我一下呀呀呀 我也想要換
+還有還有！美莓你的=(((((要換掉了嘛
+我看你掛好久了哦 你要開心一點呀！`,
     unlocked: true,
-    unlockHearts: 0
+    unlockHearts: 0,
   },
-  {
-    id: 'm5',
-    title: '深夜悄悄話 ♡',
-    date: '解鎖條件：1,250 愛心',
-    img: './assets/web/05_sleep/Story cover.png',
-    desc: '「其實每次看你撐著不睡，兔兔都會偷偷擔心呢，記得早點睡喔小寶。」',
-    unlocked: false,
-    unlockHearts: 1250
-  },
-  {
-    id: 'm6',
-    title: '專屬小秘密 ♡',
-    date: '解鎖條件：1,300 愛心',
-    img: './assets/web/00_loading/Icon.png',
-    desc: '「以後的每一年，我都會在唷！生日快樂呀小寶！」',
-    unlocked: false,
-    unlockHearts: 1300
-  }
 ];
 
 export const FOOD_ITEMS = [

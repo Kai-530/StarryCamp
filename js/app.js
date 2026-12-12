@@ -2321,7 +2321,15 @@ function createWelcomeChatMessage() {
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   return {
     sender: 'bunny',
-    text: '美莓！聊天聊天！\n（ 紀錄最多存 10 天哦～ ）',
+    text: `歡迎來到『莓煩惱』！我主要是解決情緒噠！無聊的話也可以和我聊聊哦～聊什麼都可以呀！但是回答不一定是正確的哦！！
+⚠️警告警告
+·我的記憶力不好！需要重新告訴我
+·如果反覆提到一件事，可以制止我
+·有時候回覆會慢一點，要等一下哦
+·常胡言亂語！希望能包容一下我唷
+🌙深夜模式
+·如果在半夜 12 點到 5 點找我的話，一則訊息會扣除 50 愛心哦～乖乖去睡覺嘛！
+（記錄最多會存 10 天哦！）`,
     time,
     avatar: CHAT_AVATARS.happy,
     timestamp: Date.now(),

@@ -3456,9 +3456,13 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 45px 30px; /* 🚨 調整文字內容離邊緣的距離 */
+  justify-content: center; 
+  
+  /* 🚨 把上方的 padding 加大，把內容往下推；左右 padding 縮小，讓文字有更多空間 */
+  padding: 80px 20px 40px 20px !important; 
+  
   text-align: center;
+  box-sizing: border-box; /* 確保 padding 不會撐破容器 */
 }
 
 /* 關閉按鈕 */
@@ -3491,21 +3495,39 @@ body {
   font-weight: 700;
   color: var(--brown);
   margin: 5px 0;
+  margin-top: -50px; /* 🚨 改成負數會往上移，想移多一點就改 -20px */
+  margin-bottom: 0px;
 }
 
 .memory-date {
   font-size: 13px;
   color: var(--brown-soft);
   margin-bottom: 10px;
+  margin-top: 0px; 
 }
 
 .memory-desc {
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 14.3px;
+  line-height: 1.8;
   color: var(--brown);
-  max-height: 80px;
+  line-height: 1.5 !important; 
+
+  /* 🚨 加上這行，讓瀏覽器保留你打的換行符號 */
+  white-space: pre-wrap !important; 
+  
+  /* 🚨 這裡是關鍵！限制文字區域的大小，超過就會滑動 */
+  max-height: 300px !important; 
   overflow-y: auto;
-  margin-bottom: 15px;
+  background: transparent !important; 
+  border: none !important;
+  /* 🚨 隱藏右邊的白色捲軸（手機跟電腦都隱藏） */
+  scrollbar-width: none !important; 
+  -ms-overflow-style: none !important; 
+}
+
+.memory-desc::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
 }
 
 .memory-play-btn {
@@ -4311,14 +4333,15 @@ img[src*="Close-btn.png"]:active {
   display: block;
 }
 
-
-
 #memory-modal .memory-card-container {
   position: relative;
-  width: min(70vw, 290px) !important; /* 想再小就改 240px，想大一點就改 300px */
-  max-width: 290px !important;
-  max-height: 68dvh !important;
+  width: 65vw !important;       /* 🚨 直接用 90vw */
+  max-width: 350px !important;  /* 🚨 極限寬度設為 380px */
+  height: 60vh !important;      /* 🚨 直接給它固定高度 75vh */
+  max-height: 500px !important; /* 🚨 避免在超大螢幕上太長 */
+  
   aspect-ratio: 3 / 4.2;
+  
   perspective: 1000px;
 }
 
@@ -4330,7 +4353,7 @@ img[src*="Close-btn.png"]:active {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 52px 32px 44px; /* 避開四角小花與虛線邊框 */
+  padding: 20px 40px 10px; /* 避開四角小花與虛線邊框 */
   text-align: center;
   box-sizing: border-box;
 }
