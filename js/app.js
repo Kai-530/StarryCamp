@@ -2013,7 +2013,7 @@ async function openMailReader(mail, options = {}) {
     replyInput.disabled = !canReplyNow;
     replyInput.placeholder = canReplyNow
       ? '輸入你想回覆的話...'
-      : '你已經回覆過拉！等待對方回信哦！';
+      : '你已經回覆過拉！\n要先等待對方回信哦～';
   }
 
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');

@@ -348,8 +348,7 @@ serviceWorkerParam: {
         </div>
 
         <img src="./assets/web/04_meal/Menu.webp" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%;" />
-        <div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:33%; height:3.6%; transform:rotate(-3.6deg); transform-origin:0 0;">Menu</div>
-        <div id="food-menu-grid" class="svg-food-layer"></div>
+<div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:38%; height:3.6%; transform:rotate(-2deg); transform-origin:0 0;">...菜單單...<span class="menu-smiley-tail">=))</span></div>        <div id="food-menu-grid" class="svg-food-layer"></div>
 
         <div id="eat-drop-zone" class="svg-el" style="left:-8.46%; top:32.05%; width:108.12%; height:36.81%;">
           <img id="eat-chars-img" src="./assets/web/06_general/Action/04_meal/Normal.webp" alt="準備吃飯的兔兔與美莓" class="eat-chars-img" />
@@ -568,26 +567,20 @@ serviceWorkerParam: {
 </div>
 
 <div id="global-confirm-delete" class="modal-backdrop hidden" style="z-index: 9999;">
-  <div id="confirm-delete-content" style="position: relative; width: 85%; max-width: 320px; display: flex; flex-direction: column; align-items: center;">
+  <div id="confirm-delete-content" class="delete-confirm-card">
     
-    <!-- 背景圖 -->
-    <img src="./assets/web/06_general/Frame/Delete1.webp" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
+    <!-- 背景圖改為 Delete2.webp -->
+    <img class="delete-card-bg" src="./assets/web/06_general/Frame/Delete2.webp" alt="確認刪除" />
     
-    <!-- 🚨 新增文字 -->
-    <div style="position: absolute; top: 35%; left: 0; right: 0; text-align: center; padding: 0 10%;">
-      <p style="font-size: 16px; font-weight: 700; color: var(--brown); margin: 0; line-height: 1.5;">
-        確定要刪除嗎？<br>
-        <span style="font-size: 12px; font-weight: 700; color: var(--brown-soft);">刪除後就找不回來囉！</span>
-      </p>
-    </div>
+    
     
     <!-- 按鈕區 -->
-    <div style="position: absolute; bottom: 8%; display: flex; justify-content: center; width: 87%;">
-      <button class="modal-btn-anim" id="btn-global-cancel" style="background: none; border: none; padding: 0; cursor: pointer; width: 40%; transform: translateX(10px);">
-        <img src="./assets/web/06_general/Frame/No.webp" alt="取消" style="width: 100%; height: auto; display: block;" />
+    <div class="confirm-actions">
+      <button class="modal-btn-anim" id="btn-global-cancel" type="button">
+        <img src="./assets/web/06_general/Frame/No.webp" alt="取消" />
       </button>
-      <button class="modal-btn-anim" id="btn-global-confirm" style="background: none; border: none; padding: 0; cursor: pointer; width: 47%; transform: translateX(-2px);">
-        <img src="./assets/web/06_general/Frame/Yes.webp" alt="確認刪除" style="width: 100%; height: auto; display: block;" />
+      <button class="modal-btn-anim" id="btn-global-confirm" type="button">
+        <img src="./assets/web/06_general/Frame/Yes.webp" alt="確認刪除" />
       </button>
     </div>
     

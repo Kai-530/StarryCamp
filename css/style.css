@@ -1789,7 +1789,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 6.0cqw;
+  font-size: 5.0cqw;
   font-weight: 700;
   color: var(--brown);
   letter-spacing: 0.04em;
@@ -1860,7 +1860,7 @@ body {
 }
 
 #page-eat .menu-header-overlay {
-  transform: translate(12px, -22px) rotate(-3.8deg) !important;
+  transform: translate(26px, -22px) rotate(-2.5deg) !important;
 }
 
 #page-eat #food-menu-grid .svg-food-btn-bg,
@@ -3954,10 +3954,13 @@ textarea.custom-frame-input {
   background-color: rgba(255, 250, 240, 0.6) !important; 
   border: 2px dashed #d9b5a6 !important; 
   border-radius: 10px !important;
-  padding: 12px 12px !important;
+  padding: 25px 10px !important;
   font-size: 13.5px !important;
   margin-bottom: 8px;
   width: 100% !important;
+
+  scrollbar-width: none !important; 
+  -ms-overflow-style: none !important; 
 }
 
 /* 送出回覆按鈕（維持之前設定） */
@@ -5392,3 +5395,373 @@ button:active,
   z-index: 10;
 }
 
+/* =========================================================
+   覆蓋修正：等待回覆文字兩行置中 + 跨裝置尺寸一致化
+   ========================================================= */
+
+/* 1. 讓紅框內回覆／提示文字在滿版區塊內「上下左右置中」並支援兩行 */
+textarea,
+[class*="reply"] textarea,
+[id*="reply"] textarea,
+[class*="reply"] [class*="hint"],
+[class*="reply"] [class*="status"],
+[class*="reply"] [class*="placeholder"],
+[class*="waiting"],
+[id*="waiting"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: pre-line !important;
+  line-height: 1.5 !important;
+  box-sizing: border-box !important;
+}
+
+/* 若該元素是 <textarea> 且瀏覽器對 flex 支援較嚴格，確保文字水平與垂直視覺置中 */
+textarea[readonly],
+textarea:disabled {
+  text-align: center !important;
+  white-space: pre-line !important;
+  line-height: 1.5 !important;
+  padding-top: 28px !important;
+  padding-bottom: 28px !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+}
+
+/* 2. 跨手機尺寸／電腦預覽：統一外框與卡片比例，減少不同螢幕落差 */
+#app-shell {
+  max-width: 440px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+@media screen and (max-width: 600px) {
+  #app-shell {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: var(--vv-height, 100dvh) !important;
+    min-height: 100dvh !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* 統一彈窗卡片在各尺寸下的比例，避免重複規則互相覆蓋 */
+#memory-modal .memory-card-container,
+[class*="modal"] [class*="card-container"] {
+  width: min(86vw, 360px) !important;
+  max-height: 82dvh !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* =========================================================
+   覆蓋修正：刪除聊天紀錄彈窗按鈕跨裝置位置一致
+   ========================================================= */
+
+#clear-chat-confirm-modal .modal-card,
+#clear-chat-confirm-modal .confirm-card {
+  position: relative !important;
+  width: min(86vw, 350px) !important;
+  min-height: 290px !important;
+  max-height: 78dvh !important;
+  padding: 24px 20px 68px 20px !important;
+  box-sizing: border-box !important;
+}
+
+#clear-chat-confirm-modal .modal-actions,
+#clear-chat-confirm-modal .confirm-actions,
+#clear-chat-confirm-modal .push-prompt-actions {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 20px !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 40px) !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+}
+
+#clear-chat-confirm-modal .modal-actions button,
+#clear-chat-confirm-modal .confirm-actions button,
+#clear-chat-confirm-modal .push-prompt-actions button {
+  flex: 0 1 46% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+/* =========================================================
+   覆蓋修正：放大吃飯頁人物，同時守住 Menu 與下方提示條邊界
+   ========================================================= */
+
+#page-eat #eat-drop-zone {
+  top: 34% !important;       /* 👈 往上留一點空間給角色長大，但仍低於 Menu 底部（想更安全可改 36.5%） */
+  left: 1% !important;
+  width: 98% !important;
+  height: 36% !important;      /* 👈 放大框框高度，讓人物能變大（想再大可改 38%，想保守改 34%） */
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  z-index: 4 !important;
+}
+
+#page-eat #eat-chars-img {
+  position: relative !important;
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  transform: scale(1.06) !important; /* 👈 微幅放大人物（想再大改 1.1～1.14；若碰到上下邊界就改回 1.0～1.05） */
+  transform-origin: center bottom !important;
+}
+
+/* =========================================================
+   覆蓋修正：吃飯頁提示條與紀錄條文字各自對齊框框正中間
+   ========================================================= */
+
+/* 1. 粉紅色提示條（「拖拉食物到狗狗的嘴巴唷！」）在框內上下左右置中 */
+#page-eat [class*="hint"],
+#page-eat [class*="tip"],
+#page-eat [class*="banner"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+#page-eat [class*="hint"] span,
+#page-eat [class*="hint"] p,
+#page-eat [class*="tip"] span,
+#page-eat [class*="tip"] p,
+#page-eat [class*="banner"] span,
+#page-eat [class*="banner"] p {
+  text-align: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* 2. 下方三條紀錄框（「焦糖布丁 + 30 愛心 ♡」）在各自膠囊框內上下左右置中 */
+#page-eat [class*="log"] li,
+#page-eat [class*="log"] > div,
+#page-eat [class*="record"] li,
+#page-eat [class*="record"] > div,
+#page-eat [class*="history"] li,
+#page-eat [class*="history"] > div,
+#page-eat [class*="feed"] li,
+#page-eat [class*="feed"] > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* =========================================================
+   覆蓋修正：「飯飯」文字置中木牌 + 菜單第一列與第二列拉開間距
+   ========================================================= */
+
+/* 1. 讓「飯飯」文字在木牌框框內上下左右置中 */
+#page-eat #eat-title-sign {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+#page-eat #eat-title-sign .eat-title-text {
+  top: 52% !important;
+  left: 50% !important;
+  transform: translate(-35%, -25%) !important;
+  text-align: center !important;
+}
+
+
+
+#page-eat #food-menu-grid .svg-food-btn-bg:nth-of-type(n + 4),
+#page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(n + 4),
+#page-eat #food-menu-grid .food-name-label:nth-of-type(n + 4) {
+  transform: translate(12px, -21.5px) rotate(-3.8deg) !important;
+}
+
+/* =========================================================
+   覆蓋修正：菜單單後面的 =)) 往後移 + 燒心之水變小一點
+   ========================================================= */
+
+/* 1. 讓 =)) 往右退開肉球圖示（想更往後可改 14px ~ 20px，想靠近改 6px ~ 8px） */
+#page-eat .menu-header-overlay .menu-smiley-tail {
+  display: inline-block !important;
+  margin-left: 22px !important;
+  white-space: nowrap !important;
+}
+
+/* 若你不想改 HTML、只靠原本純文字的空白/間距，也可保留上面 span 寫法最準確 */
+
+/* 2. 把「燒心之水」（第二列第 3 個食物，即第 6 個 .svg-food-drag-item）縮小一點 */
+#page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(6) img {
+  transform: scale(0.85) !important; /* 👈 想更小改 0.72 ~ 0.75，想微調改 0.82 ~ 0.85 */
+  transform-origin: center center !important;
+}
+
+/* =========================================================
+   覆蓋修正：單獨放大草莓蛋糕（菜單格子內 + 拖曳時）
+   ========================================================= */
+
+/* 1. 菜單格子裡的草莓蛋糕（第 1 個 .svg-food-drag-item） */
+#page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(1) img {
+  transform: scale(1.1) !important; /* 👈 想更大改 1.2 ~ 1.25，想微調改 1.08 ~ 1.12 */
+  transform-origin: center center !important;
+}
+
+/* 2. 拖曳草莓蛋糕時的浮層圖片（若檔名包含 strawberry 或 cake） */
+.drag-ghost img[src*="strawberry" i],
+.drag-ghost img[src*="cake" i] {
+  transform: scale(1.65) !important; /* 👈 拖曳時想再大一點可改 1.3 ~ 1.4 */
+  transform-origin: center center !important;
+}
+
+/* =========================================================
+   覆蓋修正：餵食感應圈往右移 + 隱藏虛線框視覺
+   ========================================================= */
+
+#page-eat .puppy-mouth-target,
+.puppy-mouth-target,
+.puppy-mouth-target.highlight {
+  right: 6% !important;          /* 👈 數字越小越往右（原本 18%，改 10% 會往右靠向狗狗嘴巴） */
+  left: auto !important;
+  top: 26% !important;            /* 可微調上下對齊狗狗嘴巴 */
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   #global-confirm-delete：對照聊天室刪除聊天紀錄彈窗比例微調
+   ========================================================= */
+
+
+
+#global-confirm-delete #btn-global-cancel img,
+#global-confirm-delete #btn-global-confirm img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important; /* 想維持原圖比例不變形可改 contain */
+  display: block !important;
+}
+
+#global-confirm-delete .delete-card-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  display: block !important;
+  pointer-events: none !important;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3)) !important;
+  z-index: 0 !important;
+}
+
+/* 文字區放在卡片中下段（插圖下方、按鈕上方），對齊聊天室彈窗節奏 */
+#global-confirm-delete .confirm-delete-text-wrap {
+  position: relative !important;
+  z-index: 1 !important;
+  width: 100% !important;
+  padding: 0 6% !important;
+  margin-bottom: 18px !important;
+  text-align: center !important;
+}
+
+#global-confirm-delete .confirm-delete-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  margin: 0 !important;
+  line-height: 1.45 !important;
+}
+
+#global-confirm-delete .confirm-delete-sub {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--brown-soft) !important;
+  margin: 4px 0 0 !important;
+  line-height: 1.45 !important;
+}
+
+/* 底部「取消 / 確認刪除」按鈕列對齊聊天室彈窗位置 */
+#global-confirm-delete .confirm-actions {
+  position: absolute !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 24px !important;
+  transform: translateX(-50%) !important;
+  width: calc(100% - 48px) !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+}
+
+#global-confirm-delete .confirm-actions button {
+  flex: 0 1 45% !important;
+  min-width: 0 !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+}
+
+#global-confirm-delete .confirm-actions button img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+
+#global-confirm-delete #confirm-delete-content.delete-confirm-card {
+  position: relative !important;
+  width: 330px !important;
+  max-width: calc(100vw - 24px) !important;
+  height: 360px !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+/* 取消按鈕（左邊那顆）：獨立控制寬、高、左右與底部距離 */
+#global-confirm-delete #btn-global-cancel {
+  position: absolute !important;
+  left: 30px !important;    /* 距離卡片左邊：數值越大越往右 */
+  bottom: 32.5px !important;  /* 距離卡片底部：數值越大越往上 */
+  width: 100px !important;  /* 取消按鈕寬度 */
+  height: 105px !important;  /* 取消按鈕高度 */
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+}
+
+/* 確認刪除按鈕（右邊那顆）：獨立控制寬、高、左右與底部距離 */
+#global-confirm-delete #btn-global-confirm {
+  position: absolute !important;
+  right: 30px !important;   /* 距離卡片右邊：數值越大越往左 */
+  bottom: 25px !important;  /* 距離卡片底部：數值越大越往上 */
+  width: 110px !important;  /* 確認刪除按鈕寬度 */
+  height: 120px !important;  /* 確認刪除按鈕高度 */
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+}
