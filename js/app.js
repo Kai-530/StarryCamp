@@ -981,6 +981,21 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
     .join('');
 }
 
+function scrollMailBodyToBottom() {
+  const bodyEl = document.getElementById('reader-mail-body');
+  if (!bodyEl) return;
+
+  const jumpToBottom = () => {
+    bodyEl.scrollTop = bodyEl.scrollHeight;
+  };
+
+  requestAnimationFrame(() => {
+    jumpToBottom();
+    setTimeout(jumpToBottom, 60);
+    setTimeout(jumpToBottom, 180);
+  });
+}
+
 function openMoodThreadReader(moodItem) {
   const channel = getRecordChannel(moodItem);
   const linkedMail = cloudMails.find((mail) => mail.moodId === moodItem.id);
@@ -2002,6 +2017,7 @@ async function openMailReader(mail, options = {}) {
   }
 
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');
+  scrollMailBodyToBottom();
 
   if (!mail.isRead && !mail.isVirtualMoodThread) {
     mail.isRead = true;
