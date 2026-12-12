@@ -1712,10 +1712,10 @@ function bindInboxAndPush() {
 
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
           document.getElementById('btn-push-bell')?.classList.add('hidden');
-          showToast('通知開啓成功！有新消息會第一時間通知您哦！');
+          showToast('通知開啓成功！有新信件會第一時間通知您哦！');
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
-          showToast('尚未允許通知權限，下次開啓時會再詢問一次哦！');
+          showToast('尚未允許通知權限，下次開啓時會再嘗試一次哦！');
         }
       } catch (error) {
         const permissionGranted =
