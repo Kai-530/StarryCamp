@@ -1,13 +1,6 @@
 // Navigation history, tab activation, and tab-specific refreshes.
-import { renderFeedLogs } from './food.js';
-import {
-  renderFullnessUI,
-  syncFullnessByElapsedTime,
-  previousTab,
-  setPreviousTab,
-} from '../app.js';
-
-const VALID_TABS = new Set(['camp', 'memories', 'chat', 'eat', 'sleep']);
+import { renderFeedLogs, renderFoodMenu } from './food.js';
+import { renderFullnessUI, syncFullnessByElapsedTime, tabHistoryStack } from '../app.js?v=19';
 
 // Connect navigation controls to the shared tab-switching behavior.
 export function bindNavigation() {
@@ -19,34 +12,17 @@ export function bindNavigation() {
   });
 }
 
-// Navigate back once to the recorded previous page; stay put if none exists.
-export function navigateBack() {
-  const currentTab = document.querySelector('.page.active')?.dataset.page || 'camp';
-  if (previousTab && previousTab !== currentTab) {
-    const targetTab = previousTab;
-    setPreviousTab(null);
-    switchTab(targetTab, { fromBackAction: true });
-    history.pushState({ starryCampTab: targetTab, isGuard: true }, '');
-  }
-}
-
-// Activate a page and record only the immediate previous tab.
-export function switchTab(tabName, { fromBackAction = false } = {}) {
-  if (!VALID_TABS.has(tabName)) return;
-
+// Activate a page, update navigation history, and refresh tab-specific content.
+export function switchTab(tabName, { fromPopstate = false } = {}) {
   const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
 
-  if (!fromBackAction && currentActiveTab !== tabName) {
-    setPreviousTab(currentActiveTab);
-    history.pushState(
-      { starryCampPrevTab: currentActiveTab, starryCampTab: tabName },
-      ''
-    );
+  if (!fromPopstate && currentActiveTab !== tabName) {
+    tabHistoryStack.push(tabName);
+    history.pushState({ starryCampTab: tabName }, '');
   }
 
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
-
   const backdrop = document.getElementById('sky-backdrop');
   if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
 
