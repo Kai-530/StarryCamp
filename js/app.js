@@ -8,7 +8,7 @@ import {
 import { soundEngine } from './audio.js';
 import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
 import { bindChat, renderChat } from './features/chat.js';
-import { bindNavigation, switchTab } from './features/navigation.js';
+import { bindNavigation } from './features/navigation.js';
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
@@ -26,19 +26,12 @@ const state = loadState();
 let timeOverride = 'auto';
 let birthdayOverride = 'auto';
 
-export let previousTab = null;
-
-export function setPreviousTab(tabName) {
-  previousTab = tabName || null;
-}
-
-export let lastNavigationAction = {
-  from: null,
-  to: 'camp',
-  at: Date.now(),
-};
+export let tabHistoryStack = ['camp'];
+let isHandlingTabPopstate = false;
 
 // 三種權限：admin（管理者）、user（使用者 / 美莓）、tester（測試帳號）
+// 通知點擊會開啟不帶 ?role= 的專案首頁，因此必須記住這台裝置原本使用的角色。
+// 若網址明確帶有合法 role，則以網址為準並更新本機記錄，方便同一裝置切換測試帳號。
 const ROLE_STORAGE_KEY = 'starry_camp_account_role_v1';
 const VALID_ACCOUNT_ROLES = ['admin', 'user', 'tester'];
 const ROLE_FROM_URL = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase();
@@ -57,6 +50,7 @@ if (VALID_ACCOUNT_ROLES.includes(ROLE_FROM_URL)) {
 }
 export const ACCOUNT_ROLE = resolvedAccountRole;
 
+// 保留相容舊變數名稱（USER_ME = 管理者, USER_MEIMEI = 使用者/測試者）
 export const USER_ROLE = ACCOUNT_ROLE === 'admin' ? 'USER_ME' : 'USER_MEIMEI';
 export const HAS_SETTINGS_BUTTON = ACCOUNT_ROLE === 'admin';
 const IS_TESTER_ACCOUNT = ACCOUNT_ROLE === 'tester';
@@ -135,14 +129,14 @@ function loadSeenInboxMailIds() {
   }
 }
 
-// ================= 1. 愛心獨立計算 =================
+// ================= 1. 愛心獨立計算（依 ACCOUNT_ROLE 分開存取） =================
 export const HEART_RULES = {
   initialResetValue: 0,
   campTapReward: 5,
   moodSubmitReward: 15,
   chatReplyReward: 5,
   midnightStartHour: 0,
-  midnightEndHour: 5,
+  midnightEndHour: 5, // [0, 5) 代表 00:00 ~ 04:59
   midnightSendCost: 50,
   midnightErrorBonus: 10,
 };
@@ -178,6 +172,7 @@ function setRoleHearts(nextHearts, role = ACCOUNT_ROLE) {
   return safeHearts;
 }
 
+// 單獨計算愛心加減（只動愛心，不動飽食度、聊天或心情紀錄）
 function calculateAndApplyHearts(delta, role = ACCOUNT_ROLE) {
   const current = getRoleHearts(role);
   const next = setRoleHearts(current + Number(delta || 0), role);
@@ -194,12 +189,23 @@ function renderHeartsUI(heartsValue = getRoleHearts()) {
   if (eatHeartsEl) eatHeartsEl.textContent = formatted;
 }
 
+const ROLE_INITIAL_STATS = {
+  admin: { hearts: 0, fullness: 70 },
+  user: { hearts: 0, fullness: 70 },
+  tester: { hearts: 0, fullness: 70 },
+};
+
+function getRoleInitialStats(role = ACCOUNT_ROLE) {
+  return ROLE_INITIAL_STATS[role] || { hearts: 0, fullness: 70 };
+}
+
+// 一次性歸零（若不再需要每次重整檢查，可刪掉這段）
 if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
   setRoleHearts(HEART_RULES.initialResetValue, ACCOUNT_ROLE);
   localStorage.setItem('starry_camp_hearts_reset_v1', '1');
 }
 
-// ================= 2. 飽食度獨立計算 =================
+// ================= 2. 飽食度獨立計算（依 ACCOUNT_ROLE 分開存取） =================
 export const FULLNESS_RULES = {
   defaultValue: 70,
   minValue: 0,
@@ -263,6 +269,7 @@ function saveRoleFullnessData(data, role = ACCOUNT_ROLE) {
   return cleanData;
 }
 
+// 單獨計算經過時間後的飽食度扣減（只動飽食度，不動愛心）
 export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const elapsed = now - currentData.lastFullnessTickAt;
@@ -285,6 +292,7 @@ export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE)
   return changed;
 }
 
+// 單獨計算餵食後的飽食度變化（只動飽食度，不動愛心）
 export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const nextFullness = Math.min(
@@ -298,6 +306,8 @@ export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role 
   renderFullnessUI(saved.fullness);
   return saved.fullness;
 }
+
+
 
 export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const clampedFullness = Math.min(
@@ -360,7 +370,7 @@ function startFullnessDecayLoop() {
   window.addEventListener('focus', onVisibleOrFocus);
 }
 
-// ================= 3. 聊天紀錄獨立存取 =================
+// ================= 3. 聊天紀錄獨立存取（依 ACCOUNT_ROLE 分開） =================
 export const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
 export const CHAT_HISTORY_CONTEXT_LIMIT = 8;
 
@@ -395,7 +405,7 @@ export function saveRoleChatHistory(messages, role = ACCOUNT_ROLE) {
   return safeList;
 }
 
-// ================= 4. 心情紀錄本機數值獨立存取 =================
+// ================= 4. 心情紀錄本機數值獨立存取（依 ACCOUNT_ROLE 分開） =================
 function getRoleMoodLogsStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_mood_logs_v1_${role}`;
 }
@@ -612,11 +622,18 @@ function applyRoleLayout() {
   updateSettingsUnreadDot();
 }
 
+
+
 export let cloudMoods = [];
 let cloudMails = [];
 let openedFromSettings = false;
 
 export const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
+
+function formatBubbleText(rawText) {
+  const text = String(rawText || '').trim();
+  return text.length > 60 ? text.slice(0, 60) + '…' : text;
+}
 
 function setSkyBubbleText(rawText) {
   setBubbleContent('bubble-static', 'bubble-static-text', rawText);
@@ -975,6 +992,7 @@ function bindButtonLabelPressAnimations() {
     pressedLabels.clear();
   };
 
+  // 精準找出某顆按鈕對應的文字標籤（只找對應的那一個，不會誤抓隔壁按鈕的字）
   const findMatchingLabelForButton = (button) => {
     if (!button || !button.closest('#page-sleep')) return null;
 
@@ -1017,11 +1035,14 @@ function bindButtonLabelPressAnimations() {
   document.addEventListener('pointerleave', releaseLabels, { passive: true });
 }
 
+
+// ================= 寫信彈窗：右上方返回 / 關閉按鈕 =================
 function setupComposeModalNavigation() {
   const composeModal = document.getElementById('compose-mail-modal');
   const closeComposeBtn = document.getElementById('btn-close-compose');
   if (!composeModal || !closeComposeBtn) return;
 
+  // 避免重複綁定：先 clone 替換掉舊監聽器
   const freshBtn = closeComposeBtn.cloneNode(true);
   closeComposeBtn.replaceWith(freshBtn);
 
@@ -1029,8 +1050,10 @@ function setupComposeModalNavigation() {
     e.preventDefault();
     e.stopPropagation();
 
+    // 關閉寫信彈窗
     composeModal.classList.add('hidden');
 
+    // 如果有記錄前一個開啟的彈窗（例如從信件閱讀/管理介面點進來），就恢復顯示它
     if (composeModal.dataset.prevModalId) {
       const prevModal = document.getElementById(composeModal.dataset.prevModalId);
       if (prevModal) {
@@ -1041,6 +1064,20 @@ function setupComposeModalNavigation() {
   });
 }
 
+// 在開啟寫信彈窗的地方呼叫，順便記住從哪個彈窗打開的
+function openComposeModal(fromModalId = '') {
+  const composeModal = document.getElementById('compose-mail-modal');
+  if (!composeModal) return;
+
+  if (fromModalId) {
+    composeModal.dataset.prevModalId = fromModalId;
+  }
+
+  composeModal.classList.remove('hidden');
+  setupComposeModalNavigation();
+}
+
+// 頁面載入時先綁定一次
 document.addEventListener('DOMContentLoaded', setupComposeModalNavigation);
 
 function showConfirmDelete(onConfirm) {
@@ -1074,12 +1111,6 @@ function showConfirmDelete(onConfirm) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const initialTab = document.querySelector('.page.active')?.dataset.page || 'camp';
-  setPreviousTab(null);
-  lastNavigationAction = { from: null, to: initialTab, at: Date.now() };
-  history.replaceState({ starryCampTab: initialTab, isGuard: true }, '');
-  history.pushState({ starryCampTab: initialTab, isGuard: true }, '');
-
   registerSW();
   initMoodBubble();
   initWeather();
@@ -1193,13 +1224,9 @@ function bindDelayedButtonActions() {
     );
     if (!btn || btn.disabled) return;
 
-    if (
-      btn.id === 'btn-chat-send' ||
-      btn.id === 'btn-back-to-camp' ||
-      btn.id === 'btn-inbox-read-all' ||
-      btn.id === 'btn-global-cancel' ||
-      btn.id === 'btn-cancel-clear'
-    ) {
+    if (btn.id === 'btn-chat-send') return;
+
+    if (btn.id === 'btn-inbox-read-all' || btn.id === 'btn-global-cancel' || btn.id === 'btn-cancel-clear') {
       return;
     }
 
@@ -1506,6 +1533,8 @@ export function showToast(msg) {
 
 const PUSH_ENABLED_KEY = 'starry_camp_push_enabled_v2';
 
+// 用 inline !important 控制鈴鐺，避免頁面定位樣式覆蓋 .hidden。
+// 顯示時移除 inline display，讓原本 CSS 繼續負責鈴鐺的位置與排版。
 function setPushBellVisibility(shouldHide) {
   const bellBtn = document.getElementById('btn-push-bell');
   if (!bellBtn) return;
@@ -1543,6 +1572,8 @@ function loginOneSignalRole() {
     try {
       await OneSignal.login(externalId);
 
+      // 通知點擊後依照目前裝置登入的角色同步信箱，再開啟指定信件。
+      // 不從通知內容切換角色，信件也必須存在於該角色可讀取的同步結果中。
       if (!window.__starryCampMailClickBound) {
         OneSignal.Notifications.addEventListener('click', async (event) => {
           const notification = event?.notification;
@@ -1677,12 +1708,11 @@ function bindInboxAndPush() {
     }
   });
 
-  document.getElementById('btn-send-compose-mail')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    submitCloudMail();
-  });
-}
+document.getElementById('btn-send-compose-mail')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  submitCloudMail();
+});}
 
 export async function syncCloudCampData(isInitial = false) {
   try {
@@ -2077,26 +2107,45 @@ function initModalBackAndBackdropNavigation() {
     });
   });
 
-  window.addEventListener('popstate', () => {
-    const currentTab = document.querySelector('.page.active')?.dataset.page || 'camp';
+  let ignoringPopState = false;
+  const observer = new MutationObserver((mutations) => {
+    if (ignoringPopState) return;
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        const target = m.target;
+        if (!target.classList?.contains('modal-backdrop')) continue;
+        if (!target.classList.contains('hidden')) {
+          history.pushState({ starryCampModal: target.id }, '');
+        }
+      }
+    }
+  });
 
+  modalOrder.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    // 優先依照 modalOrder 關閉目前開啟中的彈窗。
     const openList = getOpenModals();
     if (openList.length > 0) {
+      ignoringPopState = true;
       stepBackModal(openList[0]);
-      history.pushState({ starryCampTab: currentTab, isGuard: true }, '');
+      setTimeout(() => {
+        ignoringPopState = false;
+      }, 0);
       return;
     }
 
-    if (previousTab && previousTab !== currentTab) {
-      const targetTab = previousTab;
-      setPreviousTab(null);
-      lastNavigationAction = { from: currentTab, to: targetTab, at: Date.now() };
-      switchTab(targetTab, { fromBackAction: true });
-      history.pushState({ starryCampTab: targetTab, isGuard: true }, '');
-      return;
+    // 2. 若沒有彈窗開啟，則退回上一個分頁（例如從「莓煩惱」回到「吃好好」）
+    if (tabHistoryStack.length > 1) {
+      tabHistoryStack.pop();
+      const prevTab = tabHistoryStack[tabHistoryStack.length - 1] || 'camp';
+      switchTab(prevTab, { fromPopstate: true });
     }
-
-    history.pushState({ starryCampTab: currentTab, isGuard: true }, '');
   });
 
   document.addEventListener('keydown', (e) => {

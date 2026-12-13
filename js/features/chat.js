@@ -11,9 +11,10 @@ import {
   resolveTimePhase,
   saveRoleChatHistory,
   showToast,
-} from '../app.js';
+  tabHistoryStack,
+} from '../app.js?v=19';
 import { selectedMood } from './camp.js';
-import { navigateBack } from './navigation.js';
+import { switchTab } from './navigation.js';
 
 const CHAT_AVATARS = {
   puppy: "./assets/web/03_chat/Dog's photo_ happy.webp",
@@ -34,14 +35,14 @@ function createWelcomeChatMessage() {
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   return {
     sender: 'bunny',
-    text: `歡迎來到『莓煩惱』！有什麼心事都可以丟給我呀！讓你的煩惱『莓』有拉～無聊的話也可以和我聊聊哦～聊什麼都可以！但是回答不一定是正確的哦！！
+    text: `歡迎來到『莓煩惱』！我主要是解決情緒噠！無聊的話也可以和我聊聊哦～聊什麼都可以呀！但是回答不一定是正確的哦！！
 ⚠️警告警告
 ·我的記憶力不好！需要重新告訴我
 ·如果反覆提到一件事，可以制止我
 ·有時候回覆會慢一點，要等一下哦
 ·常胡言亂語！希望能包容一下我唷
 🌙深夜模式
-·如果在半夜 12 點到 5 點找我的話，每當我成功回覆一則訊息時，就會扣除 50 愛心哦～要乖乖去睡覺呀！！
+·如果在半夜 12 點到 5 點找我的話，成功回覆一則訊息會扣除 50 愛心哦～乖乖去睡覺呀！！
 （記錄最多會存 10 天哦！）`,
     time,
     avatar: CHAT_AVATARS.happy,
@@ -200,6 +201,7 @@ export function bindChat() {
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
+    // 只有「在聊天室頁面」時才允許套用 keyboard-open 隱藏導航欄
     const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
     const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
@@ -233,9 +235,12 @@ export function bindChat() {
   }
   window.addEventListener('resize', syncViewportAndKeyboard);
 
+  // 每次點擊輸入框，都讓「聊天訊息區域」重新播放向上滑入動畫。
+  // 不依賴 focus，因為輸入框取得焦點後，後續點擊不會再次觸發 focus。
   if (chatBox) {
     input.addEventListener('pointerdown', () => {
       chatBox.classList.remove('chat-messages-tap-rise');
+      // 強制瀏覽器套用移除後的狀態，讓連續點擊也能重播動畫。
       void chatBox.offsetWidth;
       chatBox.classList.add('chat-messages-tap-rise');
     });
@@ -261,6 +266,7 @@ export function bindChat() {
     }, 90);
   });
 
+
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -276,9 +282,14 @@ export function bindChat() {
   });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-    navigateBack();
+    if (tabHistoryStack.length > 1) {
+      history.back();
+    } else {
+      switchTab('camp');
+    }
   });
 
+  // 刪除聊天紀錄確認視窗已固定寫在 index.html，這裡只負責開關與確認動作。
   const clearChatModal = document.getElementById('clear-chat-confirm-modal');
   const cancelClearChatBtn = document.getElementById('btn-cancel-clear');
   const confirmClearChatBtn = document.getElementById('btn-confirm-clear');
@@ -336,8 +347,9 @@ export function bindChat() {
     const midnightBonus = HEART_RULES.midnightErrorBonus;
     const currentHearts = getRoleHearts();
 
+    // 半夜時段（00:00–04:59）愛心不足門檻則攔截發送，且保留輸入框文字
     if (midnightActive && currentHearts < midnightCost) {
-      showToast(`🌙 深夜模式需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
+      showToast(`🌙 深夜模式（00:00–05:00）需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
       return;
     }
 
@@ -402,7 +414,7 @@ export function bindChat() {
       typingRow.remove();
       const replyTime = formatHM(new Date());
       const fallbackReply = {
-        text: '對不起呀美莓，我的網路好像不太順或伺服器有點忙，麻煩你等一下再跟我說一次哦！',
+        text: '對不起呀美莓，我的網路好像不太順或伺服器有點忙，要等一下再跟我說一次哦！',
         avatar: CHAT_AVATARS.happy,
       };
       appendRoleChatMessage({
@@ -417,7 +429,7 @@ export function bindChat() {
       if (midnightActive) {
         const refundPlusBonus = midnightDeductedAmount + midnightBonus;
         addHearts(refundPlusBonus);
-        showToast(`回覆失敗拉！已返還 ${midnightDeductedAmount} 愛心並補償 +${midnightBonus} 愛心～`);
+        showToast(`✨ AI 未正常回覆，已返還 ${midnightDeductedAmount} 愛心並補償 +${midnightBonus} 愛心（共 +${refundPlusBonus}）！`);
       } else {
         addHearts(HEART_RULES.chatReplyReward);
       }
