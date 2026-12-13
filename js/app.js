@@ -2605,9 +2605,6 @@ function bindCampMoodKeyboardShift() {
   if (!campPage || !moodInput) return;
 
   const virtualKeyboard = navigator.virtualKeyboard;
-  if (virtualKeyboard) {
-    virtualKeyboard.overlaysContent = true;
-  }
 
   let isFocused = false;
   const baseHeight = window.visualViewport
@@ -2636,6 +2633,9 @@ function bindCampMoodKeyboardShift() {
 
   moodInput.addEventListener('focus', () => {
     isFocused = true;
+    if (virtualKeyboard) {
+      virtualKeyboard.overlaysContent = true;
+    }
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
       appShell.classList.add('camp-mood-keyboard-open');
@@ -2645,6 +2645,9 @@ function bindCampMoodKeyboardShift() {
 
   moodInput.addEventListener('blur', () => {
     isFocused = false;
+    if (virtualKeyboard) {
+      virtualKeyboard.overlaysContent = false;
+    }
     campPage.style.setProperty('--camp-mood-shift', '0px');
     const vvHeight = window.visualViewport
       ? window.visualViewport.height
