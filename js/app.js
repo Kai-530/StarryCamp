@@ -8,7 +8,7 @@ import {
 import { soundEngine } from './audio.js';
 import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
 import { bindChat, renderChat } from './features/chat.js';
-import { bindNavigation } from './features/navigation.js';
+import { bindNavigation, switchTab } from './features/navigation.js';
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
@@ -306,8 +306,6 @@ export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role 
   renderFullnessUI(saved.fullness);
   return saved.fullness;
 }
-
-
 
 export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const clampedFullness = Math.min(
@@ -621,8 +619,6 @@ function applyRoleLayout() {
 
   updateSettingsUnreadDot();
 }
-
-
 
 export let cloudMoods = [];
 let cloudMails = [];
@@ -2129,7 +2125,7 @@ function initModalBackAndBackdropNavigation() {
   });
 
   window.addEventListener('popstate', () => {
-    // 優先依照 modalOrder 關閉目前開啟中的彈窗。
+    // 1. 優先關閉彈窗
     const openList = getOpenModals();
     if (openList.length > 0) {
       ignoringPopState = true;
@@ -2137,14 +2133,19 @@ function initModalBackAndBackdropNavigation() {
       setTimeout(() => {
         ignoringPopState = false;
       }, 0);
+      history.pushState({ starryCampModal: openList[0].id }, '');
       return;
     }
 
-    // 2. 若沒有彈窗開啟，則退回上一個分頁（例如從「莓煩惱」回到「吃好好」）
-    if (tabHistoryStack.length > 1) {
-      tabHistoryStack.pop();
-      const prevTab = tabHistoryStack[tabHistoryStack.length - 1] || 'camp';
-      switchTab(prevTab, { fromPopstate: true });
+    // 2. 處理分頁返回
+    const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
+    
+    if (currentActiveTab === 'chat') {
+      // 如果目前在聊天室，觸發事件退回上一個非聊天室分頁
+      window.dispatchEvent(new CustomEvent('starry-camp-go-back-tab'));
+    } else {
+      // 如果不在聊天室，直接把狀態補回來，讓畫面留在原地
+      history.pushState({ starryCampTab: currentActiveTab }, '');
     }
   });
 

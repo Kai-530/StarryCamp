@@ -11,10 +11,9 @@ import {
   resolveTimePhase,
   saveRoleChatHistory,
   showToast,
-  tabHistoryStack,
 } from '../app.js?v=19';
 import { selectedMood } from './camp.js';
-import { switchTab } from './navigation.js';
+import { switchTab, lastNonChatTab } from './navigation.js';
 
 const CHAT_AVATARS = {
   puppy: "./assets/web/03_chat/Dog's photo_ happy.webp",
@@ -35,14 +34,14 @@ function createWelcomeChatMessage() {
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   return {
     sender: 'bunny',
-    text: `歡迎來到『莓煩惱』！我主要是解決情緒噠！無聊的話也可以和我聊聊哦～聊什麼都可以呀！但是回答不一定是正確的哦！！
+    text: `歡迎來到『莓煩惱』！有什麼心事都可以丟給我呀！讓你的煩惱『莓』有拉～無聊的話也可以和我聊聊哦～聊什麼都可以！但是回答不一定是正確的哦！！
 ⚠️警告警告
 ·我的記憶力不好！需要重新告訴我
 ·如果反覆提到一件事，可以制止我
 ·有時候回覆會慢一點，要等一下哦
 ·常胡言亂語！希望能包容一下我唷
 🌙深夜模式
-·如果在半夜 12 點到 5 點找我的話，成功回覆一則訊息會扣除 50 愛心哦～乖乖去睡覺呀！！
+·如果在半夜 12 點到 5 點找我的話，每當我成功回覆一則訊息時，就會扣除 50 愛心哦～要乖乖去睡覺呀！！
 （記錄最多會存 10 天哦！）`,
     time,
     avatar: CHAT_AVATARS.happy,
@@ -282,11 +281,8 @@ export function bindChat() {
   });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-    if (tabHistoryStack.length > 1) {
-      history.back();
-    } else {
-      switchTab('camp');
-    }
+    // 直接使用系統的 history.back() 觸發返回
+    history.back();
   });
 
   // 刪除聊天紀錄確認視窗已固定寫在 index.html，這裡只負責開關與確認動作。

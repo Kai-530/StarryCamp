@@ -1,8 +1,7 @@
-// Navigation history, tab activation, and tab-specific refreshes.
-import { renderFeedLogs, renderFoodMenu } from './food.js';
-import { renderFullnessUI, syncFullnessByElapsedTime, tabHistoryStack } from '../app.js?v=19';
+// navigation.js
+import { renderFeedLogs } from './food.js';
+import { renderFullnessUI, syncFullnessByElapsedTime } from '../app.js?v=19';
 
-// Connect navigation controls to the shared tab-switching behavior.
 export function bindNavigation() {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -12,13 +11,17 @@ export function bindNavigation() {
   });
 }
 
-// Activate a page, update navigation history, and refresh tab-specific content.
+// 記錄進入聊天室前，使用者最後停留在哪一個分頁
+export let lastNonChatTab = 'camp';
+
 export function switchTab(tabName, { fromPopstate = false } = {}) {
   const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
 
+  // 記錄前一個非聊天室的分頁
   if (!fromPopstate && currentActiveTab !== tabName) {
-    tabHistoryStack.push(tabName);
-    history.pushState({ starryCampTab: tabName }, '');
+    if (currentActiveTab !== 'chat') {
+      lastNonChatTab = currentActiveTab;
+    }
   }
 
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
@@ -34,6 +37,12 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
 
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
+  
+  // 🚨 關鍵：只有在「進入聊天室」且「不是透過返回鍵」時，才加入歷史紀錄
+  if (tabName === 'chat' && currentActiveTab !== 'chat' && !fromPopstate) {
+    history.pushState({ from: currentActiveTab, to: 'chat' }, '');
+  }
+
   if (tabName !== 'chat') {
     appShell?.classList.remove('keyboard-open');
   }
