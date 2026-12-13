@@ -494,8 +494,9 @@ serviceWorkerParam: {
 
 <!-- ================= 信件閱讀彈窗 ================= -->
 <div id="mail-reader-modal" class="modal-backdrop hidden" style="z-index: 1001;">
-  <div class="notebook-card modal-card settings-bg-card">
-<img src="./assets/web/01_campsite/Inbox-bg-no.webp" alt="" class="settings-bg-img" aria-hidden="true" />
+  <div class="notebook-card modal-card settings-bg-card mail-reader-card">
+    <img src="./assets/web/01_campsite/Inbox-bg-no.webp" alt="" class="settings-bg-img" aria-hidden="true" />
+
     <div class="settings-ribbon-header">
       <h3 id="reader-mail-title" class="curved-title"></h3>
     </div>
@@ -504,62 +505,57 @@ serviceWorkerParam: {
       <img src="./assets/web/01_campsite/Close-btn.webp" alt="關閉" />
     </button>
 
-    <div id="reader-mail-time" style="font-size: 12px; color: var(--brown-soft); margin-top: 5px; margin-bottom: 10px; text-align: center;"></div>
+    <div id="reader-mail-time" class="mail-reader-time"></div>
 
     <!-- 信件內文與往來紀錄（唯讀） -->
-<div class="setting-section"  display: flex; flex-direction: column; margin-bottom: 10px;">
-  <label>回覆記錄：</label>
-  <div id="reader-mail-body" class="custom-textarea" style="overflow-y: auto; min-height: 100px; max-height: 150px;padding: 4px 0 !important;"></div>
-</div>
-
-    <!-- 收信人回覆區塊 -->
-    <div class="setting-section" style="margin-bottom: 0;">
-      <label>寫下你的回覆...</label>
-      <textarea id="reader-reply-input" class="custom-textarea" placeholder="在這裡輸入想說的話..." style="min-height: 80px; max-height: 100px;"></textarea>
+    <div class="setting-section mail-reader-thread-section">
+      <label>回覆記錄：</label>
+      <div id="reader-mail-body" class="custom-textarea mail-reader-body"></div>
     </div>
 
-    <div class="compose-modal-footer" style="position: absolute; bottom: 25px; left: 0; right: 0;">
+    <!-- 收信人回覆區塊 -->
+    <div class="setting-section mail-reader-reply-section">
+      <label>寫下你的回覆...</label>
+      <textarea id="reader-reply-input" class="custom-textarea mail-reader-reply-input" placeholder="輸入你想回覆的話..."></textarea>
+    </div>
+
+    <div class="compose-modal-footer mail-reader-footer">
       <button type="button" id="btn-submit-reply" class="custom-frame-btn submit-mail-btn">送出回覆</button>
     </div>
   </div>
 </div>
 
-<!-- 主動寫信 / 針對心情回信彈窗 -->
+<!-- ================= 管理者主動寫信彈窗 ================= -->
 <div id="compose-mail-modal" class="modal-backdrop hidden" style="z-index: 1002;">
-  <div class="notebook-card modal-card settings-bg-card">
-    <img src="./assets/web/01_campsite/Inbox-bg.webp" alt="" class="settings-bg-img" aria-hidden="true" />
+  <div class="notebook-card modal-card settings-bg-card compose-mail-card">
+    <img src="./assets/web/01_campsite/Inbox-bg-no.webp" alt="" class="settings-bg-img" aria-hidden="true" />
 
-    <div class="settings-ribbon-header">
-      <h3 id="compose-modal-title" class="curved-title"></h3>
-    </div>
+    <button id="btn-close-compose" type="button" class="close-modal-btn settings-close-btn bounce-tap" aria-label="關閉">
+  <img src="./assets/web/01_campsite/Close-btn.webp" alt="關閉" />
+</button>
 
-    <button type="button" class="close-modal-btn settings-close-btn bounce-tap" id="btn-back-to-settings" aria-label="返回">
-      <img src="./assets/web/01_campsite/Close-btn.webp" alt="返回" />
-    </button>
-
-    <!-- 僅在「管理者主動寫信」時顯示；回信或非管理者皆隱藏 -->
-    <div id="compose-mail-target-wrap" class="setting-section hidden" style="margin-top: 1px; margin-bottom: 10px;">
-      <label>收件對象</label>
+    <div class="setting-section">
+      <label for="compose-recipient-select">收件對象</label>
       <div class="custom-select-frame">
-        <select id="compose-mail-target-select">
+        <select id="compose-recipient-select">
           <option value="user">美莓</option>
-          <option value="tester">測試</option>
+          <option value="tester">測試帳號</option>
         </select>
       </div>
     </div>
 
-    <div class="setting-section" style="margin-top: 1px; margin-bottom: 12px;">
-      <label>信件標題</label>
-      <input id="compose-mail-title-input" type="text" class="custom-frame-input" placeholder="輸入信件標題..." />
+    <div class="setting-section">
+      <label for="compose-mail-title-input">信件標題</label>
+      <input type="text" id="compose-mail-title-input" class="custom-frame-input" placeholder="輸入信件標題..." maxlength="30" />
     </div>
 
-    <div class="setting-section" style="flex: 1; display: flex; flex-direction: column; margin-bottom: 0;">
-      <label>信件內文</label>
+    <div class="setting-section compose-body-section">
+      <label for="compose-mail-body-input">信件內文</label>
       <textarea id="compose-mail-body-input" class="custom-textarea" placeholder="寫下想對對方說的話..."></textarea>
     </div>
 
-    <div class="compose-modal-footer" style="position: absolute; bottom: 30px; left: 0; right: 0;">
-      <button type="button" id="btn-submit-mail-send" class="custom-frame-btn submit-mail-btn">送送送</button>
+    <div class="compose-modal-footer">
+      <button type="button" id="btn-send-compose-mail" class="custom-frame-btn submit-mail-btn">送送送</button>
     </div>
   </div>
 </div>

@@ -5835,12 +5835,14 @@ textarea:disabled {
   transform-origin: center bottom !important;
 }
 
-/* 統一拍立得內文、心情輸入框、聊天輸入框與提示字的字重為 700，且不影響外框高度 */
+/* 統一拍立得內文、心情輸入框、聊天輸入框與通知／定位說明文字字重為 500，且不影響外框高度 */
 #memory-modal .memory-desc,
 #page-camp #mood-text-input,
 #page-camp #mood-text-input::placeholder,
 #page-chat #chat-input,
-#page-chat #chat-input::placeholder {
+#page-chat #chat-input::placeholder,
+#push-prompt-modal .push-prompt-desc,
+#gps-prompt-modal .push-prompt-desc {
   font-family: var(--font-main) !important;
   font-weight: 500 !important;
 }
@@ -6212,4 +6214,404 @@ button:active {
     line-height: 1.65 !important;
   }
   .storybook-nav { bottom: 22.5% !important; }
+}
+
+
+/* ================= 信件閱讀彈窗：內縮、自訂按鈕、標題換行下推 ================= */
+#mail-reader-modal .settings-bg-card.mail-reader-card,
+#mail-reader-modal[data-reader-source="settings"] .settings-bg-card,
+#mail-reader-modal[data-reader-source="inbox"] .settings-bg-card {
+  /* 1. 左右與底部內縮 */
+  --reader-pad-x: 30px;
+  --reader-pad-bottom: 28px;
+  /* 標題第一行距離信紙頂部的高度（已往上調） */
+  --reader-title-top: clamp(38px, 6.2dvh, 52px);
+  /* 標題與年月日之間的自適應間距（已加大） */
+  --reader-title-date-gap: clamp(14px, 2.5dvh, 22px);
+  /* 「回覆記錄」與「寫下你的回覆」之間的自適應間距 */
+  --reader-thread-reply-gap: clamp(3px, 2dvh, 5px);
+  /* 「寫下你的回覆」與「按鈕」之間的自適應間距 */
+  --reader-reply-btn-gap: clamp(3px, 2.2dvh, 5px);
+  /* 回覆記錄區塊的自適應高度上限 */
+  --reader-thread-max: clamp(120px, 31dvh, 170px);
+  /* 按鈕大小可調變數 */
+  --reader-btn-width: 140px;
+  --reader-btn-height: 44px;
+  --reader-btn-font: 14px;
+
+  width: min(92vw, 390px) !important;
+  height: auto !important;
+  min-height: 430px !important;
+  max-height: min(86dvh, 700px) !important;
+  padding: var(--reader-title-top) var(--reader-pad-x) var(--reader-pad-bottom) var(--reader-pad-x) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+/* 標題第一行位置固定；一行最多11個字，超出放第二行，其餘內容往下推 */
+#mail-reader-modal .settings-ribbon-header,
+#mail-reader-modal #reader-mail-title {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: break-word !important;
+  flex-shrink: 0 !important;
+}
+
+#mail-reader-modal .settings-ribbon-header {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+#mail-reader-modal #reader-mail-title {
+  width: 100% !important;
+  max-width: 13.2em !important; /* 限制一行最多11個全形字，超出自動換到第二行 */
+  margin: 0 auto !important;
+  padding: 0 !important;
+  text-align: center !important;
+  font-size: clamp(16px, 4.3cqw, 20px) !important;
+}
+
+/* 標題與日期之間的自適應間距 */
+#mail-reader-modal .mail-reader-time {
+  font-size: clamp(11px, 3cqw, 12.5px) !important;
+  color: var(--brown-soft) !important;
+  text-align: center !important;
+  margin-top: var(--reader-title-date-gap) !important;
+  margin-bottom: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+/* 回覆記錄區塊：自適應大小 + 下方間距可調 */
+#mail-reader-modal .mail-reader-thread-section {
+  flex: 1 1 auto !important;
+  min-height: 92px !important;
+  max-height: var(--reader-thread-max) !important;
+  margin-bottom: var(--reader-thread-reply-gap) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+#mail-reader-modal .mail-reader-thread-section > label,
+#mail-reader-modal .mail-reader-reply-section > label {
+  display: block !important;
+  margin-bottom: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+#mail-reader-modal #reader-mail-body.mail-reader-body {
+  flex: 1 1 auto !important;
+  min-height: 70px !important;
+  max-height: none !important;
+  height: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 2px 4px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  box-sizing: border-box !important;
+}
+
+#mail-reader-modal #reader-mail-body.mail-reader-body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+#mail-reader-modal #reader-mail-body.mail-reader-body > * {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 寫下你的回覆區塊：下方與按鈕的自適應間距可調 */
+#mail-reader-modal .mail-reader-reply-section {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  padding: 0 4px !important;
+  margin-bottom: var(--reader-reply-btn-gap) !important;
+  box-sizing: border-box !important;
+}
+
+/* 回覆輸入框 / 提示文字：與回覆記錄同寬、靠左對齊 */
+#mail-reader-modal #reader-reply-input,
+#mail-reader-modal #reader-reply-input:disabled,
+#mail-reader-modal #reader-reply-input[readonly] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: clamp(68px, 9.8dvh, 88px) !important;
+  max-height: 14.5dvh !important;
+  padding: 11px 13px !important;
+  margin: 0 !important;
+  background-color: rgba(255, 250, 240, 0.72) !important;
+  border: 2px dashed #d9b5a6 !important;
+  border-radius: 14px !important;
+  font-size: clamp(12.5px, 3.4cqw, 14px) !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  color: var(--brown) !important;
+  text-align: left !important;
+  white-space: pre-line !important;
+  resize: none !important;
+  box-sizing: border-box !important;
+}
+
+#mail-reader-modal #reader-reply-input::placeholder {
+  text-align: left !important;
+  color: #8c6a5d !important;
+  opacity: 0.9 !important;
+}
+
+/* 按鈕區塊與大小 */
+#mail-reader-modal .mail-reader-footer,
+#mail-reader-modal[data-reader-source="settings"] .compose-modal-footer,
+#mail-reader-modal[data-reader-source="inbox"] .compose-modal-footer {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  margin-top: 0 !important;
+  padding-bottom: 0 !important;
+  width: 100% !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+#mail-reader-modal #btn-submit-reply {
+  width: min(var(--reader-btn-width, 168px), 75%) !important;
+  min-width: 0 !important;
+  height: var(--reader-btn-height, 44px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 14px !important;
+  font-size: var(--reader-btn-font, 14px) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
+}
+
+/* ================= 管理者「寫信彈窗」：無標題版、完全比照回覆界面 ================= */
+#compose-mail-modal .settings-bg-card {
+  --compose-pad-x: 30px;
+  --compose-pad-top: clamp(46px, 7.2dvh, 60px);
+  --compose-pad-bottom: 28px;
+
+  /* 每個區塊之間的間距（可依需求直接改數字） */
+  --compose-gap-after-recipient: clamp(10px, 1.5dvh, 15px); /* 收件對象框 → 信件標題區塊 */
+  --compose-gap-after-title: clamp(10px, 1.5dvh, 15px);     /* 信件標題框 → 信件內文區塊 */
+  --compose-gap-before-btn: clamp(10px, 1.5dvh, 15px);      /* 信件內文框 → 送送送按鈕 */
+  --compose-label-gap: 6px;                                 /* 標籤文字與下方框框的間距 */
+
+  --compose-btn-width: 140px;
+  --compose-btn-height: 44px;
+  --compose-btn-font: 14px;
+  --compose-arrow-right: 26px;
+  --compose-title-pad-left: 20px;
+
+  width: min(92vw, 390px) !important;
+  height: auto !important;
+  min-height: 430px !important;
+  max-height: min(86dvh, 700px) !important;
+  padding: var(--compose-pad-top) var(--compose-pad-x) var(--compose-pad-bottom) var(--compose-pad-x) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+
+/* 保險起見：若舊 HTML 還留著標題彩帶也一併隱藏 */
+#compose-mail-modal .settings-ribbon-header,
+#compose-mail-modal #compose-modal-title {
+  display: none !important;
+}
+
+/* 區塊基礎設定 */
+#compose-mail-modal .setting-section {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-top: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 第 1 區塊（收件對象）下方間距 */
+#compose-mail-modal .setting-section:has(#compose-recipient-select) {
+  margin-bottom: var(--compose-gap-after-recipient) !important;
+}
+
+/* 第 2 區塊（信件標題）下方間距 */
+#compose-mail-modal .setting-section:has(#compose-mail-title-input) {
+  margin-bottom: var(--compose-gap-after-title) !important;
+}
+
+#compose-mail-modal .setting-section > label {
+  display: block !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  margin-bottom: var(--compose-label-gap) !important;
+}
+
+/* 收件對象外框：強制滿版對齊信件內文 */
+#compose-mail-modal .custom-select-frame {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-size: 100% 100% !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#compose-mail-modal .custom-select-frame select {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  height: 42px !important;
+  padding: 8px 44px 8px 16px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  text-align: left !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%235c4033' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right var(--compose-arrow-right, 26px) center !important;
+  background-size: 12px 8px !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+/* 信件標題框：強制滿版對齊信件內文，文字與游標往右內縮 */
+#compose-mail-modal #compose-mail-title-input,
+#compose-mail-modal .custom-frame-input {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  height: 44px !important;
+  padding: 8px 16px 8px var(--compose-title-pad-left, 20px) !important;
+  margin: 0 !important;
+  background-size: 100% 100% !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  text-align: left !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+}
+
+#compose-mail-modal #compose-mail-title-input::placeholder,
+#compose-mail-modal .custom-frame-input::placeholder {
+  text-align: left !important;
+  padding-left: 0 !important;
+}
+
+/* 信件內文區塊與下方按鈕間距 */
+#compose-mail-modal .setting-section:has(textarea),
+#compose-mail-modal .compose-body-section {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  margin-bottom: var(--compose-gap-before-btn) !important;
+}
+
+#compose-mail-modal textarea,
+#compose-mail-modal .custom-textarea {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  min-height: clamp(92px, 14dvh, 130px) !important;
+  max-height: 22dvh !important;
+  padding: 11px 16px !important;
+  margin: 0 !important;
+  background-color: rgba(255, 250, 240, 0.72) !important;
+  border: 2px dashed #d9b5a6 !important;
+  border-radius: 14px !important;
+  font-size: clamp(12.5px, 3.4cqw, 14px) !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  color: var(--brown) !important;
+  text-align: left !important;
+  white-space: pre-line !important;
+  resize: none !important;
+  box-sizing: border-box !important;
+}
+
+#compose-mail-modal textarea::placeholder,
+#compose-mail-modal .custom-textarea::placeholder {
+  text-align: left !important;
+  color: #8c6a5d !important;
+  opacity: 0.9 !important;
+}
+
+/* 底部送出按鈕 */
+#compose-mail-modal .compose-modal-footer {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  transform: none !important;
+  margin-top: 0 !important;
+  padding-bottom: 0 !important;
+  width: 100% !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+#compose-mail-modal .submit-mail-btn,
+#compose-mail-modal .compose-modal-footer button {
+  width: min(var(--compose-btn-width, 140px), 75%) !important;
+  min-width: 0 !important;
+  height: var(--compose-btn-height, 44px) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 14px !important;
+  font-size: var(--compose-btn-font, 14px) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  box-sizing: border-box !important;
 }

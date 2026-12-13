@@ -1295,6 +1295,51 @@ function bindButtonLabelPressAnimations() {
   document.addEventListener('pointerleave', releaseLabels, { passive: true });
 }
 
+
+// ================= 寫信彈窗：右上方返回 / 關閉按鈕 =================
+function setupComposeModalNavigation() {
+  const composeModal = document.getElementById('compose-mail-modal');
+  const closeComposeBtn = document.getElementById('btn-close-compose');
+  if (!composeModal || !closeComposeBtn) return;
+
+  // 避免重複綁定：先 clone 替換掉舊監聽器
+  const freshBtn = closeComposeBtn.cloneNode(true);
+  closeComposeBtn.replaceWith(freshBtn);
+
+  freshBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // 關閉寫信彈窗
+    composeModal.classList.add('hidden');
+
+    // 如果有記錄前一個開啟的彈窗（例如從信件閱讀/管理介面點進來），就恢復顯示它
+    if (composeModal.dataset.prevModalId) {
+      const prevModal = document.getElementById(composeModal.dataset.prevModalId);
+      if (prevModal) {
+        prevModal.classList.remove('hidden');
+      }
+      delete composeModal.dataset.prevModalId;
+    }
+  });
+}
+
+// 在開啟寫信彈窗的地方呼叫，順便記住從哪個彈窗打開的
+function openComposeModal(fromModalId = '') {
+  const composeModal = document.getElementById('compose-mail-modal');
+  if (!composeModal) return;
+
+  if (fromModalId) {
+    composeModal.dataset.prevModalId = fromModalId;
+  }
+
+  composeModal.classList.remove('hidden');
+  setupComposeModalNavigation();
+}
+
+// 頁面載入時先綁定一次
+document.addEventListener('DOMContentLoaded', setupComposeModalNavigation);
+
 function showConfirmDelete(onConfirm) {
   const modal = document.getElementById('global-confirm-delete');
   const btnCancel = document.getElementById('btn-global-cancel');
