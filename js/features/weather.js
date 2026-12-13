@@ -1,9 +1,5 @@
 // Weather and location services for the campsite.
-<<<<<<< HEAD
 import { ACCOUNT_ROLE, showToast } from '../app.js?v=19';
-=======
-import { ACCOUNT_ROLE, showToast } from '../app.js?v=20';
->>>>>>> 358ae3c19ee42421c2d9ea0a691efc91319501c2
 
 // ================= 露營地即時天氣（Open-Meteo） =================
 // Track location, refresh timing, and the most recent successful weather update.

@@ -8,16 +8,7 @@ import {
 import { soundEngine } from './audio.js';
 import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
 import { bindChat, renderChat } from './features/chat.js';
-<<<<<<< HEAD
 import { bindNavigation } from './features/navigation.js';
-=======
-import {
-  bindNavigation,
-  initializeNavigationHistory,
-  restoreCurrentNavigationEntry,
-  restoreNavigationFromPopstate,
-} from './features/navigation.js';
->>>>>>> 358ae3c19ee42421c2d9ea0a691efc91319501c2
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
@@ -1129,7 +1120,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderFeedLogs();
   updateDatesAndStats();
   applyBirthdayMode();
-  initializeNavigationHistory();
   bindNavigation();
   bindCampPage();
   bindCampMoodKeyboardShift();
@@ -2117,16 +2107,45 @@ function initModalBackAndBackdropNavigation() {
     });
   });
 
-  window.addEventListener('popstate', (event) => {
+  let ignoringPopState = false;
+  const observer = new MutationObserver((mutations) => {
+    if (ignoringPopState) return;
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        const target = m.target;
+        if (!target.classList?.contains('modal-backdrop')) continue;
+        if (!target.classList.contains('hidden')) {
+          history.pushState({ starryCampModal: target.id }, '');
+        }
+      }
+    }
+  });
+
+  modalOrder.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+    }
+  });
+
+  window.addEventListener('popstate', () => {
     // 優先依照 modalOrder 關閉目前開啟中的彈窗。
     const openList = getOpenModals();
     if (openList.length > 0) {
+      ignoringPopState = true;
       stepBackModal(openList[0]);
-      restoreCurrentNavigationEntry();
+      setTimeout(() => {
+        ignoringPopState = false;
+      }, 0);
       return;
     }
 
-    restoreNavigationFromPopstate(event.state);
+    // 2. 若沒有彈窗開啟，則退回上一個分頁（例如從「莓煩惱」回到「吃好好」）
+    if (tabHistoryStack.length > 1) {
+      tabHistoryStack.pop();
+      const prevTab = tabHistoryStack[tabHistoryStack.length - 1] || 'camp';
+      switchTab(prevTab, { fromPopstate: true });
+    }
   });
 
   document.addEventListener('keydown', (e) => {

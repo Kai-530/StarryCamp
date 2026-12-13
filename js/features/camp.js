@@ -16,11 +16,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-<<<<<<< HEAD
 } from '../app.js?v=19';
-=======
-} from '../app.js?v=20';
->>>>>>> 358ae3c19ee42421c2d9ea0a691efc91319501c2
 
 export let selectedMood = null;
 let campReactionTimer = null;

@@ -1,10 +1,6 @@
 // Memory-wall card rendering and the memory detail modal.
 import { MEMORIES_DATA } from '../data.js';
-<<<<<<< HEAD
 import { getRoleHearts } from '../app.js?v=19';
-=======
-import { getRoleHearts } from '../app.js?v=20';
->>>>>>> 358ae3c19ee42421c2d9ea0a691efc91319501c2
 
 // Render unlocked and locked memory cards in their scrapbook positions.
 export function renderMemories() {

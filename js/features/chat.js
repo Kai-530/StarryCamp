@@ -11,16 +11,10 @@ import {
   resolveTimePhase,
   saveRoleChatHistory,
   showToast,
-<<<<<<< HEAD
   tabHistoryStack,
 } from '../app.js?v=19';
 import { selectedMood } from './camp.js';
 import { switchTab } from './navigation.js';
-=======
-} from '../app.js?v=20';
-import { selectedMood } from './camp.js';
-import { navigateBack } from './navigation.js';
->>>>>>> 358ae3c19ee42421c2d9ea0a691efc91319501c2
 
 const CHAT_AVATARS = {
   puppy: "./assets/web/03_chat/Dog's photo_ happy.webp",
@@ -288,15 +282,11 @@ export function bindChat() {
   });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-<<<<<<< HEAD
     if (tabHistoryStack.length > 1) {
       history.back();
     } else {
       switchTab('camp');
     }
-=======
-    navigateBack();
->>>>>>> 358ae3c19ee42421c2d9ea0a691efc91319501c2
   });
 
   // 刪除聊天紀錄確認視窗已固定寫在 index.html，這裡只負責開關與確認動作。
