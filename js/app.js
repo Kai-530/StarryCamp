@@ -2125,29 +2125,29 @@ function initModalBackAndBackdropNavigation() {
   });
 
   window.addEventListener('popstate', () => {
-    // 1. 優先關閉彈窗
-    const openList = getOpenModals();
-    if (openList.length > 0) {
-      ignoringPopState = true;
-      stepBackModal(openList[0]);
-      setTimeout(() => {
-        ignoringPopState = false;
-      }, 0);
-      history.pushState({ starryCampModal: openList[0].id }, '');
-      return;
-    }
+  // 1. 優先關閉彈窗
+  const openList = getOpenModals();
+  if (openList.length > 0) {
+    ignoringPopState = true;
+    stepBackModal(openList[0]);
+    setTimeout(() => {
+      ignoringPopState = false;
+    }, 0);
+    history.pushState({ starryCampModal: openList[0].id }, '');
+    return;
+  }
 
-    // 2. 處理分頁返回
-    const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
-    
-    if (currentActiveTab === 'chat') {
-      // 如果目前在聊天室，觸發事件退回上一個非聊天室分頁
-      window.dispatchEvent(new CustomEvent('starry-camp-go-back-tab'));
-    } else {
-      // 如果不在聊天室，直接把狀態補回來，讓畫面留在原地
-      history.pushState({ starryCampTab: currentActiveTab }, '');
-    }
-  });
+  // 2. 處理分頁返回
+  const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
+  
+  if (currentActiveTab === 'chat') {
+    // 🚨 發送事件給 navigation.js
+    window.dispatchEvent(new CustomEvent('starry-camp-go-back-tab'));
+  } else {
+    // 如果不在聊天室，補回狀態讓畫面留在原地
+    history.pushState({ starryCampTab: currentActiveTab }, '');
+  }
+});
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Delete') return;

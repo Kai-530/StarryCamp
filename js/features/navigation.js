@@ -9,6 +9,11 @@ export function bindNavigation() {
   document.querySelectorAll('[data-go]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.go));
   });
+
+  // 🚨 新增這段：接收來自 app.js 的返回指令
+  window.addEventListener('starry-camp-go-back-tab', () => {
+    switchTab(lastNonChatTab, { fromPopstate: true });
+  });
 }
 
 // 記錄進入聊天室前，使用者最後停留在哪一個分頁
