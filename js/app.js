@@ -19,6 +19,9 @@ let storyTimer = null;
 let storyProgressSec = 0;
 let storyPageIdx = 0;
 
+let tabHistoryStack = ['camp'];
+let isHandlingTabPopstate = false;
+
 // 三種權限：admin（管理者）、user（使用者 / 美莓）、tester（測試帳號）
 // 通知點擊會開啟不帶 ?role= 的專案首頁，因此必須記住這台裝置原本使用的角色。
 // 若網址明確帶有合法 role，則以網址為準並更新本機記錄，方便同一裝置切換測試帳號。
@@ -1968,8 +1971,11 @@ function bindInboxAndPush() {
     }
   });
 
-  document.getElementById('btn-submit-mail-send')?.addEventListener('click', submitCloudMail);
-}
+document.getElementById('btn-send-compose-mail')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  submitCloudMail();
+});}
 
 async function syncCloudCampData(isInitial = false) {
   try {
@@ -2314,10 +2320,12 @@ function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = fal
 async function submitCloudMail() {
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
-  const targetSelect = document.getElementById('compose-mail-target-select');
+  const targetSelect =
+    document.getElementById('compose-recipient-select') ||
+    document.getElementById('compose-mail-target-select');
 
-  const title = titleInput?.value.trim() || '';
-  const content = bodyInput?.value.trim() || '';
+  const title = (titleInput?.value || '').trim();
+  const content = (bodyInput?.value || '').trim();
   const isNewAdminCompose = ACCOUNT_ROLE === 'admin' && !activeReplyMoodId;
   const targetRole = isNewAdminCompose
     ? (targetSelect?.value === 'tester' ? 'tester' : 'user')
@@ -2328,7 +2336,7 @@ async function submitCloudMail() {
     return;
   }
 
-  const sendBtn = document.getElementById('btn-submit-mail-send');
+  const sendBtn = document.getElementById('btn-send-compose-mail');
   if (sendBtn) sendBtn.disabled = true;
 
   try {
@@ -2349,15 +2357,18 @@ async function submitCloudMail() {
         senderName: getRoleDisplayName(ACCOUNT_ROLE),
       }),
     });
-    const data = await res.json();
-    if (data.success) {
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success !== false) {
       document.getElementById('compose-mail-modal')?.classList.add('hidden');
       await syncCloudCampData(false);
-      const targetLabel = targetRole === 'tester' ? '測試' : '美莓';
+      const targetLabel = targetRole === 'tester' ? '測試帳號' : '美莓';
       showToast(`信件已寄出給${targetLabel}拉！`);
+    } else {
+      showToast(data.error || data.message || '寄出失敗，請稍後再試哦！');
     }
   } catch (_) {
-    showToast('寄出失敗嗚嗚嗚，需要稍後再試哦！');
+    showToast('網路卡卡嘟，送不出去呀，稍後再試哦！');
   } finally {
     if (sendBtn) sendBtn.disabled = false;
   }
@@ -2433,20 +2444,30 @@ function bindNavigation() {
   });
 }
 
-function switchTab(tabName) {
+function switchTab(tabName, { fromPopstate = false } = {}) {
+  const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
+
+  if (!fromPopstate && currentActiveTab !== tabName) {
+    tabHistoryStack.push(tabName);
+    history.pushState({ starryCampTab: tabName }, '');
+  }
+
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
   const backdrop = document.getElementById('sky-backdrop');
   if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
 
   if (tabName === 'eat') {
-  syncFullnessByElapsedTime();
-  renderFullnessUI();
-  renderFeedLogs();
-}
+    syncFullnessByElapsedTime();
+    renderFullnessUI();
+    renderFeedLogs();
+  }
 
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
+  if (tabName !== 'chat') {
+    appShell?.classList.remove('keyboard-open');
+  }
 
   if (tabName === 'chat') {
     const box = document.getElementById('chat-messages');
@@ -2590,7 +2611,6 @@ function bindCampMoodKeyboardShift() {
   let baselineHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
-  let currentShift = 0;
   let shiftFrame = 0;
 
   const updateCampMoodShift = () => {
@@ -2599,61 +2619,46 @@ function bindCampMoodKeyboardShift() {
       const isCampActive = campPage.classList.contains('active');
       const vv = window.visualViewport;
       const currentHeight = vv ? vv.height : window.innerHeight;
-      const offsetTop = vv ? vv.offsetTop : 0;
 
       if (!isMoodInputFocused && currentHeight > baselineHeight) {
         baselineHeight = currentHeight;
       }
 
-      const keyboardHeight = Math.max(
-        0,
-        Math.round(baselineHeight - currentHeight - offsetTop)
-      );
+      const keyboardHeight = Math.max(0, Math.round(baselineHeight - currentHeight));
 
       if (!isCampActive || !isMoodInputFocused || keyboardHeight <= 60) {
-        currentShift = 0;
         campPage.style.setProperty('--camp-mood-shift', '0px');
         return;
       }
 
-      const diary = moodWrapper.querySelector('img[alt="心情筆記本"]');
-      if (!diary) return;
+      // 依未平移前的輸入框位置計算，單純讓輸入框與送出按鈕停在鍵盤上方 16px，絕不頂到螢幕最上方
+      const inputContainer = moodWrapper.querySelector('.mood-input-container') || moodInput;
+      const rect = inputContainer.getBoundingClientRect();
+      const currentAppliedShift = parseFloat(campPage.style.getPropertyValue('--camp-mood-shift')) || 0;
+      const originalBottom = rect.bottom + currentAppliedShift;
+      const visibleBottom = currentHeight - 56; // 預留「送出心情」按鈕高度與安全間距
+      const neededShift = Math.max(0, originalBottom - visibleBottom);
 
-      const diaryRect = diary.getBoundingClientRect();
-      const unshiftedBottom = diaryRect.bottom + currentShift;
-      const unshiftedTop = diaryRect.top + currentShift;
-      const visibleBottom = vv ? (vv.offsetTop + vv.height) : currentHeight;
-      const safeGap = 0;
-      const neededShift = Math.max(0, unshiftedBottom - (visibleBottom - safeGap));
-
-      const appTop = document.getElementById('app-shell')?.getBoundingClientRect().top || 0;
-      const safeTop = appTop + 12;
-      const maxShift = Math.max(0, unshiftedTop - safeTop);
-      currentShift = Math.min(neededShift, maxShift);
-      campPage.style.setProperty('--camp-mood-shift', `${Math.round(currentShift)}px`);
+      // 限制最大上移距離（不超過畫布高度的 36%），避免衝到頂部
+      const maxSafeShift = Math.round(baselineHeight * 0.36);
+      const finalShift = Math.min(neededShift, maxSafeShift);
+      campPage.style.setProperty('--camp-mood-shift', `${Math.round(finalShift)}px`);
     });
   };
 
   moodInput.addEventListener('focus', () => {
     isMoodInputFocused = true;
-    campPage.scrollTop = 0;
     updateCampMoodShift();
-    setTimeout(updateCampMoodShift, 100);
-    setTimeout(updateCampMoodShift, 220);
-    setTimeout(updateCampMoodShift, 360);
+    setTimeout(updateCampMoodShift, 180);
   });
 
   moodInput.addEventListener('blur', () => {
     isMoodInputFocused = false;
-    currentShift = 0;
     campPage.style.setProperty('--camp-mood-shift', '0px');
-    setTimeout(updateCampMoodShift, 100);
-    setTimeout(updateCampMoodShift, 260);
   });
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', updateCampMoodShift);
-    window.visualViewport.addEventListener('scroll', updateCampMoodShift);
   }
   window.addEventListener('resize', updateCampMoodShift);
 }
@@ -2695,9 +2700,20 @@ function initModalBackAndBackdropNavigation() {
     if (backdrop.id === 'birthday-welcome-modal') return;
 
     backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) {
-        stepBackModal(backdrop);
+      if (e.target !== backdrop) return;
+
+      const activeEl = document.activeElement;
+      const isTypingInsideModal =
+        activeEl &&
+        backdrop.contains(activeEl) &&
+        (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+
+      if (isTypingInsideModal) {
+        activeEl.blur();
+        return;
       }
+
+      stepBackModal(backdrop);
     });
   });
 
@@ -2723,6 +2739,13 @@ function initModalBackAndBackdropNavigation() {
   });
 
   window.addEventListener('popstate', () => {
+    // 1. 優先關閉開啟中的彈窗（包含清除聊天室彈窗）
+    const clearChatModal = document.getElementById('clear-chat-confirm-modal');
+    if (clearChatModal) {
+      clearChatModal.click(); // 觸發背景關閉
+      return;
+    }
+
     const openList = getOpenModals();
     if (openList.length > 0) {
       ignoringPopState = true;
@@ -2730,6 +2753,14 @@ function initModalBackAndBackdropNavigation() {
       setTimeout(() => {
         ignoringPopState = false;
       }, 0);
+      return;
+    }
+
+    // 2. 若沒有彈窗開啟，則退回上一個分頁（例如從「莓煩惱」回到「吃好好」）
+    if (tabHistoryStack.length > 1) {
+      tabHistoryStack.pop();
+      const prevTab = tabHistoryStack[tabHistoryStack.length - 1] || 'camp';
+      switchTab(prevTab, { fromPopstate: true });
     }
   });
 
@@ -3013,11 +3044,12 @@ function bindChat() {
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
-    const isKeyboardOpen = isInputFocused || isKeyboardVisible || isMoodInputActive;
+    // 只有「在聊天室頁面」時才允許套用 keyboard-open 隱藏導航欄
+    const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
-    const safeTop = (isChatActive && isKeyboardOpen) || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
+    const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
 
-    if (isChatActive && isKeyboardOpen) {
+    if (isChatKeyboardOpen) {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -3028,7 +3060,7 @@ function bindChat() {
       appShell.style.setProperty('--vv-height', `${Math.round(keepCampCanvasFixed ? baseViewportHeight : currentHeight)}px`);
       appShell.style.setProperty('--vv-top', `${safeTop}px`);
 
-      if (isKeyboardOpen) {
+      if (isChatKeyboardOpen) {
         appShell.classList.add('keyboard-open');
         scrollChatToBottom();
       } else {
@@ -3093,7 +3125,11 @@ function bindChat() {
   });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-    switchTab('camp');
+    if (tabHistoryStack.length > 1) {
+      history.back();
+    } else {
+      switchTab('camp');
+    }
   });
 
   function openConfirmClearChatModal(onConfirm) {
@@ -3187,6 +3223,16 @@ function bindChat() {
         if (callback) callback();
       }, 300);
     };
+
+    // 推入一筆返回紀錄，讓手機返回鍵也能關閉此彈窗
+    history.pushState({ starryCampModal: 'clear-chat-confirm-modal' }, '');
+
+    // 點擊彈窗外部灰色遮罩區域直接關閉
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        closeModal();
+      }
+    });
 
     document.getElementById('btn-cancel-clear')?.addEventListener('click', () => {
       closeModal();
