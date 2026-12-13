@@ -2604,34 +2604,64 @@ function bindCampPage() {
 function bindCampMoodKeyboardShift() {
   const campPage = document.getElementById('page-camp');
   const moodInput = document.getElementById('mood-text-input');
+  const appShell = document.getElementById('app-shell');
   if (!campPage || !moodInput) return;
 
   let isFocused = false;
+  let shiftTimer = null;
   const baseHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
 
-  const updateShift = () => {
+  const applyMoodShift = () => {
+    if (!isFocused) {
+      campPage.style.setProperty('--camp-mood-shift', '0px');
+      appShell?.classList.remove('camp-mood-keyboard-open');
+      return;
+    }
+
     const vvHeight = window.visualViewport
       ? window.visualViewport.height
       : window.innerHeight;
-    const keyboardOpen = isFocused && (baseHeight - vvHeight > 80);
-    campPage.style.setProperty('--camp-mood-shift', keyboardOpen ? '160px' : '0px');
+    const keyboardHeight = Math.max(0, baseHeight - vvHeight);
+
+    // 鍵盤有明顯彈出時用實際差值微調，否則給一個預設上移量（可依你的鍵盤高度微調）
+    const shiftPx = keyboardHeight > 80
+      ? Math.min(Math.round(keyboardHeight * 0.72), 260)
+      : 160;
+
+    if (appShell) {
+      appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
+      appShell.style.setProperty('--vv-height', `${Math.round(baseHeight)}px`);
+      appShell.style.setProperty('--vv-top', '0px');
+      appShell.classList.add('camp-mood-keyboard-open');
+    }
+
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    campPage.style.setProperty('--camp-mood-shift', `${shiftPx}px`);
   };
 
   moodInput.addEventListener('focus', () => {
     isFocused = true;
-    // 稍微等 80ms 讓瀏覽器完成預設聚焦，再單次往上移
-    setTimeout(updateShift, 80);
+    clearTimeout(shiftTimer);
+    // 等鍵盤開始彈出後再單次套用，避免與瀏覽器預設聚焦動作搶拍
+    shiftTimer = setTimeout(applyMoodShift, 100);
   });
 
   moodInput.addEventListener('blur', () => {
     isFocused = false;
+    clearTimeout(shiftTimer);
     campPage.style.setProperty('--camp-mood-shift', '0px');
+    appShell?.classList.remove('camp-mood-keyboard-open');
   });
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateShift);
+    window.visualViewport.addEventListener('resize', () => {
+      if (isFocused) applyMoodShift();
+    });
   }
 }
 
