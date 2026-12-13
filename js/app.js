@@ -2516,9 +2516,6 @@ function bindCampPage() {
     const input = document.getElementById('mood-text-input');
     if (!input) return;
     input.focus();
-    setTimeout(() => {
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 300);
   });
 
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
@@ -2608,7 +2605,6 @@ function bindCampMoodKeyboardShift() {
   if (!campPage || !moodInput) return;
 
   let isFocused = false;
-  let shiftTimer = null;
   const baseHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
@@ -2625,37 +2621,31 @@ function bindCampMoodKeyboardShift() {
       : window.innerHeight;
     const keyboardHeight = Math.max(0, baseHeight - vvHeight);
 
-    // 鍵盤有明顯彈出時用實際差值微調，否則給一個預設上移量（可依你的鍵盤高度微調）
     const shiftPx = keyboardHeight > 80
       ? Math.min(Math.round(keyboardHeight * 0.72), 260)
-      : 160;
-
-    if (appShell) {
-      appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
-      appShell.style.setProperty('--vv-height', `${Math.round(baseHeight)}px`);
-      appShell.style.setProperty('--vv-top', '0px');
-      appShell.classList.add('camp-mood-keyboard-open');
-    }
-
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+      : 0;
 
     campPage.style.setProperty('--camp-mood-shift', `${shiftPx}px`);
   };
 
   moodInput.addEventListener('focus', () => {
     isFocused = true;
-    clearTimeout(shiftTimer);
-    // 等鍵盤開始彈出後再單次套用，避免與瀏覽器預設聚焦動作搶拍
-    shiftTimer = setTimeout(applyMoodShift, 100);
+    if (appShell) {
+      appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
+      appShell.classList.add('camp-mood-keyboard-open');
+    }
+    applyMoodShift();
   });
 
   moodInput.addEventListener('blur', () => {
     isFocused = false;
-    clearTimeout(shiftTimer);
     campPage.style.setProperty('--camp-mood-shift', '0px');
-    appShell?.classList.remove('camp-mood-keyboard-open');
+    const vvHeight = window.visualViewport
+      ? window.visualViewport.height
+      : window.innerHeight;
+    if (baseHeight - vvHeight <= 80) {
+      appShell?.classList.remove('camp-mood-keyboard-open');
+    }
   });
 
   if (window.visualViewport) {
