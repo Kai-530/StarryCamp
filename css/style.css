@@ -1908,18 +1908,14 @@ body {
 }
 
 #page-eat img[src*="04_meal/Full frame.webp"],
-#page-eat .fullness-label-svg,
+#page-eat img[src*="04_meal/Hungry frame.webp"],
 #page-eat img[src*="04_meal/Hunger bar.webp"],
 #page-eat #fullness-bar-clip {
   transform-origin: 0 0 !important;
   transform: translate(6px, -4px) scale(1) !important;
 }
 
-#page-eat .fullness-label-svg {
-  font-size: 3.5cqw !important;
-  margin-top: 4px !important;
-  margin-left: 9px !important;
-}
+
 
 #page-eat #eat-drop-zone {
   position: absolute !important;
@@ -5057,18 +5053,9 @@ button:active,
   font-variant-numeric: tabular-nums !important;
 }
 
-#page-eat .fullness-label-svg {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  font-variant-numeric: tabular-nums !important;
-}
 
-#page-eat .fullness-label-svg strong {
-  font-variant-numeric: tabular-nums !important;
-}
+
+
 
 /* ================= 手機實機版面跑位修正 ================= */
 @media screen and (max-width: 600px) {
@@ -5849,3 +5836,12 @@ textarea:disabled {
   transform-origin: center bottom !important;
 }
 
+/* 統一拍立得內文、心情輸入框、聊天輸入框與提示字的字重為 700，且不影響外框高度 */
+#memory-modal .memory-desc,
+#page-camp #mood-text-input,
+#page-camp #mood-text-input::placeholder,
+#page-chat #chat-input,
+#page-chat #chat-input::placeholder {
+  font-family: var(--font-main) !important;
+  font-weight: 500 !important;
+}
