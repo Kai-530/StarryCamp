@@ -12,7 +12,7 @@ import {
   saveRoleChatHistory,
   showToast,
   tabHistoryStack,
-} from '../app.js';
+} from '../app.js?v=19';
 import { selectedMood } from './camp.js';
 import { switchTab } from './navigation.js';
 

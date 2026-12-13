@@ -4,7 +4,7 @@ import {
   markAllIncomingMoodsAsSeen,
   renderDevLogs,
   syncCloudCampData,
-} from '../app.js';
+} from '../app.js?v=19';
 import { openComposeMailModal } from './mail.js';
 
 // Bind settings access, unread indicators, and new-mail composition controls.
