@@ -2608,10 +2608,31 @@ function bindCampMoodKeyboardShift() {
   if (!campPage || !moodInput || !moodWrapper) return;
 
   let isMoodInputFocused = false;
-  let baselineHeight = window.visualViewport
+  let restHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
   let shiftFrame = 0;
+  let focusTimer = 0;
+
+  // 取得 #mood-section-wrapper 在「未位移（0px）」時的原始 bounding rect
+  const getUnshiftedRect = (el) => {
+    const currentShift =
+      parseFloat(campPage.style.getPropertyValue('--camp-mood-shift')) || 0;
+    const rect = el.getBoundingClientRect();
+    return {
+      top: rect.top + currentShift,
+      bottom: rect.bottom + currentShift,
+      height: rect.height,
+    };
+  };
+
+  const applyMoodShift = (targetPx) => {
+    const currentShift =
+      parseFloat(campPage.style.getPropertyValue('--camp-mood-shift')) || 0;
+    const nextShift = Math.max(0, Math.round(targetPx));
+    if (Math.abs(nextShift - currentShift) < 1) return;
+    campPage.style.setProperty('--camp-mood-shift', `${nextShift}px`);
+  };
 
   const updateCampMoodShift = () => {
     if (shiftFrame) cancelAnimationFrame(shiftFrame);
@@ -2620,41 +2641,52 @@ function bindCampMoodKeyboardShift() {
       const vv = window.visualViewport;
       const currentHeight = vv ? vv.height : window.innerHeight;
 
-      if (!isMoodInputFocused && currentHeight > baselineHeight) {
-        baselineHeight = currentHeight;
+      // 鍵盤未開啟時，更新基準高度（避免因旋轉或工具列收合算錯）
+      if (!isMoodInputFocused && currentHeight > restHeight) {
+        restHeight = currentHeight;
       }
 
-      const keyboardHeight = Math.max(0, Math.round(baselineHeight - currentHeight));
+      const keyboardHeight = Math.max(0, Math.round(restHeight - currentHeight));
 
-      if (!isCampActive || !isMoodInputFocused || keyboardHeight <= 60) {
-        campPage.style.setProperty('--camp-mood-shift', '0px');
+      if (!isCampActive || !isMoodInputFocused || keyboardHeight < 80) {
+        applyMoodShift(0);
         return;
       }
 
-      // 依未平移前的輸入框位置計算，單純讓輸入框與送出按鈕停在鍵盤上方 16px，絕不頂到螢幕最上方
-      const inputContainer = moodWrapper.querySelector('.mood-input-container') || moodInput;
-      const rect = inputContainer.getBoundingClientRect();
-      const currentAppliedShift = parseFloat(campPage.style.getPropertyValue('--camp-mood-shift')) || 0;
-      const originalBottom = rect.bottom + currentAppliedShift;
-      const visibleBottom = currentHeight - 56; // 預留「送出心情」按鈕高度與安全間距
-      const neededShift = Math.max(0, originalBottom - visibleBottom);
+      const inputContainer =
+        moodWrapper.querySelector('.mood-input-container') || moodInput;
+      const submitBtn = moodWrapper.querySelector('#btn-submit-mood');
 
-      // 限制最大上移距離（不超過畫布高度的 36%），避免衝到頂部
-      const maxSafeShift = Math.round(baselineHeight * 0.36);
-      const finalShift = Math.min(neededShift, maxSafeShift);
-      campPage.style.setProperty('--camp-mood-shift', `${Math.round(finalShift)}px`);
+      const inputUnshifted = getUnshiftedRect(inputContainer);
+      const submitUnshifted = submitBtn ? getUnshiftedRect(submitBtn) : inputUnshifted;
+      const lowestBottom = Math.max(inputUnshifted.bottom, submitUnshifted.bottom);
+
+      // 以目前可視區域（鍵盤上方）底部留出 14px 安全間距為目標
+      const safeVisibleBottom = currentHeight - 14;
+      const desiredShift = Math.max(0, lowestBottom - safeVisibleBottom);
+
+      // 限制最大上移距離，確保筆記本頂部不會衝出螢幕上方
+      const diaryImg = moodWrapper.querySelector('img[src*="Diary.webp"]');
+      const diaryTop = diaryImg ? getUnshiftedRect(diaryImg).top : inputUnshifted.top - 90;
+      const maxUpwardBeforeTopClip = Math.max(0, diaryTop - 16);
+      const maxByViewport = Math.round(restHeight * 0.34);
+
+      const finalShift = Math.min(desiredShift, maxUpwardBeforeTopClip, maxByViewport);
+      applyMoodShift(finalShift);
     });
   };
 
   moodInput.addEventListener('focus', () => {
     isMoodInputFocused = true;
-    updateCampMoodShift();
-    setTimeout(updateCampMoodShift, 180);
+    clearTimeout(focusTimer);
+    // 稍微等鍵盤動畫開始後再計算，避免初始高度跳動造成先衝出再回來
+    focusTimer = setTimeout(updateCampMoodShift, 120);
   });
 
   moodInput.addEventListener('blur', () => {
     isMoodInputFocused = false;
-    campPage.style.setProperty('--camp-mood-shift', '0px');
+    clearTimeout(focusTimer);
+    applyMoodShift(0);
   });
 
   if (window.visualViewport) {
@@ -2666,6 +2698,7 @@ function bindCampMoodKeyboardShift() {
 function initModalBackAndBackdropNavigation() {
   const modalOrder = [
     'global-confirm-delete',
+    'clear-chat-confirm-modal',
     'compose-mail-modal',
     'mail-reader-modal',
     'inbox-modal',
@@ -2739,13 +2772,7 @@ function initModalBackAndBackdropNavigation() {
   });
 
   window.addEventListener('popstate', () => {
-    // 1. 優先關閉開啟中的彈窗（包含清除聊天室彈窗）
-    const clearChatModal = document.getElementById('clear-chat-confirm-modal');
-    if (clearChatModal) {
-      clearChatModal.click(); // 觸發背景關閉
-      return;
-    }
-
+    // 優先依照 modalOrder 關閉目前開啟中的彈窗。
     const openList = getOpenModals();
     if (openList.length > 0) {
       ignoringPopState = true;
@@ -3132,122 +3159,29 @@ function bindChat() {
     }
   });
 
-  function openConfirmClearChatModal(onConfirm) {
-    document.getElementById('clear-chat-confirm-modal')?.remove();
+  // 刪除聊天紀錄確認視窗已固定寫在 index.html，這裡只負責開關與確認動作。
+  const clearChatModal = document.getElementById('clear-chat-confirm-modal');
+  const cancelClearChatBtn = document.getElementById('btn-cancel-clear');
+  const confirmClearChatBtn = document.getElementById('btn-confirm-clear');
 
-    const overlay = document.createElement('div');
-    overlay.id = 'clear-chat-confirm-modal';
-    overlay.style.cssText = `
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 16, 40, 0.55);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 20px;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    `;
-
-    overlay.innerHTML = `
-      <div id="clear-modal-content" style="
-        position: relative;
-        width: 85%;
-        max-width: 320px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        transform: scale(0.7);
-        opacity: 0;
-        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      ">
-        <img src="./assets/web/06_general/Frame/Delete.webp" alt="警告" style="width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));" />
-        <div style="
-          position: absolute;
-          bottom: 3%;
-          display: flex;
-          width: 90%;
-          justify-content: center;
-          align-items: center;
-        ">
-          <button class="modal-btn-anim" id="btn-cancel-clear" style="
-            background: none; border: none; padding: 0; cursor: pointer;
-            flex: 0 1 44%; height: 105px;
-            margin-right: -10px;
-            display: inline-flex; align-items: center; justify-content: center;
-          ">
-            <img src="./assets/web/06_general/Frame/No.webp" alt="取消" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
-          </button>
-          <button class="modal-btn-anim" id="btn-confirm-clear" style="
-            background: none; border: none; padding: 0; cursor: pointer;
-            flex: 0 1 44%; height: 170px;
-            margin-left: -10px;
-            display: inline-flex; align-items: center; justify-content: center;
-          ">
-            <img src="./assets/web/06_general/Frame/Yes.webp" alt="確認刪除" style="width: 100%; height: 100%; object-fit: contain; display: block;" />
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    const cancelBtn = document.getElementById('btn-cancel-clear');
-    if (cancelBtn) {
-      cancelBtn.addEventListener('pointerdown', () => applySimplePressStyle(cancelBtn, true));
-      cancelBtn.addEventListener('pointerup', () => applySimplePressStyle(cancelBtn, false));
-      cancelBtn.addEventListener('pointerleave', () => applySimplePressStyle(cancelBtn, false));
-    }
-
-    requestAnimationFrame(() => {
-      overlay.style.opacity = '1';
-      const content = document.getElementById('clear-modal-content');
-      if (content) {
-        content.style.transform = 'scale(1)';
-        content.style.opacity = '1';
-      }
-    });
-
-    const closeModal = (callback) => {
-      overlay.style.opacity = '0';
-      const content = document.getElementById('clear-modal-content');
-      if (content) {
-        content.style.transform = 'scale(0.8)';
-        content.style.opacity = '0';
-      }
-
-      setTimeout(() => {
-        overlay.remove();
-        if (callback) callback();
-      }, 300);
-    };
-
-    // 推入一筆返回紀錄，讓手機返回鍵也能關閉此彈窗
-    history.pushState({ starryCampModal: 'clear-chat-confirm-modal' }, '');
-
-    // 點擊彈窗外部灰色遮罩區域直接關閉
-    overlay.addEventListener('click', (e) => {
-      if (e.target === overlay) {
-        closeModal();
-      }
-    });
-
-    document.getElementById('btn-cancel-clear')?.addEventListener('click', () => {
-      closeModal();
-    });
-
-    document.getElementById('btn-confirm-clear')?.addEventListener('click', () => {
-      closeModal(onConfirm);
-    });
-  }
+  const closeClearChatModal = () => {
+    clearChatModal?.classList.add('hidden');
+  };
 
   document.getElementById('btn-clear-chat')?.addEventListener('click', () => {
-    openConfirmClearChatModal(() => {
-      saveRoleChatHistory([createWelcomeChatMessage()]);
-      renderChat();
-    });
+    clearChatModal?.classList.remove('hidden');
+  });
+
+  clearChatModal?.addEventListener('click', (e) => {
+    if (e.target === clearChatModal) closeClearChatModal();
+  });
+
+  cancelClearChatBtn?.addEventListener('click', closeClearChatModal);
+
+  confirmClearChatBtn?.addEventListener('click', () => {
+    closeClearChatModal();
+    saveRoleChatHistory([createWelcomeChatMessage()]);
+    renderChat();
   });
 
   let isReplying = false;

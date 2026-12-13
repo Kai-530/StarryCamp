@@ -31,7 +31,7 @@
   <link rel="icon" type="image/png" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=17" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=18" />
 
   <!-- OneSignal Web SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -560,20 +560,41 @@ serviceWorkerParam: {
   </div>
 </div>
 
+<!-- ================= 刪除聊天紀錄彈窗 ================= -->
+<div id="clear-chat-confirm-modal" class="modal-backdrop hidden" style="z-index: 9999;">
+  <div id="clear-chat-confirm-content" class="delete-confirm-card">
+
+    <img
+      class="delete-card-bg"
+      src="./assets/web/06_general/Frame/Delete.webp"
+      alt="確認刪除聊天紀錄"
+    />
+
+    <div class="confirm-actions">
+      <button class="modal-btn-anim confirm-btn" id="btn-cancel-clear" type="button">
+        <img src="./assets/web/06_general/Frame/No.webp" alt="取消" />
+      </button>
+
+      <button class="modal-btn-anim confirm-btn" id="btn-confirm-clear" type="button">
+        <img src="./assets/web/06_general/Frame/Yes.webp" alt="確認刪除" />
+      </button>
+    </div>
+
+  </div>
+</div>
+
 <div id="global-confirm-delete" class="modal-backdrop hidden" style="z-index: 9999;">
   <div id="confirm-delete-content" class="delete-confirm-card">
     
-    <!-- 背景圖改為 Delete2.webp -->
+    <!-- 背景圖 -->
     <img class="delete-card-bg" src="./assets/web/06_general/Frame/Delete2.webp" alt="確認刪除" />
     
-    
-    
-    <!-- 按鈕區 -->
+    <!-- 按鈕區（自適應包覆） -->
     <div class="confirm-actions">
-      <button class="modal-btn-anim" id="btn-global-cancel" type="button">
+      <button class="modal-btn-anim confirm-btn" id="btn-global-cancel" type="button">
         <img src="./assets/web/06_general/Frame/No.webp" alt="取消" />
       </button>
-      <button class="modal-btn-anim" id="btn-global-confirm" type="button">
+      <button class="modal-btn-anim confirm-btn" id="btn-global-confirm" type="button">
         <img src="./assets/web/06_general/Frame/Yes.webp" alt="確認刪除" />
       </button>
     </div>

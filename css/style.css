@@ -5433,17 +5433,7 @@ textarea:disabled {
   display: block !important;
 }
 
-#global-confirm-delete .delete-card-bg {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important;
-  display: block !important;
-  pointer-events: none !important;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3)) !important;
-  z-index: 0 !important;
-}
+
 
 /* 文字區放在卡片中下段（插圖下方、按鈕上方），對齊聊天室彈窗節奏 */
 #global-confirm-delete .confirm-delete-text-wrap {
@@ -5471,22 +5461,7 @@ textarea:disabled {
   line-height: 1.45 !important;
 }
 
-/* 底部「取消 / 確認刪除」按鈕列對齊聊天室彈窗位置 */
-#global-confirm-delete .confirm-actions {
-  position: absolute !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: 24px !important;
-  transform: translateX(-50%) !important;
-  width: calc(100% - 48px) !important;
-  margin: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 10px !important;
-  z-index: 2 !important;
-  box-sizing: border-box !important;
-}
+
 
 #global-confirm-delete .confirm-actions button {
   flex: 0 1 45% !important;
@@ -5504,52 +5479,12 @@ textarea:disabled {
   display: block !important;
 }
 
-#global-confirm-delete #confirm-delete-content.delete-confirm-card {
-  position: relative !important;
-  width: 330px !important;
-  max-width: calc(100vw - 24px) !important;
-  height: 360px !important;
-  padding: 0 !important;
-  overflow: visible !important;
-}
-
-/* 取消按鈕（左邊那顆）：獨立控制寬、高、左右與底部距離 */
-#global-confirm-delete #btn-global-cancel {
-  position: absolute !important;
-  left: 30px !important;    /* 距離卡片左邊：數值越大越往右 */
-  bottom: 32.5px !important;  /* 距離卡片底部：數值越大越往上 */
-  width: 100px !important;  /* 取消按鈕寬度 */
-  height: 105px !important;  /* 取消按鈕高度 */
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-  border: none !important;
-  cursor: pointer !important;
-  z-index: 3 !important;
-}
-
-/* 確認刪除按鈕（右邊那顆）：獨立控制寬、高、左右與底部距離 */
-#global-confirm-delete #btn-global-confirm {
-  position: absolute !important;
-  right: 30px !important;   /* 距離卡片右邊：數值越大越往左 */
-  bottom: 25px !important;  /* 距離卡片底部：數值越大越往上 */
-  width: 110px !important;  /* 確認刪除按鈕寬度 */
-  height: 120px !important;  /* 確認刪除按鈕高度 */
-  margin: 0 !important;
-  padding: 0 !important;
-  background: none !important;
-  border: none !important;
-  cursor: pointer !important;
-  z-index: 3 !important;
-}
-
 /* =========================================================
    聊天室（郝無聊）統一版：頂部列、背景與鍵盤完全固定
    ========================================================= */
 #app-shell.in-chat-page .bottom-nav,
 #app-shell.keyboard-open .bottom-nav,
-#app-shell:has(#page-chat.active) .bottom-nav,
-#app-shell:has(#clear-chat-confirm-modal) .bottom-nav {
+#app-shell:has(#page-chat.active) .bottom-nav {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -6619,4 +6554,185 @@ button:active {
 /* 情緒回收站單純向上滑動，不衝頂、不回彈 */
 #page-camp #mood-section-wrapper {
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+
+/* ================= 2. 吃好好頁面：女孩與狗狗圖案層級在菜單前面 ================= */
+#page-eat img[src*="04_meal/Menu.webp"],
+#page-eat .menu-header-overlay,
+#page-eat #food-menu-grid {
+  z-index: 3 !important;
+}
+
+#page-eat #food-menu-grid .svg-food-btn-bg,
+#page-eat #food-menu-grid .svg-food-drag-item,
+#page-eat #food-menu-grid .food-name-label {
+  z-index: 4 !important;
+}
+
+/* 讓女孩與狗狗（#eat-drop-zone）壓在菜單與食物圖示上方 */
+#page-eat #eat-drop-zone {
+  z-index: 12 !important;
+}
+
+#page-eat #eat-frame2-quote {
+  z-index: 14 !important;
+}
+
+#page-eat .hand-drag-hint-wrap {
+  z-index: 15 !important;
+}
+
+
+
+
+/* =========================================================
+   最終修正：載入角色自適應放大 + 刪除聊天紀錄 & 刪除信件彈窗對齊
+   ========================================================= */
+
+/* 1. 載入畫面（#splash-screen）女孩與狗狗：放大並隨螢幕自適應 */
+#splash-screen .action-anim-wrap {
+  left: 50% !important;
+  top: 57% !important;
+  width: min(148%, 560px) !important;
+  height: auto !important;
+  aspect-ratio: 16 / 10 !important;
+  transform: translate(-50%, -50%) scale(1.15) !important;
+  transform-origin: center center !important;
+}
+
+#splash-screen .action-anim-wrap .action-frame,
+#splash-screen .action-anim-wrap .action-gif {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+
+/* ================= 聊天室垃圾桶（#btn-clear-chat）按壓動畫 ================= */
+#page-chat #btn-clear-chat,
+#app-shell.keyboard-open #page-chat #btn-clear-chat {
+  transform-origin: center center !important;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease !important;
+}
+
+#page-chat #btn-clear-chat:active,
+#page-chat #btn-clear-chat.is-pressing,
+#app-shell.keyboard-open #page-chat #btn-clear-chat:active,
+#app-shell.keyboard-open #page-chat #btn-clear-chat.is-pressing {
+  transform: translateY(2px) scale(0.9) rotate(0deg) !important;
+  filter: brightness(0.9) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25)) !important;
+}
+
+/* =========================================================
+   刪除確認彈窗（刪除聊天紀錄 / 刪除信件）
+   兩個彈窗都由 HTML 提供結構，卡片依底圖原始比例縮放。
+   ========================================================= */
+
+.delete-confirm-card {
+  position: relative;
+  display: block;
+  width: min(84vw, 350px);
+  max-width: 350px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+.delete-card-bg {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+}
+
+.confirm-actions {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  right: auto;
+  bottom: 13%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 82%;
+  margin: 0;
+  padding: 0;
+  gap: 5%;
+  box-sizing: border-box;
+}
+
+/* 取消按鈕 No.webp */
+#global-confirm-delete #btn-global-cancel,
+#clear-chat-confirm-modal #btn-cancel-clear {
+  display: block;
+  flex: 0 0 34%;
+  width: 34%;
+  min-width: 0;
+  max-width: 34%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+/* 確認按鈕 Yes.webp */
+#global-confirm-delete #btn-global-confirm,
+#clear-chat-confirm-modal #btn-confirm-clear {
+  display: block;
+  flex: 0 0 40%;
+  width: 40%;
+  min-width: 0;
+  max-width: 40%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
+/* 按鈕圖片依照原圖比例顯示 */
+#global-confirm-delete .confirm-actions button img,
+#clear-chat-confirm-modal .confirm-actions button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* 窄螢幕：卡片與按鈕列同步縮放 */
+@media (max-width: 360px) {
+  #global-confirm-delete .delete-confirm-card,
+  #clear-chat-confirm-modal .delete-confirm-card {
+    width: 86vw;
+  }
+
+  #global-confirm-delete .confirm-actions,
+  #clear-chat-confirm-modal .confirm-actions {
+    width: 82%;
+    gap: 5%;
+  }
+}
+
+/* 只調整刪除聊天紀錄的按鈕位置 */
+#clear-chat-confirm-modal .confirm-actions {
+  bottom: 10% !important;
 }
