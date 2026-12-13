@@ -2605,8 +2605,35 @@ function bindCampMoodKeyboardShift() {
   if (!campPage || !moodInput) return;
 
   const virtualKeyboard = navigator.virtualKeyboard;
+  const nativeKeyboardInputs = [
+    '#chat-input',
+    '#reader-reply-input',
+    '#compose-mail-title-input',
+    '#compose-mail-body-input',
+  ].join(', ');
+
   if (virtualKeyboard) {
     virtualKeyboard.overlaysContent = true;
+
+    const syncKeyboardOverlay = (target = document.activeElement) => {
+      virtualKeyboard.overlaysContent = !(
+        target instanceof Element && target.matches(nativeKeyboardInputs)
+      );
+    };
+
+    document.addEventListener('pointerdown', (event) => {
+      if (event.target instanceof Element && event.target.closest(nativeKeyboardInputs)) {
+        virtualKeyboard.overlaysContent = false;
+      }
+    }, true);
+
+    document.addEventListener('focusin', (event) => {
+      syncKeyboardOverlay(event.target);
+    });
+
+    document.addEventListener('focusout', () => {
+      setTimeout(() => syncKeyboardOverlay(), 0);
+    });
   }
 
   let isFocused = false;
