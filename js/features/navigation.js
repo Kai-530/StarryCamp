@@ -1,6 +1,6 @@
 // Navigation history, tab activation, and tab-specific refreshes.
 import { renderFeedLogs, renderFoodMenu } from './food.js';
-import { renderFullnessUI, syncFullnessByElapsedTime, tabHistoryStack } from '../app.js';
+import { renderFullnessUI, syncFullnessByElapsedTime, tabHistoryStack } from '../app.js?v=19';
 
 // Connect navigation controls to the shared tab-switching behavior.
 export function bindNavigation() {
