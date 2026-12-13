@@ -9,7 +9,7 @@ import {
   isBirthdayActive,
   showToast,
   syncFullnessByElapsedTime,
-} from '../app.js?v=19';
+} from '../app.js?v=20';
 
 // Render the standard menu or birthday menu using the shared food layout.
 export function renderFoodMenu() {

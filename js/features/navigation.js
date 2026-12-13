@@ -1,6 +1,9 @@
 // navigation.js
 import { renderFeedLogs } from './food.js';
-import { renderFullnessUI, syncFullnessByElapsedTime } from '../app.js?v=19';
+import { renderFullnessUI, syncFullnessByElapsedTime } from '../app.js?v=20';
+
+// 記錄進入聊天室前，使用者最後停留在哪一個分頁
+export let lastNonChatTab = 'camp';
 
 export function bindNavigation() {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -9,15 +12,7 @@ export function bindNavigation() {
   document.querySelectorAll('[data-go]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.go));
   });
-
-  // 🚨 新增這段：接收來自 app.js 的返回指令
-  window.addEventListener('starry-camp-go-back-tab', () => {
-    switchTab(lastNonChatTab, { fromPopstate: true });
-  });
 }
-
-// 記錄進入聊天室前，使用者最後停留在哪一個分頁
-export let lastNonChatTab = 'camp';
 
 export function switchTab(tabName, { fromPopstate = false } = {}) {
   const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
@@ -42,10 +37,12 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
 
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
-  
-  // 🚨 關鍵：只有在「進入聊天室」且「不是透過返回鍵」時，才加入歷史紀錄
+
+  // 只要進入聊天室，且不是透過返回動作，就塞入一筆歷史紀錄
   if (tabName === 'chat' && currentActiveTab !== 'chat' && !fromPopstate) {
-    history.pushState({ from: currentActiveTab, to: 'chat' }, '');
+    try {
+      history.pushState({ from: currentActiveTab, to: 'chat', starryCampTab: 'chat' }, '');
+    } catch (_) {}
   }
 
   if (tabName !== 'chat') {

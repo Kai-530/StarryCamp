@@ -11,7 +11,7 @@ import {
   resolveTimePhase,
   saveRoleChatHistory,
   showToast,
-} from '../app.js?v=19';
+} from '../app.js?v=20';
 import { selectedMood } from './camp.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
@@ -281,8 +281,14 @@ export function bindChat() {
   });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-    // 直接使用系統的 history.back() 觸發返回
-    history.back();
+    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
+    if (!isChatActive) return;
+
+    const targetTab = lastNonChatTab && lastNonChatTab !== 'chat' ? lastNonChatTab : 'camp';
+    switchTab(targetTab, { fromPopstate: true });
+    try {
+      history.replaceState({ starryCampTab: targetTab }, '');
+    } catch (_) {}
   });
 
   // 刪除聊天紀錄確認視窗已固定寫在 index.html，這裡只負責開關與確認動作。
