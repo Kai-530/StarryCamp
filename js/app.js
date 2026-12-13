@@ -83,7 +83,10 @@ function getRoleDisplayName(roleKeyOrSenderRole) {
 
 function getRecordChannel(record) {
   const ch = record?.accountChannel || record?.targetRole || 'user';
-  return String(ch).toLowerCase() === 'tester' ? 'tester' : 'user';
+  const lower = String(ch).toLowerCase();
+  if (lower === 'admin') return 'admin';
+  if (lower === 'tester') return 'tester';
+  return 'user';
 }
 
 function getRoleReplyCount(record, viewerRole = ACCOUNT_ROLE) {
@@ -174,6 +177,16 @@ function renderHeartsUI(heartsValue = getRoleHearts()) {
   const eatHeartsEl = document.getElementById('eat-hearts');
   if (heartsEl) heartsEl.textContent = formatted;
   if (eatHeartsEl) eatHeartsEl.textContent = formatted;
+}
+
+const ROLE_INITIAL_STATS = {
+  admin: { hearts: 0, fullness: 70 },
+  user: { hearts: 0, fullness: 70 },
+  tester: { hearts: 0, fullness: 70 },
+};
+
+function getRoleInitialStats(role = ACCOUNT_ROLE) {
+  return ROLE_INITIAL_STATS[role] || { hearts: 0, fullness: 70 };
 }
 
 // 一次性歸零（若不再需要每次重整檢查，可刪掉這段）
@@ -283,6 +296,8 @@ function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOU
   renderFullnessUI(saved.fullness);
   return saved.fullness;
 }
+
+
 
 function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const clampedFullness = Math.min(
@@ -491,9 +506,8 @@ function getIncomingMoodKey(m) {
 function isInitialRecyclingMoodRecord(m) {
   if (!m || typeof m !== 'object') return false;
   if (m.isDirectMail === true || m.isAdminComposedOnly === true) return false;
-  if (m.origin !== 'mood_station') return false;
-  const senderAcc = m.initialAccountRole || getRecordChannel(m);
-  return senderAcc !== 'admin';
+  if (m.origin && m.origin !== 'mood_station') return false;
+  return true;
 }
 
 function getInitialMoodsList() {
@@ -504,8 +518,7 @@ function isInitialMoodEntry(m) {
   if (!m || typeof m !== 'object') return false;
   if (m.isDirectMail === true || m.isAdminComposedOnly === true) return false;
   if (m.origin && m.origin !== 'mood_station') return false;
-  const initialRole = m.initialAccountRole || getRecordChannel(m);
-  return initialRole !== 'admin';
+  return true;
 }
 
 function markAllIncomingMoodsAsSeen() {
@@ -998,6 +1011,8 @@ function scrollMailBodyToBottom() {
 
 function openMoodThreadReader(moodItem) {
   const channel = getRecordChannel(moodItem);
+  const initRole = moodItem.initialAccountRole || channel;
+  const isAdminSelfMood = ACCOUNT_ROLE === 'admin' && initRole === 'admin';
   const linkedMail = cloudMails.find((mail) => mail.moodId === moodItem.id);
   const displayTitle = getDisplayTitleForRole(moodItem, ACCOUNT_ROLE);
   const baseCleanTitle = String(moodItem.baseTitle || moodItem.mood || '心情紀錄')
@@ -1007,9 +1022,9 @@ function openMoodThreadReader(moodItem) {
 
   const initialMsg = {
     id: `init_${moodItem.id}`,
-    senderRole: 'USER_MEIMEI',
-    accountRole: channel,
-    senderName: getRoleDisplayName(channel),
+    senderRole: initRole === 'admin' ? 'USER_ME' : 'USER_MEIMEI',
+    accountRole: initRole,
+    senderName: getRoleDisplayName(initRole),
     content: moodItem.mood || '',
     formattedTime: moodItem.formattedTime || '',
   };
@@ -1017,15 +1032,16 @@ function openMoodThreadReader(moodItem) {
   const threadRecord = {
     id: linkedMail ? linkedMail.id : moodItem.id,
     moodId: moodItem.id,
-    accountChannel: channel,
-    targetRole: channel,
+    accountChannel: isAdminSelfMood ? 'admin' : channel,
+    targetRole: isAdminSelfMood ? 'admin' : channel,
+    isAdminSelfThread: isAdminSelfMood || Boolean(linkedMail?.isAdminSelfThread),
     isVirtualMoodThread: !linkedMail,
     title: displayTitle || '心情紀錄',
     baseTitle: baseCleanTitle || '心情紀錄',
     formattedTime: moodItem.formattedTime || '',
     content: moodItem.mood || '',
-    lastSenderRole: 'USER_MEIMEI',
-    lastAccountRole: channel,
+    lastSenderRole: initRole === 'admin' ? 'USER_ME' : 'USER_MEIMEI',
+    lastAccountRole: initRole,
     replyCounts: moodItem.replyCounts || { admin: 0, user: 0, tester: 0 },
     replyCount: 0,
     messages: [initialMsg],
@@ -1052,12 +1068,15 @@ function renderDevLogs() {
     const moodText = getDisplayTitleForRole(m, ACCOUNT_ROLE) || '心情小記';
     const recordCh = getRecordChannel(m);
     const initialRole = m.initialAccountRole || recordCh;
-    const isAlreadyRepliedInSettings = hasRepliedMoodInSettings(m.id);
-    const canReplyNow = !isAlreadyRepliedInSettings && initialRole !== ACCOUNT_ROLE;
+    const isAdminSelfMood = ACCOUNT_ROLE === 'admin' && initialRole === 'admin';
+    const isAlreadyRepliedInSettings = !isAdminSelfMood && hasRepliedMoodInSettings(m.id);
+    const canReplyNow = isAdminSelfMood || (!isAlreadyRepliedInSettings && initialRole !== ACCOUNT_ROLE);
 
-    const btnLabel = isAlreadyRepliedInSettings
-      ? '已回信'
-      : (initialRole !== ACCOUNT_ROLE ? '回信' : '待回覆');
+    const btnLabel = isAdminSelfMood
+      ? '回信'
+      : isAlreadyRepliedInSettings
+        ? '已回信'
+        : (initialRole !== ACCOUNT_ROLE ? '回信' : '待回覆');
 
     const btnStyle = isAlreadyRepliedInSettings
       ? 'filter: brightness(0.9); opacity: 0.9; pointer-events: none; cursor: default;'
@@ -2003,7 +2022,15 @@ async function openMailReader(mail, options = {}) {
     lastMsg?.accountRole ||
     (lastMsg?.senderRole === 'USER_ME' ? 'admin' : boundChannel);
 
-  const canReplyNow = lastAccountRole !== ACCOUNT_ROLE;
+  const isAdminSelfThread =
+    mail?.isAdminSelfThread === true ||
+    boundChannel === 'admin' ||
+    (ACCOUNT_ROLE === 'admin' && mail?.initialAccountRole === 'admin');
+
+  const canReplyNow =
+    (ACCOUNT_ROLE === 'admin' && isAdminSelfThread)
+      ? true
+      : (lastAccountRole !== ACCOUNT_ROLE);
 
   const replyInput = document.getElementById('reader-reply-input');
   const replyBtn = document.getElementById('btn-submit-reply');
@@ -2067,8 +2094,8 @@ async function openMailReader(mail, options = {}) {
             title: cleanBaseTitle,
             content: replyContent,
             moodId: mail.moodId,
-            targetRole: boundChannel,
-            channel: boundChannel,
+            targetRole: isAdminSelfThread ? 'admin' : boundChannel,
+            channel: isAdminSelfThread ? 'admin' : boundChannel,
             accountRole: ACCOUNT_ROLE,
             senderRole: USER_ROLE,
             senderName: getRoleDisplayName(ACCOUNT_ROLE),
@@ -2091,7 +2118,7 @@ async function openMailReader(mail, options = {}) {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success !== false) {
-        if (options.fromSettings && mail.moodId) {
+        if (options.fromSettings && mail.moodId && !isAdminSelfThread) {
           markMoodAsRepliedInSettings(mail.moodId);
         }
         if (Array.isArray(data.mails)) {
@@ -2313,8 +2340,10 @@ function switchTab(tabName) {
   if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
 
   if (tabName === 'eat') {
-    renderFeedLogs();
-  }
+  syncFullnessByElapsedTime();
+  renderFullnessUI();
+  renderFeedLogs();
+}
 
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
@@ -3249,20 +3278,119 @@ function renderFoodMenu() {
   });
 }
 
+const CLOSED_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal.webp';
+const OPEN_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal-eat.webp';
+
+// 先測試卡布奇諾與焦糖布丁的 GIF（durationMs 可依你的 GIF 單次播放秒數微調）
+const FEED_GIF_CONFIG = {
+  '卡布奇諾': {
+    src: './assets/web/06_general/Action/04_meal/Cappuccino.gif',
+    durationMs: 4000,
+  },
+  '焦糖布丁': {
+    src: './assets/web/06_general/Action/04_meal/Caramel pudding.gif',
+    durationMs: 4000,
+  },
+};
+
+const DRAG_FOOD_IMAGES = {
+  '卡布奇諾': './assets/web/04_meal/Cappuccino.webp',
+  '焦糖布丁': './assets/web/04_meal/Caramel pudding.webp',
+  '蜂蜜牛奶': './assets/web/04_meal/Honey milk.webp',
+  '草莓蛋糕': './assets/web/04_meal/Strawberry cake.webp',
+  '提拉米蘇': './assets/web/04_meal/Tiramisu.webp',
+  '燒心之水': './assets/web/04_meal/Water.webp',
+};
+
+let eatGifResetTimer = null;
+
+function getDragFoodImage(item) {
+  return item?.dragImg || DRAG_FOOD_IMAGES[item?.name] || item?.img;
+}
+
+function setEatCharacterVisual(src, { isFeedingGif = false, restartGif = false } = {}) {
+  const charImg = document.getElementById('eat-chars-img');
+  if (!charImg || !src) return;
+
+  clearTimeout(charImg._t);
+  clearTimeout(charImg._t2);
+  charImg.style.transition = 'none';
+  charImg.style.opacity = '1';
+
+  if (restartGif && src.toLowerCase().includes('.gif')) {
+    const sep = src.includes('?') ? '&' : '?';
+    charImg.src = '';
+    charImg.src = `${src}${sep}t=${Date.now()}`;
+  } else {
+    charImg.src = src;
+  }
+
+  charImg.classList.toggle('is-feeding-gif', Boolean(isFeedingGif));
+}
+
+function backToClosedMouth() {
+  if (eatGifResetTimer) {
+    clearTimeout(eatGifResetTimer);
+    eatGifResetTimer = null;
+  }
+  setEatCharacterVisual(CLOSED_MOUTH_IMG, { isFeedingGif: false, restartGif: false });
+}
+
+function playFeedingGifAndReturn(item) {
+  const gifConf = FEED_GIF_CONFIG[item?.name];
+  const gifSrc = gifConf?.src || item?.actionImg || item?.img;
+  const durationMs = gifConf?.durationMs || 2200;
+
+  if (!gifSrc) {
+    backToClosedMouth();
+    return;
+  }
+
+  if (eatGifResetTimer) {
+    clearTimeout(eatGifResetTimer);
+    eatGifResetTimer = null;
+  }
+
+  setEatCharacterVisual(gifSrc, {
+    isFeedingGif: Boolean(gifConf),
+    restartGif: true,
+  });
+
+  eatGifResetTimer = setTimeout(() => {
+    backToClosedMouth();
+  }, durationMs);
+}
+
+function isHitMouth(clientX, clientY, mouth, padding) {
+  const rect = mouth.getBoundingClientRect();
+  return (
+    clientX >= rect.left - padding &&
+    clientX <= rect.right + padding &&
+    clientY >= rect.top - padding &&
+    clientY <= rect.bottom + padding
+  );
+}
+
 function startFoodDrag(e, item) {
   e.preventDefault();
   const ghost = document.getElementById('drag-ghost');
   const mouth = document.getElementById('puppy-mouth-target');
   if (!ghost || !mouth) return;
-  ghost.innerHTML = `<img src="${item.img}" alt="${item.name}" />`;
+
+  if (eatGifResetTimer) {
+    clearTimeout(eatGifResetTimer);
+    eatGifResetTimer = null;
+  }
+  setEatCharacterVisual(OPEN_MOUTH_IMG, { isFeedingGif: false, restartGif: false });
+
+  const dragImgSrc = getDragFoodImage(item);
+  ghost.innerHTML = `<img src="${dragImgSrc}" alt="${item.name}" />`;
   ghost.classList.remove('hidden');
   moveGhost(e.clientX, e.clientY);
 
   const onMove = (ev) => {
     moveGhost(ev.clientX, ev.clientY);
-    const rect = mouth.getBoundingClientRect();
-    const hit = ev.clientX >= rect.left - 24 && ev.clientX <= rect.right + 24 &&
-                ev.clientY >= rect.top - 24 && ev.clientY <= rect.bottom + 24;
+    const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 24);
     mouth.classList.toggle('highlight', hit);
   };
 
@@ -3272,11 +3400,14 @@ function startFoodDrag(e, item) {
     ghost.classList.add('hidden');
     mouth.classList.remove('highlight');
 
-    const rect = mouth.getBoundingClientRect();
-    const hit = ev.clientX >= rect.left - 30 && ev.clientX <= rect.right + 30 &&
-                ev.clientY >= rect.top - 30 && ev.clientY <= rect.bottom + 30;
+    const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 30);
     if (hit) {
-      feedPuppy(item);
+      if (typeof feedPuppy === 'function') {
+        feedPuppy(item);
+      }
+      playFeedingGifAndReturn(item);
+    } else {
+      backToClosedMouth();
     }
   };
 
@@ -3337,25 +3468,6 @@ function feedPuppy(item) {
     } else {
       quoteEl.textContent = cleanQuote;
     }
-  }
-
-  const charsImg = document.getElementById('eat-chars-img');
-  const targetSrc = item.actionImg || './assets/web/06_general/Action/04_meal/Strawberry cake.webp';
-  if (charsImg) {
-    charsImg.style.transition = 'opacity 0.22s ease';
-    charsImg.style.opacity = '0.2';
-    setTimeout(() => {
-      charsImg.src = targetSrc;
-      charsImg.style.opacity = '1';
-    }, 180);
-    clearTimeout(charsImg._t);
-    charsImg._t = setTimeout(() => {
-      charsImg.style.opacity = '0.2';
-      setTimeout(() => {
-        charsImg.src = './assets/web/06_general/Action/04_meal/Normal.webp';
-        charsImg.style.opacity = '1';
-      }, 180);
-    }, 1700);
   }
 
   const chew = document.getElementById('chew-effect');

@@ -89,8 +89,8 @@ export const FOOD_ITEMS = [
     emoji: '🍰',
     img: './assets/web/04_meal/Strawberry cake.webp',
     actionImg: './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
-    hearts: 40,
-    fullness: 12,
+    hearts: 45,
+    fullness: 16,
     quote: '甜甜的草莓\n好幸福呀！♡',
     btn: { left: '2.23%', top: '21.59%' },
     icon: { left: '-1.18%', top: '19.63%', width: '21.79%', height: '8.86%' }
@@ -101,8 +101,8 @@ export const FOOD_ITEMS = [
     emoji: '🍫',
     img: './assets/web/04_meal/Tiramisu.webp',
     actionImg: './assets/web/06_general/Action/04_meal/Tiramisu.webp',
-    hearts: 25,
-    fullness: 8,
+    hearts: 35,
+    fullness: 14,
     quote: '濃郁又幸福\n超好吃！♡',
     btn: { left: '18.79%', top: '21.24%' },
     icon: { left: '18.54%', top: '19.89%', width: '16.03%', height: '7.41%' }
@@ -114,7 +114,7 @@ export const FOOD_ITEMS = [
     img: './assets/web/04_meal/Caramel pudding.webp',
     actionImg: './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
     hearts: 30,
-    fullness: 9,
+    fullness: 11,
     quote: 'ㄉㄨㄞㄉㄨㄞ\n好好吃喔！',
     btn: { left: '35.65%', top: '20.95%' },
     icon: { left: '37.43%', top: '20.62%', width: '12.82%', height: '5.92%' }
@@ -126,10 +126,10 @@ export const FOOD_ITEMS = [
     img: './assets/web/04_meal/Cappuccino.webp',
     actionImg: './assets/web/06_general/Action/04_meal/Cappuccino.webp',
     hearts: 20,
-    fullness: 6,
+    fullness: 7,
     quote: '暖呼呼的\n好舒服呀～',
     btn: { left: '3.71%', top: '29.21%' },
-    icon: { left: '4.94%', top: '28.43%', width: '13.35%', height: '6.17%' }
+    icon: { left: '4.94%', top: '28.4%', width: '13.35%', height: '6.17%' }
   },
   {
     id: 'honeymilk',
@@ -137,7 +137,7 @@ export const FOOD_ITEMS = [
     emoji: '🥛',
     img: './assets/web/04_meal/Honey milk.webp',
     actionImg: './assets/web/06_general/Action/04_meal/Honey milk.webp',
-    hearts: 35,
+    hearts: 25,
     fullness: 10,
     quote: '香香甜甜的\n牛奶好好喝♡',
     btn: { left: '20.33%', top: '28.62%' },
@@ -149,11 +149,11 @@ export const FOOD_ITEMS = [
     emoji: '💧',
     img: './assets/web/04_meal/Water.webp',
     actionImg: './assets/web/06_general/Action/04_meal/Water.webp',
-    hearts: 15,
-    fullness: 5,
+    hearts: 10,
+    fullness: 4,
     quote: '咕嚕咕嚕～\n好解渴呀！',
     btn: { left: '36.88%', top: '28.14%' },
-    icon: { left: '37.80%', top: '27.20%', width: '13.88%', height: '6.41%' }
+    icon: { left: '37.80%', top: '27.4%', width: '13.88%', height: '6.41%' }
   }
 ];
 

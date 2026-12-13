@@ -1853,10 +1853,12 @@ body {
 #page-eat #food-menu-grid .svg-food-drag-item,
 #page-eat #food-menu-grid .food-name-label {
   transform-origin: 0 0 !important;
+  z-index: 3 !important;
 }
 
 #page-eat img[src*="04_meal/Menu.webp"] {
   transform: translate(12px, -22px) !important;
+  
 }
 
 #page-eat .menu-header-overlay {
@@ -1917,7 +1919,7 @@ body {
   display: flex !important;
   justify-content: center !important;
   align-items: flex-end !important;
-  z-index: 4 !important;
+  z-index: 8 !important;
 }
 
 #page-eat #eat-chars-img {
@@ -1976,7 +1978,7 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  z-index: 10 !important;
+  z-index: 12 !important;
   transform-origin: 50% 50% !important;
   transform: translate(0px, 0px) scale(1) rotate(0deg) !important;
 }
@@ -5794,4 +5796,44 @@ textarea:disabled {
 
 #page-chat #chat-messages.chat-messages-tap-rise {
   animation: chatMessagesTapRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+
+
+/* 鎖定吃飯頁飽食度文字置中，增減位數時保持中心穩定 */
+#page-eat .fullness-label-svg {
+  left: 68.5% !important;
+  top: 19.2% !important;
+  width: 24% !important;
+  height: 3.2% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: clamp(11px, 3.1cqw, 15px) !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  transform: translate(15px, -2.5px) !important;
+}
+
+#page-eat .fullness-label-svg strong {
+  display: inline-block;
+  min-width: 3ch; /* 容納 0 / 52 / 100 三種位數而不跳動 */
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 單獨調整餵食時播放的 GIF 大小與位置 */
+#page-eat #eat-chars-img.is-feeding-gif {
+  --gif-scale: 0.92;     /* 縮放倍率：1 = 原大小，1.15 = 放大 15%，0.85 = 縮小 15% */
+  --gif-x: 6cqw;       /* 依容器寬度等比左右位移（正數往右、負數往左） */
+  --gif-y: -12cqw;        /* 依容器寬度等比上下位移（正數往下、負數往上） */
+
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  transform: translate(var(--gif-x), var(--gif-y)) scale(var(--gif-scale)) !important;
+  transform-origin: center bottom !important;
 }
