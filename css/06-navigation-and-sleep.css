@@ -1,0 +1,162 @@
+/* Tab navigation and sleep/story page base styles. */
+/* ================= 導覽列 Click status 微微滑動與微彈 ================= */
+.nav-click-status {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  transform-origin: center center;
+  transition: left 0.28s cubic-bezier(0.25, 1.15, 0.5, 1),
+              width 0.28s cubic-bezier(0.25, 1.15, 0.5, 1) !important;
+}
+
+.nav-click-status.is-bouncing {
+  animation: navClickSoftPop 0.26s ease-out !important;
+}
+
+@keyframes navClickSoftPop {
+  0% {
+    transform: scale(0.97, 1.02);
+  }
+  50% {
+    transform: scale(1.025, 0.98);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.eat-chars-img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: opacity 0.22s ease;
+  filter: drop-shadow(0 8px 14px rgba(24, 16, 40, 0.32));
+}
+
+.puppy-mouth-target {
+  position: absolute;
+  right: 18%;
+  top: 26%;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  border: 2.5px dashed transparent;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.puppy-mouth-target.highlight {
+  border-color: #ff8ca8;
+  background: rgba(255, 192, 208, 0.28);
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.drag-ghost img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+}
+
+/* ================= 頁面 5：睡覺 ================= */
+.sleep-dark-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 28, 0.62);
+  pointer-events: none;
+  z-index: 15;
+  transition: opacity 0.5s ease;
+}
+
+.sleep-label-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--brown);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sleep-header-label {
+  font-size: 5.5cqw;
+  font-weight: 700;
+}
+
+.sleep-book-title {
+  font-size: 6cqw;
+}
+
+.sleep-story-title {
+  justify-content: flex-start;
+  font-size: 4.3cqw;
+}
+
+.sleep-story-time {
+  font-size: 4cqw;
+  font-weight: 700;
+  color: var(--brown-soft);
+}
+
+.sleep-wn-title,
+.sleep-wn-item,
+.sleep-mode-label {
+  justify-content: flex-start;
+  font-size: 4cqw;
+}
+
+#page-sleep .wn-btn,
+#page-sleep .wn-btn.active,
+#page-sleep .wn-btn:focus,
+#page-sleep .wn-btn:focus-visible {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#page-sleep .wn-btn.active {
+  filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
+}
+
+/* ================= 底部雲朵五分頁導覽列 ================= */
+.bottom-nav {
+  position: relative;
+  z-index: 25;
+  height: 80px;
+  background: url('../assets/web/06_general/Guided/Guided tour.webp') center bottom/100% 100% no-repeat;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 8px 8px calc(env(safe-area-inset-bottom, 4px) + 4px);
+}
+
+.nav-tab {
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--brown-soft);
+  border-radius: 18px;
+}
+
+.nav-img-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.nav-label { font-size: 11px; font-weight: 900; }
+.nav-tab.active { color: var(--brown); }
