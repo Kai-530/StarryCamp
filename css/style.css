@@ -4332,14 +4332,7 @@ button:active,
   --camp-mood-shift: 0px;
 }
 
-#page-camp #mood-section-wrapper {
-  z-index: 40 !important;
-  pointer-events: none !important;
-  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
-  transform-origin: center top;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
-}
+
 
 #page-camp #mood-section-wrapper .mood-btn,
 #page-camp #mood-section-wrapper .mood-input-container,
@@ -6551,10 +6544,6 @@ button:active {
   box-sizing: border-box !important;
 }
 
-/* 情緒回收站單純向上滑動，不衝頂、不回彈 */
-#page-camp #mood-section-wrapper {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
 
 
 /* ================= 2. 吃好好頁面：女孩與狗狗圖案層級在菜單前面 ================= */
@@ -6740,6 +6729,5 @@ button:active {
 /* ================= 情緒回收站鍵盤上移：平穩滑到鍵盤上方 ================= */
 #page-camp #mood-section-wrapper {
   transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
-  transition: transform 0.24s ease-out !important;
-  will-change: transform;
+  transition: transform 0.2s ease-out !important;
 }

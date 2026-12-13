@@ -2604,77 +2604,35 @@ function bindCampPage() {
 function bindCampMoodKeyboardShift() {
   const campPage = document.getElementById('page-camp');
   const moodInput = document.getElementById('mood-text-input');
-  const moodWrapper = document.getElementById('mood-section-wrapper');
-  if (!campPage || !moodInput || !moodWrapper) return;
+  if (!campPage || !moodInput) return;
 
-  let isMoodInputFocused = false;
-  let baselineHeight = window.visualViewport
+  let isFocused = false;
+  const baseHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
-  let rafId = 0;
 
-  const setShift = (px) => {
-    const clamped = Math.max(0, Math.round(px));
-    campPage.style.setProperty('--camp-mood-shift', `${clamped}px`);
-  };
-
-  const computeAndApplyShift = () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = requestAnimationFrame(() => {
-      const isCampActive = campPage.classList.contains('active');
-      const vv = window.visualViewport;
-      const vvHeight = vv ? vv.height : window.innerHeight;
-      const vvOffsetTop = vv ? vv.offsetTop : 0;
-
-      // 只有在沒聚焦輸入框且鍵盤明顯沒開時，才更新基準高度
-      if (!isMoodInputFocused && vvHeight > baselineHeight) {
-        baselineHeight = vvHeight;
-      }
-
-      const keyboardHeight = Math.max(0, Math.round(baselineHeight - (vvHeight + vvOffsetTop)));
-      if (!isCampActive || !isMoodInputFocused || keyboardHeight < 80) {
-        setShift(0);
-        return;
-      }
-
-      // 取得目前 shift 歸零後的實際底部位置
-      const currentShift = parseFloat(campPage.style.getPropertyValue('--camp-mood-shift')) || 0;
-      const inputContainer = moodWrapper.querySelector('.mood-input-container') || moodInput;
-      const submitBtn = moodWrapper.querySelector('#btn-submit-mood');
-
-      const inputRect = inputContainer.getBoundingClientRect();
-      const submitRect = submitBtn ? submitBtn.getBoundingClientRect() : inputRect;
-      const unshiftedBottom = Math.max(inputRect.bottom, submitRect.bottom) + currentShift;
-
-      // 鍵盤頂部在視窗中的位置（visualViewport 底部就是鍵盤上方）
-      const keyboardTopY = vvOffsetTop + vvHeight;
-      const desiredShift = Math.max(0, unshiftedBottom - (keyboardTopY - 12));
-
-      // 嚴格限制上移幅度，避免衝出螢幕上方或被鍵盤高度波動拉扯
-      const maxSafeShift = Math.max(0, Math.min(keyboardHeight * 0.72, baselineHeight * 0.28));
-      setShift(Math.min(desiredShift, maxSafeShift));
-    });
+  const updateShift = () => {
+    const vvHeight = window.visualViewport
+      ? window.visualViewport.height
+      : window.innerHeight;
+    const keyboardOpen = isFocused && (baseHeight - vvHeight > 80);
+    campPage.style.setProperty('--camp-mood-shift', keyboardOpen ? '160px' : '0px');
   };
 
   moodInput.addEventListener('focus', () => {
-    isMoodInputFocused = true;
-    computeAndApplyShift();
-    // 鍵盤動畫完成後再微調一次，避免中途抓到半開高度
-    setTimeout(() => {
-      if (isMoodInputFocused) computeAndApplyShift();
-    }, 260);
+    isFocused = true;
+    // 稍微等 80ms 讓瀏覽器完成預設聚焦，再單次往上移
+    setTimeout(updateShift, 80);
   });
 
   moodInput.addEventListener('blur', () => {
-    isMoodInputFocused = false;
-    setShift(0);
+    isFocused = false;
+    campPage.style.setProperty('--camp-mood-shift', '0px');
   });
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', computeAndApplyShift);
-    window.visualViewport.addEventListener('scroll', computeAndApplyShift);
+    window.visualViewport.addEventListener('resize', updateShift);
   }
-  window.addEventListener('resize', computeAndApplyShift);
 }
 
 function initModalBackAndBackdropNavigation() {
