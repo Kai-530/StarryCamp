@@ -117,7 +117,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
   if (!navigator.geolocation) {
     setWeatherValues(null, null);
     syncGpsShortcutVisibility();
-    const msg = '此裝置或瀏覽器不支援定位功能，開啓失敗囉！';
+    const msg = '開啓失敗拉！此裝置或瀏覽器不支援定位功能';
     if (typeof onError === 'function') onError(msg);
     else showToast(msg);
     return;

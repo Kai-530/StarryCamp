@@ -351,7 +351,7 @@ export function bindChat() {
 
     // 半夜時段（00:00–04:59）愛心不足門檻則攔截發送，且保留輸入框文字
     if (midnightActive && currentHearts < midnightCost) {
-      showToast(`🌙 深夜模式（00:00–05:00）需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
+      showToast(`🌙 需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
       return;
     }
 
@@ -431,7 +431,7 @@ export function bindChat() {
       if (midnightActive) {
         const refundPlusBonus = midnightDeductedAmount + midnightBonus;
         addHearts(refundPlusBonus);
-        showToast(`✨ AI 未正常回覆，已返還 ${midnightDeductedAmount} 愛心並補償 +${midnightBonus} 愛心（共 +${refundPlusBonus}）！`);
+        showToast(`回覆失敗拉！已返還 ${midnightDeductedAmount} 愛心並補償 +${midnightBonus} 愛心～`);
       } else {
         addHearts(HEART_RULES.chatReplyReward);
       }

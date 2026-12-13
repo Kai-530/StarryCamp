@@ -845,7 +845,7 @@ export function renderDevLogs() {
     row.querySelector('.reply-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!canReplyNow) {
-        showToast('對方還沒回覆這則話題，先等對方回信哦！');
+        showToast('對方還沒回覆這則話題，要先等對方回信哦！');
         return;
       }
       openMoodThreadReader(m);
@@ -882,7 +882,7 @@ export function renderDevLogs() {
           renderDevLogs();
           updateSettingsUnreadDot();
         } catch (_) {
-          showToast('刪除紀錄失敗，需要稍後再試哦！');
+          showToast('紀錄刪除失敗，請稍後再試哦！');
         }
       });
     });
@@ -1314,12 +1314,14 @@ async function initSplash() {
   dataCollections.forEach(addAssetUrl);
 
   const webAssets = [
+    //background
     './assets/web/background/00_loading.webp',
     './assets/web/background/01_campsite.webp',
     './assets/web/background/02_memoir.webp',
     './assets/web/background/03_chat.webp',
     './assets/web/background/04_meal.webp',
     './assets/web/background/05_sleep.webp',
+    //00_loading
     './assets/web/00_loading/Icon.webp',
     './assets/web/00_loading/Load decoration.webp',
     './assets/web/00_loading/Load point.webp',
@@ -1327,6 +1329,7 @@ async function initSplash() {
     './assets/web/00_loading/Loading progress bar.webp',
     './assets/web/00_loading/Loading.webp',
     './assets/web/00_loading/Sleep.webp',
+    //01_campsite
     './assets/web/01_campsite/Angry frame.webp',
     './assets/web/01_campsite/Bell.webp',
     './assets/web/01_campsite/Btn-read-all.webp',
@@ -1336,6 +1339,7 @@ async function initSplash() {
     './assets/web/01_campsite/Diary.webp',
     './assets/web/01_campsite/Emotional recycling station.webp',
     './assets/web/01_campsite/Envelope-icon.webp',
+    './assets/web/01_campsite/Gps.webp',
     './assets/web/01_campsite/Happy frame.webp',
     './assets/web/01_campsite/Inbox-bg.webp',
     './assets/web/01_campsite/Inbox-bg-no.webp',
@@ -1343,16 +1347,19 @@ async function initSplash() {
     './assets/web/01_campsite/Mail-unread.webp',
     './assets/web/01_campsite/Mood-input frame.webp',
     './assets/web/01_campsite/Pop.webp',
+    './assets/web/01_campsite/Rainy.webp',
     './assets/web/01_campsite/Sad frame.webp',
-    './assets/web/01_campsite/Setting.webp',
+    './assets/web/01_campsite/Sunny.webp',
     './assets/web/01_campsite/Time frame.webp',
     './assets/web/01_campsite/Tired frame.webp',
+    //02_memoir
     './assets/web/02_memoir/Photo1.webp',
     './assets/web/02_memoir/Photo2.webp',
     './assets/web/02_memoir/Photo3.webp',
     './assets/web/02_memoir/Photo4.webp',
     './assets/web/02_memoir/Polaroid photos.webp',
     './assets/web/02_memoir/Stationery.webp',
+    //03_chat
     "./assets/web/03_chat/Dog's photo_ happy.webp",
     './assets/web/03_chat/Garbage can.webp',
     "./assets/web/03_chat/Girl's _ head.webp",
@@ -1367,6 +1374,7 @@ async function initSplash() {
     "./assets/web/03_chat/Girl's photo_ talk.webp",
     './assets/web/03_chat/Message send button.webp',
     './assets/web/03_chat/Message sending box.webp',
+    //04_meal
     './assets/web/04_meal/Cappuccino.webp',
     './assets/web/04_meal/Caramel pudding.webp',
     './assets/web/04_meal/Food button.webp',
@@ -1381,32 +1389,39 @@ async function initSplash() {
     './assets/web/04_meal/Strawberry cake.webp',
     './assets/web/04_meal/Tiramisu.webp',
     './assets/web/04_meal/Water.webp',
+    //05_sleep
     './assets/web/05_sleep/Campfire sound.webp',
     './assets/web/05_sleep/Play button.webp',
     './assets/web/05_sleep/Play drag button.webp',
     './assets/web/05_sleep/Playback progress bar.webp',
     './assets/web/05_sleep/Playback progress.webp?v=2',
     './assets/web/05_sleep/Rain sound.webp',
+    './assets/web/05_sleep/Read book.webp',
     './assets/web/05_sleep/Repeat playback button.webp',
     './assets/web/05_sleep/Sleep frame.webp',
     './assets/web/05_sleep/Story book.webp',
-    './assets/web/05_sleep/Read book.webp',
     './assets/web/05_sleep/Story box.webp',
     './assets/web/05_sleep/Story cover.webp',
     './assets/web/05_sleep/Story frame.webp',
     './assets/web/05_sleep/Waves sound.webp',
     './assets/web/05_sleep/White noise.webp',
+    //06_general/Action/00_loading
     './assets/web/06_general/Action/00_loading/Action-gif.gif',
+    //06_general/Action/01_campsite
     './assets/web/06_general/Action/01_campsite/Action-gif.gif',
     './assets/web/06_general/Action/01_campsite/Action-gif2.gif',
+    //06_general/Action/02_memoir
     './assets/web/06_general/Action/02_memoir/Action-gif.gif',
-    './assets/web/06_general/Action/04_meal/Cappuccino.webp',
-    './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
+    //06_general/Action/04_meal
+    './assets/web/06_general/Action/04_meal/Cappuccino.gif',
+    './assets/web/06_general/Action/04_meal/Caramel pudding.gif',
     './assets/web/06_general/Action/04_meal/Honey milk.webp',
     './assets/web/06_general/Action/04_meal/Normal.webp',
+    './assets/web/06_general/Action/04_meal/Normal-eat.webp',
     './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
     './assets/web/06_general/Action/04_meal/Tiramisu.webp',
     './assets/web/06_general/Action/04_meal/Water.webp',
+    //06_general/Decoration
     './assets/web/06_general/Decoration/Claw decoration.webp',
     './assets/web/06_general/Decoration/Floral decorations.webp',
     './assets/web/06_general/Decoration/Heart blank.webp',
@@ -1416,12 +1431,11 @@ async function initSplash() {
     './assets/web/06_general/Decoration/Puppy review.webp',
     './assets/web/06_general/Decoration/Settings.webp',
     './assets/web/06_general/Decoration/Star decorations.webp',
-    './assets/web/06_general/Frame/Bubble-box1.webp',
-    './assets/web/06_general/Frame/Bubble-box2.webp',
+    //06_general/Frame
     './assets/web/06_general/Frame/Bubble-box3.webp',
     './assets/web/06_general/Frame/Button.webp',
     './assets/web/06_general/Frame/Delete.webp',
-    './assets/web/06_general/Frame/Delete1.webp',
+    './assets/web/06_general/Frame/Delete2.webp',
     './assets/web/06_general/Frame/Frame1.webp',
     './assets/web/06_general/Frame/Frame2.webp',
     './assets/web/06_general/Frame/Frame3.webp',
@@ -1430,6 +1444,7 @@ async function initSplash() {
     './assets/web/06_general/Frame/Heart frame.webp',
     './assets/web/06_general/Frame/No.webp',
     './assets/web/06_general/Frame/Yes.webp',
+    //06_general/Guided
     './assets/web/06_general/Guided/Campsite.webp',
     './assets/web/06_general/Guided/Chat.webp',
     './assets/web/06_general/Guided/Click status.webp',
@@ -1437,8 +1452,8 @@ async function initSplash() {
     './assets/web/06_general/Guided/Meal.webp',
     './assets/web/06_general/Guided/Memoir.webp',
     './assets/web/06_general/Guided/Sleep.webp',
+    //06_general/Texture
     './assets/web/06_general/Texture/Texture1.webp',
-    './assets/web/06_general/Texture/Texture2.webp',
     './assets/web/06_general/Texture/Texture3.webp',
   ];
 
@@ -1578,13 +1593,13 @@ function loginOneSignalRole() {
           if (!mailId || additionalData.type && additionalData.type !== 'mail') return;
 
           try {
-            showToast('正在為你整理新信件…');
+            showToast('正在為您整理新信件…');
             document.getElementById('settings-modal')?.classList.add('hidden');
             document.getElementById('inbox-modal')?.classList.remove('hidden');
 
             const synced = await syncCloudCampData(false);
             if (!synced) {
-              showToast('信箱同步失敗，請稍後再點一次通知哦！');
+              showToast('信箱同步失敗，請稍後再點一次哦！');
               return;
             }
 
@@ -1816,7 +1831,7 @@ function renderWatercolorInbox() {
           renderDevLogs();
           updateSettingsUnreadDot();
         } catch (err) {
-          showToast('刪除信件失敗，需要稍後再試哦！');
+          showToast('信件刪除失敗，請稍後再試哦！');
         }
       });
     });
