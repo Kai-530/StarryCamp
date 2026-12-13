@@ -31,7 +31,7 @@
   <link rel="icon" type="image/png" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=16" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=17" />
 
   <!-- OneSignal Web SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -346,10 +346,10 @@ serviceWorkerParam: {
           <img id="eat-fullness-bar-img" src="./assets/web/04_meal/Satiety value_fullness.webp" alt="飽食度條" class="fullness-fill-img" />
         </div>
 
-        <img src="./assets/web/04_meal/Menu.webp" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%;" />
-<div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:38%; height:3.6%; transform:rotate(-2deg); transform-origin:0 0;">...菜單單...<span class="menu-smiley-tail">=))</span></div>        <div id="food-menu-grid" class="svg-food-layer"></div>
+        <img src="./assets/web/04_meal/Menu.webp" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%; z-index:2;" />
+<div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:38%; height:3.6%; z-index:3; transform:rotate(-2deg); transform-origin:0 0;">...菜單單...<span class="menu-smiley-tail">=))</span></div>        <div id="food-menu-grid" class="svg-food-layer" style="z-index:4;"></div>
 
-        <div id="eat-drop-zone" class="svg-el" style="left:-8.46%; top:32.05%; width:108.12%; height:36.81%;">
+        <div id="eat-drop-zone" class="svg-el" style="left:-8.46%; top:32.05%; width:108.12%; height:36.81%; z-index:5;">
           <img id="eat-chars-img" src="./assets/web/06_general/Action/04_meal/Normal.webp" alt="準備吃飯的兔兔與美莓" class="eat-chars-img" />
           <div id="puppy-mouth-target" class="puppy-mouth-target" aria-hidden="true"></div>
         </div>
@@ -384,13 +384,13 @@ serviceWorkerParam: {
         <div class="svg-el sleep-label-text sleep-wn-title" style="left:19.5%; top:62.6%; width:14%; height:4.2%;">
           白噪音
         </div>
-        <div class="svg-el sleep-label-text sleep-wn-item" style="left:41.5%; top:62.6%; width:11%; height:4.2%;">
+        <div class="svg-el sleep-label-text sleep-wn-item wn-label" data-noise="fire" style="left:41.5%; top:62.6%; width:11%; height:4.2%;">
           營火
         </div>
-        <div class="svg-el sleep-label-text sleep-wn-item" style="left:61%; top:62.7%; width:11%; height:4.2%;">
+        <div class="svg-el sleep-label-text sleep-wn-item wn-label" data-noise="ocean" style="left:61%; top:62.7%; width:11%; height:4.2%;">
           海浪
         </div>
-        <div class="svg-el sleep-label-text sleep-wn-item" style="left:79.5%; top:62.7%; width:11%; height:4.2%;">
+        <div class="svg-el sleep-label-text sleep-wn-item wn-label" data-noise="rain" style="left:79.5%; top:62.7%; width:11%; height:4.2%;">
           下雨
         </div>
         <div class="svg-el sleep-label-text sleep-mode-label" style="left:29%; top:69.5%; width:25%; height:4.2%;">
@@ -412,14 +412,13 @@ serviceWorkerParam: {
         </button>
 
         <img src="./assets/web/05_sleep/Playback progress bar.webp" alt="進度條框" class="svg-el svg-img" style="left:29.80%; top:55.13%; width:54.28%; height:7.55%;" />
-        <div id="story-progress-clip" class="svg-el story-progress-clip" style="left:30.04%; top:55.39%; width:0%; height:7.17%;">
-          <img src="./assets/web/05_sleep/Playback progress.webp" alt="播放進度" class="story-progress-img" />
+        <div id="story-progress-clip" class="svg-el story-progress-clip" style="left:43%; top:55.39%; width:2.525%; height:7.17%;">
+          <img src="./assets/web/05_sleep/Playback progress.webp?v=2" alt="播放進度" class="story-progress-img" />
         </div>
         <button id="btn-play-story" class="svg-el svg-icon-btn" style="left:32.14%; top:55.92%; width:13.11%; height:6.06%;" aria-label="播放故事">
           <img src="./assets/web/05_sleep/Play button.webp" alt="播放" />
         </button>
-        <img id="story-drag-dot" src="./assets/web/05_sleep/Play drag button.webp" alt="拖拉點" class="svg-el svg-img" style="left:45%; top:57.88%; width:5.05%; height:2.33%;" />
-
+<img id="story-drag-dot" src="./assets/web/05_sleep/Play drag button.webp" alt="拖拉點" class="svg-el svg-img" style="left:43%; top:57.88%; width:5.05%; height:2.33%;" />
         <img src="./assets/web/05_sleep/White noise.webp" alt="白噪音" class="svg-el svg-img" style="left:9.87%; top:62.39%; width:24.20%; height:4.69%;" />
         <button class="svg-el svg-icon-btn wn-btn" data-noise="fire" style="left:32.5%; top:62%; width:21%; height:6%;" title="營火">
           <img src="./assets/web/05_sleep/Campfire sound.webp" alt="營火" />
@@ -639,19 +638,20 @@ serviceWorkerParam: {
   </div>
 </div>
 
-    <div id="storybook-modal" class="modal-backdrop hidden">
-      <div class="notebook-card modal-card storybook-modal-card">
-        <div class="modal-header">
-          <h3>📖 雲朵棉花糖工廠</h3>
-          <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="storybook-modal" aria-label="關閉">
-            <img src="./assets/web/01_campsite/Close-btn.webp" alt="關閉" />
-          </button>
-        </div>
-        <div id="storybook-page-content" class="storybook-page-content"></div>
-        <div class="storybook-nav">
-          <button id="btn-story-prev" class="mini-pill-btn">‹ 上一頁</button>
-          <span id="story-page-num">1 / 5</span>
-          <button id="btn-story-next" class="mini-pill-btn">下一頁 ›</button>
+    <div id="storybook-modal" class="modal-backdrop hidden storybook-modal-backdrop">
+      <div class="modal-card storybook-modal-card">
+        <button class="storybook-close-btn bounce-tap" data-close="storybook-modal" aria-label="返回">
+          <img src="./assets/web/01_campsite/Close-btn.webp" alt="返回" />
+        </button>
+        <div class="storybook-readbook">
+          <img src="./assets/web/05_sleep/Read book.webp" alt="故事書頁面" class="storybook-readbook-bg" />
+          <div class="storybook-page-content storybook-left-page" id="storybook-left-page"></div>
+          <div class="storybook-page-content storybook-right-page" id="storybook-right-page"></div>
+          <div class="storybook-nav">
+            <button id="btn-story-prev" class="storybook-page-btn">上一頁</button>
+            <span id="story-page-num">1 / 5</span>
+            <button id="btn-story-next" class="storybook-page-btn">下一頁</button>
+          </div>
         </div>
       </div>
     </div>
@@ -689,6 +689,6 @@ serviceWorkerParam: {
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=16"></script>
+  <script type="module" src="./js/app.js?v=17"></script>
 </body>
 </html>

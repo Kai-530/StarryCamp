@@ -1242,6 +1242,59 @@ function bindSimplePressButtons() {
   });
 }
 
+function bindButtonLabelPressAnimations() {
+  const pressedLabels = new Set();
+
+  const releaseLabels = () => {
+    pressedLabels.forEach((label) => {
+      label.classList.remove('is-pressing-with-button');
+    });
+    pressedLabels.clear();
+  };
+
+  // 精準找出某顆按鈕對應的文字標籤（只找對應的那一個，不會誤抓隔壁按鈕的字）
+  const findMatchingLabelForButton = (button) => {
+    if (!button || !button.closest('#page-sleep')) return null;
+
+    if (button.id === 'btn-manual-story') {
+      return document.querySelector('#page-sleep .sleep-mode-label[style*="left:29%"]') ||
+        Array.from(document.querySelectorAll('#page-sleep .sleep-mode-label')).find(
+          (el) => el.textContent.trim() === '手動翻頁'
+        ) || null;
+    }
+
+    if (button.id === 'btn-auto-story') {
+      return document.querySelector('#page-sleep .sleep-mode-label[style*="left:66%"]') ||
+        Array.from(document.querySelectorAll('#page-sleep .sleep-mode-label')).find(
+          (el) => el.textContent.trim() === '自動播放'
+        ) || null;
+    }
+
+    if (button.classList.contains('wn-btn') && button.dataset.noise) {
+      return document.querySelector(`#page-sleep .wn-label[data-noise="${button.dataset.noise}"]`) || null;
+    }
+
+    return null;
+  };
+
+  document.addEventListener('pointerdown', (event) => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+
+    releaseLabels();
+    const targetLabel = findMatchingLabelForButton(button);
+    if (targetLabel) {
+      targetLabel.classList.add('is-pressing-with-button');
+      pressedLabels.add(targetLabel);
+    }
+  }, { passive: true });
+
+  ['pointerup', 'pointercancel'].forEach((eventName) => {
+    document.addEventListener(eventName, releaseLabels, { passive: true });
+  });
+  document.addEventListener('pointerleave', releaseLabels, { passive: true });
+}
+
 function showConfirmDelete(onConfirm) {
   const modal = document.getElementById('global-confirm-delete');
   const btnCancel = document.getElementById('btn-global-cancel');
@@ -1294,6 +1347,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindSettingsModal();
   bindModals();
   bindSimplePressButtons();
+  bindButtonLabelPressAnimations();
   maybeShowFirstLaunchPushPrompt();
   initModalBackAndBackdropNavigation();
   bindGlobalClickSound();
@@ -1550,11 +1604,12 @@ async function initSplash() {
     './assets/web/05_sleep/Play button.webp',
     './assets/web/05_sleep/Play drag button.webp',
     './assets/web/05_sleep/Playback progress bar.webp',
-    './assets/web/05_sleep/Playback progress.webp',
+    './assets/web/05_sleep/Playback progress.webp?v=2',
     './assets/web/05_sleep/Rain sound.webp',
     './assets/web/05_sleep/Repeat playback button.webp',
     './assets/web/05_sleep/Sleep frame.webp',
     './assets/web/05_sleep/Story book.webp',
+    './assets/web/05_sleep/Read book.webp',
     './assets/web/05_sleep/Story box.webp',
     './assets/web/05_sleep/Story cover.webp',
     './assets/web/05_sleep/Story frame.webp',
@@ -2757,9 +2812,7 @@ function createWelcomeChatMessage() {
 ·有時候回覆會慢一點，要等一下哦
 ·常胡言亂語！希望能包容一下我唷
 🌙深夜模式
-·如果在半夜 12 點到 5 點找我的話，
-一則訊息會扣除 50 愛心哦～
-乖乖去睡覺嘛！
+·如果在半夜 12 點到 5 點找我的話，成功回覆一則訊息會扣除 50 愛心哦～乖乖去睡覺呀！！
 （記錄最多會存 10 天哦！）`,
     time,
     avatar: CHAT_AVATARS.happy,
@@ -3159,7 +3212,7 @@ function bindChat() {
     if (midnightActive) {
       midnightDeductedAmount = midnightCost;
       addHearts(-midnightCost);
-      showToast(`🌙 深夜模式（00:00–05:00）：已扣除 ${midnightCost} 愛心，聊完早點休息哦～`);
+      showToast(`🌙 已扣除 ${midnightCost} 愛心，聊完早點休息哦～`);
     }
 
     const typingRow = document.createElement('div');
@@ -3511,8 +3564,20 @@ function renderFeedLogs() {
 }
 
 function renderStoryPage() {
-  document.getElementById('storybook-page-content').textContent = STORYBOOK_PAGES[storyPageIdx];
-  document.getElementById('story-page-num').textContent = `${storyPageIdx + 1} / ${STORYBOOK_PAGES.length}`;
+  const leftPage = document.getElementById('storybook-left-page');
+  const rightPage = document.getElementById('storybook-right-page');
+  const spreadCount = Math.ceil(STORYBOOK_PAGES.length / 2);
+  const leftIndex = storyPageIdx * 2;
+  const rightIndex = leftIndex + 1;
+
+  if (leftPage) leftPage.textContent = STORYBOOK_PAGES[leftIndex] || '';
+  if (rightPage) rightPage.textContent = STORYBOOK_PAGES[rightIndex] || '';
+  document.getElementById('story-page-num').textContent = `${storyPageIdx + 1} / ${spreadCount}`;
+
+  const prevButton = document.getElementById('btn-story-prev');
+  const nextButton = document.getElementById('btn-story-next');
+  if (prevButton) prevButton.disabled = storyPageIdx <= 0;
+  if (nextButton) nextButton.disabled = storyPageIdx >= spreadCount - 1;
 }
 
 function isBirthdayActive() {
@@ -3745,37 +3810,150 @@ function initPuzzle() {
 }
 
 function bindSleepPage() {
+  // 白噪音圖示與文字共用 active 狀態，讓兩者同步動畫。
   document.querySelectorAll('.wn-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const active = soundEngine.toggleWhiteNoise(btn.dataset.noise);
-      document.querySelectorAll('.wn-btn').forEach((b) => b.classList.toggle('active', b.dataset.noise === active));
+      document.querySelectorAll('.wn-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.noise === active);
+      });
+      document.querySelectorAll('.wn-label').forEach((label) => {
+        label.classList.toggle('active', label.dataset.noise === active);
+      });
     });
   });
 
-  const togglePlayStory = () => {
-    storyPlaying = !storyPlaying;
-    const playBtn = document.getElementById('btn-play-story');
-    playBtn?.classList.toggle('playing', storyPlaying);
-    if (storyPlaying) {
-      soundEngine.speakFallback(STORYBOOK_PAGES.join(' '));
-      storyTimer = setInterval(() => {
-        storyProgressSec = Math.min(756, storyProgressSec + 1);
-        const ratio = storyProgressSec / 756;
-        const clipEl = document.getElementById('story-progress-clip');
-        const dotEl = document.getElementById('story-drag-dot');
-        if (clipEl) clipEl.style.width = `${ratio * 53.78}%`;
-        if (dotEl) dotEl.style.left = `${45 + ratio * 34}%`;
-      }, 1000);
-    } else {
-      clearInterval(storyTimer);
-      window.speechSynthesis?.cancel();
+  // 故事收藏愛心可重複切換。
+  const favBtn = document.getElementById('btn-fav-story');
+  const favImg = document.getElementById('fav-heart-img');
+  favBtn?.addEventListener('click', () => {
+    const filled = favImg?.getAttribute('src')?.includes('Heart filling.webp');
+    if (favImg) {
+      favImg.src = filled
+        ? './assets/web/06_general/Decoration/Heart blank.webp'
+        : './assets/web/06_general/Decoration/Heart filling.webp';
+    }
+    favBtn.classList.toggle('is-favorite', !filled);
+  });
+
+  const formatStoryTime = (seconds) => {
+    const safe = Math.max(0, Math.floor(seconds || 0));
+    return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+  };
+  
+
+
+
+
+const renderStoryProgress = (ratio, seconds) => {
+  const safeRatio = Math.max(0, Math.min(1, Number(ratio) || 0));
+
+  const clipEl = document.getElementById('story-progress-clip');
+  const dotEl = document.getElementById('story-drag-dot');
+  const timeEl = document.getElementById('story-time-label');
+
+  // 進度條與點點共用同一條軌道：起點固定 43%，終點不超出空槽。
+  const progressStart = 43;
+  const trackRight = 29.80 + 54.28;
+  const dotWidth = 5.05;
+  const travelWidth = trackRight - progressStart - dotWidth;
+  const dotLeft = progressStart + safeRatio * travelWidth;
+
+  // 藍色進度條的尾端永遠對齊點點中心，起播時就先顯示一小段。
+  const dotHalfWidth = dotWidth / 2;
+  const visibleWidth = Math.max(0.6, safeRatio * travelWidth + dotHalfWidth);
+
+  if (clipEl) {
+    clipEl.style.left = `${progressStart}%`;
+    clipEl.style.width = `${visibleWidth}%`;
+  }
+
+  if (dotEl) {
+    dotEl.style.left = `${dotLeft}%`;
+  }
+
+  if (timeEl) {
+    timeEl.textContent = formatStoryTime(seconds);
+  }
+};
+
+const stopStoryPlayback = (reset = true) => {
+  storyPlaying = false;
+
+  if (storyTimer) {
+    cancelAnimationFrame(storyTimer);
+    storyTimer = null;
+  }
+
+  window.speechSynthesis?.cancel();
+  document.getElementById('btn-play-story')?.classList.remove('playing');
+
+  if (reset) {
+    storyProgressSec = 0;
+    renderStoryProgress(0, 0);
+  }
+};
+
+const togglePlayStory = () => {
+  if (storyPlaying) {
+    stopStoryPlayback(true);
+    return;
+  }
+
+  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    showToast('目前裝置暫時不支援故事語音播放唷！');
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+  storyPlaying = true;
+  storyProgressSec = 0;
+
+  const storyText = STORYBOOK_PAGES.join(' ');
+  const estimatedDuration = Math.max(1, Math.ceil(storyText.length / 4.2));
+  const utterance = new SpeechSynthesisUtterance(storyText);
+  utterance.lang = 'zh-TW';
+  utterance.rate = 0.98;
+  utterance.pitch = 1.15;
+
+  document.getElementById('btn-play-story')?.classList.add('playing');
+
+  // 從按下播放的當下開始計時，不等待語音 onstart，避免進度延遲才出現。
+  const startedAt = performance.now();
+  renderStoryProgress(0, 0);
+
+  const updateProgress = (now) => {
+    if (!storyPlaying) return;
+
+    const elapsedSeconds = Math.max(0, (now - startedAt) / 1000);
+    const ratio = Math.min(1, elapsedSeconds / estimatedDuration);
+    storyProgressSec = Math.min(estimatedDuration, Math.floor(elapsedSeconds));
+
+    renderStoryProgress(ratio, storyProgressSec);
+
+    if (ratio < 1 && storyPlaying) {
+      storyTimer = requestAnimationFrame(updateProgress);
     }
   };
+
+  // 立即啟動動畫幀，藍色進度與點點從第一幀同步移動。
+  storyTimer = requestAnimationFrame(updateProgress);
+
+  utterance.onend = () => {
+    if (!storyPlaying) return;
+    stopStoryPlayback(true);
+  };
+
+  utterance.onerror = () => stopStoryPlayback(true);
+  window.speechSynthesis.speak(utterance);
+};
+
 
   document.getElementById('btn-play-story')?.addEventListener('click', togglePlayStory);
   document.getElementById('btn-auto-story')?.addEventListener('click', togglePlayStory);
 
   document.getElementById('btn-manual-story')?.addEventListener('click', () => {
+    stopStoryPlayback(true);
     storyPageIdx = 0;
     renderStoryPage();
     document.getElementById('storybook-modal')?.classList.remove('hidden');
@@ -3785,6 +3963,6 @@ function bindSleepPage() {
     if (storyPageIdx > 0) { storyPageIdx--; renderStoryPage(); }
   });
   document.getElementById('btn-story-next')?.addEventListener('click', () => {
-    if (storyPageIdx < STORYBOOK_PAGES.length - 1) { storyPageIdx++; renderStoryPage(); }
+    if (storyPageIdx < Math.ceil(STORYBOOK_PAGES.length / 2) - 1) { storyPageIdx++; renderStoryPage(); }
   });
 }
