@@ -3,23 +3,30 @@ import {
   MEMORIES_DATA,
   FOOD_ITEMS,
   BIRTHDAY_CAKES,
-  STORYBOOK_PAGES,
   BIRTHDAY_LETTER
 } from './data.js';
 import { soundEngine } from './audio.js';
 import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
+import { bindChat, renderChat } from './features/chat.js';
+import { bindNavigation } from './features/navigation.js';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
+import { renderMemories } from './features/memories.js';
+import { initWeather } from './features/weather.js';
+import { renderFeedLogs, renderFoodMenu } from './features/food.js';
+import { bindSleepPage } from './features/sleep.js';
+import {
+  hasRepliedMoodInSettings,
+  markMoodAsRepliedInSettings,
+  submitCloudMail,
+} from './features/mail.js';
+import { bindSettingsModal } from './features/settings.js';
 
 const state = loadState();
 
-let selectedMood = null;
 let timeOverride = 'auto';
 let birthdayOverride = 'auto';
-let storyPlaying = false;
-let storyTimer = null;
-let storyProgressSec = 0;
-let storyPageIdx = 0;
 
-let tabHistoryStack = ['camp'];
+export let tabHistoryStack = ['camp'];
 let isHandlingTabPopstate = false;
 
 // 三種權限：admin（管理者）、user（使用者 / 美莓）、tester（測試帳號）
@@ -41,11 +48,11 @@ if (VALID_ACCOUNT_ROLES.includes(ROLE_FROM_URL)) {
     localStorage.setItem(ROLE_STORAGE_KEY, resolvedAccountRole);
   } catch (_) {}
 }
-const ACCOUNT_ROLE = resolvedAccountRole;
+export const ACCOUNT_ROLE = resolvedAccountRole;
 
 // 保留相容舊變數名稱（USER_ME = 管理者, USER_MEIMEI = 使用者/測試者）
-const USER_ROLE = ACCOUNT_ROLE === 'admin' ? 'USER_ME' : 'USER_MEIMEI';
-const HAS_SETTINGS_BUTTON = ACCOUNT_ROLE === 'admin';
+export const USER_ROLE = ACCOUNT_ROLE === 'admin' ? 'USER_ME' : 'USER_MEIMEI';
+export const HAS_SETTINGS_BUTTON = ACCOUNT_ROLE === 'admin';
 const IS_TESTER_ACCOUNT = ACCOUNT_ROLE === 'tester';
 
 const SEEN_ADMIN_MOOD_IDS_KEY = 'starry_camp_seen_admin_mood_ids_v1';
@@ -74,7 +81,7 @@ function getUnreadHeartStyle() {
   ].join('; ') + ';';
 }
 
-function getRoleDisplayName(roleKeyOrSenderRole) {
+export function getRoleDisplayName(roleKeyOrSenderRole) {
   if (roleKeyOrSenderRole === 'admin' || roleKeyOrSenderRole === 'USER_ME') {
     return 'SerendiPityuu';
   }
@@ -123,7 +130,7 @@ function loadSeenInboxMailIds() {
 }
 
 // ================= 1. 愛心獨立計算（依 ACCOUNT_ROLE 分開存取） =================
-const HEART_RULES = {
+export const HEART_RULES = {
   initialResetValue: 0,
   campTapReward: 5,
   moodSubmitReward: 15,
@@ -138,7 +145,7 @@ function getRoleHeartsStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_hearts_v1_${role}`;
 }
 
-function getRoleHearts(role = ACCOUNT_ROLE) {
+export function getRoleHearts(role = ACCOUNT_ROLE) {
   const key = getRoleHeartsStorageKey(role);
   const raw = localStorage.getItem(key);
 
@@ -199,7 +206,7 @@ if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
 }
 
 // ================= 2. 飽食度獨立計算（依 ACCOUNT_ROLE 分開存取） =================
-const FULLNESS_RULES = {
+export const FULLNESS_RULES = {
   defaultValue: 70,
   minValue: 0,
   maxValue: 100,
@@ -215,7 +222,7 @@ function getRoleFullnessStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_fullness_v1_${role}`;
 }
 
-function getRoleFullnessData(role = ACCOUNT_ROLE, now = Date.now()) {
+export function getRoleFullnessData(role = ACCOUNT_ROLE, now = Date.now()) {
   const key = getRoleFullnessStorageKey(role);
   try {
     const parsed = JSON.parse(localStorage.getItem(key) || 'null');
@@ -263,7 +270,7 @@ function saveRoleFullnessData(data, role = ACCOUNT_ROLE) {
 }
 
 // 單獨計算經過時間後的飽食度扣減（只動飽食度，不動愛心）
-function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
+export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const elapsed = now - currentData.lastFullnessTickAt;
   if (elapsed < FULLNESS_RULES.decayIntervalMs) {
@@ -286,7 +293,7 @@ function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
 }
 
 // 單獨計算餵食後的飽食度變化（只動飽食度，不動愛心）
-function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOUNT_ROLE) {
+export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const nextFullness = Math.min(
     FULLNESS_RULES.maxValue,
@@ -302,7 +309,7 @@ function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOU
 
 
 
-function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
+export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const clampedFullness = Math.min(
     FULLNESS_RULES.maxValue,
     Math.max(FULLNESS_RULES.minValue, Number(fullnessValue) || 0)
@@ -364,14 +371,14 @@ function startFullnessDecayLoop() {
 }
 
 // ================= 3. 聊天紀錄獨立存取（依 ACCOUNT_ROLE 分開） =================
-const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
-const CHAT_HISTORY_CONTEXT_LIMIT = 8;
+export const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
+export const CHAT_HISTORY_CONTEXT_LIMIT = 8;
 
 function getRoleChatStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_chat_history_v1_${role}`;
 }
 
-function getRoleChatHistory(role = ACCOUNT_ROLE) {
+export function getRoleChatHistory(role = ACCOUNT_ROLE) {
   const key = getRoleChatStorageKey(role);
   try {
     const raw = localStorage.getItem(key);
@@ -386,7 +393,7 @@ function getRoleChatHistory(role = ACCOUNT_ROLE) {
   return fallback;
 }
 
-function saveRoleChatHistory(messages, role = ACCOUNT_ROLE) {
+export function saveRoleChatHistory(messages, role = ACCOUNT_ROLE) {
   const safeList = Array.isArray(messages) ? messages : [];
   try {
     localStorage.setItem(getRoleChatStorageKey(role), JSON.stringify(safeList));
@@ -430,7 +437,7 @@ function saveRoleMoodLogs(logs, role = ACCOUNT_ROLE) {
   return safeLogs;
 }
 
-function prependRoleMoodLog(entry, role = ACCOUNT_ROLE) {
+export function prependRoleMoodLog(entry, role = ACCOUNT_ROLE) {
   const nextLogs = [entry, ...getRoleMoodLogs(role)];
   return saveRoleMoodLogs(nextLogs, role);
 }
@@ -524,7 +531,7 @@ function isInitialMoodEntry(m) {
   return true;
 }
 
-function markAllIncomingMoodsAsSeen() {
+export function markAllIncomingMoodsAsSeen() {
   if (!HAS_SETTINGS_BUTTON) return;
   const seen = loadSeenAdminMoodIds();
   getInitialMoodsList().forEach((m) => {
@@ -562,7 +569,7 @@ function ensureSettingsDotElement() {
   return dot;
 }
 
-function updateSettingsUnreadDot() {
+export function updateSettingsUnreadDot() {
   const dot = ensureSettingsDotElement();
   if (!dot) return;
 
@@ -615,21 +622,13 @@ function applyRoleLayout() {
   updateSettingsUnreadDot();
 }
 
-const MOOD_LABELS = {
-  happy: '嘻之',
-  sad: '嗚之',
-  tired: '累之',
-  angry: '怒之',
-};
 
-let cloudMoods = [];
+
+export let cloudMoods = [];
 let cloudMails = [];
-let activeReplyMoodId = null;
-let activeMailTargetRole = 'user';
-let campReactionTimer = null;
 let openedFromSettings = false;
 
-const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
+export const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
 
 function formatBubbleText(rawText) {
   const text = String(rawText || '').trim();
@@ -640,7 +639,7 @@ function setSkyBubbleText(rawText) {
   setBubbleContent('bubble-static', 'bubble-static-text', rawText);
 }
 
-function setAnimBubbleText(rawText) {
+export function setAnimBubbleText(rawText) {
   setBubbleContent('bubble-anim', 'bubble-anim-text', rawText);
 }
 
@@ -664,269 +663,7 @@ function initMoodBubble() {
   }
 }
 
-// ================= 露營地即時天氣（Open-Meteo） =================
-const weatherState = {
-  latitude: null,
-  longitude: null,
-  refreshTimer: null,
-  lastSuccessfulUpdateHour: null,
-  isFetching: false
-};
-
-function setWeatherValues(temperature, precipitation) {
-  const temperatureEl = document.getElementById('weather-temperature-value');
-  const precipitationEl = document.getElementById('weather-rain-probability');
-
-  if (temperatureEl) {
-    const isValidTemp = temperature !== null && temperature !== undefined && Number.isFinite(Number(temperature));
-    temperatureEl.textContent = isValidTemp ? `${Math.round(Number(temperature))}°` : '--°';
-  }
-
-  if (precipitationEl) {
-    const isValidRain = precipitation !== null && precipitation !== undefined && Number.isFinite(Number(precipitation));
-    precipitationEl.textContent = isValidRain ? `${Math.round(Number(precipitation))}` : '--';
-  }
-}
-
-function getLocalHourKey(date = new Date()) {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}`;
-}
-
-function scheduleNextWeatherRefresh() {
-  if (weatherState.refreshTimer) clearTimeout(weatherState.refreshTimer);
-  const now = new Date();
-  const nextHour = new Date(now);
-  nextHour.setHours(now.getHours() + 1, 0, 5, 0);
-  const delay = Math.max(1000, nextHour.getTime() - now.getTime());
-  weatherState.refreshTimer = setTimeout(async () => {
-    await fetchWeatherForCurrentLocation();
-    scheduleNextWeatherRefresh();
-  }, delay);
-}
-
-async function fetchWeatherForCurrentLocation() {
-  if (weatherState.isFetching || weatherState.latitude === null || weatherState.longitude === null) return;
-  weatherState.isFetching = true;
-
-  try {
-    const params = new URLSearchParams({
-      latitude: String(weatherState.latitude),
-      longitude: String(weatherState.longitude),
-      current: 'temperature_2m',
-      hourly: 'precipitation_probability',
-      forecast_days: '1',
-      timezone: 'auto'
-    });
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
-      method: 'GET',
-      cache: 'no-store'
-    });
-    if (!response.ok) throw new Error(`Weather API HTTP ${response.status}`);
-
-    const data = await response.json();
-    const temperature = data?.current?.temperature_2m;
-    const hourlyTimes = data?.hourly?.time;
-    const hourlyProbabilities = data?.hourly?.precipitation_probability;
-    if (temperature === undefined || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
-      throw new Error('Weather API response is incomplete');
-    }
-
-    const apiCurrentTime = data?.current?.time;
-    if (!apiCurrentTime) {
-      throw new Error('Current time is unavailable');
-    }
-
-    const currentHour = `${apiCurrentTime.slice(0, 13)}:00`;
-    const hourIndex = hourlyTimes.indexOf(currentHour);
-
-    if (
-      hourIndex < 0 ||
-      hourlyProbabilities[hourIndex] === null ||
-      hourlyProbabilities[hourIndex] === undefined
-    ) {
-      throw new Error('Current-hour precipitation probability is unavailable');
-    }
-
-    setWeatherValues(temperature, hourlyProbabilities[hourIndex]);
-    weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
-  } catch (error) {
-    console.warn('[StarryCamp Weather] 更新失敗，保留上次天氣資料：', error);
-  } finally {
-    weatherState.isFetching = false;
-  }
-}
-
-function isGpsActivated() {
-  const hasSavedFlag = localStorage.getItem(getRoleGpsStorageKey()) === '1';
-  const hasCoords = weatherState.latitude !== null && weatherState.longitude !== null;
-  return hasSavedFlag || hasCoords;
-}
-
-function syncGpsShortcutVisibility() {
-  const shortcutBtn = document.getElementById('btn-gps-shortcut');
-  if (!shortcutBtn) return;
-
-  const isActivated =
-    localStorage.getItem(getRoleGpsStorageKey()) === '1' ||
-    (weatherState.latitude !== null && weatherState.longitude !== null);
-
-  shortcutBtn.classList.toggle('hidden', isActivated);
-}
-
-function requestDeviceLocation({ onSuccess, onError } = {}) {
-  if (!navigator.geolocation) {
-    setWeatherValues(null, null);
-    syncGpsShortcutVisibility();
-    const msg = '此裝置或瀏覽器不支援定位功能，開啓失敗囉！';
-    if (typeof onError === 'function') onError(msg);
-    else showToast(msg);
-    return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-    async (position) => {
-      weatherState.latitude = position.coords.latitude;
-      weatherState.longitude = position.coords.longitude;
-      localStorage.setItem(getRoleGpsStorageKey(), '1');
-      await fetchWeatherForCurrentLocation();
-      scheduleNextWeatherRefresh();
-      syncGpsShortcutVisibility();
-      if (typeof onSuccess === 'function') {
-        onSuccess();
-      }
-    },
-    (error) => {
-      console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
-      localStorage.removeItem(getRoleGpsStorageKey());
-      setWeatherValues(null, null);
-      syncGpsShortcutVisibility();
-
-      let failMsg = '定位開啓失敗，請檢查定位權限或網路後再試一次哦！';
-      if (error && error.code === 1) {
-        failMsg = '定位開啓失敗：尚未允許位置權限，請到設定開啓定位權限哦！';
-      } else if (error && error.code === 3) {
-        failMsg = '定位開啓失敗：取得位置逾時，請稍後再試一次！';
-      }
-
-      if (typeof onError === 'function') onError(failMsg);
-      else showToast(failMsg);
-    },
-    { enableHighAccuracy: false, timeout: 12000, maximumAge: 60 * 60 * 1000 }
-  );
-}
-
-const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
-
-function getRoleGpsStorageKey() {
-  return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
-}
-
-function initWeather() {
-  setWeatherValues(null, null);
-
-  if (!navigator.geolocation) {
-    console.warn('[StarryCamp Weather] 此瀏覽器不支援定位功能。');
-    syncGpsShortcutVisibility();
-    return;
-  }
-
-  const shortcutBtn = document.getElementById('btn-gps-shortcut');
-  const gpsModal = document.getElementById('gps-prompt-modal');
-  const dismissBtn = document.getElementById('btn-dismiss-gps-prompt');
-  const confirmBtn = document.getElementById('btn-confirm-gps-prompt');
-
-  shortcutBtn?.addEventListener('click', () => {
-    gpsModal?.classList.remove('hidden');
-  });
-
-  dismissBtn?.addEventListener('click', () => {
-    gpsModal?.classList.add('hidden');
-    showToast('之後想開啓定位，可以點擊右上角 GPS 圖示哦！');
-  });
-
-  confirmBtn?.addEventListener('click', () => {
-    gpsModal?.classList.add('hidden');
-    showToast('正在開啓定位，請稍候...');
-    requestDeviceLocation({
-      onSuccess: () => {
-        showToast('定位開啓成功！天氣已經更新拉 ♡');
-      },
-      onError: (errMsg) => {
-        showToast(errMsg || '定位開啓失敗，請稍後再試哦！');
-      },
-    });
-  });
-
-  if (localStorage.getItem(getRoleGpsStorageKey()) === '1') {
-    requestDeviceLocation();
-  } else {
-    syncGpsShortcutVisibility();
-  }
-
-  const refreshIfHourChanged = () => {
-    if (document.visibilityState !== 'visible' || weatherState.latitude === null) return;
-    if (weatherState.lastSuccessfulUpdateHour !== getLocalHourKey()) {
-      fetchWeatherForCurrentLocation();
-      scheduleNextWeatherRefresh();
-    }
-  };
-  document.addEventListener('visibilitychange', refreshIfHourChanged);
-  window.addEventListener('focus', refreshIfHourChanged);
-}
-
-function setCampCharacterThinking(isThinking) {
-  const idleGif = document.querySelector('#camp-chars-wrap .action-gif');
-  const thinkingGif = document.getElementById('action-frame-3');
-  if (!idleGif || !thinkingGif) return;
-
-  if (isThinking) {
-    idleGif.classList.add('hidden');
-    thinkingGif.classList.remove('hidden');
-  } else {
-    thinkingGif.classList.add('hidden');
-    idleGif.classList.remove('hidden');
-  }
-}
-
-function hideMoodBubblesWhileThinking() {
-  const staticBubble = document.getElementById('bubble-static');
-  const animBubble = document.getElementById('bubble-anim');
-  if (staticBubble) staticBubble.classList.add('hidden');
-  if (animBubble) {
-    animBubble.classList.add('hidden');
-    animBubble.style.opacity = '0';
-  }
-}
-
-function showAiMoodReplyBubble(replyText) {
-  const staticBubble = document.getElementById('bubble-static');
-  const animBubble = document.getElementById('bubble-anim');
-  const animText = document.getElementById('bubble-anim-text');
-
-  setCampCharacterThinking(false);
-
-  if (animText) {
-    setAnimBubbleText(replyText);
-  }
-  if (staticBubble && animBubble) {
-    staticBubble.classList.add('hidden');
-    animBubble.classList.remove('hidden');
-    animBubble.style.opacity = '1';
-  }
-
-  clearTimeout(campReactionTimer);
-  campReactionTimer = setTimeout(() => {
-    if (animBubble) {
-      animBubble.style.opacity = '0';
-      animBubble.classList.add('hidden');
-    }
-    if (staticBubble) {
-      staticBubble.classList.remove('hidden');
-    }
-  }, 15000);
-}
-
-function formatCampTimestamp(dateObj = new Date()) {
+export function formatCampTimestamp(dateObj = new Date()) {
   const y = dateObj.getFullYear();
   const m = dateObj.getMonth() + 1;
   const d = dateObj.getDate();
@@ -1054,7 +791,7 @@ function openMoodThreadReader(moodItem) {
   openMailReader(threadRecord, { fromSettings: true });
 }
 
-function renderDevLogs() {
+export function renderDevLogs() {
   const el = document.getElementById('dev-mood-logs');
   if (!el) return;
 
@@ -1158,7 +895,7 @@ function renderDevLogs() {
   });
 }
 
-function setMoodBubbleText(rawText) {
+export function setMoodBubbleText(rawText) {
   const el = document.getElementById('bunny-mood-bubble-text');
   if (!el) return;
   el.textContent = String(rawText || '').trim();
@@ -1206,7 +943,7 @@ function applySimplePressStyle(el, isPressed) {
   }
 }
 
-function fitMoodReplyWithin45Chars(rawText, maxLen = 45) {
+export function fitMoodReplyWithin45Chars(rawText, maxLen = 45) {
   const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim();
   if (!cleaned) return '';
   if (cleaned.length <= maxLen) return cleaned;
@@ -1778,7 +1515,7 @@ function registerSW() {
   }
 }
 
-function showToast(msg) {
+export function showToast(msg) {
   const el = document.getElementById('toast-banner');
   if (!el) return;
 
@@ -1977,7 +1714,7 @@ document.getElementById('btn-send-compose-mail')?.addEventListener('click', (e) 
   submitCloudMail();
 });}
 
-async function syncCloudCampData(isInitial = false) {
+export async function syncCloudCampData(isInitial = false) {
   try {
     const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
     const res = await fetch(`${CHAT_API_URL}/api/sync${query}`);
@@ -2254,126 +1991,6 @@ async function openMailReader(mail, options = {}) {
   });
 }
 
-const SETTINGS_REPLIED_MOOD_IDS_KEY = `starry_camp_settings_replied_mood_ids_${ACCOUNT_ROLE}_v1`;
-
-function loadSettingsRepliedMoodIds() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SETTINGS_REPLIED_MOOD_IDS_KEY) || '[]');
-    return new Set(Array.isArray(raw) ? raw.map(String) : []);
-  } catch (_) {
-    return new Set();
-  }
-}
-
-function saveSettingsRepliedMoodIds(idSet) {
-  try {
-    localStorage.setItem(SETTINGS_REPLIED_MOOD_IDS_KEY, JSON.stringify([...idSet]));
-  } catch (_) {}
-}
-
-function markMoodAsRepliedInSettings(moodId) {
-  if (!moodId) return;
-  const repliedSet = loadSettingsRepliedMoodIds();
-  repliedSet.add(String(moodId));
-  saveSettingsRepliedMoodIds(repliedSet);
-}
-
-function hasRepliedMoodInSettings(moodId) {
-  if (!moodId) return false;
-  return loadSettingsRepliedMoodIds().has(String(moodId));
-}
-
-function openComposeMailModal({ presetTitle = '', moodId = null, lockTitle = false, targetRole = 'user' }) {
-  activeReplyMoodId = moodId;
-  const isNewAdminCompose = ACCOUNT_ROLE === 'admin' && !moodId;
-  activeMailTargetRole = targetRole === 'tester' ? 'tester' : 'user';
-
-  const titleInput = document.getElementById('compose-mail-title-input');
-  const bodyInput = document.getElementById('compose-mail-body-input');
-  const modalTitle = document.getElementById('compose-modal-title');
-  const targetWrap = document.getElementById('compose-mail-target-wrap');
-  const targetSelect = document.getElementById('compose-mail-target-select');
-
-  if (titleInput) {
-    titleInput.value = presetTitle;
-    titleInput.readOnly = lockTitle;
-  }
-  if (bodyInput) bodyInput.value = '';
-
-  if (targetWrap) {
-    targetWrap.classList.toggle('hidden', !isNewAdminCompose);
-  }
-  if (targetSelect) {
-    targetSelect.value = activeMailTargetRole;
-    targetSelect.disabled = !isNewAdminCompose;
-  }
-
-  if (modalTitle) {
-    const targetLabel = activeMailTargetRole === 'tester' ? '測試' : '美莓';
-    const text = lockTitle ? `回信給${targetLabel}` : '莓你不信';
-    modalTitle.innerHTML = text.split('').map(char => `<span>${char}</span>`).join('');
-  }
-
-  document.getElementById('compose-mail-modal')?.classList.remove('hidden');
-}
-
-async function submitCloudMail() {
-  const titleInput = document.getElementById('compose-mail-title-input');
-  const bodyInput = document.getElementById('compose-mail-body-input');
-  const targetSelect =
-    document.getElementById('compose-recipient-select') ||
-    document.getElementById('compose-mail-target-select');
-
-  const title = (titleInput?.value || '').trim();
-  const content = (bodyInput?.value || '').trim();
-  const isNewAdminCompose = ACCOUNT_ROLE === 'admin' && !activeReplyMoodId;
-  const targetRole = isNewAdminCompose
-    ? (targetSelect?.value === 'tester' ? 'tester' : 'user')
-    : activeMailTargetRole;
-
-  if (!title || !content) {
-    showToast('請先填寫信件標題與內文呀！');
-    return;
-  }
-
-  const sendBtn = document.getElementById('btn-send-compose-mail');
-  if (sendBtn) sendBtn.disabled = true;
-
-  try {
-    const res = await fetch(`${CHAT_API_URL}/api/mail`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title,
-        content,
-        moodId: activeReplyMoodId,
-        isDirectMail: !activeReplyMoodId,
-        inboxOnly: isNewAdminCompose,
-        fromMood: Boolean(activeReplyMoodId),
-        targetRole,
-        channel: targetRole,
-        accountRole: ACCOUNT_ROLE,
-        senderRole: USER_ROLE,
-        senderName: getRoleDisplayName(ACCOUNT_ROLE),
-      }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.success !== false) {
-      document.getElementById('compose-mail-modal')?.classList.add('hidden');
-      await syncCloudCampData(false);
-      const targetLabel = targetRole === 'tester' ? '測試帳號' : '美莓';
-      showToast(`信件已寄出給${targetLabel}拉！`);
-    } else {
-      showToast(data.error || data.message || '寄出失敗，請稍後再試哦！');
-    }
-  } catch (_) {
-    showToast('網路卡卡嘟，送不出去呀，稍後再試哦！');
-  } finally {
-    if (sendBtn) sendBtn.disabled = false;
-  }
-}
-
 function escapeText(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -2421,11 +2038,11 @@ function updateDatesAndStats() {
   renderFullnessUI();
 }
 
-function addHearts(amount) {
+export function addHearts(amount) {
   return calculateAndApplyHearts(amount);
 }
 
-function resolveTimePhase() {
+export function resolveTimePhase() {
   if (timeOverride !== 'auto') return timeOverride;
   const h = new Date().getHours();
   if (h >= 6 && h <= 11) return 'morning';
@@ -2433,263 +2050,6 @@ function resolveTimePhase() {
   if (h >= 18 && h <= 20) return 'dusk';
   if (h >= 21 && h <= 23) return 'night';
   return 'midnight';
-}
-
-function bindNavigation() {
-  document.querySelectorAll('.nav-tab').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-  document.querySelectorAll('[data-go]').forEach((btn) => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.go));
-  });
-}
-
-function switchTab(tabName, { fromPopstate = false } = {}) {
-  const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
-
-  if (!fromPopstate && currentActiveTab !== tabName) {
-    tabHistoryStack.push(tabName);
-    history.pushState({ starryCampTab: tabName }, '');
-  }
-
-  document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
-  document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
-  const backdrop = document.getElementById('sky-backdrop');
-  if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
-
-  if (tabName === 'eat') {
-    syncFullnessByElapsedTime();
-    renderFullnessUI();
-    renderFeedLogs();
-  }
-
-  const appShell = document.getElementById('app-shell');
-  appShell?.classList.toggle('in-chat-page', tabName === 'chat');
-  if (tabName !== 'chat') {
-    appShell?.classList.remove('keyboard-open');
-  }
-
-  if (tabName === 'chat') {
-    const box = document.getElementById('chat-messages');
-    if (box) {
-      requestAnimationFrame(() => {
-        box.scrollTop = box.scrollHeight;
-      });
-    }
-  }
-
-  const statusImg = document.getElementById('nav-click-status');
-  if (statusImg) {
-    const posMap = {
-      camp: { left: '0.09%', width: '26.54%' },
-      memories: { left: '19.09%', width: '27.18%' },
-      chat: { left: '37.95%', width: '27.43%' },
-      eat: { left: '56.81%', width: '27.60%' },
-      sleep: { left: '76.11%', width: '26.14%' }
-    };
-    const pos = posMap[tabName] || posMap.camp;
-    statusImg.style.left = pos.left;
-    statusImg.style.width = pos.width;
-
-    statusImg.classList.remove('is-bouncing');
-    void statusImg.offsetWidth;
-    statusImg.classList.add('is-bouncing');
-  }
-}
-
-function bindCampPage() {
-  document.querySelectorAll('.mood-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const clickedMood = btn.dataset.mood;
-      if (selectedMood === clickedMood) {
-        selectedMood = null;
-        btn.classList.remove('active');
-      } else {
-        selectedMood = clickedMood;
-        document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-      }
-    });
-  });
-
-  document.getElementById('campfire-btn')?.addEventListener('click', () => {
-    const input = document.getElementById('mood-text-input');
-    if (!input) return;
-    input.focus();
-  });
-
-  document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
-    if (isBirthdayActive()) {
-      setMoodBubbleText('今天是你生日呀，應該是我摸摸你才對！♡');
-    }
-    addHearts(HEART_RULES.campTapReward);
-  });
-
-  document.getElementById('btn-submit-mood')?.addEventListener('click', async () => {
-    const input = document.getElementById('mood-text-input');
-    const customText = (input?.value || '').trim();
-
-    if (!selectedMood && !customText) {
-      showToast('請先點選心情或輸入文字再送出哦！');
-      return;
-    }
-
-    const tagLabel = selectedMood ? (MOOD_LABELS[selectedMood] || selectedMood) : '';
-    const explicitMoodText = tagLabel && customText ? `${tagLabel}：${customText}` : (tagLabel || customText);
-
-    const now = new Date();
-    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const formattedTime = formatCampTimestamp(now);
-
-    // 心情紀錄本機數值依權限獨立存
-    const entry = {
-      mood: selectedMood || 'note',
-      text: explicitMoodText,
-      time: timeStr,
-      formattedTime,
-      accountRole: ACCOUNT_ROLE,
-    };
-    prependRoleMoodLog(entry);
-
-    if (input) input.value = '';
-    selectedMood = null;
-    document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
-
-    addHearts(HEART_RULES.moodSubmitReward);
-
-    clearTimeout(campReactionTimer);
-    hideMoodBubblesWhileThinking();
-    setCampCharacterThinking(true);
-
-    let replyText = `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
-    try {
-      const roleChannel = ACCOUNT_ROLE === 'tester' ? 'tester' : 'user';
-      const res = await fetch(`${CHAT_API_URL}/api/mood`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mood: explicitMoodText,
-          formattedTime,
-          origin: 'mood_station',
-          role: ACCOUNT_ROLE,
-          channel: roleChannel,
-          senderName: getRoleDisplayName(ACCOUNT_ROLE),
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (data?.mascotReply) {
-        replyText = fitMoodReplyWithin45Chars(data.mascotReply, 45);
-      }
-      if (data?.mood) {
-        cloudMoods.unshift({
-          ...data.mood,
-          origin: 'mood_station',
-          initialAccountRole: roleChannel,
-          isDirectMail: false,
-        });
-      }
-    } catch (_) {}
-
-    showAiMoodReplyBubble(replyText);
-
-    renderDevLogs();
-    updateSettingsUnreadDot();
-    await syncCloudCampData(true);
-  });
-}
-
-function bindCampMoodKeyboardShift() {
-  const campPage = document.getElementById('page-camp');
-  const moodInput = document.getElementById('mood-text-input');
-  const appShell = document.getElementById('app-shell');
-  if (!campPage || !moodInput) return;
-
-  const virtualKeyboard = navigator.virtualKeyboard;
-  const nativeKeyboardInputs = [
-    '#chat-input',
-    '#reader-reply-input',
-    '#compose-mail-title-input',
-    '#compose-mail-body-input',
-  ].join(', ');
-
-  if (virtualKeyboard) {
-    virtualKeyboard.overlaysContent = true;
-
-    const syncKeyboardOverlay = (target = document.activeElement) => {
-      virtualKeyboard.overlaysContent = !(
-        target instanceof Element && target.matches(nativeKeyboardInputs)
-      );
-    };
-
-    document.addEventListener('pointerdown', (event) => {
-      if (event.target instanceof Element && event.target.closest(nativeKeyboardInputs)) {
-        virtualKeyboard.overlaysContent = false;
-      }
-    }, true);
-
-    document.addEventListener('focusin', (event) => {
-      syncKeyboardOverlay(event.target);
-    });
-
-    document.addEventListener('focusout', () => {
-      setTimeout(() => syncKeyboardOverlay(), 0);
-    });
-  }
-
-  let isFocused = false;
-  const baseHeight = window.visualViewport
-    ? window.visualViewport.height
-    : window.innerHeight;
-
-  const applyMoodShift = () => {
-    if (!isFocused) {
-      campPage.style.setProperty('--camp-mood-shift', '0px');
-      appShell?.classList.remove('camp-mood-keyboard-open');
-      return;
-    }
-
-    const vvHeight = window.visualViewport
-      ? window.visualViewport.height
-      : window.innerHeight;
-    const keyboardHeight = virtualKeyboard?.boundingRect.height
-      || Math.max(0, baseHeight - vvHeight);
-
-    const shiftPx = keyboardHeight > 80
-      ? Math.min(Math.round(keyboardHeight * 0.72), 260)
-      : 0;
-
-    campPage.style.setProperty('--camp-mood-shift', `${shiftPx}px`);
-  };
-
-  moodInput.addEventListener('focus', () => {
-    isFocused = true;
-    if (appShell) {
-      appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
-      appShell.classList.add('camp-mood-keyboard-open');
-    }
-    applyMoodShift();
-  });
-
-  moodInput.addEventListener('blur', () => {
-    isFocused = false;
-    campPage.style.setProperty('--camp-mood-shift', '0px');
-    const vvHeight = window.visualViewport
-      ? window.visualViewport.height
-      : window.innerHeight;
-    if (baseHeight - vvHeight <= 80) {
-      appShell?.classList.remove('camp-mood-keyboard-open');
-    }
-  });
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (isFocused) applyMoodShift();
-    });
-  }
-
-  virtualKeyboard?.addEventListener('geometrychange', () => {
-    if (isFocused) applyMoodShift();
-  });
 }
 
 function initModalBackAndBackdropNavigation() {
@@ -2801,808 +2161,7 @@ function initModalBackAndBackdropNavigation() {
   });
 }
 
-function renderMemories() {
-  const grid = document.getElementById('polaroid-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-
-  const currentHearts = getRoleHearts();
-
-  const svgSlots = [
-    { left: '15.85%', top: '23.5%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
-    { left: '54.91%', top: '27%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
-    { left: '16.00%', top: '47%', width: '40.34%', height: '22.41%', rot: '5.60deg' },
-    { left: '53.43%', top: '50%', width: '40.91%', height: '22.73%', rot: '4.78deg' }
-  ];
-
-  MEMORIES_DATA.slice(0, 4).forEach((mem, idx) => {
-    const slot = svgSlots[idx];
-    const isLocked = !mem.unlocked && currentHearts < mem.unlockHearts;
-    const card = document.createElement('div');
-    const stars = document.querySelectorAll('#memory-stars .mem-star');
-    const pairedStar = stars[idx] || null;
-    const baseDeg = parseFloat(slot.rot) || 0;
-    const turnDelta = -6;
-
-    const pressTogether = (down) => {
-      if (down) {
-        card.style.transform = `translate(-2px, 2px) rotate(${baseDeg + turnDelta}deg) scale(0.96)`;
-        pairedStar?.classList.add('is-star-pop');
-      } else {
-        card.style.transform = `rotate(${slot.rot})`;
-        clearTimeout(pairedStar?._popTimer);
-        if (pairedStar) {
-          pairedStar._popTimer = setTimeout(() => {
-            pairedStar.classList.remove('is-star-pop');
-          }, 160);
-        }
-      }
-    };
-
-    card.className = `svg-el polaroid-card ${isLocked ? 'locked' : ''}`;
-    card.style.left = slot.left;
-    card.style.top = slot.top;
-    card.style.width = slot.width;
-    card.style.height = slot.height;
-    card.style.transform = `rotate(${slot.rot})`;
-    card.style.transformOrigin = '0 0';
-    card.innerHTML = `
-      <div class="polaroid-photo-wrap">
-        <img src="${mem.img}" alt="${mem.title}" />
-        ${isLocked ? `<div class="polaroid-lock-overlay"><span class="lock-icon">🔒</span><span>${mem.unlockHearts} 愛心解鎖</span></div>` : ''}
-      </div>
-      <div class="polaroid-title">${mem.title}</div>
-      <div class="polaroid-date">${mem.date}</div>
-    `;
-
-    card.addEventListener('pointerdown', () => pressTogether(true));
-    card.addEventListener('pointerup', () => pressTogether(false));
-    card.addEventListener('pointerleave', () => pressTogether(false));
-    card.addEventListener('pointercancel', () => pressTogether(false));
-
-    card.addEventListener('click', () => {
-      pressTogether(false);
-      if (isLocked) {
-        return;
-      }
-      openMemoryModal(mem);
-    });
-    grid.appendChild(card);
-  });
-}
-
-function openMemoryModal(mem) {
-  document.getElementById('modal-mem-title').textContent = mem.title;
-  document.getElementById('modal-mem-date').textContent = mem.date;
-  document.getElementById('modal-mem-desc').textContent = mem.desc;
-
-  const modal = document.getElementById('memory-modal');
-  modal.classList.remove('hidden');
-
-  const flipCard = modal.querySelector('.flip-card-inner');
-  if (flipCard) {
-    flipCard.style.animation = 'none';
-    flipCard.offsetHeight;
-    flipCard.style.animation = 'flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';
-  }
-}
-
-const CHAT_AVATARS = {
-  puppy: "./assets/web/03_chat/Dog's photo_ happy.webp",
-  angry: "./assets/web/03_chat/Girl's photo_ angry.webp",
-  cry: "./assets/web/03_chat/Girl's photo_ cry.webp",
-  happy: "./assets/web/03_chat/Girl's photo_ happy.webp",
-  panic: "./assets/web/03_chat/Girl's photo_ panic.webp",
-  playful: "./assets/web/03_chat/Girl's photo_ playful.webp",
-  shy: "./assets/web/03_chat/Girl's photo_ shy.webp",
-  sleep: "./assets/web/03_chat/Girl's photo_ sleep.webp",
-  heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.webp",
-  talk: "./assets/web/03_chat/Girl's photo_ talk.webp",
-};
-
-function createWelcomeChatMessage() {
-  const now = new Date();
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  return {
-    sender: 'bunny',
-    text: `歡迎來到『莓煩惱』！我主要是解決情緒噠！無聊的話也可以和我聊聊哦～聊什麼都可以呀！但是回答不一定是正確的哦！！
-⚠️警告警告
-·我的記憶力不好！需要重新告訴我
-·如果反覆提到一件事，可以制止我
-·有時候回覆會慢一點，要等一下哦
-·常胡言亂語！希望能包容一下我唷
-🌙深夜模式
-·如果在半夜 12 點到 5 點找我的話，成功回覆一則訊息會扣除 50 愛心哦～乖乖去睡覺呀！！
-（記錄最多會存 10 天哦！）`,
-    time,
-    avatar: CHAT_AVATARS.happy,
-    timestamp: Date.now(),
-    isWelcome: true,
-  };
-}
-
-function pruneOldChatHistory(role = ACCOUNT_ROLE) {
-  const now = Date.now();
-  const list = getRoleChatHistory(role);
-
-  const isLegacyDefault =
-    (list.length === 3 &&
-      typeof list[0]?.text === 'string' &&
-      list[0].text.includes('今天過得還好嗎') &&
-      list[1]?.text?.includes('專題好難')) ||
-    (list.length === 1 &&
-      list[0]?.text === '美莓！聊天聊天！（ 紀錄最多存 10 天哦～ ）');
-
-  if (isLegacyDefault || list.length === 0) {
-    const fresh = [createWelcomeChatMessage()];
-    saveRoleChatHistory(fresh, role);
-    return fresh;
-  }
-
-  let changed = false;
-  const kept = [];
-
-  for (const m of list) {
-    if (!m) {
-      changed = true;
-      continue;
-    }
-    const nextItem = { ...m };
-    if (typeof nextItem.timestamp !== 'number') {
-      nextItem.timestamp = now;
-      changed = true;
-    }
-    if (now - nextItem.timestamp <= CHAT_RETENTION_MS) {
-      kept.push(nextItem);
-    } else {
-      changed = true;
-    }
-  }
-
-  if (kept.length === 0) {
-    kept.push(createWelcomeChatMessage());
-    changed = true;
-  }
-
-  if (changed) {
-    saveRoleChatHistory(kept, role);
-  }
-  return kept;
-}
-
-function appendRoleChatMessage(msg, role = ACCOUNT_ROLE) {
-  const current = pruneOldChatHistory(role);
-  const next = [...current, msg];
-  saveRoleChatHistory(next, role);
-  return next;
-}
-
-function renderChat() {
-  const history = pruneOldChatHistory();
-  const box = document.getElementById('chat-messages');
-  if (!box) return;
-  box.innerHTML = '';
-  history.forEach((m) => appendChatDOM(m.sender, m.text, m.time, m.avatar));
-  box.scrollTop = box.scrollHeight;
-}
-
-function appendChatDOM(sender, text, time, customAvatar) {
-  const box = document.getElementById('chat-messages');
-  if (!box) return;
-  const row = document.createElement('div');
-  row.className = `chat-row ${sender === 'puppy' ? 'right' : 'left'}`;
-  const avatar = sender === 'puppy'
-    ? CHAT_AVATARS.puppy
-    : (customAvatar || CHAT_AVATARS.happy);
-  row.innerHTML = `
-    <div class="chat-avatar-wrap">
-      <img src="${avatar}" alt="${sender}" class="chat-avatar" />
-    </div>
-    <div class="chat-bubble">${String(text || '').replace(/\n/g, '<br>')}</div>
-    <span class="chat-time">${time}</span>
-  `;
-  box.appendChild(row);
-  box.scrollTop = box.scrollHeight;
-}
-
-async function requestAIReply(userText) {
-  const roleHistory = getRoleChatHistory();
-  const recentMessages = roleHistory
-    .filter((m) => !m.isWelcome)
-    .slice(-CHAT_HISTORY_CONTEXT_LIMIT)
-    .map((m) => ({
-      role: m.sender === 'puppy' ? 'user' : 'assistant',
-      content: m.text,
-    }));
-
-  const res = await fetch(CHAT_API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      message: userText,
-      history: recentMessages,
-      mood: typeof selectedMood !== 'undefined' ? selectedMood : '',
-      timePhase: typeof resolveTimePhase === 'function' ? resolveTimePhase() : '',
-    }),
-  });
-
-  if (!res.ok) {
-    throw new Error(`API error: ${res.status}`);
-  }
-  return await res.json();
-}
-
-function bindChat() {
-  const form = document.getElementById('chat-form');
-  const input = document.getElementById('chat-input');
-  if (!form || !input) return;
-
-  const sendBtn = form.querySelector('.chat-send-img-btn');
-  const appShell = document.getElementById('app-shell');
-  const chatBox = document.getElementById('chat-messages');
-
-  let baseViewportHeight = window.visualViewport
-    ? window.visualViewport.height
-    : window.innerHeight;
-  let isInputFocused = false;
-
-  const scrollChatToBottom = () => {
-    if (!chatBox) return;
-    requestAnimationFrame(() => {
-      chatBox.scrollTop = chatBox.scrollHeight;
-      setTimeout(() => {
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }, 120);
-    });
-  };
-
-  const syncViewportAndKeyboard = () => {
-    const vv = window.visualViewport;
-    const currentHeight = vv ? vv.height : window.innerHeight;
-    const offsetTop = vv ? vv.offsetTop : 0;
-
-    if (!isInputFocused && currentHeight > baseViewportHeight) {
-      baseViewportHeight = currentHeight;
-    }
-
-    const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
-    const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
-    const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
-    // 只有「在聊天室頁面」時才允許套用 keyboard-open 隱藏導航欄
-    const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
-    const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
-    const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
-
-    if (isChatKeyboardOpen) {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
-
-    if (appShell) {
-      appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
-      appShell.style.setProperty('--vv-height', `${Math.round(keepCampCanvasFixed ? baseViewportHeight : currentHeight)}px`);
-      appShell.style.setProperty('--vv-top', `${safeTop}px`);
-
-      if (isChatKeyboardOpen) {
-        appShell.classList.add('keyboard-open');
-        scrollChatToBottom();
-      } else {
-        appShell.classList.remove('keyboard-open');
-      }
-      appShell.classList.toggle('camp-mood-keyboard-open', keepCampCanvasFixed);
-    }
-  };
-
-  syncViewportAndKeyboard();
-
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
-    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
-  }
-  window.addEventListener('resize', syncViewportAndKeyboard);
-
-  // 每次點擊輸入框，都讓「聊天訊息區域」重新播放向上滑入動畫。
-  // 不依賴 focus，因為輸入框取得焦點後，後續點擊不會再次觸發 focus。
-  if (chatBox) {
-    input.addEventListener('pointerdown', () => {
-      chatBox.classList.remove('chat-messages-tap-rise');
-      // 強制瀏覽器套用移除後的狀態，讓連續點擊也能重播動畫。
-      void chatBox.offsetWidth;
-      chatBox.classList.add('chat-messages-tap-rise');
-    });
-
-    chatBox.addEventListener('animationend', (event) => {
-      if (event.animationName === 'chatMessagesTapRise') {
-        chatBox.classList.remove('chat-messages-tap-rise');
-      }
-    });
-  }
-
-  input.addEventListener('focus', () => {
-    isInputFocused = true;
-    appShell?.classList.add('keyboard-open');
-    syncViewportAndKeyboard();
-    scrollChatToBottom();
-  });
-
-  input.addEventListener('blur', () => {
-    isInputFocused = false;
-    setTimeout(() => {
-      syncViewportAndKeyboard();
-    }, 90);
-  });
-
-
-  if (sendBtn) {
-    sendBtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (input.value.trim()) {
-        form.requestSubmit();
-      }
-    });
-  }
-
-  document.getElementById('btn-chat-easter')?.addEventListener('click', () => {
-    input.value = '生日快樂';
-    input.focus();
-  });
-
-  document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
-    if (tabHistoryStack.length > 1) {
-      history.back();
-    } else {
-      switchTab('camp');
-    }
-  });
-
-  // 刪除聊天紀錄確認視窗已固定寫在 index.html，這裡只負責開關與確認動作。
-  const clearChatModal = document.getElementById('clear-chat-confirm-modal');
-  const cancelClearChatBtn = document.getElementById('btn-cancel-clear');
-  const confirmClearChatBtn = document.getElementById('btn-confirm-clear');
-
-  const closeClearChatModal = () => {
-    clearChatModal?.classList.add('hidden');
-  };
-
-  document.getElementById('btn-clear-chat')?.addEventListener('click', () => {
-    clearChatModal?.classList.remove('hidden');
-  });
-
-  clearChatModal?.addEventListener('click', (e) => {
-    if (e.target === clearChatModal) closeClearChatModal();
-  });
-
-  cancelClearChatBtn?.addEventListener('click', closeClearChatModal);
-
-  confirmClearChatBtn?.addEventListener('click', () => {
-    closeClearChatModal();
-    saveRoleChatHistory([createWelcomeChatMessage()]);
-    renderChat();
-  });
-
-  let isReplying = false;
-  const submitBtn = form.querySelector('button[type="submit"], button');
-
-  const setReplyingState = (replying) => {
-    isReplying = replying;
-    if (submitBtn) {
-      submitBtn.disabled = replying;
-      submitBtn.style.opacity = replying ? '0.45' : '';
-      submitBtn.style.pointerEvents = replying ? 'none' : '';
-    }
-  };
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-
-    if (isReplying) return;
-
-    const text = input.value.trim();
-    if (!text) return;
-
-    const formatHM = (d = new Date()) =>
-      `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
-    const isMidnightChatWindow = () => {
-      const hour = new Date().getHours();
-      return hour >= HEART_RULES.midnightStartHour && hour < HEART_RULES.midnightEndHour;
-    };
-
-    const midnightActive = isMidnightChatWindow();
-    const midnightCost = HEART_RULES.midnightSendCost;
-    const midnightBonus = HEART_RULES.midnightErrorBonus;
-    const currentHearts = getRoleHearts();
-
-    // 半夜時段（00:00–04:59）愛心不足門檻則攔截發送，且保留輸入框文字
-    if (midnightActive && currentHearts < midnightCost) {
-      showToast(`🌙 深夜模式（00:00–05:00）需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
-      return;
-    }
-
-    setReplyingState(true);
-    input.value = '';
-
-    pruneOldChatHistory();
-
-    const now = new Date();
-    const time = formatHM(now);
-    appendRoleChatMessage({ sender: 'puppy', text, time, timestamp: Date.now() });
-    appendChatDOM('puppy', text, time);
-
-    let midnightDeductedAmount = 0;
-    if (midnightActive) {
-      midnightDeductedAmount = midnightCost;
-      addHearts(-midnightCost);
-      showToast(`🌙 已扣除 ${midnightCost} 愛心，聊完早點休息哦～`);
-    }
-
-    const typingRow = document.createElement('div');
-    typingRow.className = 'chat-row left';
-    typingRow.innerHTML = `
-      <div class="chat-avatar-wrap">
-        <img src="${CHAT_AVATARS.talk}" alt="正在輸入中" class="chat-avatar" />
-      </div>
-      <div class="chat-bubble">正在輸入中<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span></div>
-    `;
-    const box = document.getElementById('chat-messages');
-    box?.appendChild(typingRow);
-    if (box) box.scrollTop = box.scrollHeight;
-
-    try {
-      const reply = await requestAIReply(text);
-      const replyText = typeof reply?.text === 'string' ? reply.text.trim() : '';
-      if (!reply || !replyText) {
-        throw new Error('Empty AI reply');
-      }
-
-      typingRow.remove();
-
-      const replyTime = formatHM(new Date());
-      const replyAvatar = reply.avatar || CHAT_AVATARS[reply.emotion] || CHAT_AVATARS.happy;
-      appendRoleChatMessage({
-        sender: 'bunny',
-        text: replyText,
-        time: replyTime,
-        avatar: replyAvatar,
-        timestamp: Date.now(),
-      });
-      appendChatDOM('bunny', replyText, replyTime, replyAvatar);
-
-      if (reply.moodBadge) {
-        const badgeEl = document.getElementById('chat-companion-bubble');
-        if (badgeEl) badgeEl.textContent = reply.moodBadge;
-      }
-
-      if (!midnightActive) {
-        addHearts(HEART_RULES.chatReplyReward);
-      }
-    } catch (err) {
-      typingRow.remove();
-      const replyTime = formatHM(new Date());
-      const fallbackReply = {
-        text: '對不起呀美莓，我的網路好像不太順或伺服器有點忙，要等一下再跟我說一次哦！',
-        avatar: CHAT_AVATARS.happy,
-      };
-      appendRoleChatMessage({
-        sender: 'bunny',
-        text: fallbackReply.text,
-        time: replyTime,
-        avatar: fallbackReply.avatar,
-        timestamp: Date.now(),
-      });
-      appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar);
-
-      if (midnightActive) {
-        const refundPlusBonus = midnightDeductedAmount + midnightBonus;
-        addHearts(refundPlusBonus);
-        showToast(`✨ AI 未正常回覆，已返還 ${midnightDeductedAmount} 愛心並補償 +${midnightBonus} 愛心（共 +${refundPlusBonus}）！`);
-      } else {
-        addHearts(HEART_RULES.chatReplyReward);
-      }
-    } finally {
-      setReplyingState(false);
-    }
-  });
-}
-
-function renderFoodMenu() {
-  const grid = document.getElementById('food-menu-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  const items = isBirthdayActive() ? BIRTHDAY_CAKES : FOOD_ITEMS;
-
-  items.forEach((item, idx) => {
-    const slot = FOOD_ITEMS[idx] || FOOD_ITEMS[0];
-    const btnPos = item.btn || slot.btn;
-    const iconPos = item.icon || slot.icon;
-
-    const btnBg = document.createElement('img');
-    btnBg.src = './assets/web/04_meal/Food button.webp';
-    btnBg.alt = '';
-    btnBg.className = 'svg-el svg-img svg-food-btn-bg';
-    btnBg.style.left = btnPos.left;
-    btnBg.style.top = btnPos.top;
-    btnBg.style.width = '14.48%';
-    btnBg.style.height = '5.56%';
-    btnBg.style.transform = 'matrix(0.99779505,-0.06637045,0.0828248,0.99656412,0,0)';
-    btnBg.style.transformOrigin = '0 0';
-    grid.appendChild(btnBg);
-
-    const btn = document.createElement('button');
-    btn.className = 'svg-el svg-food-drag-item';
-    btn.type = 'button';
-    btn.title = item.name;
-    btn.style.left = iconPos.left;
-    btn.style.top = iconPos.top;
-    btn.style.width = iconPos.width;
-    btn.style.height = iconPos.height;
-    btn.innerHTML = `<img src="${item.img}" alt="${item.name}" />`;
-    btn.addEventListener('pointerdown', (e) => startFoodDrag(e, item));
-    grid.appendChild(btn);
-
-    const label = document.createElement('div');
-    label.className = 'svg-el food-name-label';
-    label.textContent = item.name;
-    label.style.left = btnPos.left;
-    label.style.top = `calc(${btnPos.top} + 5.7%)`;
-    label.style.width = '14.48%';
-    label.style.transform = 'rotate(-3.8deg)';
-    label.style.transformOrigin = '0 0';
-    grid.appendChild(label);
-  });
-}
-
-const CLOSED_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal.webp';
-const OPEN_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal-eat.webp';
-
-// 先測試卡布奇諾與焦糖布丁的 GIF（durationMs 可依你的 GIF 單次播放秒數微調）
-const FEED_GIF_CONFIG = {
-  '卡布奇諾': {
-    src: './assets/web/06_general/Action/04_meal/Cappuccino.gif',
-    durationMs: 4000,
-  },
-  '焦糖布丁': {
-    src: './assets/web/06_general/Action/04_meal/Caramel pudding.gif',
-    durationMs: 4000,
-  },
-};
-
-const DRAG_FOOD_IMAGES = {
-  '卡布奇諾': './assets/web/04_meal/Cappuccino.webp',
-  '焦糖布丁': './assets/web/04_meal/Caramel pudding.webp',
-  '蜂蜜牛奶': './assets/web/04_meal/Honey milk.webp',
-  '草莓蛋糕': './assets/web/04_meal/Strawberry cake.webp',
-  '提拉米蘇': './assets/web/04_meal/Tiramisu.webp',
-  '燒心之水': './assets/web/04_meal/Water.webp',
-};
-
-let eatGifResetTimer = null;
-
-function getDragFoodImage(item) {
-  return item?.dragImg || DRAG_FOOD_IMAGES[item?.name] || item?.img;
-}
-
-function setEatCharacterVisual(src, { isFeedingGif = false, restartGif = false } = {}) {
-  const charImg = document.getElementById('eat-chars-img');
-  if (!charImg || !src) return;
-
-  clearTimeout(charImg._t);
-  clearTimeout(charImg._t2);
-  charImg.style.transition = 'none';
-  charImg.style.opacity = '1';
-
-  if (restartGif && src.toLowerCase().includes('.gif')) {
-    const sep = src.includes('?') ? '&' : '?';
-    charImg.src = '';
-    charImg.src = `${src}${sep}t=${Date.now()}`;
-  } else {
-    charImg.src = src;
-  }
-
-  charImg.classList.toggle('is-feeding-gif', Boolean(isFeedingGif));
-}
-
-function backToClosedMouth() {
-  if (eatGifResetTimer) {
-    clearTimeout(eatGifResetTimer);
-    eatGifResetTimer = null;
-  }
-  setEatCharacterVisual(CLOSED_MOUTH_IMG, { isFeedingGif: false, restartGif: false });
-}
-
-function playFeedingGifAndReturn(item) {
-  const gifConf = FEED_GIF_CONFIG[item?.name];
-  const gifSrc = gifConf?.src || item?.actionImg || item?.img;
-  const durationMs = gifConf?.durationMs || 2200;
-
-  if (!gifSrc) {
-    backToClosedMouth();
-    return;
-  }
-
-  if (eatGifResetTimer) {
-    clearTimeout(eatGifResetTimer);
-    eatGifResetTimer = null;
-  }
-
-  setEatCharacterVisual(gifSrc, {
-    isFeedingGif: Boolean(gifConf),
-    restartGif: true,
-  });
-
-  eatGifResetTimer = setTimeout(() => {
-    backToClosedMouth();
-  }, durationMs);
-}
-
-function isHitMouth(clientX, clientY, mouth, padding) {
-  const rect = mouth.getBoundingClientRect();
-  return (
-    clientX >= rect.left - padding &&
-    clientX <= rect.right + padding &&
-    clientY >= rect.top - padding &&
-    clientY <= rect.bottom + padding
-  );
-}
-
-function startFoodDrag(e, item) {
-  e.preventDefault();
-  const ghost = document.getElementById('drag-ghost');
-  const mouth = document.getElementById('puppy-mouth-target');
-  if (!ghost || !mouth) return;
-
-  if (eatGifResetTimer) {
-    clearTimeout(eatGifResetTimer);
-    eatGifResetTimer = null;
-  }
-  setEatCharacterVisual(OPEN_MOUTH_IMG, { isFeedingGif: false, restartGif: false });
-
-  const dragImgSrc = getDragFoodImage(item);
-  ghost.innerHTML = `<img src="${dragImgSrc}" alt="${item.name}" />`;
-  ghost.classList.remove('hidden');
-  moveGhost(e.clientX, e.clientY);
-
-  const onMove = (ev) => {
-    moveGhost(ev.clientX, ev.clientY);
-    const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 24);
-    mouth.classList.toggle('highlight', hit);
-  };
-
-  const onUp = (ev) => {
-    window.removeEventListener('pointermove', onMove);
-    window.removeEventListener('pointerup', onUp);
-    ghost.classList.add('hidden');
-    mouth.classList.remove('highlight');
-
-    const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 30);
-    if (hit) {
-      if (typeof feedPuppy === 'function') {
-        feedPuppy(item);
-      }
-      playFeedingGifAndReturn(item);
-    } else {
-      backToClosedMouth();
-    }
-  };
-
-  window.addEventListener('pointermove', onMove);
-  window.addEventListener('pointerup', onUp);
-}
-
-function moveGhost(x, y) {
-  const ghost = document.getElementById('drag-ghost');
-  if (!ghost) return;
-  ghost.style.left = `${x}px`;
-  ghost.style.top = `${y}px`;
-}
-
-let isFeedingLock = false;
-
-function feedPuppy(item) {
-  if (isFeedingLock) return;
-  isFeedingLock = true;
-  setTimeout(() => {
-    isFeedingLock = false;
-  }, 250);
-
-  syncFullnessByElapsedTime();
-  const currentFullness = getRoleFullnessData().fullness;
-
-  if (currentFullness >= FULLNESS_RULES.maxValue) {
-    const quoteEl = document.getElementById('puppy-eat-quote');
-    if (quoteEl) {
-      quoteEl.innerHTML = '我已經吃飽啦！<br>不可以再餵我拉';
-    }
-    showToast('好飽呀！等肚子餓一點再餵食哦 ♡');
-    return;
-  }
-
-  // 1. 飽食度獨立計算
-  calculateAndApplyFeedFullness(item.fullness);
-
-  // 2. 餵食紀錄只寫入與渲染一次
-  const logText = ` ${item.name} + ${item.hearts} 愛心 ♡ `;
-  const nextLogs = [logText, ...getFeedLogs()].slice(0, 3);
-  saveRoleFeedLogs(nextLogs);
-  renderFeedLogs();
-
-  // 3. 愛心獨立計算
-  addHearts(item.hearts);
-
-  const quoteEl = document.getElementById('puppy-eat-quote');
-  if (quoteEl) {
-    const raw = String(item.quote || '');
-    const cleanQuote = raw.replace(/\n/g, '').slice(0, 12);
-    if (raw.includes('\n')) {
-      const [line1, line2] = raw.split('\n');
-      quoteEl.innerHTML = `${line1.slice(0, 6)}<br>${(line2 || '').slice(0, 6)}`;
-    } else if (cleanQuote.length > 6) {
-      const mid = Math.ceil(cleanQuote.length / 2);
-      quoteEl.innerHTML = `${cleanQuote.slice(0, mid)}<br>${cleanQuote.slice(mid)}`;
-    } else {
-      quoteEl.textContent = cleanQuote;
-    }
-  }
-
-  const chew = document.getElementById('chew-effect');
-  if (chew) {
-    chew.classList.remove('hidden');
-    setTimeout(() => chew.classList.add('hidden'), 1000);
-  }
-}
-
-const FEED_LOG_SLOTS = ['feed-log-1', 'feed-log-2', 'feed-log-3'];
-const FEED_LOGS_STORAGE_PREFIX = 'starry_camp_feed_logs_v1';
-
-function getRoleFeedLogsStorageKey() {
-  const role = typeof ACCOUNT_ROLE === 'string' && ACCOUNT_ROLE ? ACCOUNT_ROLE : 'user';
-  return `${FEED_LOGS_STORAGE_PREFIX}_${role}`;
-}
-
-function getFeedLogs() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(getRoleFeedLogsStorageKey()) || '[]');
-    if (Array.isArray(raw)) {
-      return raw.slice(0, 3);
-    }
-  } catch (_) {}
-  return [];
-}
-
-function saveRoleFeedLogs(logs) {
-  try {
-    localStorage.setItem(getRoleFeedLogsStorageKey(), JSON.stringify(logs.slice(0, 3)));
-  } catch (_) {}
-}
-
-function renderFeedLogs() {
-  const logs = getFeedLogs();
-  FEED_LOG_SLOTS.forEach((id, idx) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = logs[idx] || '';
-  });
-}
-
-function renderStoryPage() {
-  const leftPage = document.getElementById('storybook-left-page');
-  const rightPage = document.getElementById('storybook-right-page');
-  const spreadCount = Math.ceil(STORYBOOK_PAGES.length / 2);
-  const leftIndex = storyPageIdx * 2;
-  const rightIndex = leftIndex + 1;
-
-  if (leftPage) leftPage.textContent = STORYBOOK_PAGES[leftIndex] || '';
-  if (rightPage) rightPage.textContent = STORYBOOK_PAGES[rightIndex] || '';
-  document.getElementById('story-page-num').textContent = `${storyPageIdx + 1} / ${spreadCount}`;
-
-  const prevButton = document.getElementById('btn-story-prev');
-  const nextButton = document.getElementById('btn-story-next');
-  if (prevButton) prevButton.disabled = storyPageIdx <= 0;
-  if (nextButton) nextButton.disabled = storyPageIdx >= spreadCount - 1;
-}
-
-function isBirthdayActive() {
+export function isBirthdayActive() {
   if (birthdayOverride === 'birthday') return true;
   if (birthdayOverride === 'auto' && getBirthdayDaysLeft() === 0) return true;
   return false;
@@ -3717,32 +2276,6 @@ function startFireworks() {
   requestAnimationFrame(loop);
 }
 
-function bindSettingsModal() {
-  document.getElementById('btn-open-settings')?.addEventListener('click', async () => {
-    if (!HAS_SETTINGS_BUTTON) return;
-    markAllIncomingMoodsAsSeen();
-    renderDevLogs();
-    document.getElementById('settings-modal')?.classList.remove('hidden');
-    await syncCloudCampData(false);
-    markAllIncomingMoodsAsSeen();
-  });
-
-  document.getElementById('btn-open-new-mail')?.addEventListener('click', () => {
-    openComposeMailModal({
-      presetTitle: '',
-      moodId: null,
-      lockTitle: false,
-      targetRole: 'user',
-    });
-  });
-
-  document.getElementById('btn-back-to-settings')?.addEventListener('click', () => {
-    document.getElementById('compose-mail-modal')?.classList.add('hidden');
-    markAllIncomingMoodsAsSeen();
-    document.getElementById('settings-modal')?.classList.remove('hidden');
-  });
-}
-
 function bindModals() {
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3829,162 +2362,4 @@ function initPuzzle() {
     });
   };
   render();
-}
-
-function bindSleepPage() {
-  // 白噪音圖示與文字共用 active 狀態，讓兩者同步動畫。
-  document.querySelectorAll('.wn-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const active = soundEngine.toggleWhiteNoise(btn.dataset.noise);
-      document.querySelectorAll('.wn-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.noise === active);
-      });
-      document.querySelectorAll('.wn-label').forEach((label) => {
-        label.classList.toggle('active', label.dataset.noise === active);
-      });
-    });
-  });
-
-  // 故事收藏愛心可重複切換。
-  const favBtn = document.getElementById('btn-fav-story');
-  const favImg = document.getElementById('fav-heart-img');
-  favBtn?.addEventListener('click', () => {
-    const filled = favImg?.getAttribute('src')?.includes('Heart filling.webp');
-    if (favImg) {
-      favImg.src = filled
-        ? './assets/web/06_general/Decoration/Heart blank.webp'
-        : './assets/web/06_general/Decoration/Heart filling.webp';
-    }
-    favBtn.classList.toggle('is-favorite', !filled);
-  });
-
-  const formatStoryTime = (seconds) => {
-    const safe = Math.max(0, Math.floor(seconds || 0));
-    return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
-  };
-  
-
-
-
-
-const renderStoryProgress = (ratio, seconds) => {
-  const safeRatio = Math.max(0, Math.min(1, Number(ratio) || 0));
-
-  const clipEl = document.getElementById('story-progress-clip');
-  const dotEl = document.getElementById('story-drag-dot');
-  const timeEl = document.getElementById('story-time-label');
-
-  // 進度條與點點共用同一條軌道：起點固定 43%，終點不超出空槽。
-  const progressStart = 43;
-  const trackRight = 29.80 + 54.28;
-  const dotWidth = 5.05;
-  const travelWidth = trackRight - progressStart - dotWidth;
-  const dotLeft = progressStart + safeRatio * travelWidth;
-
-  // 藍色進度條的尾端永遠對齊點點中心，起播時就先顯示一小段。
-  const dotHalfWidth = dotWidth / 2;
-  const visibleWidth = Math.max(0.6, safeRatio * travelWidth + dotHalfWidth);
-
-  if (clipEl) {
-    clipEl.style.left = `${progressStart}%`;
-    clipEl.style.width = `${visibleWidth}%`;
-  }
-
-  if (dotEl) {
-    dotEl.style.left = `${dotLeft}%`;
-  }
-
-  if (timeEl) {
-    timeEl.textContent = formatStoryTime(seconds);
-  }
-};
-
-const stopStoryPlayback = (reset = true) => {
-  storyPlaying = false;
-
-  if (storyTimer) {
-    cancelAnimationFrame(storyTimer);
-    storyTimer = null;
-  }
-
-  window.speechSynthesis?.cancel();
-  document.getElementById('btn-play-story')?.classList.remove('playing');
-
-  if (reset) {
-    storyProgressSec = 0;
-    renderStoryProgress(0, 0);
-  }
-};
-
-const togglePlayStory = () => {
-  if (storyPlaying) {
-    stopStoryPlayback(true);
-    return;
-  }
-
-  if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-    showToast('目前裝置暫時不支援故事語音播放唷！');
-    return;
-  }
-
-  window.speechSynthesis.cancel();
-  storyPlaying = true;
-  storyProgressSec = 0;
-
-  const storyText = STORYBOOK_PAGES.join(' ');
-  const estimatedDuration = Math.max(1, Math.ceil(storyText.length / 4.2));
-  const utterance = new SpeechSynthesisUtterance(storyText);
-  utterance.lang = 'zh-TW';
-  utterance.rate = 0.98;
-  utterance.pitch = 1.15;
-
-  document.getElementById('btn-play-story')?.classList.add('playing');
-
-  // 從按下播放的當下開始計時，不等待語音 onstart，避免進度延遲才出現。
-  const startedAt = performance.now();
-  renderStoryProgress(0, 0);
-
-  const updateProgress = (now) => {
-    if (!storyPlaying) return;
-
-    const elapsedSeconds = Math.max(0, (now - startedAt) / 1000);
-    const ratio = Math.min(1, elapsedSeconds / estimatedDuration);
-    storyProgressSec = Math.min(estimatedDuration, Math.floor(elapsedSeconds));
-
-    renderStoryProgress(ratio, storyProgressSec);
-
-    if (ratio < 1 && storyPlaying) {
-      storyTimer = requestAnimationFrame(updateProgress);
-    }
-  };
-
-  // 立即啟動動畫幀，藍色進度與點點從第一幀同步移動。
-  storyTimer = requestAnimationFrame(updateProgress);
-
-  utterance.onend = () => {
-    if (!storyPlaying) return;
-    stopStoryPlayback(true);
-  };
-
-  utterance.onerror = () => stopStoryPlayback(true);
-  window.speechSynthesis.speak(utterance);
-};
-
-
-  document.getElementById('btn-play-story')?.addEventListener('click', togglePlayStory);
-  document.getElementById('btn-auto-story')?.addEventListener('click', togglePlayStory);
-
-  document.getElementById('btn-manual-story')?.addEventListener('click', () => {
-    stopStoryPlayback(true);
-    storyPageIdx = 0;
-    renderStoryPage();
-    document.getElementById('storybook-modal')?.classList.remove('hidden');
-  });
-
-  document.getElementById('btn-story-prev')?.addEventListener('click', () => {
-    if (storyPageIdx > 0) { storyPageIdx--; renderStoryPage(); }
-  });
-  document.getElementById('btn-story-next')?.addEventListener('click', () => {
-    if (storyPageIdx < Math.ceil(STORYBOOK_PAGES.length / 2) - 1) { storyPageIdx++; renderStoryPage(); }
-  });
 }

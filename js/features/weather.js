@@ -1,0 +1,216 @@
+// Weather and location services for the campsite.
+import { ACCOUNT_ROLE, showToast } from '../app.js';
+
+// ================= 露營地即時天氣（Open-Meteo） =================
+// Track location, refresh timing, and the most recent successful weather update.
+const weatherState = {
+  latitude: null,
+  longitude: null,
+  refreshTimer: null,
+  lastSuccessfulUpdateHour: null,
+  isFetching: false
+};
+
+// Display weather values and schedule hourly refreshes for the saved location.
+function setWeatherValues(temperature, precipitation) {
+  const temperatureEl = document.getElementById('weather-temperature-value');
+  const precipitationEl = document.getElementById('weather-rain-probability');
+
+  if (temperatureEl) {
+    const isValidTemp = temperature !== null && temperature !== undefined && Number.isFinite(Number(temperature));
+    temperatureEl.textContent = isValidTemp ? `${Math.round(Number(temperature))}°` : '--°';
+  }
+
+  if (precipitationEl) {
+    const isValidRain = precipitation !== null && precipitation !== undefined && Number.isFinite(Number(precipitation));
+    precipitationEl.textContent = isValidRain ? `${Math.round(Number(precipitation))}` : '--';
+  }
+}
+
+function getLocalHourKey(date = new Date()) {
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}`;
+}
+
+function scheduleNextWeatherRefresh() {
+  if (weatherState.refreshTimer) clearTimeout(weatherState.refreshTimer);
+  const now = new Date();
+  const nextHour = new Date(now);
+  nextHour.setHours(now.getHours() + 1, 0, 5, 0);
+  const delay = Math.max(1000, nextHour.getTime() - now.getTime());
+  weatherState.refreshTimer = setTimeout(async () => {
+    await fetchWeatherForCurrentLocation();
+    scheduleNextWeatherRefresh();
+  }, delay);
+}
+
+async function fetchWeatherForCurrentLocation() {
+  if (weatherState.isFetching || weatherState.latitude === null || weatherState.longitude === null) return;
+  weatherState.isFetching = true;
+
+  try {
+    const params = new URLSearchParams({
+      latitude: String(weatherState.latitude),
+      longitude: String(weatherState.longitude),
+      current: 'temperature_2m',
+      hourly: 'precipitation_probability',
+      forecast_days: '1',
+      timezone: 'auto'
+    });
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error(`Weather API HTTP ${response.status}`);
+
+    const data = await response.json();
+    const temperature = data?.current?.temperature_2m;
+    const hourlyTimes = data?.hourly?.time;
+    const hourlyProbabilities = data?.hourly?.precipitation_probability;
+    if (temperature === undefined || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
+      throw new Error('Weather API response is incomplete');
+    }
+
+    const apiCurrentTime = data?.current?.time;
+    if (!apiCurrentTime) {
+      throw new Error('Current time is unavailable');
+    }
+
+    const currentHour = `${apiCurrentTime.slice(0, 13)}:00`;
+    const hourIndex = hourlyTimes.indexOf(currentHour);
+
+    if (
+      hourIndex < 0 ||
+      hourlyProbabilities[hourIndex] === null ||
+      hourlyProbabilities[hourIndex] === undefined
+    ) {
+      throw new Error('Current-hour precipitation probability is unavailable');
+    }
+
+    setWeatherValues(temperature, hourlyProbabilities[hourIndex]);
+    weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
+  } catch (error) {
+    console.warn('[StarryCamp Weather] 更新失敗，保留上次天氣資料：', error);
+  } finally {
+    weatherState.isFetching = false;
+  }
+}
+
+// Manage location permission state and the GPS shortcut visibility.
+function isGpsActivated() {
+  const hasSavedFlag = localStorage.getItem(getRoleGpsStorageKey()) === '1';
+  const hasCoords = weatherState.latitude !== null && weatherState.longitude !== null;
+  return hasSavedFlag || hasCoords;
+}
+
+function syncGpsShortcutVisibility() {
+  const shortcutBtn = document.getElementById('btn-gps-shortcut');
+  if (!shortcutBtn) return;
+
+  const isActivated =
+    localStorage.getItem(getRoleGpsStorageKey()) === '1' ||
+    (weatherState.latitude !== null && weatherState.longitude !== null);
+
+  shortcutBtn.classList.toggle('hidden', isActivated);
+}
+
+function requestDeviceLocation({ onSuccess, onError } = {}) {
+  if (!navigator.geolocation) {
+    setWeatherValues(null, null);
+    syncGpsShortcutVisibility();
+    const msg = '此裝置或瀏覽器不支援定位功能，開啓失敗囉！';
+    if (typeof onError === 'function') onError(msg);
+    else showToast(msg);
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      weatherState.latitude = position.coords.latitude;
+      weatherState.longitude = position.coords.longitude;
+      localStorage.setItem(getRoleGpsStorageKey(), '1');
+      await fetchWeatherForCurrentLocation();
+      scheduleNextWeatherRefresh();
+      syncGpsShortcutVisibility();
+      if (typeof onSuccess === 'function') {
+        onSuccess();
+      }
+    },
+    (error) => {
+      console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
+      localStorage.removeItem(getRoleGpsStorageKey());
+      setWeatherValues(null, null);
+      syncGpsShortcutVisibility();
+
+      let failMsg = '定位開啓失敗，請檢查定位權限或網路後再試一次哦！';
+      if (error && error.code === 1) {
+        failMsg = '定位開啓失敗：尚未允許位置權限，請到設定開啓定位權限哦！';
+      } else if (error && error.code === 3) {
+        failMsg = '定位開啓失敗：取得位置逾時，請稍後再試一次！';
+      }
+
+      if (typeof onError === 'function') onError(failMsg);
+      else showToast(failMsg);
+    },
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 60 * 60 * 1000 }
+  );
+}
+
+// Bind the GPS prompt and refresh behavior for the campsite page.
+const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
+
+function getRoleGpsStorageKey() {
+  return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
+}
+
+export function initWeather() {
+  setWeatherValues(null, null);
+
+  if (!navigator.geolocation) {
+    console.warn('[StarryCamp Weather] 此瀏覽器不支援定位功能。');
+    syncGpsShortcutVisibility();
+    return;
+  }
+
+  const shortcutBtn = document.getElementById('btn-gps-shortcut');
+  const gpsModal = document.getElementById('gps-prompt-modal');
+  const dismissBtn = document.getElementById('btn-dismiss-gps-prompt');
+  const confirmBtn = document.getElementById('btn-confirm-gps-prompt');
+
+  shortcutBtn?.addEventListener('click', () => {
+    gpsModal?.classList.remove('hidden');
+  });
+
+  dismissBtn?.addEventListener('click', () => {
+    gpsModal?.classList.add('hidden');
+    showToast('之後想開啓定位，可以點擊右上角 GPS 圖示哦！');
+  });
+
+  confirmBtn?.addEventListener('click', () => {
+    gpsModal?.classList.add('hidden');
+    showToast('正在開啓定位，請稍候...');
+    requestDeviceLocation({
+      onSuccess: () => {
+        showToast('定位開啓成功！天氣已經更新拉 ♡');
+      },
+      onError: (errMsg) => {
+        showToast(errMsg || '定位開啓失敗，請稍後再試哦！');
+      },
+    });
+  });
+
+  if (localStorage.getItem(getRoleGpsStorageKey()) === '1') {
+    requestDeviceLocation();
+  } else {
+    syncGpsShortcutVisibility();
+  }
+
+  const refreshIfHourChanged = () => {
+    if (document.visibilityState !== 'visible' || weatherState.latitude === null) return;
+    if (weatherState.lastSuccessfulUpdateHour !== getLocalHourKey()) {
+      fetchWeatherForCurrentLocation();
+      scheduleNextWeatherRefresh();
+    }
+  };
+  document.addEventListener('visibilitychange', refreshIfHourChanged);
+  window.addEventListener('focus', refreshIfHourChanged);
+}

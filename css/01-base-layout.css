@@ -1,0 +1,605 @@
+/* Global design tokens, typography, shell layout, and shared components. */
+:root {
+  --cream: #fff6ee;
+  --cream-soft: #fffaf5;
+  --pink: #f8a8b8;
+  --pink-deep: #e87a90;
+  --pink-light: #ffe3ea;
+  --mint: #c9f0e4;
+  --lavender: #dfd4f7;
+  --peach: #ffdcc2;
+  --brown: #5c4338;
+  --brown-soft: #85685b;
+  --border-warm: #e6c6b8;
+  --night-bg: #171a3b;
+  --shadow-soft: 0 8px 24px rgba(34, 24, 58, 0.18);
+  --font-main: 'Zen Maru Gothic', 'Noto Sans TC', 'Fredoka', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --vv-height: 100dvh;
+  --vv-top: 0px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+*,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-main);
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #1e2148 !important;
+  font-family: var(--font-main);
+  color: var(--brown);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 維持 700 字重，不再用描邊避免誤傷日文字 */
+#chat-messages,
+.chat-bubble,
+.food-name-label,
+.hand-drag-hint {
+  font-family: var(--font-main);
+  font-weight: 700;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.app-container {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.svg-bottom-nav,
+.svg-nav-tab,
+.svg-nav-tab.active,
+.svg-nav-tab:active,
+.svg-nav-tab.active:active,
+.svg-nav-tab .nav-img-icon,
+.svg-nav-tab.active .nav-img-icon,
+.svg-nav-tab:active .nav-img-icon,
+.svg-nav-tab.active:active .nav-img-icon,
+.svg-nav-tab .nav-label,
+.svg-nav-tab.active .nav-label,
+.nav-click-status {
+  transform: none !important;
+}
+
+/* 手機外框容器（鎖定 Inkscape 780:1688 現代手機 9:19.5 畫布比例） */
+#app-shell {
+  position: relative;
+  width: min(100vw, calc(96dvh * 780 / 1688));
+  height: min(96dvh, calc(100vw * 1688 / 780));
+  container-type: inline-size;
+  overflow: hidden;
+  background: var(--night-bg);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+
+@media (min-width: 500px) {
+  #app-shell {
+    border-radius: 32px;
+    border: 4px solid rgba(255, 244, 230, 0.25);
+  }
+}
+
+/* ================= 載入畫面 (00_loading.svg) ================= */
+.splash-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 700;
+  background: var(--night-bg);
+  transition: opacity 0.55s ease;
+}
+
+.splash-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-bar-clip {
+  overflow: hidden;
+  transition: width 0.35s ease;
+}
+
+.splash-progress-img {
+  width: 77.52cqw;
+  max-width: none;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.splash-star-deco {
+  transform-origin: center bottom;
+}
+
+@keyframes starHop {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.06);
+  }
+}
+
+.load-dot-1, .load-dot-2, .load-dot-3 {
+  animation: dotPulse 1.2s infinite ease-in-out;
+}
+.load-dot-2 { animation-delay: 0.2s; }
+.load-dot-3 { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+.splash-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 28px;
+}
+
+.splash-progress-wrap {
+  width: 78%;
+  text-align: center;
+}
+
+.splash-bar {
+  height: 20px;
+  background: rgba(255, 246, 238, 0.92);
+  border-radius: 999px;
+  border: 2.5px solid #6b4c3e;
+  padding: 2px;
+  position: relative;
+}
+
+.splash-bar-fill {
+  height: 100%;
+  width: 15%;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #f9b5ac,
+    #f9b5ac 10px,
+    #fcd3cc 10px,
+    #fcd3cc 20px
+  );
+  position: relative;
+  transition: width 0.25s ease;
+}
+
+.splash-star {
+  position: absolute;
+  right: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 22px;
+  filter: drop-shadow(0 0 6px #ffd966);
+}
+
+.splash-loading-text {
+  margin: 10px 0 0;
+  color: #fff8f0;
+  font-weight: 700;
+  font-size: 16px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+/* ================= 日夜動態背景層 ================= */
+.sky-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: url('../assets/web/background/01_campsite.webp');
+  background-position: -0.05% 0.03%;
+  background-size: 126.63% 100.42%;
+  background-repeat: no-repeat;
+  transition: filter 0.8s ease, background-image 0.3s ease;
+}
+
+.sky-backdrop.bg-memories {
+  background-image: url('../assets/web/background/02_memoir.webp');
+  background-position: 47.87% 76%;
+  background-size: 125% 110%;
+}
+.sky-backdrop.bg-chat {
+  background-image: url('../assets/web/background/03_chat.webp');
+  background-position: 40% 0%;
+  background-size: 125.90% 100.02%;
+}
+.sky-backdrop.bg-eat {
+  background-image: url('../assets/web/background/04_meal.webp');
+  background-position: 49.91% 55.56%;
+  background-size: 127.23% 101.08%;
+}
+.sky-backdrop.bg-sleep {
+  background-image: url('../assets/web/background/05_sleep.webp');
+  background-position: 3% 6.62%;
+  background-size: 133.52% 105.89%;
+}
+
+.sky-tint-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.8s ease, opacity 0.8s ease;
+}
+
+.stars-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.twinkle-star {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff6c9;
+  box-shadow: 0 0 8px #ffe47a;
+  animation: twinkle 2.6s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+.fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* ================= 主視窗與分頁 ================= */
+.main-viewport {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 12px) + 10px) 14px 115px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.svg-canvas-page {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.svg-el {
+  position: absolute;
+}
+
+.svg-img {
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.mood-title-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--brown);
+  pointer-events: none;
+}
+
+.svg-reply-bubble {
+  background: url('../assets/web/06_general/Frame/Frame4.webp') center/100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px 6px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.svg-submit-btn {
+  background: url('../assets/web/06_general/Frame/Frame3.webp') center/100% 100% no-repeat;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
+  padding-top: 12px;
+  z-index: 10;
+  pointer-events: auto;
+}
+
+.svg-submit-btn:active {
+  transform: scale(0.96);
+}
+
+.svg-polaroid-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.svg-quote-bubble {
+  background: url('../assets/web/06_general/Frame/Frame2.webp') center/100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 20px;
+}
+
+.svg-quote-bubble span {
+  position: relative;
+  font-weight: 700;
+  transform: rotate(-3deg);
+}
+
+.chat-header-avatar-svg {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.chat-header-text-svg {
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.chat-companion-strip-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.svg-bottom-nav {
+  position: absolute !important;
+  display: block !important;
+  padding: 0 !important;
+  height: auto;
+}
+
+.svg-nav-tab {
+  position: absolute;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8px !important;
+}
+
+.svg-nav-tab .nav-img-icon {
+  position: relative;
+  top: 4px !important;
+}
+
+.page::-webkit-scrollbar {
+  display: none;
+}
+
+.page.active {
+  display: flex;
+  animation: pageFadeIn 0.25s ease;
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= 頂部氣泡列 ================= */
+.top-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 5;
+}
+
+.status-col-left, .status-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.status-col-right {
+  flex-direction: row;
+  align-items: center;
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 246, 238, 0.94);
+  border: 2px solid #d9b5a6;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+.pill-badge.hand-pill {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  padding: 0 5.0cqw 0 12cqw;
+  min-height: 0;
+  font-size: 4cqw;
+  white-space: nowrap;
+  justify-content: flex-start;
+}
+
+.pill-badge.date-pill {
+  font-size: 4cqw;
+  width: 48cqw !important;
+  height: 10cqw !important;
+  padding: 0 6cqw 0 14cqw;
+  background-image: url('../assets/web/01_campsite/Date frame.webp');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0.6cqw !important;
+}
+
+.pill-badge.time-pill {
+  font-size: 4cqw;
+  width: 48cqw !important;
+  height: 10cqw !important;
+  padding: 0 6cqw 0 14cqw;
+  background-image: url('../assets/web/01_campsite/Time frame.webp');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0.6cqw !important;
+}
+
+.pill-badge.heart-pill {
+  font-size: 4cqw;
+  width: 40cqw !important;
+  height: 10cqw !important;
+  padding: 0 5cqw 0 12cqw;
+  background-image: url('../assets/web/06_general/Frame/Heart frame.webp');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  padding-bottom: 0.6cqw !important;
+}
+
+#app-shell.role-no-settings #btn-open-settings {
+  display: none !important;
+}
+
+#app-shell.role-no-settings #page-camp .heart-pill {
+  left: 58% !important;
+}
+
+.settings-img-btn {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.settings-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.2));
+}
+
+.icon-circle-btn, .back-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #d9b5a6;
+  background: rgba(255, 246, 238, 0.95);
+  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--brown);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.back-circle-btn {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ================= 手繪奶油筆記本卡片 ================= */
+.notebook-card {
+  position: relative;
+  background: var(--cream);
+  border: 2.5px solid #d4b0a0;
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.notebook-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgba(212, 176, 160, 0.65);
+  border-radius: 17px;
+  pointer-events: none;
+}
+
+.notebook-rings {
+  position: absolute;
+  left: -9px;
+  top: 22px;
+  bottom: 22px;
+  width: 16px;
+  background-image: radial-gradient(circle, #b58d7d 38%, transparent 42%);
+  background-size: 16px 26px;
+  background-repeat: repeat-y;
+  pointer-events: none;
+}

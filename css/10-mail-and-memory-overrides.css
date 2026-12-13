@@ -1,0 +1,391 @@
+/* Later mailbox layout fixes and memory-card adjustments. */
+/* ================= 露營地右上角：一顆一顆慢慢出現的思考泡泡 ================= */
+.camp-sky-bubble {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.camp-sky-bubble .bubble-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.camp-sky-bubble .bubble-step-1 {
+  animation: bubbleFade1 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-step-2 {
+  animation: bubbleFade2 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-step-3 {
+  animation: bubbleFade3 4.5s ease-in-out infinite;
+}
+
+.camp-sky-bubble .bubble-cloud-text {
+  position: absolute;
+  top: 8%;
+  left: 14%;
+  right: 8%;
+  bottom: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 3cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--brown);
+}
+
+@keyframes bubbleFade1 {
+  0%, 4%   { opacity: 0; transform: translateY(3px); }
+  16%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+@keyframes bubbleFade2 {
+  0%, 16%  { opacity: 0; transform: translateY(3px); }
+  28%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+@keyframes bubbleFade3 {
+  0%, 28%  { opacity: 0; transform: translateY(4px); }
+  42%, 82% { opacity: 1; transform: translateY(0); }
+  94%, 100%{ opacity: 0; transform: translateY(0); }
+}
+
+/* =========================================================
+   StarryCamp：信箱、心情紀錄與通知彈窗整合修正 v12
+   ========================================================= */
+
+/* 信箱空狀態：文字稍微往下，逗號後換行，並置中顯示 */
+.empty-inbox-placeholder {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 140px 12px 12px;
+  text-align: center;
+  color: var(--brown-soft);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+/* 🚨 信箱列表整體往上移 */
+.watercolor-mail-scroll {
+  /* 原本是 25.5%，我們把 top 調小，讓它往上貼齊標題 */
+  /* 底部維持留白給「全部已讀」 */
+  bottom: 16% !important;
+}
+
+
+
+
+
+/* 信箱關閉圖示統一使用 Close-btn.webp */
+.watercolor-close-btn,
+.watercolor-reader-close {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.watercolor-close-btn img,
+.watercolor-reader-close img,
+.unified-close-img-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 寫信按鈕：寬度依文字伸展，避免框框小於文字 */
+.settings-bg-card .admin-section-top .settings-img-btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  font-size: 12.5px !important;
+  padding: 8px 20px !important; /* 🚨 變大變寬 */
+  min-width: 90px !important;
+  min-height: 40px !important;
+  line-height: 1.25;
+}
+
+
+
+.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.settings-bg-card .admin-mood-row {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 14px !important;
+  gap: 10px;
+}
+
+.settings-bg-card .admin-mood-info strong {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.settings-bg-card .admin-mood-sub {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.settings-bg-card .admin-mood-row button {
+  flex: 0 0 auto;
+  min-width: 62px;
+  min-height: 32px;
+  padding: 6px 12px !important;
+}
+
+/* 寫信彈窗送出按鈕置中 */
+.compose-modal-footer {
+  width: 100%;
+}
+
+.submit-mail-btn {
+  min-width: 160px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 24px !important;
+}
+
+/* 通知彈窗：以 Pop.webp 作底圖，按鈕使用 Frame/Button.webp */
+.push-prompt-pop-card {
+  position: relative;
+  width: min(60vw, 300px);
+  aspect-ratio: 0.49 / 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.push-prompt-bg-img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.push-prompt-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26% 15% 20%;
+  color: var(--brown);
+}
+
+.push-prompt-inner h3 {
+  margin: 8px 0 0;
+  font-size: clamp(16px, 4.2vw, 19px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.push-prompt-icon {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.push-prompt-desc {
+  margin: 12px 0 20px;
+  font-size: clamp(12px, 3.3vw, 14px);
+  line-height: 1.8;
+  color: var(--brown-soft);
+}
+
+.push-prompt-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0px; /* 🚨 這是兩顆按鈕中間的間距，想靠近改小，想分開改大 */
+}
+
+.push-prompt-actions .custom-frame-btn {
+  flex: 0 0 42% !important; /* 👈 按鈕寬度：想變窄改小（如 36%），想變寬改大（如 48%） */
+  height: 46px !important;    /* 👈 按鈕高度：想變矮改小（如 36px），想變高改大（如 48px） */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  font-size: 14px !important; /* 👈 按鈕字體大小 */
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+}
+
+.push-prompt-actions .custom-frame-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 380px) {
+  .push-prompt-pop-card {
+    width: min(88vw, 320px);
+  }
+  .watercolor-read-all-btn {
+    width: 124px;
+    height: 42px;
+  }
+}
+
+
+/* 鎖定聊天室，不讓外層跟著滾動 */
+#page-chat {
+  position: absolute !important; /* 🚨 改這裡：absolute 才會乖乖待在 #app-shell 裡面 */
+  overflow: hidden !important;
+}
+
+/* 確保只有聊天訊息區可以滑動 */
+#chat-messages {
+  overscroll-behavior: contain !important; /* 阻止滑動穿透 */
+  touch-action: pan-y; /* 只允許垂直滑動 */
+}
+
+/* 鎖定 Body 不讓它滑動 */
+body {
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+/* 但在聊天室內部要允許滾動 */
+#page-chat,
+#chat-messages {
+  touch-action: pan-y !important;
+}
+
+
+
+/* 翻轉動畫容器 */
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* 🚨 背景圖大小與位置設定 */
+.memory-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill; /* 填滿容器，如果背景會變形，改成 cover 或 contain */
+  z-index: 1;
+}
+
+/* 內容區塊 */
+.memory-card-content {
+  justify-content: center;
+
+  /* 🚨 把上方的 padding 加大，把內容往下推；左右 padding 縮小，讓文字有更多空間 */
+
+  box-sizing: border-box; /* 確保 padding 不會撐破容器 */
+}
+
+/* 關閉按鈕 */
+.memory-close-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  padding: 0;
+}
+
+/* 照片 */
+.memory-photo {
+  width: 85%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* 標題與文字 */
+.memory-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--brown);
+  margin: 5px 0;
+  margin-top: -50px; /* 🚨 改成負數會往上移，想移多一點就改 -20px */
+  margin-bottom: 0px;
+}
+
+.memory-date {
+  font-size: 13px;
+  color: var(--brown-soft);
+  margin-bottom: 10px;
+  margin-top: 0px;
+}
+
+.memory-desc {
+  font-size: 14.3px;
+  line-height: 1.8;
+  color: var(--brown);
+  line-height: 1.5 !important;
+
+  /* 🚨 加上這行，讓瀏覽器保留你打的換行符號 */
+  white-space: pre-wrap !important;
+
+  /* 🚨 這裡是關鍵！限制文字區域的大小，超過就會滑動 */
+  max-height: 300px !important;
+  overflow-y: auto;
+  background: transparent !important;
+  border: none !important;
+  /* 🚨 隱藏右邊的白色捲軸（手機跟電腦都隱藏） */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.memory-desc::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+
+.memory-play-btn {
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+/* 🚨 翻轉動畫 */
+@keyframes flipIn {
+  0% {
+    transform: rotateY(90deg) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    opacity: 1;
+  }
+}
