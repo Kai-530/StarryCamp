@@ -6736,3 +6736,10 @@ button:active {
 #clear-chat-confirm-modal .confirm-actions {
   bottom: 10% !important;
 }
+
+/* ================= 情緒回收站鍵盤上移：平穩滑到鍵盤上方 ================= */
+#page-camp #mood-section-wrapper {
+  transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
+  transition: transform 0.24s ease-out !important;
+  will-change: transform;
+}
