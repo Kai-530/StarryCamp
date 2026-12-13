@@ -12,12 +12,14 @@
   --border-warm: #e6c6b8;
   --night-bg: #171a3b;
   --shadow-soft: 0 8px 24px rgba(34, 24, 58, 0.18);
-  --font-main: 'Zen Maru Gothic', 'Fredoka', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-main: 'Zen Maru Gothic', 'Noto Sans TC', 'Fredoka', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --vv-height: 100dvh;
   --vv-top: 0px;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -49,6 +51,15 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+/* 維持 700 字重，不再用描邊避免誤傷日文字 */
+#chat-messages,
+.chat-bubble,
+.food-name-label,
+.hand-drag-hint {
+  font-family: var(--font-main);
+  font-weight: 700;
 }
 
 #app {
@@ -5837,3 +5848,4 @@ textarea:disabled {
   transform: translate(var(--gif-x), var(--gif-y)) scale(var(--gif-scale)) !important;
   transform-origin: center bottom !important;
 }
+
