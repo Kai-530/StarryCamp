@@ -1,0 +1,149 @@
+/* Food page menu, hunger controls, and feeding visuals. */
+/* ================= 頁面 4：吃飯 ================= */
+.eat-top-bar { align-items: center; }
+
+.wood-sign-title {
+  background: #f5dcc4;
+  border: 2.5px solid #9c6f52;
+  border-radius: 16px;
+  padding: 5px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brown);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.fullness-pill {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 5px 10px;
+}
+
+.pill-badge.full-pill {
+  background-image: url('../assets/ui/04_meal/Full frame.webp');
+  padding: 7px 14px 7px 38px;
+}
+
+.hand-drag-hint {
+  background: url('../assets/web/06_general/Frame/Frame1.webp') center/100% 100% no-repeat;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8cqw;
+  font-weight: 700;
+  padding-left: 11%;
+  white-space: nowrap;
+}
+
+.fullness-label-svg {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 3.5cqw !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums !important;
+  margin-top: 2px !important;   /* 數字越小越往上（原本是 8px） */
+  margin-left: 9px !important;
+  transform: translateY(-2px) !important; /* 想再往上可改 -3px 或 -4px */
+}
+
+.fullness-bar-clip {
+  overflow: hidden;
+  transition: width 0.35s ease;
+}
+
+.fullness-fill-img {
+  width: 25.60cqw;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.svg-food-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.svg-food-btn-bg {
+  pointer-events: none;
+}
+
+.svg-food-drag-item {
+  pointer-events: auto;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.svg-food-drag-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.feed-log-line {
+  background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--brown);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.puppy-quote-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4cqw;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--brown);
+  text-align: center;
+}
+
+.svg-icon-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.svg-icon-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+
+
+.story-progress-img {
+  width: 53.78cqw;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.sleep-goodnight-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brown);
+  line-height: 1.35;
+  padding-right: 8px !important;
+}

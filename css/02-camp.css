@@ -1,0 +1,291 @@
+/* Campsite page artwork, mood station, and campsite controls. */
+/* ================= 頁面 1：露營地 ================= */
+.camp-stage {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 6px;
+}
+
+.camp-chars-wrap {
+  position: relative;
+  width: 82%;
+  max-width: 300px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.camp-chars-hotspot {
+  min-height: 185px;
+  width: 78%;
+}
+
+.camp-chars-wrap:active {
+  transform: scale(0.97);
+}
+
+.camp-chars-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(24, 16, 40, 0.32));
+}
+
+.action-anim-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.action-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  will-change: opacity;
+}
+
+.action-frame-1 {
+  opacity: 1;
+  animation: actionPureStepA 6s steps(1, end) infinite;
+}
+
+.action-frame-2 {
+  opacity: 0;
+  animation: actionPureStepB 6s steps(1, end) infinite;
+}
+
+@keyframes actionPureStepA {
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes actionPureStepB {
+  0%, 49.9% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+.campfire-btn {
+  position: absolute;
+  left: 12px;
+  bottom: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 224, 166, 0.25);
+  border: 2px solid rgba(255, 214, 130, 0.65);
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 180, 90, 0.5); }
+  50% { box-shadow: 0 0 20px rgba(255, 200, 110, 0.95); }
+}
+
+.mystery-box {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  background: rgba(255, 246, 238, 0.92);
+  border: 2px solid #e6b89c;
+  border-radius: 14px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  animation: gentleBounce 2s infinite;
+}
+.prop-emoji { font-size: 24px; }
+.prop-label { font-size: 11px; font-weight: 700; }
+
+.party-hats {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  font-size: 28px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.birthday-cake-prop {
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  background: rgba(255, 246, 238, 0.94);
+  border: 2px solid var(--pink);
+  border-radius: 16px;
+  padding: 6px 8px;
+  text-align: center;
+  z-index: 6;
+  box-shadow: var(--shadow-soft);
+}
+.candles-89 { display: flex; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--pink-deep); }
+.candle-digit { position: relative; }
+.candle-digit .flame { font-style: normal; font-size: 12px; vertical-align: super; }
+.candle-digit.blown .flame { opacity: 0.15; filter: grayscale(1); }
+.big-cake { font-size: 28px; line-height: 1.1; }
+.cake-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+
+.shooting-stars-hunt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+.hunt-star-btn {
+  position: absolute;
+  pointer-events: auto;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  filter: drop-shadow(0 0 8px #ffe47a);
+  animation: twinkle 1.5s infinite;
+}
+
+.mood-card {
+  margin-top: 4px;
+  padding: 20px 18px 18px 26px;
+  background: url('../assets/ui/01_campsite/Diary.webp') center/100% 100% no-repeat;
+  border: none;
+  box-shadow: none;
+}
+
+.mood-card::before,
+.mood-card .notebook-rings {
+  display: none;
+}
+
+.mood-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.mood-header h2 {
+  margin: 50;
+  font-size: 50px;
+  font-weight: 1000;
+}
+
+.mood-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mood-btn {
+  border: none;
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  padding: 5px 6px 8px 34px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brown);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 10;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mood-btn[data-mood="happy"] { background-image: url('../assets/web/01_campsite/Happy frame.webp'); }
+.mood-btn[data-mood="sad"] { background-image: url('../assets/web/01_campsite/Sad frame.webp'); }
+.mood-btn[data-mood="tired"] { background-image: url('../assets/web/01_campsite/Tired frame.webp'); }
+.mood-btn[data-mood="angry"] { background-image: url('../assets/web/01_campsite/Angry frame.webp'); }
+
+.mood-btn.active {
+  transform: scale(1.06);
+  filter: drop-shadow(0 3px 6px rgba(232, 122, 144, 0.45));
+}
+
+.mood-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: url('../assets/web/01_campsite/Mood-input frame.webp') center/100% 100% no-repeat;
+  border: none;
+  padding: 20px 70px;
+  margin-bottom: 0;
+  position: relative;
+  pointer-events: auto;
+  z-index: 10;
+}
+
+.mood-input-row input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--brown);
+}
+
+.mood-reply-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.bunny-mini-reply {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.mini-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--pink);
+  background: #fff;
+}
+
+.reply-speech {
+  background: #fff0f4;
+  border: 1.5px solid #f0c0cb;
+  border-radius: 14px;
+  padding: 10px 50px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.btn-pink-pill {
+  border: 2px solid #d98296;
+  background: linear-gradient(180deg, #ffcfd9 0%, #f5a9ba 100%);
+  color: var(--brown);
+  border-radius: 999px;
+  padding: 20px 30px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(232, 122, 144, 0.25);
+}
+
+.btn-pink-pill:active { transform: scale(0.96); }
