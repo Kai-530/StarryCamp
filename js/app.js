@@ -2604,6 +2604,11 @@ function bindCampMoodKeyboardShift() {
   const appShell = document.getElementById('app-shell');
   if (!campPage || !moodInput) return;
 
+  const virtualKeyboard = navigator.virtualKeyboard;
+  if (virtualKeyboard) {
+    virtualKeyboard.overlaysContent = true;
+  }
+
   let isFocused = false;
   const baseHeight = window.visualViewport
     ? window.visualViewport.height
@@ -2619,7 +2624,8 @@ function bindCampMoodKeyboardShift() {
     const vvHeight = window.visualViewport
       ? window.visualViewport.height
       : window.innerHeight;
-    const keyboardHeight = Math.max(0, baseHeight - vvHeight);
+    const keyboardHeight = virtualKeyboard?.boundingRect.height
+      || Math.max(0, baseHeight - vvHeight);
 
     const shiftPx = keyboardHeight > 80
       ? Math.min(Math.round(keyboardHeight * 0.72), 260)
@@ -2653,6 +2659,10 @@ function bindCampMoodKeyboardShift() {
       if (isFocused) applyMoodShift();
     });
   }
+
+  virtualKeyboard?.addEventListener('geometrychange', () => {
+    if (isFocused) applyMoodShift();
+  });
 }
 
 function initModalBackAndBackdropNavigation() {
