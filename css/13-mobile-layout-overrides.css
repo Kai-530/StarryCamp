@@ -421,3 +421,97 @@ textarea:disabled {
   height: auto !important;
   display: block !important;
 }
+
+
+/* ================= iOS 安全區與加入主畫面視窗修正 ================= */
+html, body {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+@supports (padding: env(safe-area-inset-top)) {
+  html, body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #app-shell {
+    height: min(
+      calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)),
+      calc(100vw * 1688 / 780)
+    );
+    width: min(
+      100vw,
+      calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 780 / 1688)
+    );
+  }
+}
+@media (display-mode: standalone) {
+  #app-shell {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+/* ================= 回憶明信片／照片響應式尺寸 ================= */
+#polaroid-grid .polaroid-card {
+  min-width: 0;
+  min-height: 0;
+}
+#polaroid-grid .polaroid-photo-wrap,
+#polaroid-grid .polaroid-photo-wrap img {
+  max-width: 100%;
+  min-width: 0;
+}
+#memory-modal .memory-card-container {
+  width: min(84vw, 350px) !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  overflow: hidden;
+}
+#memory-modal .memory-card-content {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* ================= 故事書字體與翻頁閱讀空間 ================= */
+.storybook-page-content {
+  font-size: clamp(13px, 3.45cqw, 17px) !important;
+  line-height: 1.8 !important;
+  padding: 1.5% 2.5%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.storybook-modal-backdrop {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ================= 背景微動畫：星光緩慢閃爍，不遮擋原插畫 ================= */
+#page-camp::after,
+#page-memories::after,
+#page-eat::after,
+#page-sleep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+  background-image:
+    radial-gradient(circle at 18% 24%, rgba(255,255,230,.9) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 31%, rgba(255,220,245,.85) 0 1px, transparent 2px),
+    radial-gradient(circle at 62% 76%, rgba(220,230,255,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 34% 86%, rgba(255,245,210,.8) 0 1px, transparent 2px);
+  animation: starryPageTwinkle 5s ease-in-out infinite alternate;
+}
+@keyframes starryPageTwinkle {
+  0% { opacity: .10; transform: translateY(0); }
+  100% { opacity: .34; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page-camp::after,
+  #page-memories::after,
+  #page-eat::after,
+  #page-sleep::after {
+    animation: none;
+  }
+}

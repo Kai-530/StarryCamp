@@ -211,7 +211,7 @@ export const FULLNESS_RULES = {
   minValue: 0,
   maxValue: 100,
   hungerThresholdPercent: 30,
-  decayIntervalMs: 15 * 60 * 1000,
+  decayIntervalMs: 12 * 60 * 1000,
   decayAmount: 1,
   decayCheckIntervalMs: 30 * 1000,
 };
@@ -338,6 +338,17 @@ export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness)
     if (!barImg.getAttribute('src')?.endsWith(targetBarSrc.replace('./', ''))) {
       barImg.src = targetBarSrc;
     }
+  }
+
+  const puppyQuote = document.getElementById('puppy-eat-quote');
+  if (puppyQuote) {
+    let quote = '';
+    if (clampedFullness >= 80) quote = '肚肚好飽呀！\\n現在好幸福～';
+    else if (clampedFullness >= 60) quote = '吃得剛剛好！\\n謝謝你餵我 ♡';
+    else if (clampedFullness >= 40) quote = '還有一點點餓餓！\\n可以陪我吃東西嗎？';
+    else if (clampedFullness >= 20) quote = '肚子咕嚕咕嚕…\\n我有點餓了嗚嗚';
+    else quote = '好餓好餓呀！\\n快來餵我吃東西～';
+    puppyQuote.innerHTML = quote.replace(/\\n/g, '<br>');
   }
 
   const fullnessClip = document.getElementById('fullness-bar-clip');
@@ -1413,8 +1424,8 @@ async function initSplash() {
     //06_general/Action/02_memoir
     './assets/web/06_general/Action/02_memoir/Action-gif.gif',
     //06_general/Action/04_meal
-    './assets/web/06_general/Action/04_meal/Cappuccino.gif',
-    './assets/web/06_general/Action/04_meal/Caramel pudding.gif',
+    './assets/web/06_general/Action/04_meal/Cappuccino.webp',
+    './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
     './assets/web/06_general/Action/04_meal/Honey milk.webp',
     './assets/web/06_general/Action/04_meal/Normal.webp',
     './assets/web/06_general/Action/04_meal/Normal-eat.webp',
@@ -1535,6 +1546,7 @@ export function showToast(msg) {
   }
 
   el.style.position = 'fixed';
+  el.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + 92px)';
   el.style.zIndex = '100000';
   el.textContent = msg;
   el.classList.remove('hidden');
@@ -1658,7 +1670,7 @@ function bindInboxAndPush() {
 
           document.getElementById('push-prompt-modal')?.classList.add('hidden');
           setPushBellVisibility(true);
-          showToast('通知開啓成功！有新信件會第一時間通知您哦！');
+          showToast('歡迎呀～之後收到信件會即時發送通知給你唷！');
         } else {
           localStorage.removeItem(PUSH_ENABLED_KEY);
           showToast('尚未允許通知權限，下次開啓時會再嘗試一次哦！');

@@ -11,7 +11,7 @@ import {
   resolveTimePhase,
   saveRoleChatHistory,
   showToast,
-} from '../app.js?v=20';
+} from '../app.js?v=21';
 import { selectedMood } from './camp.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
