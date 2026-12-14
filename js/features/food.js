@@ -9,7 +9,7 @@ import {
   isBirthdayActive,
   showToast,
   syncFullnessByElapsedTime,
-} from '../app.js?v=21';
+} from '../app.js?v=20';
 
 // Render the standard menu or birthday menu using the shared food layout.
 export function renderFoodMenu() {
@@ -62,6 +62,19 @@ export function renderFoodMenu() {
 const CLOSED_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal.webp';
 const OPEN_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal-eat.webp';
 
+// Define feeding animation assets and state for the drag-and-drop interaction.
+// 先測試卡布奇諾與焦糖布丁的 GIF（durationMs 可依你的 GIF 單次播放秒數微調）
+const FEED_GIF_CONFIG = {
+  '卡布奇諾': {
+    src: './assets/web/06_general/Action/04_meal/Cappuccino.gif',
+    durationMs: 4000,
+  },
+  '焦糖布丁': {
+    src: './assets/web/06_general/Action/04_meal/Caramel pudding.gif',
+    durationMs: 4000,
+  },
+};
+
 const DRAG_FOOD_IMAGES = {
   '卡布奇諾': './assets/web/04_meal/Cappuccino.webp',
   '焦糖布丁': './assets/web/04_meal/Caramel pudding.webp',
@@ -71,19 +84,63 @@ const DRAG_FOOD_IMAGES = {
   '燒心之水': './assets/web/04_meal/Water.webp',
 };
 
+let eatGifResetTimer = null;
+
 function getDragFoodImage(item) {
   return item?.dragImg || DRAG_FOOD_IMAGES[item?.name] || item?.img;
 }
 
-function setEatCharacterVisual(src) {
+function setEatCharacterVisual(src, { isFeedingGif = false, restartGif = false } = {}) {
   const charImg = document.getElementById('eat-chars-img');
   if (!charImg || !src) return;
+
+  clearTimeout(charImg._t);
+  clearTimeout(charImg._t2);
+  charImg.style.transition = 'none';
   charImg.style.opacity = '1';
-  charImg.src = src;
+
+  if (restartGif && src.toLowerCase().includes('.gif')) {
+    const sep = src.includes('?') ? '&' : '?';
+    charImg.src = '';
+    charImg.src = `${src}${sep}t=${Date.now()}`;
+  } else {
+    charImg.src = src;
+  }
+
+  charImg.classList.toggle('is-feeding-gif', Boolean(isFeedingGif));
 }
 
 function backToClosedMouth() {
-  setEatCharacterVisual(CLOSED_MOUTH_IMG);
+  if (eatGifResetTimer) {
+    clearTimeout(eatGifResetTimer);
+    eatGifResetTimer = null;
+  }
+  setEatCharacterVisual(CLOSED_MOUTH_IMG, { isFeedingGif: false, restartGif: false });
+}
+
+function playFeedingGifAndReturn(item) {
+  const gifConf = FEED_GIF_CONFIG[item?.name];
+  const gifSrc = gifConf?.src || item?.actionImg || item?.img;
+  const durationMs = gifConf?.durationMs || 2200;
+
+  if (!gifSrc) {
+    backToClosedMouth();
+    return;
+  }
+
+  if (eatGifResetTimer) {
+    clearTimeout(eatGifResetTimer);
+    eatGifResetTimer = null;
+  }
+
+  setEatCharacterVisual(gifSrc, {
+    isFeedingGif: Boolean(gifConf),
+    restartGif: true,
+  });
+
+  eatGifResetTimer = setTimeout(() => {
+    backToClosedMouth();
+  }, durationMs);
 }
 
 function isHitMouth(clientX, clientY, mouth, padding) {
@@ -97,7 +154,6 @@ function isHitMouth(clientX, clientY, mouth, padding) {
 }
 
 function startFoodDrag(e, item) {
-  if (isFeedingLock) return;
   e.preventDefault();
   const ghost = document.getElementById('drag-ghost');
   const mouth = document.getElementById('puppy-mouth-target');
@@ -128,11 +184,10 @@ function startFoodDrag(e, item) {
 
     const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 30);
     if (hit) {
-      if (feedPuppy(item)) {
-        playFeedingImageAndUnlock(item);
-      } else {
-        backToClosedMouth();
+      if (typeof feedPuppy === 'function') {
+        feedPuppy(item);
       }
+      playFeedingGifAndReturn(item);
     } else {
       backToClosedMouth();
     }
@@ -150,50 +205,13 @@ function moveGhost(x, y) {
 }
 
 let isFeedingLock = false;
-let feedingUnlockTimer = null;
-
-function playFeedingImageAndUnlock(item) {
-  const charImg = document.getElementById('eat-chars-img');
-  const actionSrc = item?.actionImg || item?.img || CLOSED_MOUTH_IMG;
-  if (!charImg) {
-    isFeedingLock = false;
-    return;
-  }
-
-  clearTimeout(feedingUnlockTimer);
-  isFeedingLock = true;
-  charImg.onload = () => {
-    charImg.onload = null;
-    clearTimeout(feedingUnlockTimer);
-    // 留一小段時間讓切換後的餵食圖片完整呈現，再恢復待機圖。
-    feedingUnlockTimer = setTimeout(() => {
-      backToClosedMouth();
-      isFeedingLock = false;
-    }, 900);
-  };
-  charImg.onerror = () => {
-    charImg.onload = null;
-    charImg.onerror = null;
-    clearTimeout(feedingUnlockTimer);
-    backToClosedMouth();
-    isFeedingLock = false;
-  };
-  charImg.src = actionSrc;
-
-  // 若瀏覽器快取圖片而沒有觸發 load，仍可避免永久鎖住。
-  feedingUnlockTimer = setTimeout(() => {
-    if (isFeedingLock) {
-      charImg.onload = null;
-      charImg.onerror = null;
-      backToClosedMouth();
-      isFeedingLock = false;
-    }
-  }, 3500);
-}
 
 function feedPuppy(item) {
-  if (isFeedingLock) return false;
+  if (isFeedingLock) return;
   isFeedingLock = true;
+  setTimeout(() => {
+    isFeedingLock = false;
+  }, 250);
 
   syncFullnessByElapsedTime();
   const currentFullness = getRoleFullnessData().fullness;
@@ -204,8 +222,7 @@ function feedPuppy(item) {
       quoteEl.innerHTML = '我已經吃飽啦！<br>不可以再餵我拉';
     }
     showToast('好飽呀！等肚子餓一點再餵食哦 ♡');
-    isFeedingLock = false;
-    return false;
+    return;
   }
 
   // 1. 飽食度獨立計算
@@ -220,12 +237,26 @@ function feedPuppy(item) {
   // 3. 愛心獨立計算
   addHearts(item.hearts);
 
+  const quoteEl = document.getElementById('puppy-eat-quote');
+  if (quoteEl) {
+    const raw = String(item.quote || '');
+    const cleanQuote = raw.replace(/\n/g, '').slice(0, 12);
+    if (raw.includes('\n')) {
+      const [line1, line2] = raw.split('\n');
+      quoteEl.innerHTML = `${line1.slice(0, 6)}<br>${(line2 || '').slice(0, 6)}`;
+    } else if (cleanQuote.length > 6) {
+      const mid = Math.ceil(cleanQuote.length / 2);
+      quoteEl.innerHTML = `${cleanQuote.slice(0, mid)}<br>${cleanQuote.slice(mid)}`;
+    } else {
+      quoteEl.textContent = cleanQuote;
+    }
+  }
+
   const chew = document.getElementById('chew-effect');
   if (chew) {
     chew.classList.remove('hidden');
     setTimeout(() => chew.classList.add('hidden'), 1000);
   }
-  return true;
 }
 
 // Read and render the current account's recent feeding history.

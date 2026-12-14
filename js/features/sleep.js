@@ -1,40 +1,23 @@
 // Sleep-page audio controls, storybook navigation, and narration playback.
 import { STORYBOOK_PAGES } from '../data.js';
 import { soundEngine } from '../audio.js';
-import { showToast } from '../app.js?v=21';
+import { showToast } from '../app.js?v=20';
 
 let storyPlaying = false;
 let storyTimer = null;
 let storyProgressSec = 0;
 let storyPageIdx = 0;
 
-const STORYBOOK_READ_PAGES = STORYBOOK_PAGES.flatMap((paragraph) => {
-  const sentences = String(paragraph).match(/[^。！？!?]+[。！？!?]?/g) || [String(paragraph)];
-  const pages = [];
-  let current = '';
-  sentences.forEach((sentence) => {
-    const part = sentence.trim();
-    if (!part) return;
-    if (current && (current.length + part.length > 48)) {
-      pages.push(current);
-      current = '';
-    }
-    current += part;
-  });
-  if (current) pages.push(current);
-  return pages;
-});
-
 // Render the current two-page spread and keep its navigation buttons in sync.
 function renderStoryPage() {
   const leftPage = document.getElementById('storybook-left-page');
   const rightPage = document.getElementById('storybook-right-page');
-  const spreadCount = Math.ceil(STORYBOOK_READ_PAGES.length / 2);
+  const spreadCount = Math.ceil(STORYBOOK_PAGES.length / 2);
   const leftIndex = storyPageIdx * 2;
   const rightIndex = leftIndex + 1;
 
-  if (leftPage) leftPage.textContent = STORYBOOK_READ_PAGES[leftIndex] || '';
-  if (rightPage) rightPage.textContent = STORYBOOK_READ_PAGES[rightIndex] || '';
+  if (leftPage) leftPage.textContent = STORYBOOK_PAGES[leftIndex] || '';
+  if (rightPage) rightPage.textContent = STORYBOOK_PAGES[rightIndex] || '';
 
   const pageNumber = document.getElementById('story-page-num');
   if (pageNumber) pageNumber.textContent = `${storyPageIdx + 1} / ${spreadCount}`;
@@ -140,16 +123,6 @@ function togglePlayStory() {
 
 // Bind white-noise, story-favorite, narration, and manual page controls.
 export function bindSleepPage() {
-  const stopSleepAudioWhenLeaving = () => {
-    soundEngine.stopWhiteNoise();
-    document.querySelectorAll('.wn-btn').forEach((button) => button.classList.remove('active'));
-    document.querySelectorAll('.wn-label').forEach((label) => label.classList.remove('active'));
-  };
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') stopSleepAudioWhenLeaving();
-  });
-  window.addEventListener('pagehide', stopSleepAudioWhenLeaving);
-
   document.querySelectorAll('.wn-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const active = soundEngine.toggleWhiteNoise(btn.dataset.noise);
@@ -177,11 +150,6 @@ export function bindSleepPage() {
   document.getElementById('btn-play-story')?.addEventListener('click', togglePlayStory);
   document.getElementById('btn-auto-story')?.addEventListener('click', togglePlayStory);
 
-  const storyBackdrop = document.getElementById('storybook-modal');
-  storyBackdrop?.addEventListener('click', (event) => {
-    if (event.target === storyBackdrop) storyBackdrop.classList.add('hidden');
-  });
-
   document.getElementById('btn-manual-story')?.addEventListener('click', () => {
     stopStoryPlayback(true);
     storyPageIdx = 0;
@@ -196,7 +164,7 @@ export function bindSleepPage() {
     }
   });
   document.getElementById('btn-story-next')?.addEventListener('click', () => {
-    if (storyPageIdx < Math.ceil(STORYBOOK_READ_PAGES.length / 2) - 1) {
+    if (storyPageIdx < Math.ceil(STORYBOOK_PAGES.length / 2) - 1) {
       storyPageIdx++;
       renderStoryPage();
     }
