@@ -204,7 +204,6 @@ export function bindChat() {
     const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
     const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
-
     if (isChatKeyboardOpen) {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;

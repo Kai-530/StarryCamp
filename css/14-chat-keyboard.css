@@ -275,20 +275,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 單獨調整餵食時播放的 GIF 大小與位置 */
-#page-eat #eat-chars-img.is-feeding-gif {
-  --gif-scale: 0.92;     /* 縮放倍率：1 = 原大小，1.15 = 放大 15%，0.85 = 縮小 15% */
-  --gif-x: 6cqw;       /* 依容器寬度等比左右位移（正數往右、負數往左） */
-  --gif-y: -12cqw;        /* 依容器寬度等比上下位移（正數往下、負數往上） */
-
-  width: auto !important;
-  height: 100% !important;
-  max-width: 100% !important;
-  max-height: 100% !important;
-  object-fit: contain !important;
-  transform: translate(var(--gif-x), var(--gif-y)) scale(var(--gif-scale)) !important;
-  transform-origin: center bottom !important;
-}
 
 /* 統一拍立得內文、心情輸入框、聊天輸入框與通知／定位說明文字字重為 500，且不影響外框高度 */
 #memory-modal .memory-desc,

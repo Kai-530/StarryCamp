@@ -12,8 +12,7 @@ import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
-import { renderFeedLogs, renderFoodMenu } from './features/food.js';
-import { bindSleepPage } from './features/sleep.js';
+import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';import { bindSleepPage } from './features/sleep.js';
 import {
   hasRepliedMoodInSettings,
   markMoodAsRepliedInSettings,
@@ -211,7 +210,7 @@ export const FULLNESS_RULES = {
   minValue: 0,
   maxValue: 100,
   hungerThresholdPercent: 30,
-  decayIntervalMs: 15 * 60 * 1000,
+  decayIntervalMs: 12 * 60 * 1000,
   decayAmount: 1,
   decayCheckIntervalMs: 30 * 1000,
 };
@@ -344,6 +343,8 @@ export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness)
   if (fullnessClip) {
     fullnessClip.style.width = `${(clampedFullness / 100) * 25.60}%`;
   }
+
+  renderPuppyEatQuoteByFullness(clampedFullness);
 }
 
 function startFullnessDecayLoop() {
@@ -1396,7 +1397,7 @@ async function initSplash() {
     './assets/web/05_sleep/Playback progress bar.webp',
     './assets/web/05_sleep/Playback progress.webp?v=2',
     './assets/web/05_sleep/Rain sound.webp',
-    './assets/web/05_sleep/Read book.webp',
+    './assets/web/05_sleep/Read-book.webp',
     './assets/web/05_sleep/Repeat playback button.webp',
     './assets/web/05_sleep/Sleep frame.webp',
     './assets/web/05_sleep/Story book.webp',

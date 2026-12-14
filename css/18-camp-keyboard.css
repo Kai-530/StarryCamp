@@ -1,20 +1,6 @@
 /* Final campsite keyboard positioning rules. */
 /* ================= 情緒回收站鍵盤上移：平穩滑到鍵盤上方 ================= */
 
-@media screen and (max-width: 600px) {
-  #app-shell.camp-mood-keyboard-open {
-    top: 0 !important;
-    height: var(--base-height, 100dvh) !important;
-  }
-
-  #app-shell.camp-mood-keyboard-open .bottom-nav {
-    display: flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
-}
-
 #page-camp #mood-section-wrapper {
   position: relative;
   z-index: 20;

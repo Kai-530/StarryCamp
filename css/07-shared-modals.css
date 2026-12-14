@@ -168,21 +168,25 @@
   50% { transform: translateY(-6px); }
 }
 
+/* 提示框 */
 .toast-banner {
   position: absolute;
   top: 14.5%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 700;
-  background: #F9DFE5;;
+  background: #F9DFE5;
   border: 2px solid #EBC0CD;
   border-radius: 999px;
-  padding: 4px 10px;     /* 🚨 改這裡：上下 8px，左右 16px。想變大就改 10px 20px */
-  font-size: 11px;       /* 🚨 改這裡：字體大小，想變大改成 14px 或 15px */
+  padding: clamp(2.5px, 0.6vw, 4.5px) clamp(7px, 1.8vw, 9px);
+  font-size: clamp(9px, 1.75vw, 11px);
+  line-height: 1.25;
   font-weight: 700;
   box-shadow: var(--shadow-soft);
-  white-space: nowrap;   /* 🚨 如果不想要它是一長條，可以把這行刪掉，讓它變兩行 */
-  max-width: 90%;        /* 🚨 新增這行，避免字太長超出螢幕 */
+  max-width: 65%;
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .menu-header-overlay {

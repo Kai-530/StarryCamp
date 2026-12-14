@@ -8,16 +8,71 @@ let storyTimer = null;
 let storyProgressSec = 0;
 let storyPageIdx = 0;
 
+function clearWhiteNoiseUI() {
+  document.querySelectorAll('.wn-btn').forEach((button) => {
+    button.classList.remove('active');
+  });
+  document.querySelectorAll('.wn-label').forEach((label) => {
+    label.classList.remove('active');
+  });
+}
+
+function stopWhiteNoiseAndSyncUI() {
+  soundEngine.stopWhiteNoise();
+  clearWhiteNoiseUI();
+}
+
+function getCompactStoryPages() {
+  const rawPages = Array.isArray(STORYBOOK_PAGES) ? STORYBOOK_PAGES : [];
+  const compact = [];
+  const maxCharsPerPage = 32;
+
+  rawPages.forEach((chunk) => {
+    const parts = String(chunk || '')
+      .split(/\n+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    parts.forEach((part) => {
+      if (part.length <= maxCharsPerPage) {
+        compact.push(part);
+        return;
+      }
+
+      let rest = part;
+      while (rest.length > maxCharsPerPage) {
+        let cut = -1;
+        for (const p of ['。', '！', '？', '～', '，', '、']) {
+          const idx = rest.slice(0, maxCharsPerPage).lastIndexOf(p);
+          if (idx > cut) cut = idx;
+        }
+        if (cut < 6) cut = maxCharsPerPage - 1;
+        compact.push(rest.slice(0, cut + 1).trim());
+        rest = rest.slice(cut + 1).trim();
+      }
+      if (rest) compact.push(rest);
+    });
+  });
+
+  return compact.length > 0 ? compact : rawPages;
+}
+
 // Render the current two-page spread and keep its navigation buttons in sync.
 function renderStoryPage() {
+  const pages = getCompactStoryPages();
   const leftPage = document.getElementById('storybook-left-page');
   const rightPage = document.getElementById('storybook-right-page');
-  const spreadCount = Math.ceil(STORYBOOK_PAGES.length / 2);
+  const spreadCount = Math.max(1, Math.ceil(pages.length / 2));
+
+  if (storyPageIdx >= spreadCount) {
+    storyPageIdx = spreadCount - 1;
+  }
+
   const leftIndex = storyPageIdx * 2;
   const rightIndex = leftIndex + 1;
 
-  if (leftPage) leftPage.textContent = STORYBOOK_PAGES[leftIndex] || '';
-  if (rightPage) rightPage.textContent = STORYBOOK_PAGES[rightIndex] || '';
+  if (leftPage) leftPage.textContent = pages[leftIndex] || '';
+  if (rightPage) rightPage.textContent = pages[rightIndex] || '';
 
   const pageNumber = document.getElementById('story-page-num');
   if (pageNumber) pageNumber.textContent = `${storyPageIdx + 1} / ${spreadCount}`;
@@ -121,8 +176,28 @@ function togglePlayStory() {
   window.speechSynthesis.speak(utterance);
 }
 
+function bindBackgroundAutoStop() {
+  if (window.__starryCampSleepBgStopBound) return;
+  window.__starryCampSleepBgStopBound = true;
+
+  const handleLeaveApp = () => {
+    stopWhiteNoiseAndSyncUI();
+    stopStoryPlayback(false);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      handleLeaveApp();
+    }
+  });
+
+  window.addEventListener('pagehide', handleLeaveApp);
+}
+
 // Bind white-noise, story-favorite, narration, and manual page controls.
 export function bindSleepPage() {
+  bindBackgroundAutoStop();
+
   document.querySelectorAll('.wn-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const active = soundEngine.toggleWhiteNoise(btn.dataset.noise);
@@ -150,11 +225,19 @@ export function bindSleepPage() {
   document.getElementById('btn-play-story')?.addEventListener('click', togglePlayStory);
   document.getElementById('btn-auto-story')?.addEventListener('click', togglePlayStory);
 
+  const storybookModal = document.getElementById('storybook-modal');
+  storybookModal?.addEventListener('click', (e) => {
+    const bookEl = storybookModal.querySelector('.storybook-readbook');
+    if (!bookEl || !bookEl.contains(e.target)) {
+      storybookModal.classList.add('hidden');
+    }
+  });
+
   document.getElementById('btn-manual-story')?.addEventListener('click', () => {
     stopStoryPlayback(true);
     storyPageIdx = 0;
     renderStoryPage();
-    document.getElementById('storybook-modal')?.classList.remove('hidden');
+    storybookModal?.classList.remove('hidden');
   });
 
   document.getElementById('btn-story-prev')?.addEventListener('click', () => {
@@ -164,7 +247,8 @@ export function bindSleepPage() {
     }
   });
   document.getElementById('btn-story-next')?.addEventListener('click', () => {
-    if (storyPageIdx < Math.ceil(STORYBOOK_PAGES.length / 2) - 1) {
+    const spreadCount = Math.max(1, Math.ceil(getCompactStoryPages().length / 2));
+    if (storyPageIdx < spreadCount - 1) {
       storyPageIdx++;
       renderStoryPage();
     }

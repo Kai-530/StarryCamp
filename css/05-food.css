@@ -90,6 +90,12 @@
   pointer-events: none;
 }
 
+/*食物鎖定狀態*/
+.svg-food-drag-item.is-food-locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .feed-log-line {
   background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
   display: flex;
