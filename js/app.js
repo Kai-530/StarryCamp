@@ -1413,8 +1413,8 @@ async function initSplash() {
     //06_general/Action/02_memoir
     './assets/web/06_general/Action/02_memoir/Action-gif.gif',
     //06_general/Action/04_meal
-    './assets/web/06_general/Action/04_meal/Cappuccino.gif',
-    './assets/web/06_general/Action/04_meal/Caramel pudding.gif',
+    './assets/web/06_general/Action/04_meal/Cappuccino.webp',
+    './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
     './assets/web/06_general/Action/04_meal/Honey milk.webp',
     './assets/web/06_general/Action/04_meal/Normal.webp',
     './assets/web/06_general/Action/04_meal/Normal-eat.webp',
