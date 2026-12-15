@@ -177,7 +177,7 @@ export function bindChat() {
     ? window.visualViewport.height
     : window.innerHeight;
   let isInputFocused = false;
-  // 只記錄實際鍵盤是否已彈出；輸入框維持 focus 不代表鍵盤仍然顯示。
+  // 以 Visual Viewport 高度差判斷鍵盤是否真的已經顯示。
   let isKeyboardVisibleNow = false;
 
   const scrollChatToBottom = () => {
@@ -240,12 +240,12 @@ export function bindChat() {
   // 不依賴 focus，因為輸入框取得焦點後，後續點擊不會再次觸發 focus。
   if (chatBox) {
     input.addEventListener('pointerdown', () => {
-      // 只有鍵盤尚未彈出時才播放訊息串上滑動畫。
-      // 鍵盤已開啟時再次點擊輸入框，不重播動畫；鍵盤收起後會自動恢復。
+      // 鍵盤已經顯示時再次點擊輸入框，不重播訊息串上滑動畫。
+      // 鍵盤收起後，Visual Viewport 會更新判斷，動畫便會再次啟用。
       if (isKeyboardVisibleNow) return;
 
       chatBox.classList.remove('chat-messages-tap-rise');
-      // 強制瀏覽器套用移除後的狀態，讓鍵盤未開啟時的點擊可以重播動畫。
+      // 強制瀏覽器套用移除後的狀態，讓連續點擊也能重播動畫。
       void chatBox.offsetWidth;
       chatBox.classList.add('chat-messages-tap-rise');
     });
