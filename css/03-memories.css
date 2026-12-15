@@ -101,6 +101,7 @@
   filter: brightness(1) saturate(1) contrast(1);
 }
 
+
 .polaroid-card.locked .polaroid-photo-wrap img {
   filter: blur(8px) brightness(0.75);
   transform: scale(1.1);

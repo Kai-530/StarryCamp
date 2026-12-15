@@ -245,15 +245,15 @@ button:active {
   white-space: nowrap;
 }
 .storybook-page-btn {
-  min-width: clamp(72px, 18vw, 108px);
-  min-height: clamp(30px, 7vw, 42px);
+  min-width: clamp(100px, 18vw, 130px);
+  min-height: clamp(45px, 7vw, 60px);
   padding: 5px 10px;
   border: 0;
   border-radius: 0;
   background: url('../assets/web/06_general/Frame/Button.webp') center / 100% 100% no-repeat;
   color: var(--brown);
   font-family: inherit;
-  font-size: clamp(11px, 2.9vw, 15px);
+  font-size: clamp(13px, 2.9vw, 16px);
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -272,19 +272,19 @@ button:active {
 
 /* 雙頁排版 */
 .storybook-page-content.storybook-left-page {
-  left: 13% !important;
+  left: 11.8% !important;
   top: 26.5% !important;
   width: 35.5% !important;
   height: 42% !important;
   padding: 2.5% 2.5% !important;
-  font-size: clamp(11px, 2.8vw, 14.5px) !important;
+  font-size: clamp(13px, 2.8vw, 16px) !important;
   line-height: 1.75 !important;
   text-align: left;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
 }
 .storybook-page-content.storybook-right-page {
-  left: 56% !important;
+  left: 55.8% !important;
   top: 26.5% !important;
   width: 35.5% !important;
   height: 42% !important;
@@ -305,12 +305,6 @@ button:active {
   justify-items: center;
   gap: 4px !important;
 }
-.storybook-page-btn {
-  min-width: clamp(58px, 15vw, 82px) !important;
-  min-height: clamp(25px, 6vw, 32px) !important;
-  padding: 3px 6px !important;
-  font-size: clamp(10px, 2.45vw, 12px) !important;
-}
 #btn-story-prev { justify-self: center; }
 #btn-story-next { justify-self: center; }
 .storybook-nav #story-page-num {
@@ -321,9 +315,11 @@ button:active {
   opacity: 0.48;
   cursor: default;
 }
+
+/*關閉故事書按鈕*/
 .storybook-close-btn {
-  width: clamp(24px, 5.5vw, 34px) !important;
-  height: clamp(24px, 5.5vw, 34px) !important;
+  width: clamp(32px, 5.5vw, 40px) !important;
+  height: clamp(32px, 5.5vw, 40px) !important;
   top: 21.5% !important;
   right: 6% !important;
 }
@@ -349,7 +345,7 @@ button:active {
 @media (max-width: 520px) {
   .storybook-page-content.storybook-left-page,
   .storybook-page-content.storybook-right-page {
-    font-size: clamp(10.5px, 2.9vw, 14px) !important;
+    font-size: clamp(13px, 2.9vw, 1px) !important;
     line-height: 1.7 !important;
   }
   .storybook-nav { bottom: 26% !important; }
@@ -373,10 +369,10 @@ button:active {
 /* 手動翻頁 / 自動播放的圖標比較寬，往右推多一點 */
 #page-sleep .sleep-mode-label[style*="left:29%"],
 #page-sleep .sleep-mode-label[style*="left: 29%"] {
-  padding-left: 10% !important;  /* 🚨 手動翻頁專屬微調 */
+  padding-left: 8% !important;  /* 🚨 手動翻頁專屬微調 */
 }
 
 #page-sleep .sleep-mode-label[style*="left:66%"],
 #page-sleep .sleep-mode-label[style*="left: 66%"] {
-  padding-left: 8% !important;  /* 🚨 自動播放專屬微調 */
+  padding-left: 6% !important;  /* 🚨 自動播放專屬微調 */
 }

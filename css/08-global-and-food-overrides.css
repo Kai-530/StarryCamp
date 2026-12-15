@@ -106,8 +106,8 @@
 /* 2. 鼠標起點位置與大小 */
 #page-eat .drag-mouse-anim {
   position: absolute;
-  left: 29%;    /* 【鼠標左右起點】數字越小越往左、越大越往右 */
-  bottom: -2%;  /* 【鼠標上下位置】數字越大越往上、越小越往下 */
+  left: 30%;    /* 【鼠標左右起點】數字越小越往左、越大越往右 */
+  bottom: -6%;  /* 【鼠標上下位置】數字越大越往上、越小越往下 */
   width: 10%;  /* 【鼠標大小】數字越大鼠標越大，越小鼠標越小 */
   height: auto;
   object-fit: contain;
@@ -172,7 +172,7 @@
   justify-content: center !important;
   text-align: center !important;
   font-size: 3.8cqw !important; /* 【文字大小】數字越大字越大，越小字越小 */
-  padding: 30px 0 0 42px !important; /* 【文字上下位置】數字越大越往下，越小越往上 */
+  padding: 6.5% 0 0 42px !important; /* 【文字上下位置】數字越大越往下，越小越往上 */
   transform: translateX(7%) !important; /* 【文字左右位置】正數往右（例如 10%），負數往左 */
   box-sizing: border-box;
 }

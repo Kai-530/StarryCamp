@@ -14,10 +14,10 @@
 
 #page-eat #eat-drop-zone {
   position: absolute !important;
-  top: 26% !important;
+  top: 28% !important;
   left: 0% !important;
   width: 100% !important;
-  height: 40% !important;
+  height: 36% !important;
   display: flex !important;
   align-items: flex-end !important;
   justify-content: center !important;
@@ -31,12 +31,12 @@
 /* 人物圖片本身不要攔截點擊，讓底下的食物按鈕可以被拖曳 */
 #page-eat #eat-chars-img {
   width: auto !important;
-  height: 100% !important;
-  max-width: 100% !important;
+  height: auto !important;
+  max-width: 92% !important;
   max-height: 100% !important;
   object-fit: contain !important;
   object-position: center bottom !important;
-  transform: scale(1.06) !important;
+  transform: scale(0.92) !important;
   transform-origin: center bottom !important;
 
   /* 🚨 改成 none，人物不是互動元素，不要攔截食物點擊 */

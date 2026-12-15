@@ -1535,8 +1535,8 @@ export function showToast(msg) {
     document.body.appendChild(el);
   }
 
-  el.style.position = 'fixed';
-  el.style.zIndex = '100000';
+  el.style.position = 'absolute';
+  el.style.zIndex = '700';
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(el._t);
