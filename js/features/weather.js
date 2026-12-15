@@ -8,7 +8,10 @@ const weatherState = {
   longitude: null,
   refreshTimer: null,
   lastSuccessfulUpdateHour: null,
-  isFetching: false
+  isFetching: false,
+  temperature: null,
+  precipitationProbability: null,
+  observedAt: null
 };
 
 // Display weather values and schedule hourly refreshes for the saved location.
@@ -25,6 +28,22 @@ function setWeatherValues(temperature, precipitation) {
     const isValidRain = precipitation !== null && precipitation !== undefined && Number.isFinite(Number(precipitation));
     precipitationEl.textContent = isValidRain ? `${Math.round(Number(precipitation))}` : '--';
   }
+}
+
+// Provide only validated weather values to the chat request. No coordinates are exposed.
+export function getWeatherContextForAI() {
+  const hasValidWeather =
+    Number.isFinite(weatherState.temperature) &&
+    Number.isFinite(weatherState.precipitationProbability);
+
+  if (!hasValidWeather) return null;
+
+  return {
+    temperature: weatherState.temperature,
+    precipitationProbability: weatherState.precipitationProbability,
+    observedAt: weatherState.observedAt,
+    source: 'Open-Meteo'
+  };
 }
 
 function getLocalHourKey(date = new Date()) {
@@ -86,7 +105,21 @@ async function fetchWeatherForCurrentLocation() {
       throw new Error('Current-hour precipitation probability is unavailable');
     }
 
-    setWeatherValues(temperature, hourlyProbabilities[hourIndex]);
+    const numericTemperature = Number(temperature);
+    const numericPrecipitation = Number(hourlyProbabilities[hourIndex]);
+    if (
+      !Number.isFinite(numericTemperature) ||
+      !Number.isFinite(numericPrecipitation) ||
+      numericPrecipitation < 0 ||
+      numericPrecipitation > 100
+    ) {
+      throw new Error('Weather API returned invalid values');
+    }
+
+    weatherState.temperature = numericTemperature;
+    weatherState.precipitationProbability = numericPrecipitation;
+    weatherState.observedAt = apiCurrentTime;
+    setWeatherValues(numericTemperature, numericPrecipitation);
     weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
   } catch (error) {
     console.warn('[StarryCamp Weather] 更新失敗，保留上次天氣資料：', error);
@@ -138,6 +171,11 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
     (error) => {
       console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
       localStorage.removeItem(getRoleGpsStorageKey());
+      weatherState.latitude = null;
+      weatherState.longitude = null;
+      weatherState.temperature = null;
+      weatherState.precipitationProbability = null;
+      weatherState.observedAt = null;
       setWeatherValues(null, null);
       syncGpsShortcutVisibility();
 

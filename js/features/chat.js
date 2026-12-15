@@ -13,6 +13,7 @@ import {
   showToast,
 } from '../app.js?v=20';
 import { selectedMood } from './camp.js';
+import { getWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
 const CHAT_AVATARS = {
@@ -154,6 +155,7 @@ async function requestAIReply(userText) {
       history: recentMessages,
       mood: typeof selectedMood !== 'undefined' ? selectedMood : '',
       timePhase: typeof resolveTimePhase === 'function' ? resolveTimePhase() : '',
+      weather: getWeatherContextForAI(),
     }),
   });
 
