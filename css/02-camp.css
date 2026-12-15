@@ -112,54 +112,6 @@
 .prop-emoji { font-size: 24px; }
 .prop-label { font-size: 11px; font-weight: 700; }
 
-.party-hats {
-  position: absolute;
-  top: -16px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-around;
-  font-size: 28px;
-  pointer-events: none;
-  z-index: 4;
-}
-
-.birthday-cake-prop {
-  position: absolute;
-  right: 8px;
-  top: 4px;
-  background: rgba(255, 246, 238, 0.94);
-  border: 2px solid var(--pink);
-  border-radius: 16px;
-  padding: 6px 8px;
-  text-align: center;
-  z-index: 6;
-  box-shadow: var(--shadow-soft);
-}
-.candles-89 { display: flex; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--pink-deep); }
-.candle-digit { position: relative; }
-.candle-digit .flame { font-style: normal; font-size: 12px; vertical-align: super; }
-.candle-digit.blown .flame { opacity: 0.15; filter: grayscale(1); }
-.big-cake { font-size: 28px; line-height: 1.1; }
-.cake-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
-
-.shooting-stars-hunt {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 8;
-}
-.hunt-star-btn {
-  position: absolute;
-  pointer-events: auto;
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-  filter: drop-shadow(0 0 8px #ffe47a);
-  animation: twinkle 1.5s infinite;
-}
-
 .mood-card {
   margin-top: 4px;
   padding: 20px 18px 18px 26px;

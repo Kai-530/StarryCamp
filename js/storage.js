@@ -9,9 +9,7 @@ const DEFAULT_STATE = {
   moodLogs: [],
   customDevReply: '',
   chatHistory: [],
-  foundStars: [],
-  candlesBlown: false,
-  puzzleSolved: false
+  foundStars: []
 };
 
 export function loadState() {

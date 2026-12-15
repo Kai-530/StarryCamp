@@ -139,15 +139,6 @@
   font-weight: 700;
 }
 
-.birthday-gift-card {
-  background: var(--cream);
-  border: 3px solid var(--pink);
-  border-radius: 26px;
-  padding: 26px 20px;
-  text-align: center;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-}
-
 .gift-bounce { font-size: 48px; animation: gentleBounce 1.4s infinite; }
 
 .btn-primary-pink {

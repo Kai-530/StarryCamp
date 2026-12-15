@@ -300,18 +300,12 @@ export function bindChat() {
     }, 90);
   });
 
-
   // 按下傳送按鈕時保留輸入框焦點，避免鍵盤意外收起。
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
     });
   }
-
-  document.getElementById('btn-chat-easter')?.addEventListener('click', () => {
-    input.value = '生日快樂';
-    input.focus();
-  });
 
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
@@ -490,3 +484,5 @@ export function bindChat() {
     }
   });
 }
+
+

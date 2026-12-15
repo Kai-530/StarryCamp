@@ -417,7 +417,7 @@
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
 }
 
-/* 生日限定活動預覽外框（套用 Mail-unread.webp */
+/* 下拉選單外框（套用 Mail-unread.webp） */
 .custom-select-frame {
   position: relative;
   width: 100%;
