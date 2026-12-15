@@ -132,8 +132,8 @@ function appendChatDOM(sender, text, time, customAvatar) {
     <div class="chat-bubble">${String(text || '').replace(/\n/g, '<br>')}</div>
     <span class="chat-time">${time}</span>
   `;
+  // 一般訊息只加入畫面，不主動改變使用者目前的閱讀位置。
   box.appendChild(row);
-  box.scrollTop = box.scrollHeight;
 }
 
 // Request an assistant reply using the recent conversation context.
@@ -186,14 +186,18 @@ export function bindChat() {
     : window.innerHeight;
   let isInputFocused = false;
   let wasKeyboardVisible = false;
+  // 只有從「鍵盤收起」狀態首次開啟鍵盤時，才安排一次訊息串平滑捲動。
+  let shouldScrollOnKeyboardOpen = false;
 
+  // 只有 AI 回覆完成或鍵盤由收起變成彈出時才呼叫；
+  // 手動滑動、輸入框重新取得焦點、鍵盤收起都不會觸發。
   const scrollChatToBottom = () => {
     if (!chatBox) return;
     requestAnimationFrame(() => {
-      chatBox.scrollTop = chatBox.scrollHeight;
-      setTimeout(() => {
-        chatBox.scrollTop = chatBox.scrollHeight;
-      }, 120);
+      chatBox.scrollTo({
+        top: chatBox.scrollHeight,
+        behavior: 'smooth',
+      });
     });
   };
 
@@ -215,6 +219,10 @@ export function bindChat() {
       : isVvKeyboardVisible;
     if (isKeyboardVisible) {
       wasKeyboardVisible = true;
+      if (shouldScrollOnKeyboardOpen) {
+        shouldScrollOnKeyboardOpen = false;
+        scrollChatToBottom();
+      }
     } else if (wasKeyboardVisible) {
       // 系統鍵盤已收起（例如 Android 返回鍵收鍵盤）時，同步解除焦點與鍵盤狀態，恢復下次點擊動畫
       wasKeyboardVisible = false;
@@ -252,7 +260,6 @@ export function bindChat() {
 
       if (isChatKeyboardOpen) {
         appShell.classList.add('keyboard-open');
-        scrollChatToBottom();
       } else {
         appShell.classList.remove('keyboard-open');
       }
@@ -271,41 +278,23 @@ export function bindChat() {
   }
   window.addEventListener('resize', syncViewportAndKeyboard);
 
-  // 僅在鍵盤尚未彈出時，點擊輸入框才播放訊息串向上滑入動畫；
-  // 鍵盤已彈出後再次點擊不播放，直到鍵盤收起後才恢復。
-  if (chatBox) {
-    input.addEventListener('pointerdown', () => {
-      const vv = window.visualViewport;
-      const currentHeight = vv ? vv.height : window.innerHeight;
-      const vkHeight = useVirtualKeyboardOverlay
-        ? Math.round(virtualKeyboard?.boundingRect?.height || 0)
-        : 0;
-      const keyboardVisibleNow = vkHeight > 0 || baseViewportHeight - currentHeight > 100;
-      const keyboardAlreadyOpen =
-        appShell?.classList.contains('keyboard-open') || isInputFocused || keyboardVisibleNow;
-      if (keyboardAlreadyOpen) return;
-
-      chatBox.classList.remove('chat-messages-tap-rise');
-      void chatBox.offsetWidth;
-      chatBox.classList.add('chat-messages-tap-rise');
-    });
-
-    chatBox.addEventListener('animationend', (event) => {
-      if (event.animationName === 'chatMessagesTapRise') {
-        chatBox.classList.remove('chat-messages-tap-rise');
-      }
-    });
-  }
-
   input.addEventListener('focus', () => {
+    // 若鍵盤原本已經彈出，重新點擊／重新取得輸入框焦點時不捲動。
+    const vv = window.visualViewport;
+    const keyboardAlreadyOpen =
+      wasKeyboardVisible ||
+      Boolean(vv && baseViewportHeight - vv.height > 100) ||
+      Boolean(useVirtualKeyboardOverlay && (virtualKeyboard?.boundingRect?.height || 0) > 0);
+
+    shouldScrollOnKeyboardOpen = !keyboardAlreadyOpen;
     isInputFocused = true;
     appShell?.classList.add('keyboard-open');
     syncViewportAndKeyboard();
-    scrollChatToBottom();
   });
 
   input.addEventListener('blur', () => {
     isInputFocused = false;
+    shouldScrollOnKeyboardOpen = false;
     setTimeout(() => {
       syncViewportAndKeyboard();
     }, 90);
@@ -426,7 +415,6 @@ export function bindChat() {
     `;
     const box = document.getElementById('chat-messages');
     box?.appendChild(typingRow);
-    if (box) box.scrollTop = box.scrollHeight;
 
     try {
       const reply = await requestAIReply(text);
@@ -447,6 +435,7 @@ export function bindChat() {
         timestamp: Date.now(),
       });
       appendChatDOM('bunny', replyText, replyTime, replyAvatar);
+      scrollChatToBottom();
 
       if (reply.moodBadge) {
         const badgeEl = document.getElementById('chat-companion-bubble');
@@ -471,6 +460,7 @@ export function bindChat() {
         timestamp: Date.now(),
       });
       appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar);
+      scrollChatToBottom();
 
       if (midnightActive) {
         const refundPlusBonus = midnightDeductedAmount + midnightBonus;
