@@ -416,6 +416,11 @@ export function bindChat() {
     const box = document.getElementById('chat-messages');
     box?.appendChild(typingRow);
 
+    // 每次送出訊息後，先平滑移動到最新訊息（包含「正在輸入中」）。
+    // 使用者之後若手動往上查看歷史訊息，不會因為手動捲動而被持續拉回底部；
+    // AI 回覆完成時則由下方既有的 scrollChatToBottom() 再移到最新回覆。
+    scrollChatToBottom();
+
     try {
       const reply = await requestAIReply(text);
       const replyText = typeof reply?.text === 'string' ? reply.text.trim() : '';
