@@ -8,11 +8,9 @@ import {
   fitMoodReplyWithin45Chars,
   formatCampTimestamp,
   getRoleDisplayName,
-  isBirthdayActive,
   prependRoleMoodLog,
   renderDevLogs,
   setAnimBubbleText,
-  setMoodBubbleText,
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
@@ -104,9 +102,6 @@ export function bindCampPage() {
   });
 
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
-    if (isBirthdayActive()) {
-      setMoodBubbleText('今天是你生日呀，應該是我摸摸你才對！♡');
-    }
     addHearts(HEART_RULES.campTapReward);
   });
 
