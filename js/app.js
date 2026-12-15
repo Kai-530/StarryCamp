@@ -12,7 +12,8 @@ import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
-import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';import { bindSleepPage } from './features/sleep.js';
+import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';
+import { bindSleepPage } from './features/sleep.js';
 import {
   hasRepliedMoodInSettings,
   markMoodAsRepliedInSettings,
@@ -806,14 +807,14 @@ export function renderDevLogs() {
     const recordCh = getRecordChannel(m);
     const initialRole = m.initialAccountRole || recordCh;
     const isAdminSelfMood = ACCOUNT_ROLE === 'admin' && initialRole === 'admin';
-    const isAlreadyRepliedInSettings = !isAdminSelfMood && hasRepliedMoodInSettings(m.id);
-    const canReplyNow = isAdminSelfMood || (!isAlreadyRepliedInSettings && initialRole !== ACCOUNT_ROLE);
+    const isAlreadyRepliedInSettings = hasRepliedMoodInSettings(m.id);
+    const canReplyNow = !isAlreadyRepliedInSettings && (isAdminSelfMood || initialRole !== ACCOUNT_ROLE);
 
-    const btnLabel = isAdminSelfMood
-      ? '回信'
-      : isAlreadyRepliedInSettings
-        ? '已回信'
-        : (initialRole !== ACCOUNT_ROLE ? '回信' : '待回覆');
+    const btnLabel = isAlreadyRepliedInSettings
+      ? '已回信'
+      : isAdminSelfMood || initialRole !== ACCOUNT_ROLE
+        ? '回信'
+        : '待回覆';
 
     const btnStyle = isAlreadyRepliedInSettings
       ? 'filter: brightness(0.9); opacity: 0.9; pointer-events: none; cursor: default;'
@@ -846,7 +847,11 @@ export function renderDevLogs() {
     row.querySelector('.reply-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!canReplyNow) {
-        showToast('對方還沒回覆這則話題，要先等對方回信哦！');
+        showToast(
+          isAlreadyRepliedInSettings && isAdminSelfMood
+            ? '這則已經回信過囉，可到專屬信箱繼續回覆！'
+            : '對方還沒回覆這則話題，要先等對方回信哦！'
+        );
         return;
       }
       openMoodThreadReader(m);
@@ -1720,11 +1725,12 @@ function bindInboxAndPush() {
     }
   });
 
-document.getElementById('btn-send-compose-mail')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-  submitCloudMail();
-});}
+  document.getElementById('btn-send-compose-mail')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    submitCloudMail();
+  });
+}
 
 export async function syncCloudCampData(isInitial = false) {
   try {
@@ -1973,7 +1979,7 @@ async function openMailReader(mail, options = {}) {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success !== false) {
-        if (options.fromSettings && mail.moodId && !isAdminSelfThread) {
+        if (options.fromSettings && mail.moodId) {
           markMoodAsRepliedInSettings(mail.moodId);
         }
         if (Array.isArray(data.mails)) {
@@ -2140,7 +2146,7 @@ function initModalBackAndBackdropNavigation() {
     }
   });
 
-    window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', () => {
     // 1. 優先關閉彈窗
     const openList = getOpenModals();
     if (openList.length > 0) {
