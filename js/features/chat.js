@@ -172,6 +172,12 @@ export function bindChat() {
   const sendBtn = form.querySelector('.chat-send-img-btn');
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
+  const virtualKeyboard = navigator.virtualKeyboard;
+  const useVirtualKeyboardOverlay = Boolean(virtualKeyboard);
+
+  if (virtualKeyboard) {
+    virtualKeyboard.overlaysContent = true;
+  }
 
   let baseViewportHeight = window.visualViewport
     ? window.visualViewport.height
@@ -193,12 +199,18 @@ export function bindChat() {
     const vv = window.visualViewport;
     const currentHeight = vv ? vv.height : window.innerHeight;
     const offsetTop = vv ? vv.offsetTop : 0;
+    const vkHeight = useVirtualKeyboardOverlay
+      ? Math.round(virtualKeyboard?.boundingRect?.height || 0)
+      : 0;
 
     if (!isInputFocused && currentHeight > baseViewportHeight) {
       baseViewportHeight = currentHeight;
     }
 
-    const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
+    const isVvKeyboardVisible = baseViewportHeight - currentHeight > 100;
+    const isKeyboardVisible = useVirtualKeyboardOverlay
+      ? vkHeight > 0 || isVvKeyboardVisible
+      : isVvKeyboardVisible;
     if (isKeyboardVisible) {
       wasKeyboardVisible = true;
     } else if (wasKeyboardVisible) {
@@ -216,11 +228,15 @@ export function bindChat() {
     const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
     const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
-    // 當 safeTop 被鎖在 0 時，補上 offsetTop 讓 #app-shell 貼齊鍵盤頂部，避免下方露出 body 黑邊
-    const effectiveHeight = keepCampCanvasFixed
+    const fallbackKbOffset = Math.max(0, Math.round(baseViewportHeight - currentHeight - offsetTop));
+    const chatKbOffset = isChatKeyboardOpen
+      ? (vkHeight > 0 ? vkHeight : (isVvKeyboardVisible ? fallbackKbOffset : 0))
+      : 0;
+    // 聊天室鍵盤彈出時維持滿版畫布（VirtualKeyboard overlay + fallback --chat-kb-offset），徹底避免黑邊
+    const effectiveHeight = keepCampCanvasFixed || isChatKeyboardOpen
       ? baseViewportHeight
-      : (isChatKeyboardOpen ? currentHeight + Math.max(0, offsetTop) : currentHeight);
-    if (isChatKeyboardOpen) {
+      : currentHeight;
+    if (isChatKeyboardOpen && !useVirtualKeyboardOverlay) {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -230,6 +246,7 @@ export function bindChat() {
       appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
       appShell.style.setProperty('--vv-height', `${Math.round(effectiveHeight)}px`);
       appShell.style.setProperty('--vv-top', `${safeTop}px`);
+      appShell.style.setProperty('--chat-kb-offset', `${chatKbOffset}px`);
 
       if (isChatKeyboardOpen) {
         appShell.classList.add('keyboard-open');
@@ -243,6 +260,9 @@ export function bindChat() {
 
   syncViewportAndKeyboard();
 
+  if (virtualKeyboard) {
+    virtualKeyboard.addEventListener('geometrychange', syncViewportAndKeyboard);
+  }
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
     window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
@@ -255,7 +275,10 @@ export function bindChat() {
     input.addEventListener('pointerdown', () => {
       const vv = window.visualViewport;
       const currentHeight = vv ? vv.height : window.innerHeight;
-      const keyboardVisibleNow = baseViewportHeight - currentHeight > 100;
+      const vkHeight = useVirtualKeyboardOverlay
+        ? Math.round(virtualKeyboard?.boundingRect?.height || 0)
+        : 0;
+      const keyboardVisibleNow = vkHeight > 0 || baseViewportHeight - currentHeight > 100;
       const keyboardAlreadyOpen =
         appShell?.classList.contains('keyboard-open') || isInputFocused || keyboardVisibleNow;
       if (keyboardAlreadyOpen) return;

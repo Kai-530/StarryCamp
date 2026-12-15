@@ -192,7 +192,6 @@ export function bindCampMoodKeyboardShift() {
 
   const virtualKeyboard = navigator.virtualKeyboard;
   const nativeKeyboardInputs = [
-    '#chat-input',
     '#reader-reply-input',
     '#compose-mail-title-input',
     '#compose-mail-body-input',

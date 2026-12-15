@@ -199,7 +199,7 @@
 #app-shell.keyboard-open #page-chat #chat-form {
   position: absolute !important;
   top: auto !important;
-  bottom: 6px !important;
+  bottom: calc(6px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
   left: 4.48% !important;
   width: 91.20% !important;
   height: 46px !important;
@@ -210,7 +210,7 @@
 }
 
 #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
-  bottom: 58px !important;
+  bottom: calc(58px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
 }
 
 #page-chat #chat-form #chat-input {
