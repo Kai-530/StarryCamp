@@ -177,6 +177,7 @@ export function bindChat() {
     ? window.visualViewport.height
     : window.innerHeight;
   let isInputFocused = false;
+  let wasKeyboardVisible = false;
 
   const scrollChatToBottom = () => {
     if (!chatBox) return;
@@ -198,12 +199,27 @@ export function bindChat() {
     }
 
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
+    if (isKeyboardVisible) {
+      wasKeyboardVisible = true;
+    } else if (wasKeyboardVisible) {
+      // 系統鍵盤已收起（例如 Android 返回鍵收鍵盤）時，同步解除焦點與鍵盤狀態，恢復下次點擊動畫
+      wasKeyboardVisible = false;
+      isInputFocused = false;
+      if (document.activeElement === input) {
+        input.blur();
+      }
+    }
+
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
     // 只有「在聊天室頁面」時才允許套用 keyboard-open 隱藏導航欄
     const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
     const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
+    // 當 safeTop 被鎖在 0 時，補上 offsetTop 讓 #app-shell 貼齊鍵盤頂部，避免下方露出 body 黑邊
+    const effectiveHeight = keepCampCanvasFixed
+      ? baseViewportHeight
+      : (isChatKeyboardOpen ? currentHeight + Math.max(0, offsetTop) : currentHeight);
     if (isChatKeyboardOpen) {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
@@ -212,7 +228,7 @@ export function bindChat() {
 
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
-      appShell.style.setProperty('--vv-height', `${Math.round(keepCampCanvasFixed ? baseViewportHeight : currentHeight)}px`);
+      appShell.style.setProperty('--vv-height', `${Math.round(effectiveHeight)}px`);
       appShell.style.setProperty('--vv-top', `${safeTop}px`);
 
       if (isChatKeyboardOpen) {
@@ -233,12 +249,18 @@ export function bindChat() {
   }
   window.addEventListener('resize', syncViewportAndKeyboard);
 
-  // 每次點擊輸入框，都讓「聊天訊息區域」重新播放向上滑入動畫。
-  // 不依賴 focus，因為輸入框取得焦點後，後續點擊不會再次觸發 focus。
+  // 僅在鍵盤尚未彈出時，點擊輸入框才播放訊息串向上滑入動畫；
+  // 鍵盤已彈出後再次點擊不播放，直到鍵盤收起後才恢復。
   if (chatBox) {
     input.addEventListener('pointerdown', () => {
+      const vv = window.visualViewport;
+      const currentHeight = vv ? vv.height : window.innerHeight;
+      const keyboardVisibleNow = baseViewportHeight - currentHeight > 100;
+      const keyboardAlreadyOpen =
+        appShell?.classList.contains('keyboard-open') || isInputFocused || keyboardVisibleNow;
+      if (keyboardAlreadyOpen) return;
+
       chatBox.classList.remove('chat-messages-tap-rise');
-      // 強制瀏覽器套用移除後的狀態，讓連續點擊也能重播動畫。
       void chatBox.offsetWidth;
       chatBox.classList.add('chat-messages-tap-rise');
     });

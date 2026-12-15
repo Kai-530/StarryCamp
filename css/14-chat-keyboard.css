@@ -183,8 +183,7 @@
 }
 
 #page-chat #chat-form,
-#app-shell.in-chat-page #page-chat #chat-form,
-#app-shell.keyboard-open #page-chat #chat-form {
+#app-shell.in-chat-page #page-chat #chat-form {
   position: absolute !important;
   top: auto !important;
   bottom: 10px !important;
@@ -195,6 +194,23 @@
   display: flex !important;
   align-items: center !important;
   z-index: 120 !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-form {
+  position: absolute !important;
+  top: auto !important;
+  bottom: 6px !important;
+  left: 4.48% !important;
+  width: 91.20% !important;
+  height: 46px !important;
+  padding: 0 44px 0 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  z-index: 120 !important;
+}
+
+#app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+  bottom: 58px !important;
 }
 
 #page-chat #chat-form #chat-input {
