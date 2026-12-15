@@ -177,8 +177,6 @@ export function bindChat() {
     ? window.visualViewport.height
     : window.innerHeight;
   let isInputFocused = false;
-  // 以 Visual Viewport 高度差判斷鍵盤是否真的已經顯示。
-  let isKeyboardVisibleNow = false;
 
   const scrollChatToBottom = () => {
     if (!chatBox) return;
@@ -200,7 +198,6 @@ export function bindChat() {
     }
 
     const isKeyboardVisible = baseViewportHeight - currentHeight > 100;
-    isKeyboardVisibleNow = isKeyboardVisible;
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
     // 只有「在聊天室頁面」時才允許套用 keyboard-open 隱藏導航欄
@@ -240,10 +237,6 @@ export function bindChat() {
   // 不依賴 focus，因為輸入框取得焦點後，後續點擊不會再次觸發 focus。
   if (chatBox) {
     input.addEventListener('pointerdown', () => {
-      // 鍵盤已經顯示時再次點擊輸入框，不重播訊息串上滑動畫。
-      // 鍵盤收起後，Visual Viewport 會更新判斷，動畫便會再次啟用。
-      if (isKeyboardVisibleNow) return;
-
       chatBox.classList.remove('chat-messages-tap-rise');
       // 強制瀏覽器套用移除後的狀態，讓連續點擊也能重播動畫。
       void chatBox.offsetWidth;
@@ -272,12 +265,10 @@ export function bindChat() {
   });
 
 
+  // 按下傳送按鈕時保留輸入框焦點，避免鍵盤意外收起。
   if (sendBtn) {
     sendBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      if (input.value.trim()) {
-        form.requestSubmit();
-      }
     });
   }
 
@@ -334,8 +325,8 @@ export function bindChat() {
     }
   };
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  const handleChatSubmit = async (e) => {
+    e?.preventDefault?.();
 
     if (isReplying) return;
 
@@ -443,6 +434,17 @@ export function bindChat() {
       }
     } finally {
       setReplyingState(false);
+    }
+  };
+
+  // 改由傳送按鈕直接觸發，不再使用 form submit。
+  sendBtn?.addEventListener('click', handleChatSubmit);
+
+  // Enter 傳送；中文輸入法組字時不攔截 Enter。
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      handleChatSubmit(e);
     }
   });
 }
