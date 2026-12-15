@@ -8,7 +8,7 @@ import {
   getRoleFullnessData,
   showToast,
   syncFullnessByElapsedTime,
-} from '../app.js?v=21';
+} from '../app.js?v=22';
 
 const CLOSED_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal.webp';
 const OPEN_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal-eat.webp';

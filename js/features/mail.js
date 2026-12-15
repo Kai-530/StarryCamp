@@ -6,7 +6,7 @@ import {
   getRoleDisplayName,
   showToast,
   syncCloudCampData,
-} from '../app.js?v=21';
+} from '../app.js?v=22';
 
 let activeReplyMoodId = null;
 let activeMailTargetRole = 'user';

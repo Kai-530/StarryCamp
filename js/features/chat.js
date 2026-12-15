@@ -11,7 +11,7 @@ import {
   resolveTimePhase,
   saveRoleChatHistory,
   showToast,
-} from '../app.js?v=21';
+} from '../app.js?v=22';
 import { selectedMood } from './camp.js';
 import { getWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';

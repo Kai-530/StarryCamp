@@ -1,6 +1,6 @@
 // navigation.js
 import { renderFeedLogs } from './food.js';
-import { renderFullnessUI, syncFullnessByElapsedTime } from '../app.js?v=21';
+import { renderFullnessUI, syncFullnessByElapsedTime } from '../app.js?v=22';
 
 // 記錄進入聊天室前，使用者最後停留在哪一個分頁
 export let lastNonChatTab = 'camp';
