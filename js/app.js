@@ -6,7 +6,7 @@ import {
   BIRTHDAY_LETTER
 } from './data.js';
 import { soundEngine } from './audio.js';
-import { loadState, saveState, syncMoodToCloud } from './firebase-sync.js';
+import { loadState, saveState } from './storage.js';
 import { bindChat, renderChat } from './features/chat.js';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js';
