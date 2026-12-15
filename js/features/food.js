@@ -1,12 +1,11 @@
 // Food menu rendering, drag-and-drop feeding, and meal history.
-import { BIRTHDAY_CAKES, FOOD_ITEMS } from '../data.js';
+import { FOOD_ITEMS } from '../data.js';
 import {
   ACCOUNT_ROLE,
   FULLNESS_RULES,
   addHearts,
   calculateAndApplyFeedFullness,
   getRoleFullnessData,
-  isBirthdayActive,
   showToast,
   syncFullnessByElapsedTime,
 } from '../app.js?v=21';
@@ -36,17 +35,15 @@ function setFoodButtonsLocked(locked) {
   });
 }
 
-// Render the standard menu or birthday menu using the shared food layout.
+// Render the standard menu using the shared food layout.
 export function renderFoodMenu() {
   const grid = document.getElementById('food-menu-grid');
   if (!grid) return;
   grid.innerHTML = '';
-  const items = isBirthdayActive() ? BIRTHDAY_CAKES : FOOD_ITEMS;
 
-  items.forEach((item, idx) => {
-    const slot = FOOD_ITEMS[idx] || FOOD_ITEMS[0];
-    const btnPos = item.btn || slot.btn;
-    const iconPos = item.icon || slot.icon;
+  FOOD_ITEMS.forEach((item) => {
+    const btnPos = item.btn;
+    const iconPos = item.icon;
 
     const btnBg = document.createElement('img');
     btnBg.src = './assets/web/04_meal/Food button.webp';
@@ -255,7 +252,7 @@ function feedPuppy(item) {
   // 3. 愛心獨立計算
   addHearts(item.hearts);
 
-  // 4. 依目前飽足感數值更新氣泡字（不再看 item.quote）
+  // 4. 依目前飽足感數值更新氣泡字
   renderPuppyEatQuoteByFullness(nextFullness);
 
   const chew = document.getElementById('chew-effect');

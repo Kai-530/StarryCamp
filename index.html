@@ -89,19 +89,6 @@
     <!-- 動態日夜與星空背景層 -->
     <div id="sky-backdrop" class="sky-backdrop bg-camp">
       <div class="sky-tint-layer"></div>
-      <canvas id="fireworks-canvas" class="fireworks-canvas hidden"></canvas>
-    </div>
-
-    <!-- 生日 8/9 登入驚喜遮罩 -->
-    <div id="birthday-welcome-modal" class="modal-backdrop hidden">
-      <div class="birthday-gift-card">
-        <div class="gift-bounce">🎁🎂✨</div>
-        <h2>美莓！今天是 8/9 呀！</h2>
-        <p>機緣巧合在星空露營地準備了生日驚喜給你 ♡</p>
-        <button id="btn-open-birthday" class="btn-primary-pink">
-          ✨ 打開生日驚喜（含語音） ✨
-        </button>
-      </div>
     </div>
 
     <!-- 首次開啓 App 通知授權彈窗（底圖 Pop.webp，按鍵 Button.webp） -->
@@ -201,29 +188,7 @@
             <img src="./assets/web/06_general/Action/01_campsite/Action-gif.gif" alt="兔兔與小狗狗日常動畫" class="camp-chars-img action-frame action-gif" decoding="async" fetchpriority="high" />
             <img id="action-frame-3" src="./assets/web/06_general/Action/01_campsite/Action-gif2.gif" alt="兔兔與小狗狗思考動畫" class="camp-chars-img action-frame hidden" decoding="async" />
           </div>
-          <div id="party-hats" class="party-hats hidden">
-            <span class="hat-bunny">🥳</span>
-            <span class="hat-puppy">🎉</span>
-          </div>
           <div id="sleepy-zzz" class="sleepy-zzz hidden">z Z z</div>
-        </div>
-
-        <!-- 神秘箱子與其他裝飾 -->
-        <button id="mystery-box-btn" class="camp-prop mystery-box hidden" style="z-index:20;">
-          <span class="prop-emoji">📦</span>
-          <span class="prop-label">神秘箱子</span>
-        </button>
-        <div id="shooting-stars-hunt" class="shooting-stars-hunt hidden" style="z-index:20;"></div>
-        <div id="birthday-cake-prop" class="birthday-cake-prop hidden" style="z-index:20;">
-          <div class="candles-89">
-            <span class="candle-digit" id="candle-8">8<i class="flame">🔥</i></span>
-            <span class="candle-digit" id="candle-9">9<i class="flame">🔥</i></span>
-          </div>
-          <div class="big-cake">🎂</div>
-          <div class="cake-actions">
-            <button id="btn-blow-candle" class="mini-pill-btn">🌬️ 吹蠟燭許願</button>
-            <button id="btn-open-puzzle" class="mini-pill-btn">🧩 回憶拼圖</button>
-          </div>
         </div>
 
         <div id="mood-section-wrapper" class="svg-el mood-section-wrapper" style="left:0; top:0; width:100%; height:100%; z-index:40; pointer-events:none;">
@@ -310,7 +275,7 @@
             id="chat-input"
             type="text"
             placeholder="快和我聊天！！"
-            autocomplete="autocomplete="
+            autocomplete="off"
             autocorrect="off"
             spellcheck="false"
             data-lpignore="true"
@@ -637,34 +602,6 @@
             <button id="btn-story-next" class="storybook-page-btn">下一頁</button>
           </div>
         </div>
-      </div>
-    </div>
-
-    <div id="puzzle-modal" class="modal-backdrop hidden">
-      <div class="notebook-card modal-card">
-        <div class="modal-header">
-          <h3>🧩 生日回憶拼圖</h3>
-          <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="puzzle-modal" aria-label="關閉">
-            <img src="./assets/web/01_campsite/Close-btn.webp" alt="關閉" />
-          </button>
-        </div>
-        <p class="puzzle-hint">點擊兩張拼圖交換位置，拼出完整合照吧！</p>
-        <div id="puzzle-grid" class="puzzle-grid"></div>
-        <div id="puzzle-win-msg" class="puzzle-win-msg hidden">
-          🎉 拼圖完成！專屬語音留言已解鎖：「以後的每一年，我都會在唷！生日快樂呀小寶！」
-        </div>
-      </div>
-    </div>
-
-    <div id="letter-modal" class="modal-backdrop hidden">
-      <div class="notebook-card modal-card letter-card">
-        <div class="modal-header">
-          <h3 id="letter-title">💌 給美莓的信</h3>
-          <button class="close-modal-btn unified-close-img-btn bounce-tap" data-close="letter-modal" aria-label="關閉">
-            <img src="./assets/web/01_campsite/Close-btn.webp" alt="關閉" />
-          </button>
-        </div>
-        <div id="letter-body" class="letter-body"></div>
       </div>
     </div>
 

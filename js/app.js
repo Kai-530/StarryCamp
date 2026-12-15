@@ -1,9 +1,7 @@
 import {
   CONFIG,
   MEMORIES_DATA,
-  FOOD_ITEMS,
-  BIRTHDAY_CAKES,
-  BIRTHDAY_LETTER
+  FOOD_ITEMS
 } from './data.js';
 import { soundEngine } from './audio.js';
 import { loadState, saveState } from './storage.js';
@@ -24,14 +22,11 @@ import { bindSettingsModal } from './features/settings.js';
 const state = loadState();
 
 let timeOverride = 'auto';
-let birthdayOverride = 'auto';
 
 export let tabHistoryStack = ['camp'];
 let isHandlingTabPopstate = false;
 
 // 三種權限：admin（管理者）、user（使用者 / 美莓）、tester（測試帳號）
-// 通知點擊會開啟不帶 ?role= 的專案首頁，因此必須記住這台裝置原本使用的角色。
-// 若網址明確帶有合法 role，則以網址為準並更新本機記錄，方便同一裝置切換測試帳號。
 const ROLE_STORAGE_KEY = 'starry_camp_account_role_v1';
 const VALID_ACCOUNT_ROLES = ['admin', 'user', 'tester'];
 const ROLE_FROM_URL = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase();
@@ -172,7 +167,6 @@ function setRoleHearts(nextHearts, role = ACCOUNT_ROLE) {
   return safeHearts;
 }
 
-// 單獨計算愛心加減（只動愛心，不動飽食度、聊天或心情紀錄）
 function calculateAndApplyHearts(delta, role = ACCOUNT_ROLE) {
   const current = getRoleHearts(role);
   const next = setRoleHearts(current + Number(delta || 0), role);
@@ -199,7 +193,6 @@ function getRoleInitialStats(role = ACCOUNT_ROLE) {
   return ROLE_INITIAL_STATS[role] || { hearts: 0, fullness: 70 };
 }
 
-// 一次性歸零（若不再需要每次重整檢查，可刪掉這段）
 if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
   setRoleHearts(HEART_RULES.initialResetValue, ACCOUNT_ROLE);
   localStorage.setItem('starry_camp_hearts_reset_v1', '1');
@@ -269,7 +262,6 @@ function saveRoleFullnessData(data, role = ACCOUNT_ROLE) {
   return cleanData;
 }
 
-// 單獨計算經過時間後的飽食度扣減（只動飽食度，不動愛心）
 export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const elapsed = now - currentData.lastFullnessTickAt;
@@ -292,7 +284,6 @@ export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE)
   return changed;
 }
 
-// 單獨計算餵食後的飽食度變化（只動飽食度，不動愛心）
 export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const nextFullness = Math.min(
@@ -994,7 +985,6 @@ function bindButtonLabelPressAnimations() {
     pressedLabels.clear();
   };
 
-  // 精準找出某顆按鈕對應的文字標籤（只找對應的那一個，不會誤抓隔壁按鈕的字）
   const findMatchingLabelForButton = (button) => {
     if (!button || !button.closest('#page-sleep')) return null;
 
@@ -1037,14 +1027,12 @@ function bindButtonLabelPressAnimations() {
   document.addEventListener('pointerleave', releaseLabels, { passive: true });
 }
 
-
 // ================= 寫信彈窗：右上方返回 / 關閉按鈕 =================
 function setupComposeModalNavigation() {
   const composeModal = document.getElementById('compose-mail-modal');
   const closeComposeBtn = document.getElementById('btn-close-compose');
   if (!composeModal || !closeComposeBtn) return;
 
-  // 避免重複綁定：先 clone 替換掉舊監聽器
   const freshBtn = closeComposeBtn.cloneNode(true);
   closeComposeBtn.replaceWith(freshBtn);
 
@@ -1052,10 +1040,8 @@ function setupComposeModalNavigation() {
     e.preventDefault();
     e.stopPropagation();
 
-    // 關閉寫信彈窗
     composeModal.classList.add('hidden');
 
-    // 如果有記錄前一個開啟的彈窗（例如從信件閱讀/管理介面點進來），就恢復顯示它
     if (composeModal.dataset.prevModalId) {
       const prevModal = document.getElementById(composeModal.dataset.prevModalId);
       if (prevModal) {
@@ -1066,7 +1052,6 @@ function setupComposeModalNavigation() {
   });
 }
 
-// 在開啟寫信彈窗的地方呼叫，順便記住從哪個彈窗打開的
 function openComposeModal(fromModalId = '') {
   const composeModal = document.getElementById('compose-mail-modal');
   if (!composeModal) return;
@@ -1079,7 +1064,6 @@ function openComposeModal(fromModalId = '') {
   setupComposeModalNavigation();
 }
 
-// 頁面載入時先綁定一次
 document.addEventListener('DOMContentLoaded', setupComposeModalNavigation);
 
 function showConfirmDelete(onConfirm) {
@@ -1121,7 +1105,6 @@ document.addEventListener('DOMContentLoaded', () => {
   startFullnessDecayLoop();
   renderFeedLogs();
   updateDatesAndStats();
-  applyBirthdayMode();
   bindNavigation();
   bindCampPage();
   bindCampMoodKeyboardShift();
@@ -1170,7 +1153,7 @@ function triggerGlobalClickSound() {
 function bindGlobalClickSound() {
   document.addEventListener('pointerdown', (e) => {
     const clickable = e.target.closest(
-      'button, .nav-tab, .mood-btn, .polaroid-card, .puzzle-tile, .hunt-star-btn, [role="button"]'
+      'button, .nav-tab, .mood-btn, .polaroid-card, [role="button"]'
     );
     if (!clickable || clickable.disabled) return;
     triggerGlobalClickSound();
@@ -1315,7 +1298,6 @@ async function initSplash() {
   const dataCollections = [
     ...(Array.isArray(MEMORIES_DATA) ? MEMORIES_DATA.map((m) => m.img) : []),
     ...(Array.isArray(FOOD_ITEMS) ? FOOD_ITEMS.flatMap((f) => [f.img, f.actionImg]) : []),
-    ...(Array.isArray(BIRTHDAY_CAKES) ? BIRTHDAY_CAKES.flatMap((c) => [c.img, c.actionImg]) : []),
   ];
   dataCollections.forEach(addAssetUrl);
 
@@ -1550,8 +1532,6 @@ export function showToast(msg) {
 
 const PUSH_ENABLED_KEY = 'starry_camp_push_enabled_v2';
 
-// 用 inline !important 控制鈴鐺，避免頁面定位樣式覆蓋 .hidden。
-// 顯示時移除 inline display，讓原本 CSS 繼續負責鈴鐺的位置與排版。
 function setPushBellVisibility(shouldHide) {
   const bellBtn = document.getElementById('btn-push-bell');
   if (!bellBtn) return;
@@ -1589,8 +1569,6 @@ function loginOneSignalRole() {
     try {
       await OneSignal.login(externalId);
 
-      // 通知點擊後依照目前裝置登入的角色同步信箱，再開啟指定信件。
-      // 不從通知內容切換角色，信件也必須存在於該角色可讀取的同步結果中。
       if (!window.__starryCampMailClickBound) {
         OneSignal.Notifications.addEventListener('click', async (event) => {
           const notification = event?.notification;
@@ -2041,15 +2019,7 @@ function updateDatesAndStats() {
   const daysLeft = getBirthdayDaysLeft();
   const countdownEl = document.getElementById('stat-countdown-text');
   if (countdownEl) {
-    if (birthdayOverride === 'birthday' || (birthdayOverride === 'auto' && daysLeft === 0)) {
-      countdownEl.innerHTML = '🎂 今天是 <strong>8/9 生日！</strong>';
-    } else if (birthdayOverride === 'countdown') {
-      countdownEl.innerHTML = '倒數 <strong>3</strong> 天拉拉拉！';
-    } else if (daysLeft <= 7) {
-      countdownEl.innerHTML = `倒數 <strong>${daysLeft}</strong> 天拉拉拉！`;
-    } else {
-      countdownEl.innerHTML = `生日倒數 <strong>${daysLeft}</strong> 天`;
-    }
+    countdownEl.innerHTML = `生日倒數 <strong>${daysLeft}</strong> 天`;
   }
 
   renderHeartsUI();
@@ -2080,8 +2050,6 @@ function initModalBackAndBackdropNavigation() {
     'settings-modal',
     'memory-modal',
     'storybook-modal',
-    'puzzle-modal',
-    'letter-modal',
     'push-prompt-modal',
     'gps-prompt-modal',
   ];
@@ -2105,8 +2073,6 @@ function initModalBackAndBackdropNavigation() {
   };
 
   document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-    if (backdrop.id === 'birthday-welcome-modal') return;
-
     backdrop.addEventListener('click', (e) => {
       if (e.target !== backdrop) return;
 
@@ -2175,121 +2141,6 @@ function initModalBackAndBackdropNavigation() {
   });
 }
 
-export function isBirthdayActive() {
-  if (birthdayOverride === 'birthday') return true;
-  if (birthdayOverride === 'auto' && getBirthdayDaysLeft() === 0) return true;
-  return false;
-}
-
-function isCountdownActive() {
-  if (birthdayOverride === 'countdown') return true;
-  const d = getBirthdayDaysLeft();
-  return birthdayOverride === 'auto' && d > 0 && d <= 7;
-}
-
-function applyBirthdayMode() {
-  const bday = isBirthdayActive();
-  const cd = isCountdownActive();
-
-  document.getElementById('mystery-box-btn')?.classList.toggle('hidden', !cd);
-  document.getElementById('party-hats')?.classList.toggle('hidden', !bday);
-  document.getElementById('birthday-cake-prop')?.classList.toggle('hidden', !bday);
-  document.getElementById('shooting-stars-hunt')?.classList.toggle('hidden', !bday);
-  document.getElementById('fireworks-canvas')?.classList.toggle('hidden', !bday);
-
-  if (bday) {
-    renderShootingStarsHunt();
-    startFireworks();
-  }
-  renderFoodMenu();
-  renderMemories();
-  updateDatesAndStats();
-}
-
-function renderShootingStarsHunt() {
-  const container = document.getElementById('shooting-stars-hunt');
-  if (!container) return;
-  container.innerHTML = '';
-  const positions = [
-    { left: '14%', top: '18%' },
-    { left: '72%', top: '14%' },
-    { left: '46%', top: '10%' },
-    { left: '22%', top: '42%' },
-    { left: '80%', top: '48%' }
-  ];
-  positions.forEach((pos, idx) => {
-    if (state.foundStars.includes(idx)) return;
-    const btn = document.createElement('button');
-    btn.className = 'hunt-star-btn';
-    btn.textContent = '🌠';
-    btn.style.left = pos.left;
-    btn.style.top = pos.top;
-    btn.addEventListener('click', () => {
-      state.foundStars.push(idx);
-      saveState(state);
-      btn.remove();
-      if (state.foundStars.length >= 5) {
-        openLetterModal('💌 神秘箱子的超長告白信', BIRTHDAY_LETTER);
-      }
-    });
-    container.appendChild(btn);
-  });
-}
-
-function openLetterModal(title, body) {
-  document.getElementById('letter-title').textContent = title;
-  document.getElementById('letter-body').innerHTML = body.replace(/\n/g, '<br>');
-  document.getElementById('letter-modal').classList.remove('hidden');
-}
-
-function startFireworks() {
-  const canvas = document.getElementById('fireworks-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  canvas.width = canvas.offsetWidth || 400;
-  canvas.height = canvas.offsetHeight || 700;
-  if (canvas._running) return;
-  canvas._running = true;
-
-  const particles = [];
-  const spawn = () => {
-    const cx = Math.random() * canvas.width;
-    const cy = 60 + Math.random() * (canvas.height * 0.35);
-    const colors = ['#ffb3c6', '#ffe082', '#b5ead7', '#c7ceea'];
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    for (let i = 0; i < 22; i++) {
-      const a = (Math.PI * 2 * i) / 22;
-      const spd = 1.5 + Math.random() * 2.5;
-      particles.push({ x: cx, y: cy, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 45, color });
-    }
-  };
-  spawn();
-  const loop = () => {
-    if (!isBirthdayActive()) {
-      canvas._running = false;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      return;
-    }
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (Math.random() < 0.04) spawn();
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.03;
-      p.life--;
-      ctx.globalAlpha = Math.max(0, p.life / 45);
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-}
-
 function bindModals() {
   document.querySelectorAll('[data-close]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -2318,62 +2169,4 @@ function bindModals() {
       document.getElementById(targetId)?.classList.add('hidden');
     });
   });
-
-  document.getElementById('mystery-box-btn')?.addEventListener('click', () => {
-    const msg = '這是秘密！不告訴你嘻嘻嘻！';
-    setMoodBubbleText(msg);
-  });
-
-  document.getElementById('btn-open-birthday')?.addEventListener('click', () => {
-    document.getElementById('birthday-welcome-modal')?.classList.add('hidden');
-    soundEngine.speakFallback('美莓！生日快樂呀！快點來點蠟燭許願哦！');
-  });
-
-  document.getElementById('btn-blow-candle')?.addEventListener('click', async () => {
-    document.getElementById('candle-8')?.classList.add('blown');
-    document.getElementById('candle-9')?.classList.add('blown');
-    openLetterModal('🎂 專屬生日賀卡', '許願成功！蠟燭熄滅囉～\n祝最可愛的美莓 8/9 生日快樂，願你的每個願望都在星空下實現 ♡');
-  });
-
-  document.getElementById('btn-open-puzzle')?.addEventListener('click', () => {
-    initPuzzle();
-    document.getElementById('puzzle-modal')?.classList.remove('hidden');
-  });
-}
-
-function initPuzzle() {
-  const grid = document.getElementById('puzzle-grid');
-  const winMsg = document.getElementById('puzzle-win-msg');
-  if (!grid || !winMsg) return;
-  winMsg.classList.add('hidden');
-  let order = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
-  let selectedIdx = null;
-
-  const render = () => {
-    grid.innerHTML = '';
-    order.forEach((tileVal, idx) => {
-      const div = document.createElement('div');
-      div.className = `puzzle-tile ${selectedIdx === idx ? 'selected' : ''}`;
-      div.style.backgroundImage = "url('./assets/web/06_general/Action/01_campsite/Action1.webp')";
-      const x = (tileVal % 3) * 50;
-      const y = Math.floor(tileVal / 3) * 50;
-      div.style.backgroundPosition = `${x}% ${y}%`;
-      div.addEventListener('click', () => {
-        if (selectedIdx === null) {
-          selectedIdx = idx;
-          render();
-        } else {
-          [order[selectedIdx], order[idx]] = [order[idx], order[selectedIdx]];
-          selectedIdx = null;
-          render();
-          if (order.every((v, i) => v === i)) {
-            winMsg.classList.remove('hidden');
-            soundEngine.speakFallback('以後的每一年，我都會在唷！生日快樂呀小寶！');
-          }
-        }
-      });
-      grid.appendChild(div);
-    });
-  };
-  render();
 }
