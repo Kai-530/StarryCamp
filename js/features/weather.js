@@ -11,6 +11,7 @@ const weatherState = {
   isFetching: false,
   temperature: null,
   precipitationProbability: null,
+  weatherCode: null,
   observedAt: null
 };
 
@@ -41,6 +42,7 @@ export function getWeatherContextForAI() {
   return {
     temperature: weatherState.temperature,
     precipitationProbability: weatherState.precipitationProbability,
+    weatherCode: Number.isFinite(weatherState.weatherCode) ? weatherState.weatherCode : null,
     observedAt: weatherState.observedAt,
     source: 'Open-Meteo'
   };
@@ -70,7 +72,7 @@ async function fetchWeatherForCurrentLocation() {
     const params = new URLSearchParams({
       latitude: String(weatherState.latitude),
       longitude: String(weatherState.longitude),
-      current: 'temperature_2m',
+      current: 'temperature_2m,weather_code',
       hourly: 'precipitation_probability',
       forecast_days: '1',
       timezone: 'auto'
@@ -83,6 +85,7 @@ async function fetchWeatherForCurrentLocation() {
 
     const data = await response.json();
     const temperature = data?.current?.temperature_2m;
+    const rawWeatherCode = data?.current?.weather_code;
     const hourlyTimes = data?.hourly?.time;
     const hourlyProbabilities = data?.hourly?.precipitation_probability;
     if (temperature === undefined || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
@@ -107,6 +110,11 @@ async function fetchWeatherForCurrentLocation() {
 
     const numericTemperature = Number(temperature);
     const numericPrecipitation = Number(hourlyProbabilities[hourIndex]);
+    const numericWeatherCode =
+      rawWeatherCode !== null && rawWeatherCode !== undefined && Number.isFinite(Number(rawWeatherCode))
+        ? Number(rawWeatherCode)
+        : null;
+
     if (
       !Number.isFinite(numericTemperature) ||
       !Number.isFinite(numericPrecipitation) ||
@@ -118,6 +126,7 @@ async function fetchWeatherForCurrentLocation() {
 
     weatherState.temperature = numericTemperature;
     weatherState.precipitationProbability = numericPrecipitation;
+    weatherState.weatherCode = numericWeatherCode;
     weatherState.observedAt = apiCurrentTime;
     setWeatherValues(numericTemperature, numericPrecipitation);
     weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
@@ -175,6 +184,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
       weatherState.longitude = null;
       weatherState.temperature = null;
       weatherState.precipitationProbability = null;
+      weatherState.weatherCode = null;
       weatherState.observedAt = null;
       setWeatherValues(null, null);
       syncGpsShortcutVisibility();
