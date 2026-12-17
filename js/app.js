@@ -1866,8 +1866,13 @@ async function openMailReader(mail, options = {}) {
     boundChannel === 'admin' ||
     (ACCOUNT_ROLE === 'admin' && mail?.initialAccountRole === 'admin');
 
-  const canReplyNow =
-    (ACCOUNT_ROLE === 'admin' && isAdminSelfThread)
+    const alreadyRepliedInSettings = Boolean(
+    options.fromSettings && mail.moodId && hasRepliedMoodInSettings(mail.moodId)
+  );
+
+  const canReplyNow = alreadyRepliedInSettings
+    ? false
+    : (ACCOUNT_ROLE === 'admin' && isAdminSelfThread)
       ? true
       : (lastAccountRole !== ACCOUNT_ROLE);
 
@@ -1877,9 +1882,12 @@ async function openMailReader(mail, options = {}) {
   if (replyInput) {
     replyInput.value = '';
     replyInput.disabled = !canReplyNow;
+    replyInput.readOnly = !canReplyNow;
     replyInput.placeholder = canReplyNow
       ? '輸入你想回覆的話...'
-      : '你已經回覆過拉！\n要先等待對方回信哦～';
+      : alreadyRepliedInSettings
+        ? '這則已經回信過囉～'
+        : '你已經回覆過拉！\n要先等待對方回信哦～';
   }
 
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');
@@ -1903,9 +1911,15 @@ async function openMailReader(mail, options = {}) {
 
   newReplyBtn.disabled = !canReplyNow;
   newReplyBtn.style.opacity = canReplyNow ? '1' : '0.5';
-  newReplyBtn.textContent = canReplyNow ? '送出回覆' : '等待回覆';
+  newReplyBtn.style.pointerEvents = canReplyNow ? '' : 'none';
+  newReplyBtn.textContent = canReplyNow
+    ? '送出回覆'
+    : alreadyRepliedInSettings
+      ? '已回信'
+      : '等待回覆';
 
   if (!canReplyNow) return;
+
 
   newReplyBtn.addEventListener('click', async () => {
     const inputEl = document.getElementById('reader-reply-input');
