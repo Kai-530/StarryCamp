@@ -1246,10 +1246,7 @@ async function initSplash() {
     );
   }
 
-  await Promise.race([
-  Promise.all(tasks),
-  new Promise((resolve) => setTimeout(resolve, 8000)),
-]);
+  await Promise.all(tasks);
 
   actualProgress = 100;
   allAssetsSettled = true;
