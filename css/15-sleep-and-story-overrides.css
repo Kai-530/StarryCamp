@@ -175,6 +175,7 @@ button:active {
   max-height: 74vh;
   aspect-ratio: 700 / 933;
   margin: 0 auto !important;
+  container-type: inline-size;
 }
 .storybook-readbook-bg {
   position: absolute;
@@ -221,17 +222,7 @@ button:active {
   height: 100%;
   object-fit: contain;
 }
-.storybook-nav {
-  position: absolute;
-  z-index: 7;
-  left: 9%;
-  right: 9%;
-  bottom: 26%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  pointer-events: none;
-}
+
 .storybook-nav > * {
   pointer-events: auto;
 }
@@ -245,18 +236,21 @@ button:active {
   white-space: nowrap;
 }
 .storybook-page-btn {
-  min-width: clamp(100px, 18vw, 130px);
-  min-height: clamp(45px, 7vw, 60px);
-  padding: 5px 10px;
+  width: 100% !important;
+  max-width: 28cqi !important;
+  min-width: 0 !important;
+  min-height: 12cqi !important;
+  padding: 1.2cqi 2.2cqi !important;
   border: 0;
   border-radius: 0;
   background: url('../assets/web/06_general/Frame/Button.webp') center / 100% 100% no-repeat;
   color: var(--brown);
   font-family: inherit;
-  font-size: clamp(13px, 2.9vw, 16px);
+  font-size: clamp(10px, 3.3cqi, 17px) !important;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  box-sizing: border-box !important;
 }
 
 @media (max-width: 520px) {
@@ -278,10 +272,11 @@ button:active {
   width: 35.5% !important;
   height: 42% !important;
   padding: 2.5% 2.5% !important;
-  font-size: clamp(13px, 2.8vw, 16px) !important;
+  font-size: clamp(12px, 2.7vw, 15px) !important;
   line-height: 1.75 !important;
   text-align: left;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
   scrollbar-width: thin;
 }
 /* 右 */
@@ -291,27 +286,32 @@ button:active {
   width: 35.5% !important;
   height: 42% !important;
   padding: 2.5% 2.5% !important;
-  font-size: clamp(11px, 2.8vw, 14.5px) !important;
+  font-size: clamp(12px, 2.7vw, 15px) !important;
   line-height: 1.75 !important;
   text-align: left;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
   scrollbar-width: thin;
 }
+
 .storybook-nav {
-  left: 11% !important;
-  right: 11% !important;
-  bottom: 26% !important;
+  position: absolute !important;
+  z-index: 7 !important;
+  left: 12% !important;
+  right: 12% !important;
+  bottom: 28% !important;
   display: grid !important;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  justify-items: center;
-  gap: 4px !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
 }
 #btn-story-prev { justify-self: center; }
 #btn-story-next { justify-self: center; }
 .storybook-nav #story-page-num {
-  padding: 3px 7px;
-  font-size: clamp(9px, 2.25vw, 12px);
+  padding: 0.7cqi 1.8cqi !important;
+  font-size: clamp(9px, 2.7cqi, 14px) !important;
 }
 .storybook-page-btn:disabled {
   opacity: 0.48;
@@ -347,11 +347,11 @@ button:active {
 @media (max-width: 520px) {
   .storybook-page-content.storybook-left-page,
   .storybook-page-content.storybook-right-page {
-    font-size: clamp(13px, 2.9vw, 1px) !important;
+    font-size: clamp(10px, 3.6cqi, 18px) !important;
     line-height: 1.7 !important;
   }
-  .storybook-nav { bottom: 26% !important; }
 }
+
 
 /* ================= 🚨 文字往右微調，避開左側圖標 ================= */
 

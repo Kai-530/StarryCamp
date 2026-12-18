@@ -24,38 +24,12 @@ function stopWhiteNoiseAndSyncUI() {
 
 function getCompactStoryPages() {
   const rawPages = Array.isArray(STORYBOOK_PAGES) ? STORYBOOK_PAGES : [];
-  const compact = [];
-  const maxCharsPerPage = 32;
-
-  rawPages.forEach((chunk) => {
-    const parts = String(chunk || '')
-      .split(/\n+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    parts.forEach((part) => {
-      if (part.length <= maxCharsPerPage) {
-        compact.push(part);
-        return;
-      }
-
-      let rest = part;
-      while (rest.length > maxCharsPerPage) {
-        let cut = -1;
-        for (const p of ['。', '！', '？', '～', '，', '、']) {
-          const idx = rest.slice(0, maxCharsPerPage).lastIndexOf(p);
-          if (idx > cut) cut = idx;
-        }
-        if (cut < 6) cut = maxCharsPerPage - 1;
-        compact.push(rest.slice(0, cut + 1).trim());
-        rest = rest.slice(cut + 1).trim();
-      }
-      if (rest) compact.push(rest);
-    });
-  });
-
-  return compact.length > 0 ? compact : rawPages;
+  return rawPages
+    .map((line) => String(line || '').trim())
+    .filter(Boolean);
 }
+
+
 
 // Render the current two-page spread and keep its navigation buttons in sync.
 function renderStoryPage() {
