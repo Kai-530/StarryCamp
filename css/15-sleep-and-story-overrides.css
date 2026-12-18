@@ -103,25 +103,28 @@
   z-index: 1;
 }
 
-/* 進度條 */
+/* 進度條：以透明滑桿的實際範圍作為唯一軌道，避免圖片被拉寬或錯位 */
 .story-progress-clip {
   position: absolute;
   left: 43%;
-  width: 2.525%;
+  width: 0.001%;
   overflow: hidden;
   transition: none !important;
   z-index: 3;
   pointer-events: none;
 }
 #story-progress-clip .story-progress-img {
+  position: absolute;
+  left: 0;
+  top: 0;
   display: block;
-  width: 38.555cqw;
+  width: 100%;
   max-width: none;
   height: 100%;
   object-fit: fill;
 }
 #story-drag-dot {
-  left: 43%;
+  left: 40.475%;
   z-index: 4;
   transition: none !important;
   pointer-events: none;
@@ -377,4 +380,135 @@ button:active {
 #page-sleep .sleep-mode-label[style*="left:66%"],
 #page-sleep .sleep-mode-label[style*="left: 66%"] {
   padding-left: 6% !important;  /* 🚨 自動播放專屬微調 */
+}
+
+/* 故事錄音進度：透明滑桿覆蓋在視覺空槽上，支援滑鼠與觸控拖曳 */
+#page-sleep .story-progress-range {
+  --story-range-thumb-width: 24px;
+  z-index: 8 !important;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+#page-sleep .story-progress-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 24px;
+  height: 32px;
+  background: transparent;
+}
+#page-sleep .story-progress-range::-moz-range-thumb {
+  width: 24px;
+  height: 32px;
+  background: transparent;
+  border: 0;
+}
+
+
+/* 自動播放時由錄音控制翻頁，只隱藏手動上一頁／下一頁按鈕 */
+#storybook-modal.is-auto-mode .storybook-nav #btn-story-prev,
+#storybook-modal.is-auto-mode .storybook-nav #btn-story-next {
+  display: none !important;
+}
+#storybook-modal.is-auto-mode .storybook-nav {
+  grid-template-columns: 1fr !important;
+}
+
+
+/* ===== 睡覺故事：藍色進度覆蓋灰色空槽（固定尺寸裁切，不縮放圖片） ===== */
+#page-sleep #story-progress-clip.story-progress-clip {
+  position: absolute !important;
+  left: 43%;
+  top: 55.39%;
+  width: 29%;
+  height: 7.17%;
+  overflow: hidden !important;
+  z-index: 3;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+  -webkit-clip-path: inset(0 100% 0 0);
+  transition: none !important;
+}
+#page-sleep #story-progress-clip .story-progress-img {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: fill !important;
+}
+
+
+
+/* ===== 睡覺頁進度條：依照最新參考截圖的細線樣式統一定位 =====
+   只需調整以下 5 個變數；灰槽、藍色覆蓋層、拖曳點與透明滑桿會一起更新。
+*/
+#page-sleep {
+  --story-track-left: 45.45%;
+  --story-track-top: 58.48%;
+  --story-track-width: 27.00%;
+  --story-track-height: 0.95%;
+  --story-dot-size: 5.00%;
+  --story-range-thumb: 24px;
+}
+
+/* 灰色底槽：細長、固定尺寸 */
+#page-sleep #story-progress-track {
+  left: var(--story-track-left) !important;
+  top: var(--story-track-top) !important;
+  width: var(--story-track-width) !important;
+  height: var(--story-track-height) !important;
+  object-fit: fill !important;
+  z-index: 2 !important;
+}
+
+/* 藍色進度：與灰色底槽同尺寸，只裁切右側，不縮放 */
+#page-sleep #story-progress-clip.story-progress-clip {
+  left: var(--story-track-left) !important;
+  top: var(--story-track-top) !important;
+  width: var(--story-track-width) !important;
+  height: var(--story-track-height) !important;
+  overflow: hidden !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+  clip-path: inset(0 100% 0 0);
+  -webkit-clip-path: inset(0 100% 0 0);
+}
+#page-sleep #story-progress-clip .story-progress-img {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: fill !important;
+}
+
+/* 透明拖曳區：兩端與圓點中心的 0% / 100% 對齊 */
+#page-sleep .story-progress-range {
+  left: calc(var(--story-track-left) - var(--story-range-thumb) / 2) !important;
+  top: calc(var(--story-track-top) + var(--story-track-height) / 2 - 16px) !important;
+  width: calc(var(--story-track-width) + var(--story-range-thumb)) !important;
+  height: 32px !important;
+  --story-range-thumb-width: 24px;
+}
+
+
+/* 圓形拖曳點：保持原圖 1:1 比例，避免被長條畫布壓扁 */
+#page-sleep #story-drag-dot {
+  width: var(--story-dot-size) !important;
+  height: var(--story-dot-size) !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: contain !important;
+  transform: translateY(-50%) !important;
+  transform-origin: center center !important;
+  z-index: 4 !important;
+  /* 不要在這裡寫 left / top，交給 JS 的 inline style 控制 */
 }
