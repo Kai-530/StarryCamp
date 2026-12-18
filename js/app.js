@@ -1040,11 +1040,11 @@ async function initSplash() {
     }
   };
 
-  document.querySelectorAll('*').forEach((el) => {
-    collectCssUrls(getComputedStyle(el).backgroundImage);
-    collectCssUrls(getComputedStyle(el, '::before').backgroundImage);
-    collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
-  });
+  document.querySelectorAll(
+  '.sky-backdrop, .splash-screen, .modal-backdrop, .camp-bubble-bg, .storybook-readbook-bg, .watercolor-inbox-bg, .settings-bg-img, .push-prompt-bg-img, .eat-frame2-bg, .hand-drag-hint, .chat-input-hand, .feed-log-line, .menu-header-overlay, .wn-btn img'
+).forEach((el) => {
+  collectCssUrls(getComputedStyle(el).backgroundImage);
+});
 
   const dataCollections = [
     ...(Array.isArray(MEMORIES_DATA) ? MEMORIES_DATA.map((m) => m.img) : []),
@@ -1246,7 +1246,10 @@ async function initSplash() {
     );
   }
 
-  await Promise.all(tasks);
+  await Promise.race([
+  Promise.all(tasks),
+  new Promise((resolve) => setTimeout(resolve, 8000)),
+]);
 
   actualProgress = 100;
   allAssetsSettled = true;

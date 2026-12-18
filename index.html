@@ -84,6 +84,18 @@
       <img src="./assets/web/00_loading/Load point.webp" alt="." class="svg-el svg-img load-dot-2" style="left:63.39%; top:79.40%; width:1.68%; height:0.81%;" />
       <img src="./assets/web/00_loading/Load point.webp" alt="." class="svg-el svg-img load-dot-3" style="left:64.56%; top:79.40%; width:1.68%; height:0.81%;" />
       <div id="splash-percent-text" class="svg-el splash-percent-overlay" style="left:35%; top:84.5%; width:30%; text-align:center;">0%</div>
+
+      <!-- ============================================================
+           隱藏預載：5 張頁面背景圖，讓 initSplash() 的 querySelectorAll('img') 抓到
+           切頁時 CSS background-image 直接從快取拿，不會再閃
+           ============================================================ -->
+      <div style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;" aria-hidden="true">
+        <img src="./assets/web/background/01_campsite.webp" alt="" />
+        <img src="./assets/web/background/02_memoir.webp" alt="" />
+        <img src="./assets/web/background/03_chat.webp" alt="" />
+        <img src="./assets/web/background/04_meal.webp" alt="" />
+        <img src="./assets/web/background/05_sleep.webp" alt="" />
+      </div>
     </div>
 
     <!-- 動態日夜與星空背景層 -->
@@ -299,7 +311,7 @@
         <div id="eat-frame2-quote" class="svg-el eat-frame2-quote hidden" style="left: 54%; top: 30%; width: 52%; height: 14%; z-index: 10;">
           <img src="./assets/web/06_general/Frame/Bubble-box3.webp" alt="台詞氣泡框" class="eat-frame2-bg" style="left: 0; top: 0; width: 100%; height: 100%; object-fit: fill;" />
           <div id="puppy-eat-quote" class="eat-frame2-text" style="position: absolute !important; top: 47% !important; left: 50% !important; transform: translate(-50%, -50%) !important; width: 78% !important; text-align: center !important; font-size: 3.5cqw !important; font-weight: 700 !important; line-height: 1.3 !important; color: #5c4338 !important; z-index: 11 !important;">
-            好好吃哦！<br>最喜歡你 ♡
+            我好餓呀！<br>想吃東西！
           </div>
         </div>
 
