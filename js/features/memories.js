@@ -1,8 +1,16 @@
 // Memory-wall card rendering and the memory detail modal.
-import { MEMORIES_DATA } from '../data.js';
-import { getRoleHearts } from '../app.js?v=22';
 
-// Render unlocked and locked memory cards in their scrapbook positions.
+/* ============================================================
+   匯入：回憶資料、目前角色愛心數
+   ============================================================ */
+import { MEMORIES_DATA } from '../data.js';
+import { getRoleHearts } from './economy.js';
+
+/* ============================================================
+   渲染四張拍立得卡片：
+   依 MEMORIES_DATA 前四筆與 svgSlots 位置配置，
+   鎖定狀態顯示遮罩，點擊開啟詳情彈窗。
+   ============================================================ */
 export function renderMemories() {
   const grid = document.getElementById('polaroid-grid');
   if (!grid) return;
@@ -26,6 +34,7 @@ export function renderMemories() {
     const baseDeg = parseFloat(slot.rot) || 0;
     const turnDelta = -6;
 
+    // 按下／放開時卡片與對應星星一起微移
     const pressTogether = (down) => {
       if (down) {
         card.style.transform = `translate(-2px, 2px) rotate(${baseDeg + turnDelta}deg) scale(0.96)`;
@@ -73,7 +82,9 @@ export function renderMemories() {
   });
 }
 
-// Open a selected memory and replay the card-flip entrance animation.
+/* ============================================================
+   開啟回憶詳情彈窗，重播翻轉進場動畫
+   ============================================================ */
 function openMemoryModal(mem) {
   document.getElementById('modal-mem-title').textContent = mem.title;
   document.getElementById('modal-mem-date').textContent = mem.date;

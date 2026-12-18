@@ -1,16 +1,27 @@
 // Sleep-page audio controls, storybook navigation, and narration playback.
+
+/* ============================================================
+   匯入：故事頁文字、音效引擎、Toast 與帳號角色工具
+   ============================================================ */
 import { STORYBOOK_PAGES } from '../data.js';
 import { soundEngine } from '../audio.js';
-import { showToast,
+import {
   getCurrentAccountRole,
-  getStoryFavoriteStorageKey, } from '../app.js?v=22';
+  getStoryFavoriteStorageKey,
+} from './role.js';
+import { showToast } from '../app.js?v=22';
 
+/* ============================================================
+   常數：故事錄音路徑、音量、收藏愛心圖
+   ============================================================ */
 const STORY_AUDIO_SRC = './assets/audio/story.mp3';
-const STORY_AUDIO_VOLUME = 0.4; 
+const STORY_AUDIO_VOLUME = 0.4;
 const STORY_HEART_FILLED_SRC = './assets/web/06_general/Decoration/Heart filling.webp';
 const STORY_HEART_BLANK_SRC = './assets/web/06_general/Decoration/Heart blank.webp';
 
-
+/* ============================================================
+   模組狀態：播放中、計時器、進度秒數、總長、頁碼、音訊物件、自動模式、拖曳中
+   ============================================================ */
 let storyPlaying = false;
 let storyTimer = null;
 let storyProgressSec = 0;
@@ -20,6 +31,9 @@ let storyAudio = null;
 let storyAutoMode = false;
 let storySeeking = false;
 
+/* ============================================================
+   建立／取得故事 Audio，綁 loadedmetadata / durationchange / ended / error
+   ============================================================ */
 function ensureStoryAudio() {
   if (storyAudio) {
     storyAudio.volume = STORY_AUDIO_VOLUME;
@@ -60,6 +74,9 @@ function ensureStoryAudio() {
   return audio;
 }
 
+/* ============================================================
+   停止播放（可選擇是否歸零進度）
+   ============================================================ */
 function stopStoryPlayback(reset = true) {
   storyPlaying = false;
   if (storyTimer) {
@@ -83,6 +100,9 @@ function stopStoryPlayback(reset = true) {
   }
 }
 
+/* ============================================================
+   用 requestAnimationFrame 每幀更新進度條、時間、自動翻頁
+   ============================================================ */
 function startStoryProgressLoop() {
   if (storyTimer) cancelAnimationFrame(storyTimer);
 
@@ -109,7 +129,9 @@ function startStoryProgressLoop() {
   storyTimer = requestAnimationFrame(tick);
 }
 
-
+/* ============================================================
+   清掉白噪音按鈕／文字的 active 樣式
+   ============================================================ */
 function clearWhiteNoiseUI() {
   document.querySelectorAll('.wn-btn').forEach((button) => {
     button.classList.remove('active');
@@ -119,11 +141,17 @@ function clearWhiteNoiseUI() {
   });
 }
 
+/* ============================================================
+   停止白噪音並同步 UI
+   ============================================================ */
 function stopWhiteNoiseAndSyncUI() {
   soundEngine.stopWhiteNoise();
   clearWhiteNoiseUI();
 }
 
+/* ============================================================
+   讀／寫故事收藏狀態（localStorage，依角色分 key）
+   ============================================================ */
 function loadStoryFavorite(role = getCurrentAccountRole()) {
   try {
     return localStorage.getItem(getStoryFavoriteStorageKey(role)) === '1';
@@ -138,6 +166,9 @@ function saveStoryFavorite(isFavorite, role = getCurrentAccountRole()) {
   } catch (_) {}
 }
 
+/* ============================================================
+   同步收藏愛心圖與按鈕樣式
+   ============================================================ */
 function syncStoryFavoriteUI(isFavorite = loadStoryFavorite()) {
   const favBtn = document.getElementById('btn-fav-story');
   const favImg = document.getElementById('fav-heart-img');
@@ -147,6 +178,9 @@ function syncStoryFavoriteUI(isFavorite = loadStoryFavorite()) {
   favBtn?.classList.toggle('is-favorite', Boolean(isFavorite));
 }
 
+/* ============================================================
+   把 STORYBOOK_PAGES 清成非空字串陣列
+   ============================================================ */
 function getCompactStoryPages() {
   const rawPages = Array.isArray(STORYBOOK_PAGES) ? STORYBOOK_PAGES : [];
   return rawPages
@@ -154,6 +188,9 @@ function getCompactStoryPages() {
     .filter(Boolean);
 }
 
+/* ============================================================
+   渲染故事書左右頁、頁碼、上下頁 disabled
+   ============================================================ */
 function renderStoryPage() {
   const pages = getCompactStoryPages();
   const leftPage = document.getElementById('storybook-left-page');
@@ -179,11 +216,17 @@ function renderStoryPage() {
   if (nextButton) nextButton.disabled = storyPageIdx >= spreadCount - 1;
 }
 
+/* ============================================================
+   秒數轉 mm:ss
+   ============================================================ */
 function formatStoryTime(seconds) {
   const safe = Math.max(0, Math.floor(seconds || 0));
   return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 }
 
+/* ============================================================
+   核心：依 ratio 更新進度條裁切、圓點位置、時間文字、range value
+   ============================================================ */
 function renderStoryProgress(ratio, seconds) {
   const safeRatio = Math.max(0, Math.min(1, Number(ratio) || 0));
   const page = document.getElementById('page-sleep');
@@ -193,13 +236,11 @@ function renderStoryProgress(ratio, seconds) {
     return Number.isFinite(value) ? value : fallback;
   };
 
-  // All progress elements share one CSS geometry, so the overlay never
-  // stretches independently from the grey groove.
   const trackLeft = readPercent('--story-track-left', 45.45);
   const trackTop = readPercent('--story-track-top', 59.40);
   const trackWidth = readPercent('--story-track-width', 25.55);
   const trackHeight = readPercent('--story-track-height', 0.70);
-  const dotSize = readPercent('--story-dot-size', 2.70);
+  const dotSize = readPercent('--story-dot-size', 3.8);
   const progressEnd = trackLeft + safeRatio * trackWidth;
 
   const clipEl = document.getElementById('story-progress-clip');
@@ -222,21 +263,24 @@ function renderStoryProgress(ratio, seconds) {
   }
 
   if (dotEl) {
-  const dotSize = readPercent('--story-dot-size', 3.8);
-  dotEl.style.width = `${dotSize}%`;
-  dotEl.style.height = `${dotSize}%`;
-  dotEl.style.aspectRatio = '1 / 1';
-  dotEl.style.objectFit = 'contain';
-  dotEl.style.left = `${progressEnd - dotSize / 2}%`;
-  dotEl.style.top = `${trackTop + trackHeight / 2}%`;
-  dotEl.style.transform = 'translateY(-50%)';
-}
+    dotEl.style.width = `${dotSize}%`;
+    dotEl.style.height = `${dotSize}%`;
+    dotEl.style.aspectRatio = '1 / 1';
+    dotEl.style.objectFit = 'contain';
+    dotEl.style.left = `${progressEnd - dotSize / 2}%`;
+    dotEl.style.top = `${trackTop + trackHeight / 2}%`;
+    dotEl.style.transform = 'translateY(-50%)';
+  }
+
   if (timeEl) timeEl.textContent = formatStoryTime(seconds);
   if (rangeEl && !storySeeking) {
     rangeEl.value = String(Math.round(safeRatio * 1000));
   }
 }
 
+/* ============================================================
+   依每頁字數算權重，供自動翻頁用
+   ============================================================ */
 function getStorySpreadWeights() {
   const pages = getCompactStoryPages();
   const weights = [];
@@ -246,6 +290,9 @@ function getStorySpreadWeights() {
   return weights.length ? weights : [1];
 }
 
+/* ============================================================
+   自動播放時依目前時間決定要翻到哪一跨頁
+   ============================================================ */
 function syncAutoStoryPage(currentTime, duration) {
   if (!storyAutoMode || !duration) return;
   const weights = getStorySpreadWeights();
@@ -263,6 +310,9 @@ function syncAutoStoryPage(currentTime, duration) {
   }
 }
 
+/* ============================================================
+   拖曳進度條後 seek 音訊並同步 UI
+   ============================================================ */
 function seekStoryToRatio(ratio) {
   const audio = ensureStoryAudio();
   if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
@@ -273,6 +323,9 @@ function seekStoryToRatio(ratio) {
   syncAutoStoryPage(time, audio.duration);
 }
 
+/* ============================================================
+   播放／暫停故事錄音
+   ============================================================ */
 async function togglePlayStory() {
   const audio = ensureStoryAudio();
 
@@ -286,7 +339,7 @@ async function togglePlayStory() {
   }
   window.speechSynthesis?.cancel();
   storyPlaying = true;
-  // 進入睡覺頁時，立即初始化進度條與圓點位置
+  // 播放前先把進度條重設到 0%，避免從舊位置開始
   requestAnimationFrame(() => {
     renderStoryProgress(0, 0);
   });
@@ -301,7 +354,9 @@ async function togglePlayStory() {
   }
 }
 
-
+/* ============================================================
+   切到背景或離開頁面時自動停白噪音與故事
+   ============================================================ */
 function bindBackgroundAutoStop() {
   if (window.__starryCampSleepBgStopBound) return;
   window.__starryCampSleepBgStopBound = true;
@@ -320,8 +375,10 @@ function bindBackgroundAutoStop() {
   window.addEventListener('pagehide', handleLeaveApp);
 }
 
-// Bind white-noise, story-favorite, narration, and manual page controls.
-// Bind white-noise, story-favorite, narration, and manual page controls.
+/* ============================================================
+   綁定睡覺頁所有互動：
+   白噪音、收藏、播放、進度拖曳、故事書彈窗、手動翻頁
+   ============================================================ */
 export function bindSleepPage() {
   bindBackgroundAutoStop();
 

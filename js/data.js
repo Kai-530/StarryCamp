@@ -1,9 +1,15 @@
+/* ============================================================
+   全域設定：紀念日、生日
+   ============================================================ */
 export const CONFIG = {
-  anniversaryDate: '2025-03-03', 
+  anniversaryDate: '2025-03-03',
   birthdayMonth: 8,
   birthdayDay: 9,
 };
 
+/* ============================================================
+   回憶牆資料：拍立得卡片內容
+   ============================================================ */
 export const MEMORIES_DATA = [
   {
     id: 1,
@@ -82,6 +88,9 @@ export const MEMORIES_DATA = [
   },
 ];
 
+/* ============================================================
+   吃飯頁食物資料：名稱、圖、飽足度、愛心、菜單定位
+   ============================================================ */
 export const FOOD_ITEMS = [
   {
     id: 'cake',
@@ -91,7 +100,7 @@ export const FOOD_ITEMS = [
     hearts: 45,
     fullness: 16,
     btn: { left: '2.23%', top: '21.59%' },
-    icon: { left: '-1.18%', top: '19.63%', width: '21.79%', height: '8.86%' }
+    icon: { left: '-1.18%', top: '19.63%', width: '21.79%', height: '8.86%' },
   },
   {
     id: 'tiramisu',
@@ -101,7 +110,7 @@ export const FOOD_ITEMS = [
     hearts: 35,
     fullness: 14,
     btn: { left: '18.79%', top: '21.24%' },
-    icon: { left: '18.54%', top: '19.89%', width: '16.03%', height: '7.41%' }
+    icon: { left: '18.54%', top: '19.89%', width: '16.03%', height: '7.41%' },
   },
   {
     id: 'pudding',
@@ -111,7 +120,7 @@ export const FOOD_ITEMS = [
     hearts: 30,
     fullness: 11,
     btn: { left: '35.65%', top: '20.95%' },
-    icon: { left: '37.43%', top: '20.62%', width: '12.82%', height: '5.92%' }
+    icon: { left: '37.43%', top: '20.62%', width: '12.82%', height: '5.92%' },
   },
   {
     id: 'cappuccino',
@@ -121,7 +130,7 @@ export const FOOD_ITEMS = [
     hearts: 20,
     fullness: 7,
     btn: { left: '3.71%', top: '29.21%' },
-    icon: { left: '4.94%', top: '28.4%', width: '13.35%', height: '6.17%' }
+    icon: { left: '4.94%', top: '28.4%', width: '13.35%', height: '6.17%' },
   },
   {
     id: 'honeymilk',
@@ -131,7 +140,7 @@ export const FOOD_ITEMS = [
     hearts: 25,
     fullness: 10,
     btn: { left: '20.33%', top: '28.62%' },
-    icon: { left: '21.35%', top: '28.17%', width: '13.03%', height: '6.02%' }
+    icon: { left: '21.35%', top: '28.17%', width: '13.03%', height: '6.02%' },
   },
   {
     id: 'water',
@@ -141,10 +150,13 @@ export const FOOD_ITEMS = [
     hearts: 10,
     fullness: 4,
     btn: { left: '36.88%', top: '28.14%' },
-    icon: { left: '37.80%', top: '27.4%', width: '13.88%', height: '6.41%' }
-  }
+    icon: { left: '37.80%', top: '27.4%', width: '13.88%', height: '6.41%' },
+  },
 ];
 
+/* ============================================================
+   睡前故事頁文字：故事書左右頁內容
+   ============================================================ */
 export const STORYBOOK_PAGES = [
   '當你點開這個錄音的時候，代表你又失眠了。',
   '那我要開始表演拉！嘟嘟嘟嘟嘟。',

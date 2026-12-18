@@ -1,5 +1,8 @@
 /* Later mailbox layout fixes and memory-card adjustments. */
-/* ================= 露營地右上角：一顆一顆慢慢出現的思考泡泡 ================= */
+
+/* ============================================================
+   露營地右上角：思考泡泡逐層浮現
+   ============================================================ */
 .camp-sky-bubble {
   position: absolute;
   z-index: 15;
@@ -62,11 +65,9 @@
   94%, 100%{ opacity: 0; transform: translateY(0); }
 }
 
-/* =========================================================
-   StarryCamp：信箱、心情紀錄與通知彈窗整合修正 v12
-   ========================================================= */
-
-/* 信箱空狀態：文字稍微往下，逗號後換行，並置中顯示 */
+/* ============================================================
+   信箱空狀態
+   ============================================================ */
 .empty-inbox-placeholder {
   width: 100%;
   min-height: 100%;
@@ -82,18 +83,16 @@
   line-height: 1.9;
 }
 
-/* 🚨 信箱列表整體往上移 */
+/* ============================================================
+   信箱列表捲動區（合併兩次重複，只留 top/bottom）
+   ============================================================ */
 .watercolor-mail-scroll {
-  /* 原本是 25.5%，我們把 top 調小，讓它往上貼齊標題 */
-  /* 底部維持留白給「全部已讀」 */
   bottom: 16% !important;
 }
 
-
-
-
-
-/* 信箱關閉圖示統一使用 Close-btn.webp */
+/* ============================================================
+   信箱關閉按鈕：統一尺寸與圖示
+   ============================================================ */
 .watercolor-close-btn,
 .watercolor-reader-close {
   width: 42px;
@@ -111,7 +110,9 @@
   object-fit: contain;
 }
 
-/* 寫信按鈕：寬度依文字伸展，避免框框小於文字 */
+/* ============================================================
+   寫信按鈕：寬度依文字伸展
+   ============================================================ */
 .settings-bg-card .admin-section-top .settings-img-btn-pill {
   display: inline-flex;
   align-items: center;
@@ -119,20 +120,24 @@
   flex: 0 0 auto;
   width: auto;
   font-size: 12.5px !important;
-  padding: 8px 20px !important; /* 🚨 變大變寬 */
+  padding: 8px 20px !important;
   min-width: 90px !important;
   min-height: 40px !important;
   line-height: 1.25;
 }
 
-
-
+/* ============================================================
+   設定頁：心情紀錄列表捲軸隱藏
+   ============================================================ */
 .settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
 }
 
+/* ============================================================
+   設定頁：心情紀錄卡片（合併兩次重複，只留最後生效值）
+   ============================================================ */
 .settings-bg-card .admin-mood-row {
   width: 100%;
   min-height: 60px;
@@ -157,7 +162,9 @@
   padding: 6px 12px !important;
 }
 
-/* 寫信彈窗送出按鈕置中 */
+/* ============================================================
+   寫信彈窗：送出按鈕置中與尺寸
+   ============================================================ */
 .compose-modal-footer {
   width: 100%;
 }
@@ -170,7 +177,9 @@
   padding: 10px 24px !important;
 }
 
-/* 通知彈窗：以 Pop.webp 作底圖，按鈕使用 Frame/Button.webp */
+/* ============================================================
+   通知／定位彈窗：Pop.webp 底圖 + Button.webp 按鈕
+   ============================================================ */
 .push-prompt-pop-card {
   position: relative;
   width: min(60vw, 300px);
@@ -228,17 +237,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0px; /* 🚨 這是兩顆按鈕中間的間距，想靠近改小，想分開改大 */
+  gap: 0px;
 }
 
 .push-prompt-actions .custom-frame-btn {
-  flex: 0 0 42% !important; /* 👈 按鈕寬度：想變窄改小（如 36%），想變寬改大（如 48%） */
-  height: 46px !important;    /* 👈 按鈕高度：想變矮改小（如 36px），想變高改大（如 48px） */
+  flex: 0 0 42% !important;
+  height: 46px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
-  font-size: 14px !important; /* 👈 按鈕字體大小 */
+  font-size: 14px !important;
   font-weight: 700 !important;
   color: var(--brown) !important;
 }
@@ -258,34 +267,32 @@
   }
 }
 
-
-/* 鎖定聊天室，不讓外層跟著滾動 */
+/* ============================================================
+   聊天室：鎖定外層不滾動，只允許訊息區垂直滑動
+   ============================================================ */
 #page-chat {
-  position: absolute !important; /* 🚨 改這裡：absolute 才會乖乖待在 #app-shell 裡面 */
+  position: absolute !important;
   overflow: hidden !important;
 }
 
-/* 確保只有聊天訊息區可以滑動 */
 #chat-messages {
-  overscroll-behavior: contain !important; /* 阻止滑動穿透 */
-  touch-action: pan-y; /* 只允許垂直滑動 */
+  overscroll-behavior: contain !important;
+  touch-action: pan-y;
 }
 
-/* 鎖定 Body 不讓它滑動 */
 body {
   overscroll-behavior: none !important;
   touch-action: none !important;
 }
 
-/* 但在聊天室內部要允許滾動 */
 #page-chat,
 #chat-messages {
   touch-action: pan-y !important;
 }
 
-
-
-/* 翻轉動畫容器 */
+/* ============================================================
+   回憶詳情彈窗：翻轉動畫、背景、內容、關閉按鈕
+   ============================================================ */
 .flip-card-inner {
   position: relative;
   width: 100%;
@@ -294,26 +301,20 @@ body {
   animation: flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
-/* 🚨 背景圖大小與位置設定 */
 .memory-card-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill; /* 填滿容器，如果背景會變形，改成 cover 或 contain */
+  object-fit: fill;
   z-index: 1;
 }
 
-/* 內容區塊 */
 .memory-card-content {
   justify-content: center;
-
-  /* 🚨 把上方的 padding 加大，把內容往下推；左右 padding 縮小，讓文字有更多空間 */
-
-  box-sizing: border-box; /* 確保 padding 不會撐破容器 */
+  box-sizing: border-box;
 }
 
-/* 關閉按鈕 */
 .memory-close-btn {
   position: absolute;
   top: 20px;
@@ -322,7 +323,6 @@ body {
   padding: 0;
 }
 
-/* 照片 */
 .memory-photo {
   width: 85%;
   max-height: 180px;
@@ -332,13 +332,12 @@ body {
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
-/* 標題與文字 */
 .memory-title {
   font-size: 20px;
   font-weight: 700;
   color: var(--brown);
   margin: 5px 0;
-  margin-top: -50px; /* 🚨 改成負數會往上移，想移多一點就改 -20px */
+  margin-top: -50px;
   margin-bottom: 0px;
 }
 
@@ -351,19 +350,13 @@ body {
 
 .memory-desc {
   font-size: 14.3px;
-  line-height: 1.8;
-  color: var(--brown);
   line-height: 1.5 !important;
-
-  /* 🚨 加上這行，讓瀏覽器保留你打的換行符號 */
+  color: var(--brown);
   white-space: pre-wrap !important;
-
-  /* 🚨 這裡是關鍵！限制文字區域的大小，超過就會滑動 */
   max-height: 300px !important;
   overflow-y: auto;
   background: transparent !important;
   border: none !important;
-  /* 🚨 隱藏右邊的白色捲軸（手機跟電腦都隱藏） */
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
 }
@@ -378,7 +371,6 @@ body {
   font-size: 14px;
 }
 
-/* 🚨 翻轉動畫 */
 @keyframes flipIn {
   0% {
     transform: rotateY(90deg) scale(0.8);

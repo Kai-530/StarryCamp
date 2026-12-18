@@ -1,10 +1,18 @@
 // navigation.js
 import { renderFeedLogs } from './food.js';
-import { renderFullnessUI, syncFullnessByElapsedTime } from '../app.js?v=22';
+import {
+  renderFullnessUI,
+  syncFullnessByElapsedTime,
+} from './economy.js';
 
-// 記錄進入聊天室前，使用者最後停留在哪一個分頁
+/* ============================================================
+   記錄進入聊天室前，使用者最後停留在哪一個分頁
+   ============================================================ */
 export let lastNonChatTab = 'camp';
 
+/* ============================================================
+   綁定底部導覽列與 [data-go] 按鈕的切頁事件
+   ============================================================ */
 export function bindNavigation() {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -14,6 +22,9 @@ export function bindNavigation() {
   });
 }
 
+/* ============================================================
+   切換分頁核心
+   ============================================================ */
 export function switchTab(tabName, { fromPopstate = false } = {}) {
   const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
 
@@ -24,21 +35,33 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
     }
   }
 
+  // 切換分頁 active
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
+
+  // 切換背景
   const backdrop = document.getElementById('sky-backdrop');
   if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
 
+  // 吃飯頁同步
   if (tabName === 'eat') {
     syncFullnessByElapsedTime();
     renderFullnessUI();
     renderFeedLogs();
   }
 
+  // 睡覺頁：通知 sleep.js 重算進度條位置
+  if (tabName === 'sleep') {
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('sleep-page-shown'));
+    });
+  }
+
+  // 聊天室狀態 class
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
 
-  // 只要進入聊天室，且不是透過返回動作，就塞入一筆歷史紀錄
+  // 進入聊天室塞 history
   if (tabName === 'chat' && currentActiveTab !== 'chat' && !fromPopstate) {
     try {
       history.pushState({ from: currentActiveTab, to: 'chat', starryCampTab: 'chat' }, '');
@@ -49,6 +72,7 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
     appShell?.classList.remove('keyboard-open');
   }
 
+  // 聊天室捲到底
   if (tabName === 'chat') {
     const box = document.getElementById('chat-messages');
     if (box) {
@@ -58,6 +82,7 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
     }
   }
 
+  // 底部 Click status 位置與彈跳
   const statusImg = document.getElementById('nav-click-status');
   if (statusImg) {
     const posMap = {

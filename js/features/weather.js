@@ -1,8 +1,14 @@
 // Weather and location services for the campsite.
-import { ACCOUNT_ROLE, showToast } from '../app.js?v=22';
 
-// ================= 露營地即時天氣（Open-Meteo） =================
-// Track location, refresh timing, and the most recent successful weather update.
+/* ============================================================
+   匯入：帳號角色、Toast
+   ============================================================ */
+import { ACCOUNT_ROLE } from './role.js';
+import { showToast } from '../app.js?v=22';
+
+/* ============================================================
+   天氣狀態：座標、刷新計時器、上次成功更新小時、抓取中旗標、氣溫、降雨機率、天氣代碼、觀測時間
+   ============================================================ */
 const weatherState = {
   latitude: null,
   longitude: null,
@@ -15,7 +21,9 @@ const weatherState = {
   observedAt: null
 };
 
-// Display weather values and schedule hourly refreshes for the saved location.
+/* ============================================================
+   把氣溫與降雨機率寫進露營地天氣氣泡
+   ============================================================ */
 function setWeatherValues(temperature, precipitation) {
   const temperatureEl = document.getElementById('weather-temperature-value');
   const precipitationEl = document.getElementById('weather-rain-probability');
@@ -31,7 +39,9 @@ function setWeatherValues(temperature, precipitation) {
   }
 }
 
-// Provide only validated weather values to the chat request. No coordinates are exposed.
+/* ============================================================
+   提供給聊天 AI 的天氣上下文（不暴露座標）
+   ============================================================ */
 export function getWeatherContextForAI() {
   const hasValidWeather =
     Number.isFinite(weatherState.temperature) &&
@@ -48,10 +58,16 @@ export function getWeatherContextForAI() {
   };
 }
 
+/* ============================================================
+   本地小時 key（判斷是否跨小時）
+   ============================================================ */
 function getLocalHourKey(date = new Date()) {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}-${date.getHours()}`;
 }
 
+/* ============================================================
+   排程下一個整點刷新
+   ============================================================ */
 function scheduleNextWeatherRefresh() {
   if (weatherState.refreshTimer) clearTimeout(weatherState.refreshTimer);
   const now = new Date();
@@ -64,6 +80,9 @@ function scheduleNextWeatherRefresh() {
   }, delay);
 }
 
+/* ============================================================
+   向 Open-Meteo 抓目前天氣與當小時降雨機率
+   ============================================================ */
 async function fetchWeatherForCurrentLocation() {
   if (weatherState.isFetching || weatherState.latitude === null || weatherState.longitude === null) return;
   weatherState.isFetching = true;
@@ -137,7 +156,9 @@ async function fetchWeatherForCurrentLocation() {
   }
 }
 
-// Manage location permission state and the GPS shortcut visibility.
+/* ============================================================
+   GPS 開關狀態與捷徑按鈕顯示
+   ============================================================ */
 function isGpsActivated() {
   const hasSavedFlag = localStorage.getItem(getRoleGpsStorageKey()) === '1';
   const hasCoords = weatherState.latitude !== null && weatherState.longitude !== null;
@@ -155,6 +176,9 @@ function syncGpsShortcutVisibility() {
   shortcutBtn.classList.toggle('hidden', isActivated);
 }
 
+/* ============================================================
+   向裝置要求定位，成功後抓天氣並排程刷新
+   ============================================================ */
 function requestDeviceLocation({ onSuccess, onError } = {}) {
   if (!navigator.geolocation) {
     setWeatherValues(null, null);
@@ -203,13 +227,18 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
   );
 }
 
-// Bind the GPS prompt and refresh behavior for the campsite page.
+/* ============================================================
+   GPS localStorage key（依角色分開）
+   ============================================================ */
 const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
 
 function getRoleGpsStorageKey() {
   return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
 }
 
+/* ============================================================
+   初始化天氣：綁 GPS 彈窗按鈕、必要時自動抓取、跨小時刷新
+   ============================================================ */
 export function initWeather() {
   setWeatherValues(null, null);
 

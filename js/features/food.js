@@ -1,15 +1,22 @@
 // Food menu rendering, drag-and-drop feeding, and meal history.
+
+/* ============================================================
+   匯入：食物資料、帳號角色、飽足度規則、愛心、Toast、時間同步
+   ============================================================ */
 import { FOOD_ITEMS } from '../data.js';
+import { ACCOUNT_ROLE } from './role.js';
 import {
-  ACCOUNT_ROLE,
   FULLNESS_RULES,
   addHearts,
   calculateAndApplyFeedFullness,
   getRoleFullnessData,
-  showToast,
   syncFullnessByElapsedTime,
-} from '../app.js?v=22';
+} from './economy.js';
+import { showToast } from '../app.js?v=22';
 
+/* ============================================================
+   常數：閉嘴／張嘴圖、餵食動畫時長、拖曳食物圖 fallback
+   ============================================================ */
 const CLOSED_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal.webp';
 const OPEN_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal-eat.webp';
 const FEED_IMAGE_DURATION_MS = 2200;
@@ -23,9 +30,15 @@ const DRAG_FOOD_IMAGES = {
   '燒心之水': './assets/web/04_meal/Water.webp',
 };
 
+/* ============================================================
+   模組狀態：餵食圖重置 timer、食物按鈕鎖定旗標
+   ============================================================ */
 let eatImageResetTimer = null;
 let isFoodActionLocked = false;
 
+/* ============================================================
+   鎖定／解鎖所有食物按鈕（餵食動畫期間）
+   ============================================================ */
 function setFoodButtonsLocked(locked) {
   isFoodActionLocked = Boolean(locked);
   const buttons = document.querySelectorAll('#food-menu-grid .svg-food-drag-item');
@@ -35,7 +48,9 @@ function setFoodButtonsLocked(locked) {
   });
 }
 
-// Render the standard menu using the shared food layout.
+/* ============================================================
+   渲染菜單：依 FOOD_ITEMS 產生按鈕底圖、可拖曳食物、名稱標籤
+   ============================================================ */
 export function renderFoodMenu() {
   const grid = document.getElementById('food-menu-grid');
   if (!grid) return;
@@ -83,22 +98,30 @@ export function renderFoodMenu() {
   });
 }
 
+/* ============================================================
+   取得拖曳時要顯示的食物圖：
+   優先 item.dragImg → DRAG_FOOD_IMAGES[name] → item.img
+   ============================================================ */
 function getDragFoodImage(item) {
   return item?.dragImg || DRAG_FOOD_IMAGES[item?.name] || item?.img;
 }
 
+/* ============================================================
+   切換吃飯頁角色圖（閉嘴／張嘴／餵食動畫）
+   ============================================================ */
 function setEatCharacterVisual(src) {
   const charImg = document.getElementById('eat-chars-img');
   if (!charImg || !src) return;
 
-  clearTimeout(charImg._t);
-  clearTimeout(charImg._t2);
   charImg.style.transition = 'none';
   charImg.style.opacity = '1';
   charImg.classList.remove('is-feeding-gif');
   charImg.src = src;
 }
 
+/* ============================================================
+   回到閉嘴狀態、解鎖食物按鈕
+   ============================================================ */
 function backToClosedMouth() {
   if (eatImageResetTimer) {
     clearTimeout(eatImageResetTimer);
@@ -108,6 +131,9 @@ function backToClosedMouth() {
   setFoodButtonsLocked(false);
 }
 
+/* ============================================================
+   切到餵食圖並鎖定按鈕，計時後自動回到閉嘴
+   ============================================================ */
 function switchToFeedingImageAndLock(item) {
   const feedImgSrc = item?.actionImg || OPEN_MOUTH_IMG;
 
@@ -124,6 +150,9 @@ function switchToFeedingImageAndLock(item) {
   }, FEED_IMAGE_DURATION_MS);
 }
 
+/* ============================================================
+   判斷拖曳位置是否命中狗狗嘴巴熱點（含 padding）
+   ============================================================ */
 function isHitMouth(clientX, clientY, mouth, padding) {
   const rect = mouth.getBoundingClientRect();
   return (
@@ -134,6 +163,9 @@ function isHitMouth(clientX, clientY, mouth, padding) {
   );
 }
 
+/* ============================================================
+   開始拖曳食物：建立 ghost、監聽 pointermove / pointerup
+   ============================================================ */
 function startFoodDrag(e, item) {
   if (isFoodActionLocked) {
     e.preventDefault();
@@ -185,6 +217,9 @@ function startFoodDrag(e, item) {
   window.addEventListener('pointerup', onUp);
 }
 
+/* ============================================================
+   移動拖曳 ghost 到指標位置
+   ============================================================ */
 function moveGhost(x, y) {
   const ghost = document.getElementById('drag-ghost');
   if (!ghost) return;
@@ -192,6 +227,9 @@ function moveGhost(x, y) {
   ghost.style.top = `${y}px`;
 }
 
+/* ============================================================
+   依飽足度回傳狗狗台詞
+   ============================================================ */
 function getPuppyQuoteByFullness(fullness) {
   const val = Number(fullness) || 0;
   if (val < 30) {
@@ -206,6 +244,9 @@ function getPuppyQuoteByFullness(fullness) {
   return '肚子好撐呀！\n吃不下拉！';
 }
 
+/* ============================================================
+   渲染狗狗台詞氣泡（依飽足度）
+   ============================================================ */
 export function renderPuppyEatQuoteByFullness(fullness = getRoleFullnessData().fullness) {
   const quoteEl = document.getElementById('puppy-eat-quote');
   if (!quoteEl) return;
@@ -219,8 +260,14 @@ export function renderPuppyEatQuoteByFullness(fullness = getRoleFullnessData().f
   }
 }
 
+/* ============================================================
+   餵食鎖：防止 250ms 內重複觸發
+   ============================================================ */
 let isFeedingLock = false;
 
+/* ============================================================
+   餵食邏輯：檢查飽足度、寫入紀錄、加愛心、更新台詞
+   ============================================================ */
 function feedPuppy(item) {
   if (isFeedingLock || isFoodActionLocked) return false;
   isFeedingLock = true;
@@ -264,7 +311,9 @@ function feedPuppy(item) {
   return true;
 }
 
-// Read and render the current account's recent feeding history.
+/* ============================================================
+   餵食紀錄：三格 slot 與 localStorage key（依角色分開）
+   ============================================================ */
 const FEED_LOG_SLOTS = ['feed-log-1', 'feed-log-2', 'feed-log-3'];
 const FEED_LOGS_STORAGE_PREFIX = 'starry_camp_feed_logs_v1';
 
@@ -289,6 +338,9 @@ function saveRoleFeedLogs(logs) {
   } catch (_) {}
 }
 
+/* ============================================================
+   渲染三格餵食紀錄
+   ============================================================ */
 export function renderFeedLogs() {
   const logs = getFeedLogs();
   FEED_LOG_SLOTS.forEach((id, idx) => {

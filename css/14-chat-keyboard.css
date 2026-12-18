@@ -1,7 +1,10 @@
 /* Chat header, message list, composer, and keyboard behavior. */
-/* =========================================================
-   聊天室（郝無聊）統一版：頂部列、背景與鍵盤完全固定
-   ========================================================= */
+
+/* ============================================================
+   聊天室統一版：頂部列、背景與鍵盤完全固定
+   ============================================================ */
+
+/* 聊天室頁面／鍵盤開啟時隱藏底部導覽列 */
 #app-shell.in-chat-page .bottom-nav,
 #app-shell.keyboard-open .bottom-nav,
 #app-shell:has(#page-chat.active) .bottom-nav {
@@ -11,6 +14,7 @@
   pointer-events: none !important;
 }
 
+/* 聊天室未 active 時隱藏所有內容 */
 #page-chat:not(.active)::before,
 #page-chat:not(.active) #btn-back-to-camp,
 #page-chat:not(.active) #chat-header-avatar,
@@ -19,6 +23,7 @@
   display: none !important;
 }
 
+/* 聊天室頁面本身：固定滿版、深色背景 */
 #page-chat {
   position: absolute !important;
   inset: 0 !important;
@@ -28,10 +33,12 @@
   background: #171a3b !important;
 }
 
+/* 聊天室背景由 #page-chat.active::after 自己畫，不用 sky-backdrop */
 #sky-backdrop.bg-chat {
   opacity: 0 !important;
 }
 
+/* 聊天室背景圖 */
 #page-chat.active::after {
   content: '' !important;
   display: block !important;
@@ -49,6 +56,7 @@
   z-index: 0 !important;
 }
 
+/* 聊天室頂部遮罩（模糊 + 漸層） */
 #page-chat.active::before,
 #app-shell.keyboard-open #page-chat.active::before {
   content: '' !important;
@@ -70,6 +78,11 @@
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
+/* ============================================================
+   聊天室頂部列：返回按鈕、頭像、名稱、垃圾桶
+   ============================================================ */
+
+/* 返回按鈕 */
 #page-chat.active #btn-back-to-camp,
 #app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
   display: inline-flex !important;
@@ -97,6 +110,7 @@
   transform: scale(0.92) !important;
 }
 
+/* 頭像 */
 #page-chat.active #chat-header-avatar,
 #app-shell.keyboard-open #page-chat.active #chat-header-avatar {
   display: block !important;
@@ -111,6 +125,7 @@
   transform: none !important;
 }
 
+/* 名稱與狀態文字 */
 #page-chat.active .chat-header-text-svg,
 #app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
   display: flex !important;
@@ -133,6 +148,7 @@
   line-height: 1.2 !important;
 }
 
+/* 清空聊天垃圾桶 */
 #page-chat.active #btn-clear-chat,
 #app-shell.keyboard-open #page-chat.active #btn-clear-chat {
   display: inline-flex !important;
@@ -152,6 +168,9 @@
   transform: none !important;
 }
 
+/* ============================================================
+   聊天訊息區：上下漸層遮罩、可滾動
+   ============================================================ */
 #page-chat #chat-messages.chat-messages-svg,
 #app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
 #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
@@ -182,6 +201,9 @@
   ) !important;
 }
 
+/* ============================================================
+   聊天輸入列：一般狀態與鍵盤開啟狀態
+   ============================================================ */
 #page-chat #chat-form,
 #app-shell.in-chat-page #page-chat #chat-form {
   position: absolute !important;
@@ -213,6 +235,7 @@
   bottom: calc(58px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
 }
 
+/* 輸入框本體 */
 #page-chat #chat-form #chat-input {
   display: block !important;
   opacity: 1 !important;
@@ -228,6 +251,7 @@
   padding: 0 6px !important;
 }
 
+/* 傳送按鈕 */
 #page-chat #chat-form .chat-send-img-btn {
   display: inline-flex !important;
   align-items: center !important;
@@ -251,8 +275,9 @@
   object-fit: contain !important;
 }
 
-
-/* 每次點擊輸入框時，重新播放聊天訊息區域的向上滑動動畫 */
+/* ============================================================
+   每次點擊輸入框時，重新播放聊天訊息區域的向上滑動動畫
+   ============================================================ */
 @keyframes chatMessagesTapRise {
   from {
     transform: translateY(26px);
@@ -266,8 +291,9 @@
   animation: chatMessagesTapRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 
-
-/* 鎖定吃飯頁飽食度文字置中，增減位數時保持中心穩定 */
+/* ============================================================
+   吃飯頁：飽足感文字置中、位數不跳動
+   ============================================================ */
 #page-eat .fullness-label-svg {
   left: 68.5% !important;
   top: 19.2% !important;
@@ -286,13 +312,14 @@
 
 #page-eat .fullness-label-svg strong {
   display: inline-block;
-  min-width: 3ch; /* 容納 0 / 52 / 100 三種位數而不跳動 */
+  min-width: 3ch;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
-
-/* 統一拍立得內文、心情輸入框、聊天輸入框與通知／定位說明文字字重為 500，且不影響外框高度 */
+/* ============================================================
+   統一多處文字字重為 500，不影響外框高度
+   ============================================================ */
 #memory-modal .memory-desc,
 #page-camp #mood-text-input,
 #page-camp #mood-text-input::placeholder,

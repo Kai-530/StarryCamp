@@ -1,6 +1,8 @@
 /* Sleep page and story playback refinements. */
 
-/* 白噪音文字與按鈕使用相同的輕彈動畫 */
+/* ============================================================
+   1. 白噪音文字／模式文字：按壓動畫基礎
+   ============================================================ */
 #page-sleep .wn-label,
 #page-sleep .sleep-mode-label {
   pointer-events: none;
@@ -31,8 +33,9 @@
   100% { transform: scale(1); }
 }
 
-/* ================= 🚨 白噪音文字與按鈕對齊（使用按鈕的 left / top / width / height） ================= */
-
+/* ============================================================
+   2. 白噪音文字對齊按鈕（營火／海浪／下雨）
+   ============================================================ */
 #page-sleep .sleep-wn-item[data-noise="fire"],
 #page-sleep .sleep-wn-item[data-noise="ocean"],
 #page-sleep .sleep-wn-item[data-noise="rain"] {
@@ -44,10 +47,25 @@
   line-height: 1 !important;
   margin: 0 !important;
   box-sizing: border-box !important;
-  padding-left: 5% !important;   
 }
 
-/* 手動翻頁：按鈕 left: 12.60%, top: 68.95%, width: 39.41%, height: 5.61% */
+/* ============================================================
+   3. 白噪音／模式文字通用置中與右推
+   ============================================================ */
+#page-sleep .sleep-wn-item,
+#page-sleep .sleep-mode-label {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding-left: 6% !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* ============================================================
+   4. 手動翻頁文字對齊按鈕
+   ============================================================ */
 #page-sleep .sleep-mode-label[style*="left:29%"],
 #page-sleep .sleep-mode-label[style*="left: 29%"] {
   left: 12.60% !important;
@@ -57,9 +75,12 @@
   justify-content: center !important;
   align-items: center !important;
   text-align: center !important;
+  padding-left: 8% !important;
 }
 
-/* 自動播放：按鈕 left: 51.30%, top: 68.98%, width: 37.44%, height: 5.57% */
+/* ============================================================
+   5. 自動播放文字對齊按鈕
+   ============================================================ */
 #page-sleep .sleep-mode-label[style*="left:66%"],
 #page-sleep .sleep-mode-label[style*="left: 66%"] {
   left: 51.30% !important;
@@ -69,10 +90,12 @@
   justify-content: center !important;
   align-items: center !important;
   text-align: center !important;
+  padding-left: 6% !important;
 }
 
-/* ================= 故事書與其他原有樣式 ================= */
-
+/* ============================================================
+   6. 收藏愛心縮放動畫
+   ============================================================ */
 #btn-fav-story img {
   transition: transform 0.2s ease;
 }
@@ -80,57 +103,9 @@
   transform: scale(1.08);
 }
 
-.storybook-modal-card {
-  max-width: 440px;
-}
-.storybook-readbook {
-  position: relative;
-  aspect-ratio: 700 / 933;
-  margin: 4px auto 12px;
-}
-.storybook-readbook-bg {
-  height: 100%;
-  pointer-events: none;
-}
-.storybook-page-content {
-  position: absolute;
-  left: 15%;
-  top: 17%;
-  width: 70%;
-  justify-content: center;
-  color: #5c4339;
-  font-weight: 700;
-  z-index: 1;
-}
-
-/* 進度條：以透明滑桿的實際範圍作為唯一軌道，避免圖片被拉寬或錯位 */
-.story-progress-clip {
-  position: absolute;
-  left: 43%;
-  width: 0.001%;
-  overflow: hidden;
-  transition: none !important;
-  z-index: 3;
-  pointer-events: none;
-}
-#story-progress-clip .story-progress-img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  object-fit: fill;
-}
-#story-drag-dot {
-  left: 40.475%;
-  z-index: 4;
-  transition: none !important;
-  pointer-events: none;
-}
-
-/* 白噪音開啟時的 active 動畫：按鈕與對應文字一起跳動 */
+/* ============================================================
+   7. 白噪音 active 動畫
+   ============================================================ */
 #page-sleep .wn-btn.active {
   animation: wnButtonPop 0.34s ease-out;
   filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
@@ -140,7 +115,9 @@
   filter: saturate(1.2);
 }
 
-/* 所有原生按鈕統一使用按下縮小、放開彈回的曲線 */
+/* ============================================================
+   8. 全域按鈕按壓動畫
+   ============================================================ */
 button {
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease;
 }
@@ -148,7 +125,9 @@ button:active {
   transform: scale(0.92);
 }
 
-/* 手動故事書 */
+/* ============================================================
+   9. 故事書彈窗：底板與卡片
+   ============================================================ */
 .storybook-modal-backdrop {
   padding: 8px !important;
 }
@@ -188,6 +167,10 @@ button:active {
   object-fit: contain !important;
   pointer-events: none;
 }
+
+/* ============================================================
+   10. 故事書內頁文字
+   ============================================================ */
 .storybook-page-content {
   position: absolute;
   left: 14% !important;
@@ -207,13 +190,47 @@ button:active {
   text-align: justify;
   z-index: 1;
 }
+
+/* ============================================================
+   11. 故事書雙頁排版
+   ============================================================ */
+.storybook-page-content.storybook-left-page {
+  left: 11.8% !important;
+  top: 26.5% !important;
+  width: 35.5% !important;
+  height: 42% !important;
+  padding: 2.5% 2.5% !important;
+  font-size: clamp(12px, 2.7vw, 15px) !important;
+  line-height: 1.75 !important;
+  text-align: left;
+  overflow-wrap: normal;
+  word-break: normal;
+  scrollbar-width: thin;
+}
+.storybook-page-content.storybook-right-page {
+  left: 54.5% !important;
+  top: 26.5% !important;
+  width: 35.5% !important;
+  height: 42% !important;
+  padding: 2.5% 2.5% !important;
+  font-size: clamp(12px, 2.7vw, 15px) !important;
+  line-height: 1.75 !important;
+  text-align: left;
+  overflow-wrap: normal;
+  word-break: normal;
+  scrollbar-width: thin;
+}
+
+/* ============================================================
+   12. 故事書關閉按鈕
+   ============================================================ */
 .storybook-close-btn {
   position: absolute;
   z-index: 8;
-  top: 21%;
-  right: 5%;
-  width: clamp(30px, 7vw, 44px);
-  height: clamp(30px, 7vw, 44px);
+  width: clamp(32px, 5.5vw, 40px) !important;
+  height: clamp(32px, 5.5vw, 40px) !important;
+  top: 21.5% !important;
+  right: 6% !important;
   padding: 0;
   border: 0;
   background: transparent;
@@ -226,15 +243,33 @@ button:active {
   object-fit: contain;
 }
 
+/* ============================================================
+   13. 故事書導覽列
+   ============================================================ */
+.storybook-nav {
+  position: absolute !important;
+  z-index: 7 !important;
+  left: 12% !important;
+  right: 12% !important;
+  bottom: 28% !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 8px !important;
+  box-sizing: border-box !important;
+}
 .storybook-nav > * {
   pointer-events: auto;
 }
+#btn-story-prev { justify-self: center; }
+#btn-story-next { justify-self: center; }
 .storybook-nav #story-page-num {
-  padding: 4px 8px;
+  padding: 0.7cqi 1.8cqi !important;
   border-radius: 999px;
   color: #705448;
   background: rgba(255, 250, 237, 0.86);
-  font-size: clamp(10px, 2.7vw, 14px);
+  font-size: clamp(9px, 2.7cqi, 14px) !important;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -255,7 +290,14 @@ button:active {
   white-space: nowrap;
   box-sizing: border-box !important;
 }
+.storybook-page-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
 
+/* ============================================================
+   14. 小螢幕：故事書尺寸與字級
+   ============================================================ */
 @media (max-width: 520px) {
   .storybook-modal-backdrop { padding: 4px !important; }
   .storybook-modal-card {
@@ -265,71 +307,16 @@ button:active {
   .storybook-readbook { max-height: 70vh; }
   .storybook-page-content { font-size: clamp(11px, 3.1vw, 15px) !important; }
   .storybook-nav { left: 8%; right: 8%; bottom: 26%; }
+  .storybook-page-content.storybook-left-page,
+  .storybook-page-content.storybook-right-page {
+    font-size: clamp(10px, 3.6cqi, 18px) !important;
+    line-height: 1.7 !important;
+  }
 }
 
-/* 雙頁排版 */
-/* 左 */
-.storybook-page-content.storybook-left-page {
-  left: 11.8% !important;
-  top: 26.5% !important;
-  width: 35.5% !important;
-  height: 42% !important;
-  padding: 2.5% 2.5% !important;
-  font-size: clamp(12px, 2.7vw, 15px) !important;
-  line-height: 1.75 !important;
-  text-align: left;
-  overflow-wrap: normal;
-  word-break: normal;
-  scrollbar-width: thin;
-}
-/* 右 */
-.storybook-page-content.storybook-right-page {
-  left: 54.5% !important;
-  top: 26.5% !important;
-  width: 35.5% !important;
-  height: 42% !important;
-  padding: 2.5% 2.5% !important;
-  font-size: clamp(12px, 2.7vw, 15px) !important;
-  line-height: 1.75 !important;
-  text-align: left;
-  overflow-wrap: normal;
-  word-break: normal;
-  scrollbar-width: thin;
-}
-
-.storybook-nav {
-  position: absolute !important;
-  z-index: 7 !important;
-  left: 12% !important;
-  right: 12% !important;
-  bottom: 28% !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important;
-  align-items: center !important;
-  justify-items: center !important;
-  gap: 8px !important;
-  box-sizing: border-box !important;
-}
-#btn-story-prev { justify-self: center; }
-#btn-story-next { justify-self: center; }
-.storybook-nav #story-page-num {
-  padding: 0.7cqi 1.8cqi !important;
-  font-size: clamp(9px, 2.7cqi, 14px) !important;
-}
-.storybook-page-btn:disabled {
-  opacity: 0.48;
-  cursor: default;
-}
-
-/*關閉故事書按鈕*/
-.storybook-close-btn {
-  width: clamp(32px, 5.5vw, 40px) !important;
-  height: clamp(32px, 5.5vw, 40px) !important;
-  top: 21.5% !important;
-  right: 6% !important;
-}
-
-/* 底部導覽列按鈕（整顆縮放，圖示與文字不再各自做動畫） */
+/* ============================================================
+   15. 底部導覽列按鈕縮放動畫
+   ============================================================ */
 .bottom-nav .nav-tab {
   transform-origin: center center;
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -347,45 +334,10 @@ button:active {
   pointer-events: none;
 }
 
-@media (max-width: 520px) {
-  .storybook-page-content.storybook-left-page,
-  .storybook-page-content.storybook-right-page {
-    font-size: clamp(10px, 3.6cqi, 18px) !important;
-    line-height: 1.7 !important;
-  }
-}
-
-
-/* ================= 🚨 文字往右微調，避開左側圖標 ================= */
-
-#page-sleep .sleep-wn-item,
-#page-sleep .sleep-mode-label {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-
-  /* 🚨 關鍵：把文字往右推，避開左邊的圖標 */
-  padding-left: 6% !important;   /* 營火/海浪/下雨：往右推 14%，數字越大越往右 */
-  padding-right: 0 !important;
-  box-sizing: border-box !important;
-}
-
-/* 手動翻頁 / 自動播放的圖標比較寬，往右推多一點 */
-#page-sleep .sleep-mode-label[style*="left:29%"],
-#page-sleep .sleep-mode-label[style*="left: 29%"] {
-  padding-left: 8% !important;  /* 🚨 手動翻頁專屬微調 */
-}
-
-#page-sleep .sleep-mode-label[style*="left:66%"],
-#page-sleep .sleep-mode-label[style*="left: 66%"] {
-  padding-left: 6% !important;  /* 🚨 自動播放專屬微調 */
-}
-
-/* 故事錄音進度：透明滑桿覆蓋在視覺空槽上，支援滑鼠與觸控拖曳 */
+/* ============================================================
+   16. 故事進度：透明滑桿
+   ============================================================ */
 #page-sleep .story-progress-range {
-  --story-range-thumb-width: 24px;
-  z-index: 8 !important;
   margin: 0;
   padding: 0;
   opacity: 0;
@@ -395,6 +347,12 @@ button:active {
   border: 0;
   cursor: pointer;
   touch-action: none;
+  left: calc(var(--story-track-left) - var(--story-range-thumb) / 2) !important;
+  top: calc(var(--story-track-top) + var(--story-track-height) / 2 - 16px) !important;
+  width: calc(var(--story-track-width) + var(--story-range-thumb)) !important;
+  height: 32px !important;
+  z-index: 8 !important;
+  --story-range-thumb-width: 24px;
 }
 #page-sleep .story-progress-range::-webkit-slider-thumb {
   appearance: none;
@@ -410,8 +368,9 @@ button:active {
   border: 0;
 }
 
-
-/* 自動播放時由錄音控制翻頁，只隱藏手動上一頁／下一頁按鈕 */
+/* ============================================================
+   17. 自動播放模式
+   ============================================================ */
 #storybook-modal.is-auto-mode .storybook-nav #btn-story-prev,
 #storybook-modal.is-auto-mode .storybook-nav #btn-story-next {
   display: none !important;
@@ -420,37 +379,9 @@ button:active {
   grid-template-columns: 1fr !important;
 }
 
-
-/* ===== 睡覺故事：藍色進度覆蓋灰色空槽（固定尺寸裁切，不縮放圖片） ===== */
-#page-sleep #story-progress-clip.story-progress-clip {
-  position: absolute !important;
-  left: 43%;
-  top: 55.39%;
-  width: 29%;
-  height: 7.17%;
-  overflow: hidden !important;
-  z-index: 3;
-  pointer-events: none;
-  clip-path: inset(0 100% 0 0);
-  -webkit-clip-path: inset(0 100% 0 0);
-  transition: none !important;
-}
-#page-sleep #story-progress-clip .story-progress-img {
-  position: absolute !important;
-  left: 0 !important;
-  top: 0 !important;
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  object-fit: fill !important;
-}
-
-
-
-/* ===== 睡覺頁進度條：依照最新參考截圖的細線樣式統一定位 =====
-   只需調整以下 5 個變數；灰槽、藍色覆蓋層、拖曳點與透明滑桿會一起更新。
-*/
+/* ============================================================
+   18. 睡覺頁進度條：統一 CSS 變數與各元素
+   ============================================================ */
 #page-sleep {
   --story-track-left: 45.45%;
   --story-track-top: 58.48%;
@@ -460,7 +391,7 @@ button:active {
   --story-range-thumb: 24px;
 }
 
-/* 灰色底槽：細長、固定尺寸 */
+/* 灰色底槽 */
 #page-sleep #story-progress-track {
   left: var(--story-track-left) !important;
   top: var(--story-track-top) !important;
@@ -470,8 +401,9 @@ button:active {
   z-index: 2 !important;
 }
 
-/* 藍色進度：與灰色底槽同尺寸，只裁切右側，不縮放 */
+/* 藍色進度 */
 #page-sleep #story-progress-clip.story-progress-clip {
+  position: absolute !important;
   left: var(--story-track-left) !important;
   top: var(--story-track-top) !important;
   width: var(--story-track-width) !important;
@@ -481,6 +413,7 @@ button:active {
   pointer-events: none !important;
   clip-path: inset(0 100% 0 0);
   -webkit-clip-path: inset(0 100% 0 0);
+  transition: none !important;
 }
 #page-sleep #story-progress-clip .story-progress-img {
   position: absolute !important;
@@ -491,17 +424,7 @@ button:active {
   object-fit: fill !important;
 }
 
-/* 透明拖曳區：兩端與圓點中心的 0% / 100% 對齊 */
-#page-sleep .story-progress-range {
-  left: calc(var(--story-track-left) - var(--story-range-thumb) / 2) !important;
-  top: calc(var(--story-track-top) + var(--story-track-height) / 2 - 16px) !important;
-  width: calc(var(--story-track-width) + var(--story-range-thumb)) !important;
-  height: 32px !important;
-  --story-range-thumb-width: 24px;
-}
-
-
-/* 圓形拖曳點：保持原圖 1:1 比例，避免被長條畫布壓扁 */
+/* 圓形拖曳點 */
 #page-sleep #story-drag-dot {
   width: var(--story-dot-size) !important;
   height: var(--story-dot-size) !important;
@@ -510,5 +433,6 @@ button:active {
   transform: translateY(-50%) !important;
   transform-origin: center center !important;
   z-index: 4 !important;
-  /* 不要在這裡寫 left / top，交給 JS 的 inline style 控制 */
+  transition: none !important;
+  pointer-events: none !important;
 }

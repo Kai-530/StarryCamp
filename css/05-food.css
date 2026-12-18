@@ -1,5 +1,12 @@
 /* Food page menu, hunger controls, and feeding visuals. */
-/* ================= 頁面 4：吃飯 ================= */
+
+/* ============================================================
+   頁面 4：吃飯
+   ============================================================ */
+
+/* ============================================================
+   頂部列：木牌標題、飽足感藥丸
+   ============================================================ */
 .eat-top-bar { align-items: center; }
 
 .wood-sign-title {
@@ -25,6 +32,9 @@
   padding: 7px 14px 7px 38px;
 }
 
+/* ============================================================
+   拖曳提示：粉紅框 + 文字
+   ============================================================ */
 .hand-drag-hint {
   background: url('../assets/web/06_general/Frame/Frame1.webp') center/100% 100% no-repeat;
   border: none;
@@ -37,6 +47,9 @@
   white-space: nowrap;
 }
 
+/* ============================================================
+   飽足感文字與進度條
+   ============================================================ */
 .fullness-label-svg {
   display: flex !important;
   align-items: center !important;
@@ -47,9 +60,9 @@
   text-align: center !important;
   white-space: nowrap !important;
   font-variant-numeric: tabular-nums !important;
-  margin-top: 2px !important;   /* 數字越小越往上（原本是 8px） */
+  margin-top: 2px !important;
   margin-left: 9px !important;
-  transform: translateY(-2px) !important; /* 想再往上可改 -3px 或 -4px */
+  transform: translateY(-2px) !important;
 }
 
 .fullness-bar-clip {
@@ -64,6 +77,9 @@
   display: block;
 }
 
+/* ============================================================
+   食物選單層：底圖、可拖曳食物、鎖定狀態
+   ============================================================ */
 .svg-food-layer {
   position: absolute;
   inset: 0;
@@ -90,12 +106,15 @@
   pointer-events: none;
 }
 
-/*食物鎖定狀態*/
+/* 食物鎖定狀態（餵食動畫期間） */
 .svg-food-drag-item.is-food-locked {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
+/* ============================================================
+   餵食紀錄三格
+   ============================================================ */
 .feed-log-line {
   background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
   display: flex;
@@ -109,6 +128,9 @@
   text-overflow: ellipsis;
 }
 
+/* ============================================================
+   狗狗台詞氣泡
+   ============================================================ */
 .puppy-quote-overlay {
   display: flex;
   align-items: center;
@@ -120,6 +142,9 @@
   text-align: center;
 }
 
+/* ============================================================
+   共用圖示按鈕（無底、無框）
+   ============================================================ */
 .svg-icon-btn {
   background: transparent;
   border: none;
@@ -133,23 +158,3 @@
   object-fit: contain;
 }
 
-
-
-.story-progress-img {
-  width: 53.78cqw;
-  height: 100%;
-  object-fit: fill;
-  display: block;
-}
-
-.sleep-goodnight-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: var(--brown);
-  line-height: 1.35;
-  padding-right: 8px !important;
-}

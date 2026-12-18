@@ -1,17 +1,28 @@
 // Mail composition, submission, and settings reply tracking.
+
+/* ============================================================
+   匯入：角色、API、Toast、雲端同步
+   ============================================================ */
 import {
   ACCOUNT_ROLE,
-  CHAT_API_URL,
   USER_ROLE,
   getRoleDisplayName,
+} from './role.js';
+import {
+  CHAT_API_URL,
   showToast,
   syncCloudCampData,
 } from '../app.js?v=22';
 
+/* ============================================================
+   模組狀態：目前回覆的心情 id、目標角色
+   ============================================================ */
 let activeReplyMoodId = null;
 let activeMailTargetRole = 'user';
 
-// Persist which mood threads have already received a settings-page reply.
+/* ============================================================
+   已回信心情 id 集合存取（localStorage，依角色分 key）
+   ============================================================ */
 function getSettingsRepliedMoodIdsKey() {
   return `starry_camp_settings_replied_mood_ids_${ACCOUNT_ROLE}_v1`;
 }
@@ -31,6 +42,9 @@ function saveSettingsRepliedMoodIds(idSet) {
   } catch (_) {}
 }
 
+/* ============================================================
+   標記／查詢某則心情是否已在設定頁回信
+   ============================================================ */
 export function markMoodAsRepliedInSettings(moodId) {
   if (!moodId) return;
   const repliedSet = loadSettingsRepliedMoodIds();
@@ -43,7 +57,11 @@ export function hasRepliedMoodInSettings(moodId) {
   return loadSettingsRepliedMoodIds().has(String(moodId));
 }
 
-// Prepare the compose dialog for a new message or a reply to a mood thread.
+/* ============================================================
+   開啟寫信彈窗：
+   - 新信：清空標題／內文、顯示收件對象選單
+   - 回信：預填標題、鎖定標題、隱藏收件對象選單
+   ============================================================ */
 export function openComposeMailModal({
   presetTitle = '',
   moodId = null,
@@ -83,7 +101,10 @@ export function openComposeMailModal({
   document.getElementById('compose-mail-modal')?.classList.remove('hidden');
 }
 
-// Validate and send a composed mail, then refresh the cloud-backed inbox.
+/* ============================================================
+   送出信件：
+   驗證標題／內文、POST /api/mail、成功後關閉彈窗並同步
+   ============================================================ */
 export async function submitCloudMail() {
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');

@@ -1,14 +1,22 @@
 // Campsite mood selection, AI reaction display, and keyboard positioning.
+
+/* ============================================================
+   匯入：角色、愛心、心情紀錄、app.js 共用工具
+   ============================================================ */
 import {
   ACCOUNT_ROLE,
-  CHAT_API_URL,
+  getRoleDisplayName,
+} from './role.js';
+import {
   HEART_RULES,
   addHearts,
+} from './economy.js';
+import { prependRoleMoodLog } from './chat-storage.js';
+import {
+  CHAT_API_URL,
   cloudMoods,
   fitMoodReplyWithin45Chars,
   formatCampTimestamp,
-  getRoleDisplayName,
-  prependRoleMoodLog,
   renderDevLogs,
   setAnimBubbleText,
   showToast,
@@ -16,10 +24,15 @@ import {
   updateSettingsUnreadDot,
 } from '../app.js?v=22';
 
+/* ============================================================
+   模組狀態：目前選中的心情、AI 回覆氣泡計時器
+   ============================================================ */
 export let selectedMood = null;
 let campReactionTimer = null;
 
-// Labels and character-bubble helpers used by the mood submission flow.
+/* ============================================================
+   心情標籤對照表
+   ============================================================ */
 const MOOD_LABELS = {
   happy: '嘻之',
   sad: '嗚之',
@@ -27,6 +40,9 @@ const MOOD_LABELS = {
   angry: '怒之',
 };
 
+/* ============================================================
+   切換露營地角色動畫：思考中／平常
+   ============================================================ */
 function setCampCharacterThinking(isThinking) {
   const idleGif = document.querySelector('#camp-chars-wrap .action-gif');
   const thinkingGif = document.getElementById('action-frame-3');
@@ -41,6 +57,9 @@ function setCampCharacterThinking(isThinking) {
   }
 }
 
+/* ============================================================
+   送出心情時先把兩個氣泡藏起來
+   ============================================================ */
 function hideMoodBubblesWhileThinking() {
   const staticBubble = document.getElementById('bubble-static');
   const animBubble = document.getElementById('bubble-anim');
@@ -51,6 +70,9 @@ function hideMoodBubblesWhileThinking() {
   }
 }
 
+/* ============================================================
+   顯示 AI 心情回覆氣泡，15 秒後回到預設氣泡
+   ============================================================ */
 function showAiMoodReplyBubble(replyText) {
   const staticBubble = document.getElementById('bubble-static');
   const animBubble = document.getElementById('bubble-anim');
@@ -79,8 +101,12 @@ function showAiMoodReplyBubble(replyText) {
   }, 15000);
 }
 
-// Bind mood selection, campsite interactions, and mood submission.
+/* ============================================================
+   綁定露營地互動：
+   心情選擇、點角色加愛心、送出心情、AI 回覆
+   ============================================================ */
 export function bindCampPage() {
+  // 心情按鈕切換
   document.querySelectorAll('.mood-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const clickedMood = btn.dataset.mood;
@@ -95,16 +121,19 @@ export function bindCampPage() {
     });
   });
 
+  // 點營火聚焦輸入框
   document.getElementById('campfire-btn')?.addEventListener('click', () => {
     const input = document.getElementById('mood-text-input');
     if (!input) return;
     input.focus();
   });
 
+  // 點角色加愛心
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
     addHearts(HEART_RULES.campTapReward);
   });
 
+  // 送出心情
   document.getElementById('btn-submit-mood')?.addEventListener('click', async () => {
     const input = document.getElementById('mood-text-input');
     const customText = (input?.value || '').trim();
@@ -178,7 +207,10 @@ export function bindCampPage() {
   });
 }
 
-// Keep the campsite fixed while its mood input reacts to the virtual keyboard.
+/* ============================================================
+   虛擬鍵盤彈出時，露營地心情輸入區跟著上移；
+   其餘畫面固定不動，避免整頁被鍵盤推歪
+   ============================================================ */
 export function bindCampMoodKeyboardShift() {
   const campPage = document.getElementById('page-camp');
   const moodInput = document.getElementById('mood-text-input');

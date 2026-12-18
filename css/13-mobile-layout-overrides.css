@@ -1,5 +1,8 @@
 /* Mobile viewport and cross-feature responsive layout fixes. */
-/* ================= 手機實機版面跑位修正 ================= */
+
+/* ============================================================
+   手機實機版面跑位修正
+   ============================================================ */
 @media screen and (max-width: 600px) {
   /* 1. 讓食物圖示在手機上嚴格遵守自身框線大小，避免放大重疊 */
   #page-eat #food-menu-grid .svg-food-drag-item {
@@ -39,20 +42,24 @@
   }
 }
 
-/* ================= OneSignal 通知鈴鐺隱藏修正 ================= */
-/* 覆蓋 page-camp 中 display: inline-flex !important 的定位樣式 */
+/* ============================================================
+   OneSignal 通知鈴鐺隱藏修正
+   覆蓋 page-camp 中 display: inline-flex !important 的定位樣式
+   ============================================================ */
 #page-camp #btn-push-bell.hidden {
   display: none !important;
 }
 
-/* ================= 拍立得回憶信紙：跨手機一致排版 ================= */
+/* ============================================================
+   拍立得回憶信紙：跨手機一致排版
+   ============================================================ */
 #memory-modal .memory-card-container {
   position: relative;
   width: min(84vw, 350px) !important;
   aspect-ratio: 3 / 4.25 !important;
   height: auto !important;
   max-height: 78dvh !important;
-  container-type: inline-size; /* 讓內部文字可依卡片寬度等比縮放 */
+  container-type: inline-size;
   perspective: 1000px;
 }
 
@@ -63,8 +70,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start; /* 改為從上方開始排，避免因高度不同上下亂飄 */
-  padding: 20% 9% 11% 9% !important; /* 用百分比留白，避開四角花朵與虛線框 */
+  justify-content: flex-start;
+  padding: 20% 9% 11% 9% !important;
   text-align: center;
   box-sizing: border-box;
 }
@@ -115,11 +122,9 @@
   z-index: 10;
 }
 
-/* =========================================================
+/* ============================================================
    覆蓋修正：等待回覆文字兩行置中 + 跨裝置尺寸一致化
-   ========================================================= */
-
-/* 1. 讓紅框內回覆／提示文字在滿版區塊內「上下左右置中」並支援兩行 */
+   ============================================================ */
 textarea,
 [class*="reply"] textarea,
 [id*="reply"] textarea,
@@ -137,7 +142,6 @@ textarea,
   box-sizing: border-box !important;
 }
 
-/* 若該元素是 <textarea> 且瀏覽器對 flex 支援較嚴格，確保文字水平與垂直視覺置中 */
 textarea[readonly],
 textarea:disabled {
   text-align: center !important;
@@ -150,7 +154,9 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
-/* 2. 跨手機尺寸／電腦預覽：統一外框與卡片比例，減少不同螢幕落差 */
+/* ============================================================
+   跨手機尺寸／電腦預覽：統一外框與卡片比例
+   ============================================================ */
 #app-shell {
   max-width: 440px !important;
   margin-left: auto !important;
@@ -178,7 +184,9 @@ textarea:disabled {
   }
 }
 
-/* 統一彈窗卡片在各尺寸下的比例，避免重複規則互相覆蓋 */
+/* ============================================================
+   統一彈窗卡片在各尺寸下的比例
+   ============================================================ */
 #memory-modal .memory-card-container,
 [class*="modal"] [class*="card-container"] {
   width: min(86vw, 360px) !important;
@@ -187,10 +195,9 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
-/* =========================================================
+/* ============================================================
    覆蓋修正：刪除聊天紀錄彈窗按鈕跨裝置位置一致
-   ========================================================= */
-
+   ============================================================ */
 #clear-chat-confirm-modal .modal-card,
 #clear-chat-confirm-modal .confirm-card {
   position: relative !important;
@@ -226,8 +233,9 @@ textarea:disabled {
   margin: 0 !important;
 }
 
-
-/* 1. 粉紅色提示條（「拖拉食物到狗狗的嘴巴唷！」）在框內上下左右置中 */
+/* ============================================================
+   吃飯頁：提示條與餵食紀錄置中
+   ============================================================ */
 #page-eat [class*="hint"],
 #page-eat [class*="tip"],
 #page-eat [class*="banner"] {
@@ -248,7 +256,6 @@ textarea:disabled {
   margin-right: auto !important;
 }
 
-/* 2. 下方三條紀錄框（「焦糖布丁 + 30 愛心 ♡」）在各自膠囊框內上下左右置中 */
 #page-eat [class*="log"] li,
 #page-eat [class*="log"] > div,
 #page-eat [class*="record"] li,
@@ -263,11 +270,9 @@ textarea:disabled {
   text-align: center !important;
 }
 
-/* =========================================================
-   覆蓋修正：「飯飯」文字置中木牌 + 菜單第一列與第二列拉開間距
-   ========================================================= */
-
-/* 1. 讓「飯飯」文字在木牌框框內上下左右置中 */
+/* ============================================================
+   吃飯頁：「飯飯」文字置中木牌 + 菜單列間距
+   ============================================================ */
 #page-eat #eat-title-sign {
   left: 50% !important;
   transform: translateX(-50%) !important;
@@ -280,54 +285,43 @@ textarea:disabled {
   text-align: center !important;
 }
 
-
-
 #page-eat #food-menu-grid .svg-food-btn-bg:nth-of-type(n + 4),
 #page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(n + 4),
 #page-eat #food-menu-grid .food-name-label:nth-of-type(n + 4) {
   transform: translate(12px, -21.5px) rotate(-3.8deg) !important;
 }
 
-/* =========================================================
-   覆蓋修正：菜單單後面的 =)) 往後移 + 燒心之水變小一點
-   ========================================================= */
-
-/* 1. 讓 =)) 往右退開肉球圖示（想更往後可改 14px ~ 20px，想靠近改 6px ~ 8px） */
+/* ============================================================
+   吃飯頁：菜單單後面的 =)) 往後移 + 燒心之水變小
+   ============================================================ */
 #page-eat .menu-header-overlay .menu-smiley-tail {
   display: inline-block !important;
   margin-left: 22px !important;
   white-space: nowrap !important;
 }
 
-/* 若你不想改 HTML、只靠原本純文字的空白/間距，也可保留上面 span 寫法最準確 */
-
-/* 2. 把「燒心之水」（第二列第 3 個食物，即第 6 個 .svg-food-drag-item）縮小一點 */
 #page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(6) img {
-  transform: scale(0.85) !important; /* 👈 想更小改 0.72 ~ 0.75，想微調改 0.82 ~ 0.85 */
+  transform: scale(0.85) !important;
   transform-origin: center center !important;
 }
 
-/* =========================================================
-   覆蓋修正：單獨放大草莓蛋糕（菜單格子內 + 拖曳時）
-   ========================================================= */
-
-/* 1. 菜單格子裡的草莓蛋糕（第 1 個 .svg-food-drag-item） */
+/* ============================================================
+   吃飯頁：單獨放大草莓蛋糕
+   ============================================================ */
 #page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(1) img {
-  transform: scale(1.1) !important; /* 👈 想更大改 1.2 ~ 1.25，想微調改 1.08 ~ 1.12 */
+  transform: scale(1.1) !important;
   transform-origin: center center !important;
 }
 
-/* 2. 拖曳草莓蛋糕時的浮層圖片（若檔名包含 strawberry 或 cake） */
 .drag-ghost img[src*="strawberry" i],
 .drag-ghost img[src*="cake" i] {
-  transform: scale(1.65) !important; /* 👈 拖曳時想再大一點可改 1.3 ~ 1.4 */
+  transform: scale(1.65) !important;
   transform-origin: center center !important;
 }
 
-/* =========================================================
-   覆蓋修正：餵食感應圈往右移 + 隱藏虛線框視覺
-   ========================================================= */
-
+/* ============================================================
+   吃飯頁：餵食感應圈往右移 + 隱藏虛線框視覺
+   ============================================================ */
 #page-eat .puppy-mouth-target,
 .puppy-mouth-target,
 .puppy-mouth-target.highlight {
@@ -339,12 +333,9 @@ textarea:disabled {
   box-shadow: none !important;
 }
 
-/* =========================================================
-   #global-confirm-delete：對照聊天室刪除聊天紀錄彈窗比例微調
-   ========================================================= */
-
-
-
+/* ============================================================
+   #global-confirm-delete：對照聊天室刪除彈窗比例微調
+   ============================================================ */
 #global-confirm-delete #btn-global-cancel img,
 #global-confirm-delete #btn-global-confirm img {
   width: 100% !important;
@@ -353,9 +344,6 @@ textarea:disabled {
   display: block !important;
 }
 
-
-
-/* 文字區放在卡片中下段（插圖下方、按鈕上方），對齊聊天室彈窗節奏 */
 #global-confirm-delete .confirm-delete-text-wrap {
   position: relative !important;
   z-index: 1 !important;
@@ -381,8 +369,6 @@ textarea:disabled {
   line-height: 1.45 !important;
 }
 
-
-
 #global-confirm-delete .confirm-actions button {
   flex: 0 1 45% !important;
   min-width: 0 !important;
@@ -399,10 +385,9 @@ textarea:disabled {
   display: block !important;
 }
 
-/* =========================================================
-   🚨 iOS PWA：讓背景與載入畫面避開狀態列與 home indicator
-   （不影響 #main-viewport，避免高度塌陷）
-   ========================================================= */
+/* ============================================================
+   iOS PWA：讓背景與載入畫面避開狀態列與 home indicator
+   ============================================================ */
 @media screen and (max-width: 600px) {
   #app-shell > #sky-backdrop,
   #app-shell > #splash-screen {

@@ -1,5 +1,8 @@
 /* Shared visual overrides and food-page refinements. */
-/* ================= 吃飯頁微調 ================= */
+
+/* ============================================================
+   吃飯頁：標題木牌
+   ============================================================ */
 #page-eat #eat-title-sign {
   position: absolute !important;
   top: 0% !important;
@@ -34,6 +37,9 @@
   pointer-events: none !important;
 }
 
+/* ============================================================
+   吃飯頁：菜單、食物、標題 overlay 的位移與層級
+   ============================================================ */
 #page-eat img[src*="04_meal/Menu.webp"],
 #page-eat .menu-header-overlay,
 #page-eat #food-menu-grid .svg-food-btn-bg,
@@ -45,7 +51,6 @@
 
 #page-eat img[src*="04_meal/Menu.webp"] {
   transform: translate(12px, -22px) !important;
-
 }
 
 #page-eat .menu-header-overlay {
@@ -66,6 +71,9 @@
   margin-left: -3px !important;
 }
 
+/* ============================================================
+   吃飯頁：愛心框位置與文字
+   ============================================================ */
 #page-eat .pill-badge.hand-pill.heart-pill {
   position: absolute !important;
   top: 13% !important;
@@ -83,6 +91,9 @@
   font-size: 3.8cqw !important;
 }
 
+/* ============================================================
+   吃飯頁：飽足感框、進度條位移
+   ============================================================ */
 #page-eat img[src*="04_meal/Full frame.webp"],
 #page-eat img[src*="04_meal/Hungry frame.webp"],
 #page-eat img[src*="04_meal/Hunger bar.webp"],
@@ -91,24 +102,35 @@
   transform: translate(6px, -4px) scale(1) !important;
 }
 
-
+/* ============================================================
+   吃飯頁：拖曳提示與鼠標動畫
+   ============================================================ */
 #page-eat .hand-drag-hint-wrap {
   position: absolute !important;
   transform-origin: center center;
 }
+
 #page-eat .hand-drag-hint {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
   height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   text-align: center !important;
-  padding: 10px 10px 10px 10px !important; /* 數字改大 -> 文字往下移 */
+  font-size: 3.8cqw !important;
+  padding: 6.5% 0 0 42px !important;
+  transform: translateX(7%) !important;
   box-sizing: border-box;
 }
 
-/* 2. 鼠標起點位置與大小 */
 #page-eat .drag-mouse-anim {
   position: absolute;
-  left: 30%;    /* 【鼠標左右起點】數字越小越往左、越大越往右 */
-  bottom: -6%;  /* 【鼠標上下位置】數字越大越往上、越小越往下 */
-  width: 10%;  /* 【鼠標大小】數字越大鼠標越大，越小鼠標越小 */
+  left: 30%;
+  bottom: -6%;
+  width: 10%;
   height: auto;
   object-fit: contain;
   pointer-events: none;
@@ -117,16 +139,18 @@
   animation: mouseSlideHorizontal 1.6s ease-in-out infinite;
 }
 
-/* 3. 鼠標左右移動的區域（箭頭長度） */
 @keyframes mouseSlideHorizontal {
   0%, 100% {
-    transform: translateX(-10px); /* 【往左最遠距離】數字越大（如 -20px）越往左 */
+    transform: translateX(-10px);
   }
   50% {
-    transform: translateX(22px);  /* 【往右最遠距離】數字越大（如 35px）越往右 */
+    transform: translateX(22px);
   }
 }
 
+/* ============================================================
+   吃飯頁：狗狗台詞氣泡
+   ============================================================ */
 #page-eat #eat-frame2-quote {
   display: flex !important;
   align-items: center !important;
@@ -161,23 +185,9 @@
   margin: 0 auto !important;
 }
 
-#page-eat .hand-drag-hint {
-  position: relative !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  font-size: 3.8cqw !important; /* 【文字大小】數字越大字越大，越小字越小 */
-  padding: 6.5% 0 0 42px !important; /* 【文字上下位置】數字越大越往下，越小越往上 */
-  transform: translateX(7%) !important; /* 【文字左右位置】正數往右（例如 10%），負數往左 */
-  box-sizing: border-box;
-}
-
-/* ================= UI 素材統一調色 ================= */
+/* ============================================================
+   UI 素材統一調色
+   ============================================================ */
 :root {
   --ui-sat: 1.3;
   --ui-con: 1.2;
@@ -212,6 +222,9 @@ img[src*="assets/ui/03_chat/"] {
   filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
+/* ============================================================
+   花朵裝飾層
+   ============================================================ */
 .floral-deco-layer {
   left: -6%;
   right: 0;
@@ -222,9 +235,12 @@ img[src*="assets/ui/03_chat/"] {
   max-height: 25%;
   object-fit: contain;
   pointer-events: none;
-  z-index: 45 !important; /* 🚨 改這裡：原本是 18，調成 45 就會蓋在情緒回收站上面 */
+  z-index: 45 !important;
 }
 
+/* ============================================================
+   語錄氣泡底圖、背景調色
+   ============================================================ */
 img[src*="06_general/Frame/Frame2"],
 .svg-quote-bubble {
   filter: saturate(1) contrast(1) brightness(var(--ui-bri)) !important;
@@ -236,6 +252,9 @@ img[src*="06_general/Frame/Frame2"],
   filter: brightness(0.95) saturate(0.85) !important;
 }
 
+/* ============================================================
+   全域圖片：禁止長按選單、選取、點擊
+   ============================================================ */
 img {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -247,6 +266,9 @@ img {
   filter: saturate(0.7);
 }
 
+/* ============================================================
+   彈窗按鈕點擊動畫
+   ============================================================ */
 .modal-btn-anim {
   transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
@@ -256,6 +278,9 @@ img {
   filter: brightness(0.9);
 }
 
+/* ============================================================
+   回憶牆星星層
+   ============================================================ */
 #memory-stars {
   position: absolute;
   inset: 0;
@@ -271,6 +296,9 @@ img {
   animation: twinkle 3s infinite ease-in-out;
 }
 
+/* ============================================================
+   載入畫面：Icon 呼吸光、流星
+   ============================================================ */
 #splash-screen img[src*="00_loading/Icon.webp"] {
   animation: breatheGlow 2.5s infinite ease-in-out;
 }
@@ -317,10 +345,10 @@ img {
   100% { transform: translate(-300px, 300px) rotate(-45deg); opacity: 0; }
 }
 
-/* 情緒回收站輸入框文字靠左對齊 */
+/* ============================================================
+   情緒回收站輸入框文字靠左對齊
+   ============================================================ */
 #page-camp .mood-input-row {
-  /* 🚨 關鍵 1：控制整個輸入框的內距 */
-  /* 上 右 下 左。左邊設 44px 會把打字區域往右推，你可以改成 50px 或 60px 試試看 */
   padding: 12px 20px 12px 50px !important;
   box-sizing: border-box !important;
 }
@@ -329,11 +357,7 @@ img {
 #page-camp input[placeholder*="輸入現在的心情"] {
   position: static !important;
   left: auto !important;
-
-  /* 🚨 關鍵 2：限制打字區域的寬度 */
-  /* 不要用 100%，改成 95% 或 90%，讓右邊留一點白，就不會超出紅框了 */
   width: 80% !important;
-
   padding-left: 0 !important;
   padding-right: 0 !important;
   text-align: left !important;
@@ -344,7 +368,5 @@ img {
 #page-camp #mood-text-input::placeholder,
 #page-camp input[placeholder*="輸入現在的心情"]::placeholder {
   text-align: left !important;
-  /* 如果你的提示文字還是太偏左，可以加 padding-left 微調 */
   padding-left: 5px;
 }
-

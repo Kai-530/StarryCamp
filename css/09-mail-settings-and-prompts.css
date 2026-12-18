@@ -1,5 +1,8 @@
 /* Inbox, settings, compose/reply, and prompt dialog styles. */
-/* ================= 左上角水彩信箱觸發鈕 ================= */
+
+/* ============================================================
+   左上角水彩信箱觸發鈕
+   ============================================================ */
 .inbox-trigger-btn {
   position: absolute;
   background: transparent;
@@ -39,10 +42,13 @@
   transform: translate(0px, -20px);
 }
 
+/* ============================================================
+   信箱未讀數量徽章
+   ============================================================ */
 #inbox-unread-badge {
   position: absolute;
-  top: 26px !important;      /* 往上/往下微調：負數往上，正數往下 */
-  right: 8px !important;    /* 往左/往右微調：負數往右，正數往左 */
+  top: 26px !important;
+  right: 8px !important;
   left: auto;
   bottom: auto;
   transform: none;
@@ -61,7 +67,6 @@
   line-height: 1;
   color: #ffffff;
 
-  /* 暖橘／珊瑚紅漸層（可依喜好改單色或漸層） */
   background: linear-gradient(135deg, #ff9f43, #ff5e62);
   border: 2px solid #fff8f0;
   box-shadow: 0 2px 6px rgba(255, 94, 98, 0.4);
@@ -69,11 +74,13 @@
   pointer-events: none;
 }
 
-/* 若原本有 .hidden 控制顯示/隱藏，確保加上 !important 避免被其他 display 蓋掉 */
 #inbox-unread-badge.hidden {
   display: none !important;
 }
 
+/* ============================================================
+   載入畫面百分比文字
+   ============================================================ */
 .splash-percent-overlay {
   color: #fff8f0;
   font-size: 13px;
@@ -82,7 +89,9 @@
   pointer-events: none;
 }
 
-/* ================= 手繪水彩信箱彈窗 ================= */
+/* ============================================================
+   手繪水彩信箱彈窗：底圖與關閉按鈕
+   ============================================================ */
 .watercolor-inbox-box {
   position: relative;
   width: 92vw;
@@ -134,38 +143,28 @@
   z-index: 8;
 }
 
-/* 🚨 隱藏右側粉色捲軸，並讓列表撐滿 */
+/* ============================================================
+   信箱列表捲動區（合併三次重複，只留最後生效的值）
+   ============================================================ */
 .watercolor-mail-scroll {
-  /* 隱藏 Webkit 捲軸 */
-  &::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-  }
-  /* 隱藏 Firefox / IE 捲軸 */
   -ms-overflow-style: none !important;
   gap: 1px !important;
-
-  /* 確保列表內容貼齊左右邊界 */
   padding-right: 0 !important;
-  right: 9.5% !important; /* 讓右邊界一致 */
-}
-
-/* 確保單一信件卡片寬度 100% 填滿 */
-.watercolor-mail-row {
-  width: 100% !important;
+  right: 9.5% !important;
+  scrollbar-width: none !important;
 }
 
 .watercolor-mail-scroll::-webkit-scrollbar {
-  width: 6px;
+  display: none !important;
+  width: 0 !important;
 }
 
-.watercolor-mail-scroll::-webkit-scrollbar-thumb {
-  background: #f59bb8;
-  border-radius: 999px;
-}
-
+/* ============================================================
+   單一信件卡片（合併三次重複）
+   ============================================================ */
 .watercolor-mail-row {
   position: relative;
+  width: 100% !important;
   min-height: 68px;
   padding: 10px 12px;
   display: flex;
@@ -227,15 +226,15 @@
   object-fit: contain;
 }
 
-
-
 .watercolor-read-all-btn img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-/* 信件閱讀彈窗 */
+/* ============================================================
+   信件閱讀彈窗（舊版水彩樣式，後續 16 會覆蓋）
+   ============================================================ */
 .watercolor-reader-card {
   position: relative;
   width: 90vw;
@@ -289,9 +288,9 @@
   overflow-y: auto;
 }
 
-/* ================= 露營地設定彈窗 ================= */
-
-
+/* ============================================================
+   露營地設定彈窗：底圖、弧形標題
+   ============================================================ */
 .settings-bg-card::before { display: none !important; }
 
 .settings-bg-img {
@@ -309,32 +308,14 @@
   z-index: 2;
 }
 
-
-
-/* 🚨 弧形文字容器 */
 .curved-title {
   position: relative;
-  top: -5px; /* 整體往上移，對準彩帶 */
+  top: -5px;
 }
 
-/* 每個字的基本設定 */
-
-
-/* 左半邊：往上抬、逆時針旋轉 */
-
-
-
-
-
-/* 右半邊：順時針旋轉、往下放 */
-
-
-
-
-
-
-
-/* 設定區塊標題 */
+/* ============================================================
+   設定區塊標題
+   ============================================================ */
 .settings-bg-card .setting-section { margin-bottom: 12px; }
 .settings-bg-card .setting-section label {
   font-size: 13.5px;
@@ -344,37 +325,49 @@
   display: block;
 }
 
-/* 下拉選單外框 */
-
-
-
-
-.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar { display: none; }
-
-/* --- 單一紀錄卡片 --- */
+/* ============================================================
+   心情紀錄卡片（合併兩次重複）
+   ============================================================ */
 .settings-bg-card .admin-mood-row {
-  align-items: center; /* 垂直置中 */
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
   border: none !important;
-  min-height: 56px;
+  padding: 9px 14px !important;
+  min-height: 54px;
   flex-shrink: 0;
 }
 
-/* 左側文字 */
 .settings-bg-card .admin-mood-info {
+  position: relative;
+  z-index: 2;
+  flex: 1;
   min-width: 0;
   text-align: left;
 }
+
 .settings-bg-card .admin-mood-info strong {
+  font-size: 12.5px;
+  color: var(--brown);
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
-.settings-bg-card .admin-mood-sub {
-  font-size: 11px;
+
+.admin-mood-sub {
+  font-size: 10.5px;
   color: var(--brown-soft);
-  margin-top: 2px;
+  margin-top: 1px;
   white-space: nowrap;
 }
 
-/* 右側區塊（按鈕群） */
+/* ============================================================
+   右側按鈕群、回信按鈕、刪除按鈕
+   ============================================================ */
 .admin-row-actions {
   position: relative;
   display: flex;
@@ -382,7 +375,6 @@
   height: 100%;
 }
 
-/* 回信按鈕 */
 .settings-bg-card .mini-pill-btn.reply-btn {
   background: url('../assets/web/06_general/Frame/Button.webp') center / 100% 100% no-repeat !important;
   border: none !important;
@@ -396,7 +388,6 @@
   margin-right: 2px;
 }
 
-/* 🚨 刪除鍵：乾淨無外框，浮在右上角 */
 .admin-delete-btn {
   position: absolute;
   top: -14px;
@@ -410,6 +401,7 @@
   z-index: 5;
   box-shadow: none !important;
 }
+
 .admin-delete-btn img {
   width: 100%;
   height: 100%;
@@ -417,7 +409,9 @@
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
 }
 
-/* 下拉選單外框（套用 Mail-unread.webp） */
+/* ============================================================
+   下拉選單外框（套用 Mail-unread.webp）
+   ============================================================ */
 .custom-select-frame {
   position: relative;
   width: 100%;
@@ -437,6 +431,9 @@
   cursor: pointer;
 }
 
+/* ============================================================
+   設定頁心情列表區塊
+   ============================================================ */
 .settings-mood-section {
   flex: 1;
   min-height: 0;
@@ -458,7 +455,6 @@
   white-space: nowrap;
 }
 
-/* 心情紀錄列表：縮小每筆紀錄間距 */
 .settings-bg-card .dev-mood-logs.settings-mail-logs {
   flex: 1;
   max-height: 80vh !important;
@@ -472,43 +468,13 @@
   gap: 4px;
 }
 
-/* 每筆心情紀錄套用 Mail-unread.webp 框框 */
-.settings-bg-card .admin-mood-row {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  background: url('../assets/web/01_campsite/Mail-unread.webp') center / 100% 100% no-repeat !important;
-  border: none !important;
-  padding: 9px 14px !important;
-  min-height: 54px;
-  flex-shrink: 0;
+.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
+  display: none;
 }
 
-.settings-bg-card .admin-mood-info {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  min-width: 0;
-}
-
-.settings-bg-card .admin-mood-info strong {
-  font-size: 12.5px;
-  color: var(--brown);
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.admin-mood-sub {
-  font-size: 10.5px;
-  color: var(--brown-soft);
-  margin-top: 1px;
-}
-
-/* 「＋ 主動寫信」與「回信」與彈窗按鍵全部套用 Button.webp */
+/* ============================================================
+   共用按鈕樣式（Button.webp）
+   ============================================================ */
 .settings-bg-card .mini-pill-btn,
 .settings-bg-card .admin-mood-row button,
 .custom-frame-btn {
@@ -534,41 +500,39 @@
   transform: scale(0.95);
 }
 
-/* 寫信彈窗內的框框與按鍵也統一套用 Mail-unread.webp 與 Button.webp */
+/* ============================================================
+   寫信彈窗：輸入框、送出按鈕
+   ============================================================ */
 .custom-frame-input {
   border-radius: 0 !important;
   color: var(--brown) !important;
   resize: none;
 }
 
-/* 寄送按鈕容器 */
 .compose-modal-footer {
   width: 100%;
   position: absolute;
-  /* 🚨 調整這裡：bottom 數字越小，按鈕越往下；數字越大，按鈕越往上 */
   bottom: 25px !important;
   left: 0;
   right: 0;
 }
 
-/* 🚨 寫信與回信的寄送按鈕 */
 #compose-mail-modal .submit-mail-btn {
-  width: 55% !important; /* 🚨 調整這裡：控制按鈕寬度 (數字越大越寬) */
-  min-width: 0 !important; /* 強制清除所有最小寬度限制 */
-  height: 45px !important; /* 固定高度，避免變形 */
-
-  /* 以下確保文字置中與按鈕不被撐開 */
+  width: 55% !important;
+  min-width: 0 !important;
+  height: 45px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
-
   font-weight: 700 !important;
   color: var(--brown) !important;
   cursor: pointer;
 }
 
-/* ================= 首次開啟通知彈窗 ================= */
+/* ============================================================
+   首次開啟通知彈窗
+   ============================================================ */
 .push-prompt-card {
   text-align: center;
   max-width: 330px;
@@ -600,6 +564,9 @@
   font-size: 13.5px;
 }
 
+/* ============================================================
+   載入畫面百分比文字最終位置
+   ============================================================ */
 #splash-percent-text.splash-percent-overlay {
   left: 50% !important;
   top: 81% !important;

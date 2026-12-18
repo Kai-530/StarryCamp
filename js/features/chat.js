@@ -1,21 +1,32 @@
 // Chat history, conversation rendering, and keyboard-aware chat interactions.
+
+/* ============================================================
+   匯入：帳號角色、API、保留期、愛心規則、聊天存取、Toast、時間相位
+   ============================================================ */
+import { ACCOUNT_ROLE } from './role.js';
 import {
-  ACCOUNT_ROLE,
-  CHAT_API_URL,
   CHAT_HISTORY_CONTEXT_LIMIT,
   CHAT_RETENTION_MS,
+  getRoleChatHistory,
+  saveRoleChatHistory,
+} from './chat-storage.js';
+import {
   HEART_RULES,
   addHearts,
-  getRoleChatHistory,
   getRoleHearts,
+} from './economy.js';
+import {
+  CHAT_API_URL,
   resolveTimePhase,
-  saveRoleChatHistory,
   showToast,
 } from '../app.js?v=22';
 import { selectedMood } from './camp.js';
 import { getWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
+/* ============================================================
+   聊天頭像對照表：依情緒選圖
+   ============================================================ */
 const CHAT_AVATARS = {
   puppy: "./assets/web/03_chat/Dog's photo_ happy.webp",
   angry: "./assets/web/03_chat/Girl's photo_ angry.webp",
@@ -29,7 +40,9 @@ const CHAT_AVATARS = {
   talk: "./assets/web/03_chat/Girl's photo_ talk.webp",
 };
 
-// Create, prune, and persist the role-specific conversation history.
+/* ============================================================
+   建立歡迎訊息（第一次進聊天室或清空後用）
+   ============================================================ */
 function createWelcomeChatMessage() {
   const now = new Date();
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -51,6 +64,9 @@ function createWelcomeChatMessage() {
   };
 }
 
+/* ============================================================
+   清理舊聊天紀錄：移除超過保留期、補 timestamp、空清單補歡迎訊息
+   ============================================================ */
 function pruneOldChatHistory(role = ACCOUNT_ROLE) {
   const now = Date.now();
   const list = getRoleChatHistory(role);
@@ -100,6 +116,9 @@ function pruneOldChatHistory(role = ACCOUNT_ROLE) {
   return kept;
 }
 
+/* ============================================================
+   追加一則訊息到角色聊天紀錄
+   ============================================================ */
 function appendRoleChatMessage(msg, role = ACCOUNT_ROLE) {
   const current = pruneOldChatHistory(role);
   const next = [...current, msg];
@@ -107,7 +126,9 @@ function appendRoleChatMessage(msg, role = ACCOUNT_ROLE) {
   return next;
 }
 
-// Render saved messages and their chat bubbles.
+/* ============================================================
+   渲染聊天紀錄到畫面（初始載入與清空後用）
+   ============================================================ */
 export function renderChat() {
   const history = pruneOldChatHistory();
   const box = document.getElementById('chat-messages');
@@ -117,6 +138,9 @@ export function renderChat() {
   box.scrollTop = box.scrollHeight;
 }
 
+/* ============================================================
+   把單一訊息轉成 DOM（頭像、氣泡、時間）
+   ============================================================ */
 function appendChatDOM(sender, text, time, customAvatar) {
   const box = document.getElementById('chat-messages');
   if (!box) return;
@@ -136,7 +160,9 @@ function appendChatDOM(sender, text, time, customAvatar) {
   box.appendChild(row);
 }
 
-// Request an assistant reply using the recent conversation context.
+/* ============================================================
+   呼叫 AI 回覆 API：帶最近上下文、心情、時間相位、天氣
+   ============================================================ */
 async function requestAIReply(userText) {
   const roleHistory = getRoleChatHistory();
   const recentMessages = roleHistory
@@ -165,7 +191,10 @@ async function requestAIReply(userText) {
   return await res.json();
 }
 
-// Bind message sending, chat rendering, and keyboard-aware viewport behavior.
+/* ============================================================
+   綁定聊天室所有互動：
+   送出、AI 回覆、鍵盤高度同步、返回、清空確認
+   ============================================================ */
 export function bindChat() {
   const form = document.getElementById('chat-form');
   const input = document.getElementById('chat-input');
@@ -448,7 +477,7 @@ export function bindChat() {
       typingRow.remove();
       const replyTime = formatHM(new Date());
       const fallbackReply = {
-        text: '對不起呀美莓，我的網路好像不太順或伺服器有點忙，要等一下再跟我說一次哦！',
+        text: '對不起呀美莓，我的網路好像不太順，要等一下再跟我說一次哦！',
         avatar: CHAT_AVATARS.happy,
       };
       appendRoleChatMessage({
@@ -484,5 +513,3 @@ export function bindChat() {
     }
   });
 }
-
-

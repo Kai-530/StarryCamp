@@ -1,4 +1,8 @@
 // 本地儲存狀態管理
+
+/* ============================================================
+   localStorage key 與預設狀態
+   ============================================================ */
 const STORAGE_KEY = 'starry_camp_state_v1';
 
 const DEFAULT_STATE = {
@@ -9,9 +13,16 @@ const DEFAULT_STATE = {
   moodLogs: [],
   customDevReply: '',
   chatHistory: [],
-  foundStars: []
+  foundStars: [],
 };
 
+/* ============================================================
+   讀取狀態：
+   - 沒有存檔 → 回傳預設狀態（deep clone）
+   - 有存檔 → 與預設合併（補上缺的欄位）
+   - hearts 不是數字 → 補回預設值
+   - 解析失敗 → 回傳預設狀態
+   ============================================================ */
 export function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -27,6 +38,9 @@ export function loadState() {
   }
 }
 
+/* ============================================================
+   寫入狀態（失敗時靜默忽略）
+   ============================================================ */
 export function saveState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));

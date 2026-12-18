@@ -1,6 +1,10 @@
-/* ================= 分頁動畫 ================= */
+/* ============================================================
+   分頁動畫
+   ============================================================ */
 
-/* 2. 回憶簿：星星柔和閃爍 + 語錄氣泡輕浮 */
+/* ============================================================
+   回憶簿：星星柔和閃爍
+   ============================================================ */
 #page-memories #memory-stars .mem-star {
   pointer-events: none;
   animation: memoryStarTwinkle 3.2s ease-in-out infinite;
@@ -18,14 +22,14 @@
   animation-delay: 2.4s;
 }
 
-
 @keyframes memoryStarTwinkle {
   0%, 100% { opacity: 0.72; filter: brightness(0.96); }
   50% { opacity: 1; filter: brightness(1.14); }
 }
 
-
-/* 4. 睡飽飽：Z 字飄浮 */
+/* ============================================================
+   睡飽飽：Z 字飄浮
+   ============================================================ */
 #page-sleep img[alt="Z"] {
   pointer-events: none;
   animation: sleepZFloat 3.6s ease-in-out infinite;
@@ -44,4 +48,3 @@
   50% { opacity: 0.95; transform: translate(2px, -4px) scale(1.03); }
   100% { opacity: 0.25; transform: translate(0, 4px) scale(0.95); }
 }
-

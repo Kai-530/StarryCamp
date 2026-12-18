@@ -1,5 +1,14 @@
 // 簡易 Web Audio 音效與白噪音引擎（可無縫替換為真實錄音 MP3）
+
+/* ============================================================
+   SoundEngine：
+   - 點擊音效（playChime）
+   - 白噪音（toggleWhiteNoise / stopWhiteNoise）
+   ============================================================ */
 class SoundEngine {
+  /* ============================================================
+     狀態：AudioContext、目前白噪音 source、gain、類型
+     ============================================================ */
   constructor() {
     this.ctx = null;
     this.activeNoise = null;
@@ -7,6 +16,9 @@ class SoundEngine {
     this.noiseType = null;
   }
 
+  /* ============================================================
+     取得／建立 AudioContext，suspended 時自動 resume
+     ============================================================ */
   ensureCtx() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -18,6 +30,9 @@ class SoundEngine {
     return this.ctx;
   }
 
+  /* ============================================================
+     播放短促提示音（正弦波，頻率上滑、音量衰減）
+     ============================================================ */
   playChime(freq = 660, duration = 0.22) {
     try {
       const ctx = this.ensureCtx();
@@ -35,6 +50,12 @@ class SoundEngine {
     } catch (_) {}
   }
 
+  /* ============================================================
+     切換白噪音：
+     - 同類型再按一次 → 停止
+     - 不同類型 → 先停舊的，再建新的
+     - ocean / fire / rain 三種用不同濾波與合成方式
+     ============================================================ */
   toggleWhiteNoise(type) {
     if (this.noiseType === type) {
       this.stopWhiteNoise();
@@ -85,6 +106,9 @@ class SoundEngine {
     }
   }
 
+  /* ============================================================
+     停止白噪音
+     ============================================================ */
   stopWhiteNoise() {
     if (this.activeNoise) {
       try { this.activeNoise.stop(); } catch (_) {}
@@ -93,16 +117,9 @@ class SoundEngine {
     this.noiseType = null;
   }
 
-  speakFallback(text) {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-TW';
-      u.rate = 0.98;
-      u.pitch = 1.15;
-      window.speechSynthesis.speak(u);
-    }
-  }
 }
 
+/* ============================================================
+   匯出單例
+   ============================================================ */
 export const soundEngine = new SoundEngine();

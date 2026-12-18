@@ -1,5 +1,8 @@
 /* Tab navigation and sleep/story page base styles. */
-/* ================= 導覽列 Click status 微微滑動與微彈 ================= */
+
+/* ============================================================
+   1. 底部導覽列 Click status：滑動與微彈動畫
+   ============================================================ */
 .nav-click-status {
   position: absolute;
   pointer-events: none;
@@ -14,17 +17,14 @@
 }
 
 @keyframes navClickSoftPop {
-  0% {
-    transform: scale(0.97, 1.02);
-  }
-  50% {
-    transform: scale(1.025, 0.98);
-  }
-  100% {
-    transform: scale(1, 1);
-  }
+  0% { transform: scale(0.97, 1.02); }
+  50% { transform: scale(1.025, 0.98); }
+  100% { transform: scale(1, 1); }
 }
 
+/* ============================================================
+   2. 吃飯頁：角色圖與狗狗嘴巴熱點
+   ============================================================ */
 .eat-chars-img {
   width: 100%;
   max-width: none;
@@ -51,6 +51,9 @@
   background: rgba(255, 192, 208, 0.28);
 }
 
+/* ============================================================
+   3. 拖拉食物時的跟隨圖示
+   ============================================================ */
 .drag-ghost {
   position: fixed;
   z-index: 9999;
@@ -66,7 +69,9 @@
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
 }
 
-/* ================= 頁面 5：睡覺 ================= */
+/* ============================================================
+   4. 睡覺頁：夜間遮罩
+   ============================================================ */
 .sleep-dark-overlay {
   position: absolute;
   inset: 0;
@@ -76,6 +81,9 @@
   transition: opacity 0.5s ease;
 }
 
+/* ============================================================
+   5. 睡覺頁：文字標籤基礎樣式
+   ============================================================ */
 .sleep-label-text {
   display: flex;
   align-items: center;
@@ -115,6 +123,24 @@
   font-size: 4cqw;
 }
 
+/* ============================================================
+   睡覺頁：晚安文字
+   ============================================================ */
+.sleep-goodnight-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--brown);
+  line-height: 1.35;
+  padding-right: 8px !important;
+}
+
+/* ============================================================
+   6. 睡覺頁：白噪音按鈕外觀重置與 active 濾鏡
+   ============================================================ */
 #page-sleep .wn-btn,
 #page-sleep .wn-btn.active,
 #page-sleep .wn-btn:focus,
@@ -125,16 +151,22 @@
   box-shadow: none !important;
 }
 
-#page-sleep .wn-btn[data-noise="ocean"],
-#page-sleep .wn-btn[data-noise="rain"]{
-  margin-top: -1.5px !important; /* 👈 想再往上改 -6px 或 -8px，往下改 -2px */
-}
-
+/* 白噪音按鈕 active 時保留濾鏡 */
 #page-sleep .wn-btn.active {
   filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
-/* ================= 底部雲朵五分頁導覽列 ================= */
+/* ============================================================
+   7. 睡覺頁：海浪／下雨按鈕微幅上移
+   ============================================================ */
+#page-sleep .wn-btn[data-noise="ocean"],
+#page-sleep .wn-btn[data-noise="rain"] {
+  margin-top: -1.5px !important;
+}
+
+/* ============================================================
+   8. 底部雲朵五分頁導覽列
+   ============================================================ */
 .bottom-nav {
   position: relative;
   z-index: 25;
@@ -145,6 +177,9 @@
   padding: 8px 8px calc(env(safe-area-inset-bottom, 4px) + 4px);
 }
 
+/* ============================================================
+   9. 底部導覽列
+   ============================================================ */
 .nav-tab {
   border: none;
   background: transparent;
@@ -165,39 +200,3 @@
 }
 .nav-label { font-size: 11px; font-weight: 900; }
 .nav-tab.active { color: var(--brown); }
-
-/* Sleep page and story playback refinements. */
-/* ================= 本次睡覺頁面與吃飯頁面微調 ================= */
-/* 白噪音文字與按鈕使用相同的輕彈動畫 */
-#page-sleep .wn-label {
-  pointer-events: none;
-  transform-origin: center center;
-  transition: transform 0.16s ease, filter 0.16s ease;
-}
-
-#page-sleep .wn-label.is-pressing-with-button {
-  transform: scale(0.92);
-  filter: brightness(0.94);
-}
-
-/* 若不想讓 .active 觸發字體放大，可移除或改為無放大動畫 */
-#page-sleep .wn-label.active {
-  animation: none;
-}
-@keyframes wnLabelPop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.12); }
-  100% { transform: scale(1); }
-}
-@keyframes wnButtonPop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.08); }
-  100% { transform: scale(1); }
-}
-
-#btn-fav-story img {
-  transition: transform 0.2s ease;
-}
-#btn-fav-story.is-favorite img {
-  transform: scale(1.08);
-}

@@ -1,5 +1,8 @@
 /* Food layering and chat control refinements. */
-/* ================= 吃好好頁面：女孩與狗狗圖案層級在菜單前面 ================= */
+
+/* ============================================================
+   吃飯頁：女孩與狗狗圖案層級在菜單前面
+   ============================================================ */
 #page-eat img[src*="04_meal/Menu.webp"],
 #page-eat .menu-header-overlay,
 #page-eat #food-menu-grid {
@@ -12,6 +15,9 @@
   z-index: 4 !important;
 }
 
+/* ============================================================
+   吃飯頁：角色層級與 pointer-events
+   ============================================================ */
 #page-eat #eat-drop-zone {
   position: absolute !important;
   top: 28% !important;
@@ -23,8 +29,6 @@
   justify-content: center !important;
   overflow: visible !important;
   z-index: 12 !important;
-
-  /* 🚨 關鍵：整個容器不攔截點擊，讓底下的食物可以拖曳 */
   pointer-events: none !important;
 }
 
@@ -38,12 +42,10 @@
   object-position: center bottom !important;
   transform: scale(0.92) !important;
   transform-origin: center bottom !important;
-
-  /* 🚨 改成 none，人物不是互動元素，不要攔截食物點擊 */
   pointer-events: none !important;
 }
 
-/* 嘴巴目標區域可以接收拖曳事件（因為它需要判定命中） */
+/* 嘴巴目標區域可以接收拖曳事件 */
 #page-eat #puppy-mouth-target {
   pointer-events: auto !important;
   z-index: 16 !important;
@@ -63,14 +65,9 @@
   z-index: 15 !important;
 }
 
-
-
-
-/* =========================================================
-   最終修正：載入角色自適應放大 + 刪除聊天紀錄 & 刪除信件彈窗對齊
-   ========================================================= */
-
-/* 1. 載入畫面（#splash-screen）女孩與狗狗：放大並隨螢幕自適應 */
+/* ============================================================
+   載入畫面：女孩與狗狗自適應放大
+   ============================================================ */
 #splash-screen .action-anim-wrap {
   left: 50% !important;
   top: 57% !important;
@@ -88,8 +85,9 @@
   object-fit: contain !important;
 }
 
-
-/* ================= 聊天室垃圾桶（#btn-clear-chat）按壓動畫 ================= */
+/* ============================================================
+   聊天室垃圾桶按壓動畫
+   ============================================================ */
 #page-chat #btn-clear-chat,
 #app-shell.keyboard-open #page-chat #btn-clear-chat {
   transform-origin: center center !important;
@@ -104,11 +102,9 @@
   filter: brightness(0.9) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25)) !important;
 }
 
-/* =========================================================
-   刪除確認彈窗（刪除聊天紀錄 / 刪除信件）
-   兩個彈窗都由 HTML 提供結構，卡片依底圖原始比例縮放。
-   ========================================================= */
-
+/* ============================================================
+   刪除確認彈窗（刪除聊天紀錄／刪除信件）
+   ============================================================ */
 .delete-confirm-card {
   position: relative;
   display: block;
@@ -198,7 +194,9 @@
   object-fit: contain;
 }
 
-/* 窄螢幕：卡片與按鈕列同步縮放 */
+/* ============================================================
+   窄螢幕：卡片與按鈕列同步縮放
+   ============================================================ */
 @media (max-width: 360px) {
   #global-confirm-delete .delete-confirm-card,
   #clear-chat-confirm-modal .delete-confirm-card {
@@ -212,7 +210,9 @@
   }
 }
 
-/* 只調整刪除聊天紀錄的按鈕位置 */
+/* ============================================================
+   只調整刪除聊天紀錄的按鈕位置
+   ============================================================ */
 #clear-chat-confirm-modal .confirm-actions {
   bottom: 10% !important;
 }

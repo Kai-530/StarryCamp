@@ -1,10 +1,12 @@
 /* Campsite weather, mood input, and mood-record refinements. */
-/* ================= 🚨 情緒回收站：鍵盤彈出時的平滑上移效果 ================= */
+
+/* ============================================================
+   情緒回收站：鍵盤彈出時的平滑上移效果
+   ============================================================ */
 #mood-section-wrapper {
   transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1) !important;
 }
 
-/* 露營地心情輸入：保留完整畫布與底部導覽，只平移情緒回收站 */
 @media screen and (max-width: 600px) {
   #app-shell.camp-mood-keyboard-open {
     height: var(--base-height, 100dvh) !important;
@@ -20,9 +22,10 @@
   transform-origin: center center;
 }
 
-/* ================= 露營地兔兔粉色對話框：天氣資訊排版 =================
+/* ============================================================
+   露營地兔兔粉色對話框：天氣資訊排版
    圖示在上、數值在下；中間分隔線貫穿圖示與數值區域。
-   保留原本 Frame4 圖片、外框尺寸與定位，只調整框內內容。 */
+   ============================================================ */
 #bunny-mood-bubble-text.weather-display {
   display: flex !important;
   flex-direction: row;
@@ -63,7 +66,6 @@
   object-fit: contain;
   pointer-events: none;
   font-weight: 700;
-
   transform: translate(0px, -3px);
 }
 
@@ -78,7 +80,6 @@
   transform: translateX(3px) translateY(-4px);
 }
 
-/* 只縮小降雨機率的百分比符號 */
 #bunny-mood-bubble-text .weather-rain span::after {
   content: "%";
   font-size: 0.7em;
@@ -109,12 +110,15 @@
   }
 }
 
+/* ============================================================
+   通知／定位彈窗：卡片尺寸與內部排版
+   ============================================================ */
 #push-prompt-modal .modal-card,
 #gps-prompt-modal .modal-card {
   position: relative;
-  height: 360px !important;      /* 👈 想變矮改例如 360px ~ 400px，想變高改 460px ~ 520px */
+  height: 360px !important;
   max-height: 85vh !important;
-  aspect-ratio: auto !important; /* 避免被比例鎖死高度 */
+  aspect-ratio: auto !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -122,16 +126,14 @@
   box-sizing: border-box;
 }
 
-/* 正確控制「開啟星空露營地通知」卡片高度 */
 #push-prompt-modal .push-prompt-pop-card,
 #gps-prompt-modal .push-prompt-pop-card {
   width: min(86vw, 350px) !important;
-  height: 400px !important;          /* 👈 直接改這個高度（例如 280px ~ 360px） */
+  height: 400px !important;
   max-height: 85vh !important;
-  aspect-ratio: auto !important;     /* 解除 0.49 / 1 長條比例限制 */
+  aspect-ratio: auto !important;
 }
 
-/* 卡片變矮後，同步縮小內部上下留白，避免文字或按鈕被擠到邊框 */
 #push-prompt-modal .push-prompt-inner,
 #gps-prompt-modal .push-prompt-inner {
   padding: 28px 26px 24px !important;
@@ -143,7 +145,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: fill; /* 若圖框四角花紋不想被拉伸，可改用 border-image 或保留固定比例 */
+  object-fit: fill;
   pointer-events: none;
   z-index: 0;
 }
@@ -158,7 +160,9 @@
   justify-content: space-between;
 }
 
-/* 1. 專屬信箱：管理者與使用者／測試者完全一致的尺寸、位置與高度 */
+/* ============================================================
+   專屬信箱觸發按鈕：管理者與使用者／測試者尺寸一致
+   ============================================================ */
 #btn-open-inbox.inbox-trigger-btn {
   position: absolute !important;
   left: 0.8% !important;
@@ -168,7 +172,6 @@
   margin: 0 !important;
   transform: none !important;
   z-index: 30 !important;
-
   transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.14s ease !important;
 }
 
@@ -190,14 +193,15 @@
   display: block !important;
 }
 
-/* 【3. 未讀信愛心樣式】也可直接用 class 微調 */
 .unread-heart-icon {
   object-fit: contain;
   vertical-align: middle;
   display: inline-block;
 }
 
-/* 2. 氣泡框文字往上調整一點 */
+/* ============================================================
+   氣泡框文字往上調整
+   ============================================================ */
 #camp-bubble-container {
   left: 28%;
   top: 10%;
@@ -211,44 +215,49 @@
   font-size: 3.5cqw !important;
   width: 100% !important;
   height: 100% !important;
-  padding: 15.5% 26% 18% !important; /* 上方 padding 縮小、下方加大，文字區整體往上 */
+  padding: 15.5% 26% 18% !important;
   line-height: 1.28 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  transform: translateY(-2%) !important; /* 想再往上或往下微調，改這個百分比（如 -8% 或 -4%） */
+  transform: translateY(-2%) !important;
 }
 
-/* 🚨 信件內文的捲動區塊，讓它對齊輸入框 */
+/* ============================================================
+   信件閱讀彈窗：捲動區塊對齊輸入框
+   ============================================================ */
 #mail-reader-modal #reader-mail-body .reader-scroll-area {
-  background-color: rgba(255, 250, 240, 0.6) !important; /* 奶油色背景 */
-  border: 2px dashed #d9b5a6 !important; /* 虛線框 */
+  background-color: rgba(255, 250, 240, 0.6) !important;
+  border: 2px dashed #d9b5a6 !important;
   border-radius: 12px !important;
-  padding: 12px 14px !important; /* 內距，讓對話氣泡不要貼邊 */
-  max-height: 140px !important; /* 高度限制 */
-  overflow-y: auto !important; /* 超過高度可以滑動 */
+  padding: 12px 14px !important;
+  max-height: 140px !important;
+  overflow-y: auto !important;
   box-sizing: border-box;
 }
 
-/* 只調整「設定 -> 心情記錄與回信」打開的彈窗 */
+/* ============================================================
+   信件閱讀彈窗：依來源（設定／信箱）調整高度
+   ============================================================ */
 #mail-reader-modal[data-reader-source="settings"] .settings-bg-card {
   min-height: 45vh !important;
   max-height: 50vh !important;
 }
 
 #mail-reader-modal[data-reader-source="settings"] #reader-mail-body {
-  max-height: 40px !important;
+  max-height: 60px !important;
+  margin-bottom: -35px !important;
 }
 
 #mail-reader-modal[data-reader-source="settings"] #reader-reply-input {
   max-height: 90px !important;
+  margin-top: 4px !important;
 }
 
 #mail-reader-modal[data-reader-source="settings"] .compose-modal-footer {
   margin-top: -13px !important;
 }
 
-/* 只調整「專屬信箱」打開的彈窗 */
 #mail-reader-modal[data-reader-source="inbox"] .settings-bg-card {
   min-height: 55vh !important;
   max-height: 58vh !important;
@@ -266,293 +275,9 @@
   margin-top: -13px !important;
 }
 
-/* 只調整「設定裡面回信」的紅框距離 */
-#mail-reader-modal[data-reader-source="settings"] #reader-mail-body {
-  max-height: 60px !important;
-  margin-bottom: -35px !important;
-}
-
-#mail-reader-modal[data-reader-source="settings"] #reader-reply-input {
-  margin-top: 4px !important;
-}
-#settings-modal .dev-mood-logs.settings-mail-logs {
-  flex: 1 1 auto !important;
-  height: auto !important;
-  max-height: 70vh !important; /* 想再往下延伸可加大，例如 50vh ~ 54vh */
-  padding-bottom: 14px !important;
-}
-
-.settings-bg-card {
-  position: relative;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  width: 94% !important;
-  max-width: 400px !important;
-  overflow: visible !important;
-  padding: 50px 24px 44px 24px !important; /* 左右留白調小，讓卡片更寬 */
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* 單獨調整「莓莓記錄（設定界面）」的背景高度 */
-#settings-modal .settings-bg-card {
-  height: 60vh !important;      /* 👈 直接改這個數字控制背景高度（例如 72vh ~ 82vh） */
-  max-height: 65vh !important;  /* 最高上限跟著放寬 */
-  padding-bottom: 30px !important; /* 減少底部多餘留白，讓記錄列表也能跟著往下延伸 */
-}
-
-/* 1. 調整「莓莓記錄」標題的位置 */
-#settings-modal .settings-ribbon-header {
-  margin-top: -64px !important;    /* 負數越大越往上（例如 -68px），數字變大越往下（例如 -52px） */
-  margin-bottom: 12px !important;  /* 縮短標題彩帶與下方內容的距離，讓下面區塊整體往上移 */
-  transform: translateX(0px) !important; /* 左右微調：負數往左、正數往右 */
-}
-
-/* 2. 讓「寫信彈窗」的整體高度、間距與排版跟「信件閱讀/回覆界面」一致 */
-#compose-mail-modal .settings-bg-card {
-  height: auto !important;
-  min-height: 50vh !important;
-  max-height: 55vh !important;
-  padding: 58px 24px 22px 24px !important;
-  gap: -2px !important;
-}
-
-#compose-mail-modal .settings-ribbon-header {
-  margin-top: -68px !important;
-}
-
-#compose-mail-modal #compose-modal-title,
-#compose-mail-modal #compose-modal-title span {
-  font-size: 20px !important;      /* 標題文字大小（想變大改 22px，想變小改 18px） */
-  transform: translateY(-2px) !important; /* 單獨微調文字在彩帶內的垂直置中 */
-}
-
-/* 讓標題每個字之間拉開一點距離（像加了空格的感覺） */
-#compose-mail-modal #compose-modal-title {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 6px !important; /* 👈 想更開改 8px ~ 10px，想靠近改 3px ~ 4px */
-}
-
-#compose-mail-modal .setting-section {
-  margin-bottom: 4px !important;
-}
-
-#compose-mail-modal .setting-section label {
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  color: var(--brown) !important;
-  margin-bottom: 4px !important;
-}
-
-#compose-mail-modal .custom-select-frame select,
-#compose-mail-modal #compose-mail-title-input {
-  padding: 8px 14px !important;
-  font-size: 13px !important;
-}
-
-/* 3. 調整寫信彈窗「信件標題」下面框框的大小與裡面文字的大小 */
-#compose-mail-modal #compose-mail-title-input {
-  width: 100% !important;       /* 👈 框框寬度（想變窄可改例如 92% 並搭配 margin: 0 auto） */
-  height: 44px !important;      /* 👈 框框高度（想變高改 48px ~ 52px，變矮改 38px） */
-  padding: 8px 16px !important; /* 👈 框框內距 */
-  font-size: 14px !important;   /* 👈 裡面輸入文字與 placeholder 的大小 */
-  box-sizing: border-box !important;
-}
-
-#compose-mail-modal .custom-textarea {
-  min-height: 88px !important;
-  max-height: 118px !important;
-  padding: 10px 12px !important;
-  font-size: 13.5px !important;
-  border-radius: 10px !important;
-  margin-bottom: 10px !important;
-}
-
-#compose-mail-modal .compose-modal-footer {
-  bottom: auto !important;
-  margin-top: 2px !important;
-  padding-bottom: 6px !important;
-  transform: translateY(-6px) !important;
-}
-
-#compose-mail-modal .submit-mail-btn {
-  width: 52% !important;
-  min-width: 0 !important;
-  height: 44px !important;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-}
-
-#settings-modal .dev-mood-logs.settings-mail-logs .empty-inbox-placeholder,
-#settings-modal .dev-mood-logs.settings-mail-logs > div:only-child {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  height: 100% !important;
-  padding: 0 12px !important;
-  text-align: center !important;
-}
-
-/* 對齊下方「信件內文」虛線框的左右邊緣 */
-#compose-mail-modal .custom-select-frame {
-  width: 100% !important;
-  padding: 2px 2px !important;
-  transform: scaleX(1.04) !important; /* 👈 若覺得左右邊緣比下面內文框窄，微調 1.03 ~ 1.06；太寬就改 0.98 ~ 1.0 */
-  box-sizing: border-box !important;
-}
-
-#compose-mail-modal #compose-mail-title-input {
-  width: 100% !important;
-  padding: 8px 14px !important;
-  transform: scaleX(1.04) !important; /* 👈 與上方「收件對象」同步微調左右寬度 */
-  transform-origin: center center !important;
-  box-sizing: border-box !important;
-}
-
-/* 抵銷外框 scaleX 對內部文字造成的水平壓縮/拉伸，讓字體比例正常 */
-#compose-mail-modal .custom-select-frame select,
-#compose-mail-modal #compose-mail-title-input::placeholder {
-  font-size: 13.5px !important;
-}
-
-/* 1. 把「收件對象」名字往右靠一點，縮短名字與箭頭之間的間距 */
-#compose-mail-modal .custom-select-frame select {
-  padding-left: 26px !important;   /* 👈 名字往右移（想更往右改 28px ~ 34px） */
-  text-align: left !important;
-  background-position: right 14px center !important;
-  transform: translateX(-16px) !important;
-}
-
-/* 2. 讓「輸入信件標題...」文字與輸入游標完全對齊 */
-#compose-mail-modal #compose-mail-title-input {
-  padding-left: 16px !important;   /* 👈 游標與文字起點同步往右（想再往右改 20px ~ 24px） */
-}
-
-#compose-mail-modal #compose-mail-title-input::placeholder {
-  padding-left: 0px !important;    /* 歸零，讓 placeholder 跟游標、輸入的字在同一個位置 */
-}
-
-/* 固定「確定要刪除聊天紀錄嗎？」彈窗與底部「取消 / 確認刪除」按鈕位置 */
-#clear-chat-confirm-modal .modal-card,
-#clear-chat-confirm-modal .confirm-card {
-  position: relative !important;
-  height: 310px !important;       /* 👈 固定卡片高度（依你的底圖比例微調，例如 290px ~ 340px） */
-  max-height: 75% !important;
-  padding: 24px 22px 68px 22px !important; /* 底部留出 68px 空間給固定定位的按鈕列 */
-  box-sizing: border-box !important;
-}
-
-/* 讓按鈕區相對於卡片底部固定，不隨文字行數或螢幕高度亂跑 */
-#clear-chat-confirm-modal .modal-actions,
-#clear-chat-confirm-modal .confirm-actions,
-#clear-chat-confirm-modal .push-prompt-actions {
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 22px !important;       /* 👈 距離卡片底部的固定距離，換手機比例也不會跑 */
-  gap: 12px !important;
-}
-
-/* 讓日期、倒數與愛心框框內的文字隨位數變化自動維持置中 */
-#page-camp .pill-badge.date-pill,
-#page-camp .pill-badge.time-pill {
-  justify-content: center !important;
-  padding-left: 11cqw !important;   /* 👈 避開左側日曆/時鐘圖示，想往右推可改 12cqw */
-  padding-right: 4cqw !important;   /* 右側留白，讓視覺重心落在圖示右側的中間 */
-  text-align: center !important;
-}
-
-#page-camp .pill-badge.heart-pill {
-  font-size: 3.8cqw;
-  width: 33cqw !important;   /* 想更窄可改 30cqw，想寬一點改 35cqw */
-  height: 9.6cqw !important;
-  padding: 0 5.5cqw 0 10cqw;
-  background-image: url('../assets/web/06_general/Frame/Heart frame.webp');
-  background-size: 100% 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 0.6cqw !important;
-}
-
-#app-shell.role-has-settings #page-camp .heart-pill {
-  left: 53% !important; /* 有設定按鈕時：數值越大越往右（建議維持 48.5%～50%，避免碰到設定齒輪） */
-}
-
-#app-shell.role-no-settings #page-camp .heart-pill {
-  left: 64% !important;   /* 無設定按鈕時：原本 60%，調到 64% 會再往右移一些並留一點空隙 */
-}
-
-/* 確保內部文字不會被撐開或往特定方向偏移 */
-#page-camp .pill-badge.date-pill span,
-#page-camp .pill-badge.time-pill span,
-#page-camp .pill-badge.heart-pill span {
-  display: inline-block !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-}
-
-/* 讓定位圖標與鈴鐺圖標水平對齊、大小一致 */
-#page-camp #btn-gps-shortcut,
-#page-camp #btn-push-bell {
-  position: absolute !important;
-  top: 7.2% !important;          /* 上下位置：若覺得 GPS 略高或略低，可微調這組或單獨調 GPS */
-  width: 12% !important;
-  height: auto !important;
-  aspect-ratio: 1 / 1 !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  z-index: 35 !important;
-}
-
-#page-camp #btn-gps-shortcut img,
-#page-camp #btn-push-bell img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain !important;
-  display: block;
-}
-
-#page-camp #btn-gps-shortcut:active,
-#page-camp #btn-gps-shortcut.is-pressing,
-#btn-gps-shortcut:active,
-#btn-gps-shortcut.is-pressing {
-  transform: scale(0.86) !important;
-  filter: brightness(0.92) !important;
-}
-
-/* GPS 在右邊（3.5%）、鈴鐺在左邊（12%） */
-#page-camp #btn-gps-shortcut {
-  left: auto !important;
-  right: 3.5% !important;
-  transform: none !important;
-  margin: 0 !important;
-}
-
-#page-camp #btn-push-bell {
-  left: auto !important;
-  right: 12% !important;
-}
-
-/* 當 GPS 隱藏時，鈴鐺自動補到原本 GPS 的右邊位置（3.5%） */
-#page-camp:has(#btn-gps-shortcut.hidden) #btn-push-bell {
-  right: 3.5% !important;
-}
-
-/* 只要加上 .hidden 就強制隱藏定位捷徑按鈕 */
-#page-camp #btn-gps-shortcut.hidden,
-#btn-gps-shortcut.hidden {
-  display: none !important;
-}
-
-
-/* ================= 莓莓記錄：修復單筆記錄被 translate(-60px) 推出框外 ================= */
+/* ============================================================
+   設定彈窗：心情列表捲動區、卡片尺寸
+   ============================================================ */
 #settings-modal .dev-mood-logs.settings-mail-logs {
   flex: 1 1 auto !important;
   height: 310px !important;
@@ -565,7 +290,6 @@
   padding: 6px 2px !important;
 }
 
-/* 關鍵：抵銷原本 > div:only-child 把唯一一筆記錄往上推 -60px 的位移 */
 #settings-modal .dev-mood-logs.settings-mail-logs > div:only-child:not(.empty-inbox-placeholder) {
   transform: none !important;
   height: 62px !important;
@@ -601,7 +325,249 @@
   transform: translate(0px, px) !important;
 }
 
-/* ================= 吃飯頁：愛心與飽食度文字置中對齊 ================= */
+/* ============================================================
+   設定彈窗：底圖卡片基礎樣式與高度
+   ============================================================ */
+.settings-bg-card {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  width: 94% !important;
+  max-width: 400px !important;
+  overflow: visible !important;
+  padding: 50px 24px 44px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+#settings-modal .settings-bg-card {
+  height: 60vh !important;
+  max-height: 65vh !important;
+  padding-bottom: 30px !important;
+}
+
+#settings-modal .settings-ribbon-header {
+  margin-top: -64px !important;
+  margin-bottom: 12px !important;
+  transform: translateX(0px) !important;
+}
+
+/* ============================================================
+   寫信彈窗：底圖、標題、輸入框、送出按鈕
+   ============================================================ */
+#compose-mail-modal .settings-bg-card {
+  height: auto !important;
+  min-height: 50vh !important;
+  max-height: 55vh !important;
+  padding: 58px 24px 22px 24px !important;
+  gap: -2px !important;
+}
+
+#compose-mail-modal .settings-ribbon-header {
+  margin-top: -68px !important;
+}
+
+#compose-mail-modal #compose-modal-title {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  font-size: 20px !important;
+  transform: translateY(-2px) !important;
+}
+
+#compose-mail-modal #compose-modal-title span {
+  font-size: 20px !important;
+}
+
+#compose-mail-modal .setting-section {
+  margin-bottom: 4px !important;
+}
+
+#compose-mail-modal .setting-section label {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: var(--brown) !important;
+  margin-bottom: 4px !important;
+}
+
+#compose-mail-modal .custom-select-frame {
+  width: 100% !important;
+  padding: 2px 2px !important;
+  transform: scaleX(1.04) !important;
+  box-sizing: border-box !important;
+}
+
+#compose-mail-modal .custom-select-frame select {
+  padding: 8px 14px !important;
+  padding-left: 26px !important;
+  font-size: 13px !important;
+  text-align: left !important;
+  background-position: right 14px center !important;
+  transform: translateX(-16px) !important;
+}
+
+#compose-mail-modal #compose-mail-title-input {
+  width: 100% !important;
+  height: 44px !important;
+  padding: 8px 16px !important;
+  padding-left: 16px !important;
+  font-size: 14px !important;
+  transform: scaleX(1.04) !important;
+  transform-origin: center center !important;
+  box-sizing: border-box !important;
+}
+
+#compose-mail-modal #compose-mail-title-input::placeholder {
+  padding-left: 0px !important;
+  font-size: 13.5px !important;
+}
+
+#compose-mail-modal .custom-textarea {
+  min-height: 88px !important;
+  max-height: 118px !important;
+  padding: 10px 12px !important;
+  font-size: 13.5px !important;
+  border-radius: 10px !important;
+  margin-bottom: 10px !important;
+}
+
+#compose-mail-modal .compose-modal-footer {
+  bottom: auto !important;
+  margin-top: 2px !important;
+  padding-bottom: 6px !important;
+  transform: translateY(-6px) !important;
+}
+
+#compose-mail-modal .submit-mail-btn {
+  width: 52% !important;
+  min-width: 0 !important;
+  height: 44px !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+/* ============================================================
+   刪除聊天紀錄確認彈窗：卡片高度與按鈕列固定位置
+   ============================================================ */
+#clear-chat-confirm-modal .modal-card,
+#clear-chat-confirm-modal .confirm-card {
+  position: relative !important;
+  height: 310px !important;
+  max-height: 75% !important;
+  padding: 24px 22px 68px 22px !important;
+  box-sizing: border-box !important;
+}
+
+#clear-chat-confirm-modal .modal-actions,
+#clear-chat-confirm-modal .confirm-actions,
+#clear-chat-confirm-modal .push-prompt-actions {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 22px !important;
+  gap: 12px !important;
+}
+
+/* ============================================================
+   露營地：日期／倒數／愛心框文字置中
+   ============================================================ */
+#page-camp .pill-badge.date-pill,
+#page-camp .pill-badge.time-pill {
+  justify-content: center !important;
+  padding-left: 11cqw !important;
+  padding-right: 4cqw !important;
+  text-align: center !important;
+}
+
+#page-camp .pill-badge.heart-pill {
+  font-size: 3.8cqw;
+  width: 33cqw !important;
+  height: 9.6cqw !important;
+  padding: 0 5.5cqw 0 10cqw;
+  background-image: url('../assets/web/06_general/Frame/Heart frame.webp');
+  background-size: 100% 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.6cqw !important;
+}
+
+#app-shell.role-has-settings #page-camp .heart-pill {
+  left: 53% !important;
+}
+
+#app-shell.role-no-settings #page-camp .heart-pill {
+  left: 64% !important;
+}
+
+#page-camp .pill-badge.date-pill span,
+#page-camp .pill-badge.time-pill span,
+#page-camp .pill-badge.heart-pill span {
+  display: inline-block !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+/* ============================================================
+   露營地：GPS 定位與通知鈴鐺對齊
+   ============================================================ */
+#page-camp #btn-gps-shortcut,
+#page-camp #btn-push-bell {
+  position: absolute !important;
+  top: 7.2% !important;
+  width: 12% !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 35 !important;
+}
+
+#page-camp #btn-gps-shortcut img,
+#page-camp #btn-push-bell img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block;
+}
+
+#page-camp #btn-gps-shortcut:active,
+#page-camp #btn-gps-shortcut.is-pressing,
+#btn-gps-shortcut:active,
+#btn-gps-shortcut.is-pressing {
+  transform: scale(0.86) !important;
+  filter: brightness(0.92) !important;
+}
+
+#page-camp #btn-gps-shortcut {
+  left: auto !important;
+  right: 3.5% !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+
+#page-camp #btn-push-bell {
+  left: auto !important;
+  right: 12% !important;
+}
+
+#page-camp:has(#btn-gps-shortcut.hidden) #btn-push-bell {
+  right: 3.5% !important;
+}
+
+#page-camp #btn-gps-shortcut.hidden,
+#btn-gps-shortcut.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   吃飯頁：愛心與飽足度文字置中對齊
+   ============================================================ */
 #page-eat .pill-badge.hand-pill.heart-pill {
   display: inline-flex !important;
   align-items: center !important;

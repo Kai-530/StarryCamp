@@ -1,10 +1,20 @@
 /* Chat page layout and conversation bubble styles. */
-/* ================= 頁面 3：聊天室基礎樣式 ================= */
+
+/* ============================================================
+   頁面 3：聊天室基礎樣式
+   ============================================================ */
+
+/* ============================================================
+   聊天室頂部列：名稱、狀態、在線綠點
+   ============================================================ */
 .chat-header-info { flex: 1; }
 .chat-name-row { font-size: 16px; font-weight: 700; }
 .chat-status-row { display: flex; align-items: center; gap: 5px; font-size: 12px; opacity: 0.9; }
 .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #5be38c; display: inline-block; }
 
+/* ============================================================
+   聊天室圖示按鈕（垃圾桶等）
+   ============================================================ */
 .chat-icon-btn {
   background: none;
   border: none;
@@ -20,6 +30,9 @@
   display: block;
 }
 
+/* ============================================================
+   聊天室輸入列：底圖 + 輸入框 + 傳送按鈕
+   ============================================================ */
 .chat-input-hand {
   background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
   border-top: none;
@@ -51,6 +64,9 @@
   color: #a8958c;
 }
 
+/* ============================================================
+   陪伴氣泡：頭像旁邊的小膠囊
+   ============================================================ */
 .companion-bubble {
   background: rgba(255, 240, 245, 0.92);
   border: 1.5px solid var(--pink);
@@ -61,7 +77,9 @@
   color: var(--pink-deep);
 }
 
-/* 正在輸入中... 動態點點 */
+/* ============================================================
+   正在輸入中... 動態點點
+   ============================================================ */
 .typing-dots {
   display: inline-flex;
   align-items: center;
@@ -95,7 +113,9 @@
   }
 }
 
-/* 聊天訊息氣泡排版 */
+/* ============================================================
+   聊天訊息氣泡排版：容器
+   ============================================================ */
 .chat-messages-svg {
   position: absolute;
   display: flex;
@@ -114,6 +134,9 @@
   width: 0 !important;
 }
 
+/* ============================================================
+   訊息列：左（AI）／右（使用者）
+   ============================================================ */
 .chat-row {
   display: flex;
   align-items: flex-start;
@@ -135,6 +158,9 @@
   align-items: flex-start;
 }
 
+/* ============================================================
+   頭像外框：白框 + 圓形裁切
+   ============================================================ */
 .chat-avatar {
   width: 36px;
   height: 36px;
@@ -175,6 +201,9 @@
   transform-origin: center 50%;
 }
 
+/* ============================================================
+   氣泡本體：共用樣式
+   ============================================================ */
 .chat-row .chat-bubble {
   position: relative;
   display: inline-block;
@@ -195,6 +224,7 @@
   box-shadow: 0 2px 5px rgba(90, 60, 80, 0.08);
 }
 
+/* 左側 AI 氣泡：淡紫底 */
 .chat-row.left .chat-bubble {
   background: #F0E2FA !important;
   color: #59465D !important;
@@ -202,14 +232,17 @@
   border-radius: 5px 22px 22px 22px !important;
 }
 
+/* 右側使用者氣泡：淡粉底 */
 .chat-row.right .chat-bubble {
   background: #F9DFE5 !important;
   color: #684A50 !important;
   border: 1.5px solid #EBC0CD !important;
   border-radius: 22px 5px 22px 22px !important;
-
 }
 
+/* ============================================================
+   訊息時間：白字 + 陰影
+   ============================================================ */
 .chat-row .chat-time {
   flex-shrink: 0;
   align-self: flex-end;
@@ -219,6 +252,9 @@
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
 }
 
+/* ============================================================
+   小螢幕：氣泡與頭像縮小
+   ============================================================ */
 @media (max-width: 480px) {
   .chat-row .chat-bubble {
     max-width: 70%;
