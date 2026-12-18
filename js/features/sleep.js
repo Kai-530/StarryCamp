@@ -1,12 +1,41 @@
 // Sleep-page audio controls, storybook navigation, and narration playback.
 import { STORYBOOK_PAGES } from '../data.js';
 import { soundEngine } from '../audio.js';
-import { showToast } from '../app.js?v=22';
+import { showToast,
+  getCurrentAccountRole,
+  getStoryFavoriteStorageKey, } from '../app.js?v=22';
 
 let storyPlaying = false;
 let storyTimer = null;
 let storyProgressSec = 0;
 let storyPageIdx = 0;
+
+const STORY_HEART_FILLED_SRC = './assets/web/06_general/Decoration/Heart filling.webp';
+const STORY_HEART_BLANK_SRC = './assets/web/06_general/Decoration/Heart blank.webp';
+
+function loadStoryFavorite(role = getCurrentAccountRole()) {
+  try {
+    return localStorage.getItem(getStoryFavoriteStorageKey(role)) === '1';
+  } catch (_) {
+    return false;
+  }
+}
+
+function saveStoryFavorite(isFavorite, role = getCurrentAccountRole()) {
+  try {
+    localStorage.setItem(getStoryFavoriteStorageKey(role), isFavorite ? '1' : '0');
+  } catch (_) {}
+}
+
+function syncStoryFavoriteUI(isFavorite = loadStoryFavorite()) {
+  const favBtn = document.getElementById('btn-fav-story');
+  const favImg = document.getElementById('fav-heart-img');
+  if (favImg) {
+    favImg.src = isFavorite ? STORY_HEART_FILLED_SRC : STORY_HEART_BLANK_SRC;
+  }
+  favBtn?.classList.toggle('is-favorite', Boolean(isFavorite));
+}
+
 
 function clearWhiteNoiseUI() {
   document.querySelectorAll('.wn-btn').forEach((button) => {
@@ -184,17 +213,27 @@ export function bindSleepPage() {
     });
   });
 
+    syncStoryFavoriteUI();
+
   const favBtn = document.getElementById('btn-fav-story');
-  const favImg = document.getElementById('fav-heart-img');
   favBtn?.addEventListener('click', () => {
-    const filled = favImg?.getAttribute('src')?.includes('Heart filling.webp');
-    if (favImg) {
-      favImg.src = filled
-        ? './assets/web/06_general/Decoration/Heart blank.webp'
-        : './assets/web/06_general/Decoration/Heart filling.webp';
-    }
-    favBtn.classList.toggle('is-favorite', !filled);
+    const nextFavorite = !loadStoryFavorite();
+    saveStoryFavorite(nextFavorite);
+    syncStoryFavoriteUI(nextFavorite);
   });
+
+  if (!window.__starryCampStoryFavSyncBound) {
+    window.__starryCampStoryFavSyncBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) syncStoryFavoriteUI();
+    });
+    window.addEventListener('storage', (e) => {
+      if (!e.key || e.key.startsWith('starry_camp_fav_story_v1_') || e.key === 'starry_camp_account_role_v1') {
+        syncStoryFavoriteUI();
+      }
+    });
+  }
+
 
   document.getElementById('btn-play-story')?.addEventListener('click', togglePlayStory);
   document.getElementById('btn-auto-story')?.addEventListener('click', togglePlayStory);

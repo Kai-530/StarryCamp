@@ -62,6 +62,22 @@ const UNREAD_HEART_CONFIG = {
   marginRight: '-5px',
 };
 
+export function getCurrentAccountRole() {
+  try {
+    const stored = (localStorage.getItem(ROLE_STORAGE_KEY) || '').toLowerCase();
+    if (VALID_ACCOUNT_ROLES.includes(stored)) return stored;
+  } catch (_) {}
+  return ACCOUNT_ROLE || 'user';
+}
+
+export function getStoryFavoriteStorageKey(role = getCurrentAccountRole()) {
+  const safeRole = VALID_ACCOUNT_ROLES.includes(String(role).toLowerCase())
+    ? String(role).toLowerCase()
+    : 'user';
+  return `starry_camp_fav_story_v1_${safeRole}`;
+}
+
+
 function getUnreadHeartStyle() {
   return [
     `width:${UNREAD_HEART_CONFIG.width}`,
