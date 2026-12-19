@@ -1,0 +1,43 @@
+/* ============================================================
+   iOS PWA standalone：safe-area、鍵盤高度、背景鋪滿
+   ============================================================ */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html,
+    body {
+      height: 100%;
+      background-color: #171a3b;
+    }
+
+    #app-shell {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: var(--vv-height, 100dvh) !important;
+      min-height: 100dvh !important;
+      padding-top: env(safe-area-inset-top, 0px) !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      box-sizing: border-box !important;
+      background-color: #171a3b !important;
+    }
+
+    #app-shell > #sky-backdrop,
+    #app-shell > #splash-screen {
+      top: env(safe-area-inset-top, 0px) !important;
+      bottom: env(safe-area-inset-bottom, 0px) !important;
+      height: auto !important;
+    }
+
+    /* 鍵盤彈出時聊天室不要被蓋住 */
+    #page-chat #chat-messages.chat-messages-svg {
+      bottom: calc(58px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
+    }
+
+    #page-chat #chat-form {
+      bottom: calc(6px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
+    }
+  }
+}

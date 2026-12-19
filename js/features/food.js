@@ -167,15 +167,16 @@ function isHitMouth(clientX, clientY, mouth, padding) {
    開始拖曳食物：建立 ghost、監聽 pointermove / pointerup
    ============================================================ */
 function startFoodDrag(e, item) {
+  const isIOSStandalone = window.navigator.standalone === true;
   const isIOSWebKit = Boolean(window.CSS?.supports?.('(-webkit-touch-callout: none)'));
-
+  const isIOSMode = isIOSWebKit || isIOSStandalone;
   if (isFoodActionLocked) {
     e.preventDefault();
     return;
   }
 
   e.preventDefault();
-  if (isIOSWebKit) e.stopPropagation();
+  if (isIOSMode) e.stopPropagation();
   const ghost = document.getElementById('drag-ghost');
   const mouth = document.getElementById('puppy-mouth-target');
   if (!ghost || !mouth) return;
@@ -189,11 +190,11 @@ function startFoodDrag(e, item) {
   const dragImgSrc = getDragFoodImage(item);
   ghost.innerHTML = `<img src="${dragImgSrc}" alt="${item.name}" />`;
   ghost.classList.remove('hidden');
-  if (isIOSWebKit) document.body.classList.add('is-dragging');
+  if (isIOSMode) document.body.classList.add('is-dragging');
   moveGhost(e.clientX, e.clientY);
 
   const onMove = (ev) => {
-    if (isIOSWebKit) ev.preventDefault();
+    if (isIOSMode) ev.preventDefault();
     moveGhost(ev.clientX, ev.clientY);
     const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 24);
     mouth.classList.toggle('highlight', hit);
@@ -203,7 +204,7 @@ function startFoodDrag(e, item) {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onCancel);
-    if (isIOSWebKit) document.body.classList.remove('is-dragging');
+    if (isIOSMode) document.body.classList.remove('is-dragging');
     ghost.classList.add('hidden');
     mouth.classList.remove('highlight');
 
@@ -224,7 +225,7 @@ function startFoodDrag(e, item) {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onCancel);
-    if (isIOSWebKit) document.body.classList.remove('is-dragging');
+    if (isIOSMode) document.body.classList.remove('is-dragging');
     ghost.classList.add('hidden');
     mouth.classList.remove('highlight');
     backToClosedMouth();

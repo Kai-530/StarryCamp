@@ -203,8 +203,9 @@ export function bindChat() {
   const sendBtn = form.querySelector('.chat-send-img-btn');
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
+  const isIOSStandalone = window.navigator.standalone === true;
   const isIOSWebKit = Boolean(window.CSS?.supports?.('(-webkit-touch-callout: none)'));
-  const virtualKeyboard = navigator.virtualKeyboard;
+  const isIOSMode = isIOSWebKit || isIOSStandalone;  const virtualKeyboard = navigator.virtualKeyboard;
   const useVirtualKeyboardOverlay = Boolean(virtualKeyboard);
 
   if (virtualKeyboard) {
@@ -308,7 +309,7 @@ export function bindChat() {
     }, 50);
   };
 
-  const requestViewportSync = isIOSWebKit ? scheduleViewportSync : syncViewportAndKeyboard;
+  const requestViewportSync = isIOSMode ? scheduleViewportSync : syncViewportAndKeyboard;
 
   syncViewportAndKeyboard();
 
@@ -323,7 +324,7 @@ export function bindChat() {
 
   input.addEventListener('focus', () => {
     // 避免 iOS WebKit 在取得焦點時自行捲動整個文件。
-    if (isIOSWebKit) {
+    if (isIOSMode) {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;

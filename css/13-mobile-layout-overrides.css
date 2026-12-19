@@ -384,15 +384,3 @@ textarea:disabled {
   height: auto !important;
   display: block !important;
 }
-
-/* ============================================================
-   iOS PWA：讓背景與載入畫面避開狀態列與 home indicator
-   ============================================================ */
-@media screen and (max-width: 600px) {
-  #app-shell > #sky-backdrop,
-  #app-shell > #splash-screen {
-    top: env(safe-area-inset-top, 0px) !important;
-    bottom: env(safe-area-inset-bottom, 0px) !important;
-    height: auto !important;
-  }
-}
