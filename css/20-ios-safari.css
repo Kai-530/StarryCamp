@@ -1,0 +1,42 @@
+/*
+ * StarryCamp iOS 瀏覽器分頁修正（不包含 PWA standalone）
+ * 修改範圍：iOS WebKit 專屬字級、視窗高度覆寫與拖曳防回彈。
+ * 所有規則均限制在 WebKit touch-callout 支援環境，避免改變 Android。
+ */
+@supports (-webkit-touch-callout: none) {
+  /* iOS WebKit：避免小於 16px 的表單字級觸發整頁自動縮放。 */
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  /* 01-base-layout.css 有 100dvh !important；此處以動態視窗高度覆蓋。 */
+  @media screen and (max-width: 600px) {
+    #app-shell {
+      height: var(--vv-height, 100dvh) !important;
+    }
+  }
+
+  /* 限制內建瀏覽器的 overscroll 回彈；不涉及 standalone safe-area。 */
+  html,
+  body {
+    overscroll-behavior: none !important;
+  }
+
+  body.is-dragging {
+    overflow: hidden !important;
+    touch-action: none !important;
+  }
+
+  #page-eat,
+  #eat-drop-zone,
+  #drag-ghost {
+    touch-action: none !important;
+    overscroll-behavior: none !important;
+  }
+
+  #drag-ghost {
+    pointer-events: none !important;
+  }
+}

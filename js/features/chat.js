@@ -203,6 +203,7 @@ export function bindChat() {
   const sendBtn = form.querySelector('.chat-send-img-btn');
   const appShell = document.getElementById('app-shell');
   const chatBox = document.getElementById('chat-messages');
+  const isIOSWebKit = Boolean(window.CSS?.supports?.('(-webkit-touch-callout: none)'));
   const virtualKeyboard = navigator.virtualKeyboard;
   const useVirtualKeyboardOverlay = Boolean(virtualKeyboard);
 
@@ -296,18 +297,37 @@ export function bindChat() {
     }
   };
 
+  // iOS WebKit 在鍵盤動畫期間會密集觸發 visualViewport 事件；
+  // 以 50ms debounce 合併更新，避免每一幀都重新設定畫布高度。
+  let viewportSyncTimer = null;
+  const scheduleViewportSync = () => {
+    if (viewportSyncTimer !== null) clearTimeout(viewportSyncTimer);
+    viewportSyncTimer = setTimeout(() => {
+      viewportSyncTimer = null;
+      syncViewportAndKeyboard();
+    }, 50);
+  };
+
+  const requestViewportSync = isIOSWebKit ? scheduleViewportSync : syncViewportAndKeyboard;
+
   syncViewportAndKeyboard();
 
   if (virtualKeyboard) {
-    virtualKeyboard.addEventListener('geometrychange', syncViewportAndKeyboard);
+    virtualKeyboard.addEventListener('geometrychange', requestViewportSync);
   }
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', syncViewportAndKeyboard);
-    window.visualViewport.addEventListener('scroll', syncViewportAndKeyboard);
+    window.visualViewport.addEventListener('resize', requestViewportSync);
+    window.visualViewport.addEventListener('scroll', requestViewportSync);
   }
-  window.addEventListener('resize', syncViewportAndKeyboard);
+  window.addEventListener('resize', requestViewportSync);
 
   input.addEventListener('focus', () => {
+    // 避免 iOS WebKit 在取得焦點時自行捲動整個文件。
+    if (isIOSWebKit) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
     // 若鍵盤原本已經彈出，重新點擊／重新取得輸入框焦點時不捲動。
     const vv = window.visualViewport;
     const keyboardAlreadyOpen =
@@ -412,7 +432,9 @@ export function bindChat() {
     }
 
     setReplyingState(true);
+    // 清空後同步觸發 input，讓受控狀態／輸入法組字狀態一併更新。
     input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
 
     pruneOldChatHistory();
 

@@ -167,12 +167,15 @@ function isHitMouth(clientX, clientY, mouth, padding) {
    開始拖曳食物：建立 ghost、監聽 pointermove / pointerup
    ============================================================ */
 function startFoodDrag(e, item) {
+  const isIOSWebKit = Boolean(window.CSS?.supports?.('(-webkit-touch-callout: none)'));
+
   if (isFoodActionLocked) {
     e.preventDefault();
     return;
   }
 
   e.preventDefault();
+  if (isIOSWebKit) e.stopPropagation();
   const ghost = document.getElementById('drag-ghost');
   const mouth = document.getElementById('puppy-mouth-target');
   if (!ghost || !mouth) return;
@@ -186,9 +189,11 @@ function startFoodDrag(e, item) {
   const dragImgSrc = getDragFoodImage(item);
   ghost.innerHTML = `<img src="${dragImgSrc}" alt="${item.name}" />`;
   ghost.classList.remove('hidden');
+  if (isIOSWebKit) document.body.classList.add('is-dragging');
   moveGhost(e.clientX, e.clientY);
 
   const onMove = (ev) => {
+    if (isIOSWebKit) ev.preventDefault();
     moveGhost(ev.clientX, ev.clientY);
     const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 24);
     mouth.classList.toggle('highlight', hit);
@@ -197,6 +202,8 @@ function startFoodDrag(e, item) {
   const onUp = (ev) => {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    if (isIOSWebKit) document.body.classList.remove('is-dragging');
     ghost.classList.add('hidden');
     mouth.classList.remove('highlight');
 
@@ -213,8 +220,19 @@ function startFoodDrag(e, item) {
     }
   };
 
-  window.addEventListener('pointermove', onMove);
+  const onCancel = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    if (isIOSWebKit) document.body.classList.remove('is-dragging');
+    ghost.classList.add('hidden');
+    mouth.classList.remove('highlight');
+    backToClosedMouth();
+  };
+
+  window.addEventListener('pointermove', onMove, { passive: false });
   window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onCancel);
 }
 
 /* ============================================================
