@@ -1,43 +1,123 @@
-/* ============================================================
-   iOS PWA standalone：safe-area、鍵盤高度、背景鋪滿
-   ============================================================ */
+/*
+ * StarryCamp iOS PWA standalone 專屬版面修正
+ *
+ * 本檔只在 iOS WebKit + 加到主畫面（display-mode: standalone）生效。
+ * Android、iOS Safari／LINE 瀏覽器分頁不受影響。
+ *
+ * 設計原則：
+ * 1. #app-shell 保留上下 safe-area padding，讓頁面內容避開狀態列與 Home Indicator。
+ * 2. 背景層反向延伸到 safe-area 外側，讓背景鋪滿整個螢幕。
+ * 3. 聊天頁不重複計算 safe-area，避免頂部遮罩與標題列被往下推兩次。
+ */
+
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
     html,
     body {
+      width: 100%;
       height: 100%;
+      min-height: 100%;
+      margin: 0;
       background-color: #171a3b;
     }
 
+    /*
+     * App 外框本身仍保留 safe-area 內距：
+     * 內容會從狀態列下方開始，底部也不會被 Home Indicator 遮住。
+     */
     #app-shell {
       position: fixed !important;
       top: 0 !important;
-      left: 0 !important;
       right: 0 !important;
       bottom: 0 !important;
+      left: 0 !important;
       width: 100vw !important;
-      height: var(--vv-height, 100dvh) !important;
+      max-width: 100vw !important;
+      height: 100dvh !important;
       min-height: 100dvh !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
       box-sizing: border-box !important;
+      overflow: hidden !important;
       background-color: #171a3b !important;
     }
 
-    #app-shell > #sky-backdrop,
-    #app-shell > #splash-screen {
-      top: env(safe-area-inset-top, 0px) !important;
-      bottom: env(safe-area-inset-bottom, 0px) !important;
+    /*
+     * 主要頁面背景向上、向下延伸，覆蓋狀態列與 Home Indicator 後方。
+     * 不改變 main-viewport / .page 的內容座標。
+     */
+    #app-shell > #sky-backdrop {
+      top: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+      bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) !important;
       height: auto !important;
     }
 
-    /* 鍵盤彈出時聊天室不要被蓋住 */
-    #page-chat #chat-messages.chat-messages-svg {
-      bottom: calc(58px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
+    /*
+     * 聊天頁使用自己的 ::after 背景，因而需要單獨延伸。
+     * 其他分頁仍由 #sky-backdrop 負責背景。
+     */
+    #page-chat.active::after {
+      top: calc(-1 * env(safe-area-inset-top, 0px)) !important;
+      height: calc(
+        100% +
+        env(safe-area-inset-top, 0px) +
+        env(safe-area-inset-bottom, 0px)
+      ) !important;
     }
 
-    #page-chat #chat-form {
-      bottom: calc(6px + max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))) !important;
+    /*
+     * 聊天頂部列：app-shell 已經將內容區推到狀態列下方，
+     * 所以這裡不再加一次 safe-area，避免頂部留白過大。
+     */
+    #page-chat.active::before,
+    #app-shell.keyboard-open #page-chat.active::before {
+      top: 0 !important;
+      height: 68px !important;
+    }
+
+    #page-chat.active #btn-back-to-camp,
+    #app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
+      top: 16px !important;
+    }
+
+    #page-chat.active #chat-header-avatar,
+    #app-shell.keyboard-open #page-chat.active #chat-header-avatar {
+      top: 12px !important;
+    }
+
+    #page-chat.active .chat-header-text-svg,
+    #app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
+      top: 12px !important;
+    }
+
+    #page-chat.active #btn-clear-chat,
+    #app-shell.keyboard-open #page-chat.active #btn-clear-chat {
+      top: 14px !important;
+    }
+
+    /* 訊息區也不再重複加 safe-area，頂部與標題列保持緊湊。 */
+    #page-chat #chat-messages.chat-messages-svg,
+    #app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
+    #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
+      top: 72px !important;
+    }
+
+    /* 聊天輸入框維持在內容區底部；內容區已避開 Home Indicator。 */
+    #page-chat #chat-form,
+    #app-shell.in-chat-page #page-chat #chat-form {
+      bottom: 10px !important;
+    }
+
+    #app-shell.keyboard-open #page-chat #chat-form {
+      bottom: calc(
+        6px +
+        max(env(keyboard-inset-height, 0px), var(--chat-kb-offset, 0px))
+      ) !important;
     }
   }
 }

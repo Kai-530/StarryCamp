@@ -90,7 +90,7 @@ class SoundEngine {
       filter.frequency.value = type === 'rain' ? 1400 : type === 'ocean' ? 420 : 680;
 
       const gain = ctx.createGain();
-      gain.gain.value = 0.16;
+      gain.gain.value = 0.02;
 
       src.connect(filter);
       filter.connect(gain);
