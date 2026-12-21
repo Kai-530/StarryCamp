@@ -208,8 +208,8 @@ export function bindCampPage() {
 }
 
 /* ============================================================
-   虛擬鍵盤彈出時，露營地心情輸入區跟著上移；
-   其餘畫面固定不動，避免整頁被鍵盤推歪
+   iOS 虛擬鍵盤：只平移情緒回收站，不移動露營地其他元素
+   Android 保留原本鍵盤處理方式。
    ============================================================ */
 export function bindCampMoodKeyboardShift() {
   const campPage = document.getElementById('page-camp');
@@ -228,8 +228,7 @@ export function bindCampMoodKeyboardShift() {
     '#compose-mail-body-input',
   ].join(', ');
 
-  // Android 維持原本 VirtualKeyboard overlay 行為；iOS 不設定此全域選項，
-  // 避免露營地與聊天室各自覆寫同一個鍵盤設定。
+  // Android 維持原本 VirtualKeyboard overlay 行為；iOS 不改動全域鍵盤設定。
   if (virtualKeyboard && !isIOSMode) {
     virtualKeyboard.overlaysContent = true;
 
@@ -245,27 +244,38 @@ export function bindCampMoodKeyboardShift() {
       }
     }, true);
 
-    document.addEventListener('focusin', (event) => {
-      syncKeyboardOverlay(event.target);
-    });
-
-    document.addEventListener('focusout', () => {
-      setTimeout(() => syncKeyboardOverlay(), 0);
-    });
+    document.addEventListener('focusin', (event) => syncKeyboardOverlay(event.target));
+    document.addEventListener('focusout', () => setTimeout(() => syncKeyboardOverlay(), 0));
   }
 
   let isFocused = false;
   let pendingIOSBlur = false;
-  let baseHeight = window.visualViewport
+  let baseHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  let iosBlurFallbackTimer = null;
+  let currentShiftPx = 0;
+  let hasIOSPreFocusHeight = false;
+
+  const getViewportHeight = () => window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
-  let iosBlurFallbackTimer = null;
+
+  // 在 iOS 真正取得焦點、鍵盤開始動畫前先記錄高度。
+  // 只在輸入框觸控時記錄，避免 focus 時鍵盤已先縮小 visualViewport。
+  const captureIOSBaseHeight = () => {
+    if (!isIOSMode || isFocused) return;
+    baseHeight = getViewportHeight();
+    hasIOSPreFocusHeight = true;
+  };
+  moodInput.addEventListener('touchstart', captureIOSBaseHeight, { passive: true });
+  moodInput.addEventListener('pointerdown', captureIOSBaseHeight, { passive: true });
 
   const resetMoodShift = () => {
     isFocused = false;
     pendingIOSBlur = false;
+    currentShiftPx = 0;
     campPage.style.setProperty('--camp-mood-shift', '0px');
     appShell?.classList.remove('camp-mood-keyboard-open');
+    hasIOSPreFocusHeight = false;
   };
 
   const applyMoodShift = () => {
@@ -274,19 +284,40 @@ export function bindCampMoodKeyboardShift() {
     const keyboardHeight = virtualKeyboard?.boundingRect?.height
       || Math.max(0, baseHeight - vvHeight);
 
-    // iOS blur 先於鍵盤實際收起發生：等可視視窗恢復後再把區塊放回原位，
-    // 避免輸入框失焦時回收站先跳回去、鍵盤卻還留在畫面上的情況。
+    // iOS blur 會早於鍵盤完全收起；等可視視窗恢復後才復位。
     if (isIOSMode && pendingIOSBlur && keyboardHeight <= 80) {
       resetMoodShift();
       return;
     }
-
     if (!isFocused) return;
 
+    if (isIOSMode) {
+      if (keyboardHeight <= 80) {
+        currentShiftPx = 0;
+        campPage.style.setProperty('--camp-mood-shift', '0px');
+        return;
+      }
+
+      // 以送出按鈕底部作為整個心情輸入區的最低點，確保輸入框與送出按鈕
+      // 都留在鍵盤上方；扣回目前 transform，避免 resize 時反覆計算造成抖動。
+      const target = document.getElementById('btn-submit-mood')
+        || moodInput.closest('.mood-input-container')
+        || moodInput;
+      const rect = target.getBoundingClientRect();
+      const keyboardTop = (vv ? vv.offsetTop : 0) + vvHeight;
+      const unshiftedBottom = rect.bottom + currentShiftPx;
+      const nextShiftPx = Math.max(0, Math.ceil(unshiftedBottom - keyboardTop + 12));
+
+      currentShiftPx = nextShiftPx;
+      campPage.style.setProperty('--camp-mood-shift', `${nextShiftPx}px`);
+      return;
+    }
+
+    // Android 沿用原本的位移算法，不更動其行為。
     const shiftPx = keyboardHeight > 80
       ? Math.min(Math.round(keyboardHeight * 0.72), 260)
       : 0;
-
+    currentShiftPx = shiftPx;
     campPage.style.setProperty('--camp-mood-shift', `${shiftPx}px`);
   };
 
@@ -294,10 +325,8 @@ export function bindCampMoodKeyboardShift() {
     if (isIOSMode) {
       if (iosBlurFallbackTimer) clearTimeout(iosBlurFallbackTimer);
       pendingIOSBlur = false;
-      // 以取得焦點當下、鍵盤尚未推擠畫面時的視窗高度作為基準。
-      baseHeight = window.visualViewport
-        ? window.visualViewport.height
-        : window.innerHeight;
+      // 優先使用 touchstart/pointerdown 在鍵盤彈出前取得的高度。
+      if (!hasIOSPreFocusHeight) baseHeight = getViewportHeight();
     }
     isFocused = true;
     if (appShell) {
@@ -314,15 +343,14 @@ export function bindCampMoodKeyboardShift() {
       // 若瀏覽器沒有送出最後一次 visualViewport resize，仍確保能恢復原位。
       iosBlurFallbackTimer = setTimeout(() => {
         if (pendingIOSBlur) resetMoodShift();
-      }, 600);
+      }, 700);
       return;
     }
 
     isFocused = false;
+    currentShiftPx = 0;
     campPage.style.setProperty('--camp-mood-shift', '0px');
-    const vvHeight = window.visualViewport
-      ? window.visualViewport.height
-      : window.innerHeight;
+    const vvHeight = getViewportHeight();
     if (baseHeight - vvHeight <= 80) {
       appShell?.classList.remove('camp-mood-keyboard-open');
     }
