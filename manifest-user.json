@@ -2,7 +2,7 @@
   "id": "/StarryCamp/?role=user",
   "name": "星空露營地 Starry Camp",
   "short_name": "Starry Camp",
-  "description": "就算我們很久沒有說話，這裡的星空，永遠都為你亮著。",
+  "description": "這裡的星空，永遠都為你亮著。",
   "start_url": "/StarryCamp/?role=user",
   "scope": "/StarryCamp/",
   "display": "standalone",

@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=23';
+} from '../app.js?v=24';
 
 /* ============================================================
    模組狀態：目前選中的心情、AI 回覆氣泡計時器
@@ -218,13 +218,19 @@ export function bindCampMoodKeyboardShift() {
   if (!campPage || !moodInput) return;
 
   const virtualKeyboard = navigator.virtualKeyboard;
+  const isIOSMode = Boolean(
+    window.CSS?.supports?.('(-webkit-touch-callout: none)') ||
+    window.navigator.standalone === true
+  );
   const nativeKeyboardInputs = [
     '#reader-reply-input',
     '#compose-mail-title-input',
     '#compose-mail-body-input',
   ].join(', ');
 
-  if (virtualKeyboard) {
+  // Android 維持原本 VirtualKeyboard overlay 行為；iOS 不設定此全域選項，
+  // 避免露營地與聊天室各自覆寫同一個鍵盤設定。
+  if (virtualKeyboard && !isIOSMode) {
     virtualKeyboard.overlaysContent = true;
 
     const syncKeyboardOverlay = (target = document.activeElement) => {
@@ -249,22 +255,33 @@ export function bindCampMoodKeyboardShift() {
   }
 
   let isFocused = false;
-  const baseHeight = window.visualViewport
+  let pendingIOSBlur = false;
+  let baseHeight = window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
+  let iosBlurFallbackTimer = null;
+
+  const resetMoodShift = () => {
+    isFocused = false;
+    pendingIOSBlur = false;
+    campPage.style.setProperty('--camp-mood-shift', '0px');
+    appShell?.classList.remove('camp-mood-keyboard-open');
+  };
 
   const applyMoodShift = () => {
-    if (!isFocused) {
-      campPage.style.setProperty('--camp-mood-shift', '0px');
-      appShell?.classList.remove('camp-mood-keyboard-open');
+    const vv = window.visualViewport;
+    const vvHeight = vv ? vv.height : window.innerHeight;
+    const keyboardHeight = virtualKeyboard?.boundingRect?.height
+      || Math.max(0, baseHeight - vvHeight);
+
+    // iOS blur 先於鍵盤實際收起發生：等可視視窗恢復後再把區塊放回原位，
+    // 避免輸入框失焦時回收站先跳回去、鍵盤卻還留在畫面上的情況。
+    if (isIOSMode && pendingIOSBlur && keyboardHeight <= 80) {
+      resetMoodShift();
       return;
     }
 
-    const vvHeight = window.visualViewport
-      ? window.visualViewport.height
-      : window.innerHeight;
-    const keyboardHeight = virtualKeyboard?.boundingRect.height
-      || Math.max(0, baseHeight - vvHeight);
+    if (!isFocused) return;
 
     const shiftPx = keyboardHeight > 80
       ? Math.min(Math.round(keyboardHeight * 0.72), 260)
@@ -274,6 +291,14 @@ export function bindCampMoodKeyboardShift() {
   };
 
   moodInput.addEventListener('focus', () => {
+    if (isIOSMode) {
+      if (iosBlurFallbackTimer) clearTimeout(iosBlurFallbackTimer);
+      pendingIOSBlur = false;
+      // 以取得焦點當下、鍵盤尚未推擠畫面時的視窗高度作為基準。
+      baseHeight = window.visualViewport
+        ? window.visualViewport.height
+        : window.innerHeight;
+    }
     isFocused = true;
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
@@ -283,6 +308,16 @@ export function bindCampMoodKeyboardShift() {
   });
 
   moodInput.addEventListener('blur', () => {
+    if (isIOSMode) {
+      pendingIOSBlur = true;
+      applyMoodShift();
+      // 若瀏覽器沒有送出最後一次 visualViewport resize，仍確保能恢復原位。
+      iosBlurFallbackTimer = setTimeout(() => {
+        if (pendingIOSBlur) resetMoodShift();
+      }, 600);
+      return;
+    }
+
     isFocused = false;
     campPage.style.setProperty('--camp-mood-shift', '0px');
     const vvHeight = window.visualViewport
@@ -295,11 +330,16 @@ export function bindCampMoodKeyboardShift() {
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
-      if (isFocused) applyMoodShift();
+      if (isFocused || pendingIOSBlur) applyMoodShift();
     });
+    if (isIOSMode) {
+      window.visualViewport.addEventListener('scroll', () => {
+        if (isFocused || pendingIOSBlur) applyMoodShift();
+      });
+    }
   }
 
   virtualKeyboard?.addEventListener('geometrychange', () => {
-    if (isFocused) applyMoodShift();
+    if (isFocused || pendingIOSBlur) applyMoodShift();
   });
 }

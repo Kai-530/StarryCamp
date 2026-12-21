@@ -1,7 +1,7 @@
 {
   "id": "/StarryCamp/?role=admin",
   "name": "星空露營地 Starry Camp - Admin",
-  "short_name": "Starry Admin",
+  "short_name": "Starry Camp",
   "description": "星空露營地管理者版本",
   "start_url": "/StarryCamp/?role=admin",
   "scope": "/StarryCamp/",

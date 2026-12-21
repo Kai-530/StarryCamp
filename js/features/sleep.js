@@ -9,7 +9,7 @@ import {
   getCurrentAccountRole,
   getStoryFavoriteStorageKey,
 } from './role.js';
-import { showToast } from '../app.js?v=23';
+import { showToast } from '../app.js?v=24';
 
 /* ============================================================
    常數：故事錄音路徑、音量、收藏愛心圖

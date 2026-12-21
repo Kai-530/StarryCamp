@@ -1,7 +1,7 @@
 {
   "id": "/StarryCamp/?role=tester",
   "name": "星空露營地 Starry Camp - Tester",
-  "short_name": "Starry Tester",
+  "short_name": "Starry Camp",
   "description": "星空露營地測試者版本",
   "start_url": "/StarryCamp/?role=tester",
   "scope": "/StarryCamp/",

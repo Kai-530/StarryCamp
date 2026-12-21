@@ -19,8 +19,8 @@ import {
   CHAT_API_URL,
   resolveTimePhase,
   showToast,
-} from '../app.js?v=23';
-import { selectedMood } from './camp.js';
+} from '../app.js?v=24';
+import { selectedMood } from './camp.js?v=24';
 import { getWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
@@ -205,10 +205,11 @@ export function bindChat() {
   const chatBox = document.getElementById('chat-messages');
   const isIOSStandalone = window.navigator.standalone === true;
   const isIOSWebKit = Boolean(window.CSS?.supports?.('(-webkit-touch-callout: none)'));
-  const isIOSMode = isIOSWebKit || isIOSStandalone;  const virtualKeyboard = navigator.virtualKeyboard;
+  const isIOSMode = isIOSWebKit || isIOSStandalone;
+  const virtualKeyboard = navigator.virtualKeyboard;
   const useVirtualKeyboardOverlay = Boolean(virtualKeyboard);
 
-  if (virtualKeyboard) {
+  if (virtualKeyboard && !isIOSMode) {
     virtualKeyboard.overlaysContent = true;
   }
 
@@ -266,10 +267,12 @@ export function bindChat() {
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     const isMoodInputActive = document.activeElement?.id === 'mood-text-input';
     // 只有「在聊天室頁面」時才允許套用 keyboard-open 隱藏導航欄
-    const isChatKeyboardOpen = isChatActive && (isInputFocused || isKeyboardVisible);
+    // iOS 必須等 visualViewport 確認鍵盤真的佔用畫面後才切換版面，
+    // 避免 focus 事件先觸發時輸入框瞬間跳動、鍵盤尚未完成動畫。
+    const isChatKeyboardOpen = isChatActive && (isIOSMode ? isKeyboardVisible : (isInputFocused || isKeyboardVisible));
     const keepCampCanvasFixed = !isChatActive && document.getElementById('page-camp')?.classList.contains('active') && (isMoodInputActive || isKeyboardVisible);
     const safeTop = isChatKeyboardOpen || keepCampCanvasFixed ? 0 : Math.round(offsetTop);
-    const fallbackKbOffset = Math.max(0, Math.round(baseViewportHeight - currentHeight - offsetTop));
+    const fallbackKbOffset = Math.max(0, Math.round(baseViewportHeight - currentHeight - (isIOSMode ? 0 : offsetTop)));
     const chatKbOffset = isChatKeyboardOpen
       ? (vkHeight > 0 ? vkHeight : (isVvKeyboardVisible ? fallbackKbOffset : 0))
       : 0;
@@ -299,14 +302,14 @@ export function bindChat() {
   };
 
   // iOS WebKit 在鍵盤動畫期間會密集觸發 visualViewport 事件；
-  // 以 50ms debounce 合併更新，避免每一幀都重新設定畫布高度。
-  let viewportSyncTimer = null;
+  // 合併到下一個繪製影格同步，減少延遲並避免同一影格重複更新。
+  let viewportSyncFrame = null;
   const scheduleViewportSync = () => {
-    if (viewportSyncTimer !== null) clearTimeout(viewportSyncTimer);
-    viewportSyncTimer = setTimeout(() => {
-      viewportSyncTimer = null;
+    if (viewportSyncFrame !== null) cancelAnimationFrame(viewportSyncFrame);
+    viewportSyncFrame = requestAnimationFrame(() => {
+      viewportSyncFrame = null;
       syncViewportAndKeyboard();
-    }, 50);
+    });
   };
 
   const requestViewportSync = isIOSMode ? scheduleViewportSync : syncViewportAndKeyboard;
@@ -323,8 +326,14 @@ export function bindChat() {
   window.addEventListener('resize', requestViewportSync);
 
   input.addEventListener('focus', () => {
-    // 避免 iOS WebKit 在取得焦點時自行捲動整個文件。
+    // iOS：在鍵盤動畫開始前重新記錄可視視窗高度，避免沿用網址列
+    // 展開／收合前的舊高度，造成鍵盤位移量錯誤。
     if (isIOSMode) {
+      const vvBeforeKeyboard = window.visualViewport;
+      if (!wasKeyboardVisible && vvBeforeKeyboard) {
+        baseViewportHeight = vvBeforeKeyboard.height;
+        appShell?.style.setProperty('--base-height', `${Math.round(baseViewportHeight)}px`);
+      }
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
