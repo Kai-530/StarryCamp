@@ -54,19 +54,19 @@ StarryCamp 是一個以「陪伴、回憶、情緒與日常照顧」為核心的
 ## 系統架構
 
 ### 系統架構圖
-![系統架構圖](./assets/img/系統架構圖.jpg)
+![系統架構圖](./assets/img/system-architecture.jpg)
 
 ### 使用案例圖
-![使用案例圖](./assets/img/使用案例圖.jpg)
+![使用案例圖](./assets/img/use-case.jpg)
 
 ### 資料模型圖
-![資料模型](./assets/img/ER圖.png)
+![資料模型](./assets/img/er-diagram.png)
 
 ### 資料流程圖
-![資料流程圖](./assets/img/資料流程圖.png)
+![資料流程圖](./assets/img/data-flow.png)
 
 ### 狀態流程圖
-![狀態流程圖](./assets/img/狀態流程圖.png)
+![狀態流程圖](./assets/img/state-flow.png)
 
 ---
 
