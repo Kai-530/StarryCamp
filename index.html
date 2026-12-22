@@ -8,6 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Starry Camp" />
   <title>星空露營地 Starry Camp</title>
+  <!-- 優先載入各分頁背景，降低首次進入與切換分頁時的等待 -->
+  <link rel="preload" as="image" href="./assets/web/background/01_campsite.webp" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/web/background/02_memoir.webp" />
+  <link rel="preload" as="image" href="./assets/web/background/03_chat.webp" />
+  <link rel="preload" as="image" href="./assets/web/background/04_meal.webp" />
+  <link rel="preload" as="image" href="./assets/web/background/05_sleep.webp" />
   <!-- 根據網址角色載入不同的 PWA Manifest -->
 <script>
   (function () {

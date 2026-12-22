@@ -1040,11 +1040,13 @@ async function initSplash() {
     }
   };
 
-  document.querySelectorAll(
-  '.sky-backdrop, .splash-screen, .modal-backdrop, .camp-bubble-bg, .storybook-readbook-bg, .watercolor-inbox-bg, .settings-bg-img, .push-prompt-bg-img, .eat-frame2-bg, .hand-drag-hint, .chat-input-hand, .feed-log-line, .menu-header-overlay, .wn-btn img'
-).forEach((el) => {
-  collectCssUrls(getComputedStyle(el).backgroundImage);
-});
+  // 掃描目前 DOM 所有元素的背景圖，包含 ::before / ::after，
+  // 避免只預載特定 class 而漏掉其他頁面的 CSS 背景素材。
+  document.querySelectorAll('*').forEach((el) => {
+    collectCssUrls(getComputedStyle(el).backgroundImage);
+    collectCssUrls(getComputedStyle(el, '::before').backgroundImage);
+    collectCssUrls(getComputedStyle(el, '::after').backgroundImage);
+  });
 
   const dataCollections = [
     ...(Array.isArray(MEMORIES_DATA) ? MEMORIES_DATA.map((m) => m.img) : []),
