@@ -134,33 +134,35 @@ export function renderChat() {
   const box = document.getElementById('chat-messages');
   if (!box) return;
   box.innerHTML = '';
-  history.forEach((m) =>
-    appendChatDOM(m.sender, m.text, m.time, m.avatar, m.timestamp)
-  );
+  box.dataset.lastDateKey = '';
+  history.forEach((m) => {
+    appendChatDOM(m.sender, m.text, m.time, m.avatar, m.timestamp, Boolean(m.isWelcome));
+  });
   box.scrollTop = box.scrollHeight;
 }
 
 /* ============================================================
    把單一訊息轉成 DOM（頭像、氣泡、時間）
    ============================================================ */
-function appendChatDOM(sender, text, time, customAvatar, timestamp) {
+function appendChatDOM(sender, text, time, customAvatar, timestamp, skipDateDivider = false) {
   const box = document.getElementById('chat-messages');
   if (!box) return;
 
   const dateObj = timestamp ? new Date(timestamp) : new Date();
   const dateKey = `${dateObj.getFullYear()}-${dateObj.getMonth() + 1}-${dateObj.getDate()}`;
+  const dateText = `${dateObj.getFullYear()}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')}`;
 
-  const lastRow = box.lastElementChild;
-  const lastDateKey = lastRow?.dataset?.dateKey || '';
-  const isFirstOfDay = dateKey !== lastDateKey;
-
-  const displayTime = isFirstOfDay
-    ? `${dateObj.getFullYear()}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')} ${time}`
-    : time;
+  const lastDateKey = box.dataset.lastDateKey || '';
+  if (!skipDateDivider && dateKey !== lastDateKey) {
+    const divider = document.createElement('div');
+    divider.className = 'chat-date-divider';
+    divider.innerHTML = `<span>${dateText}</span>`;
+    box.appendChild(divider);
+    box.dataset.lastDateKey = dateKey;
+  }
 
   const row = document.createElement('div');
   row.className = `chat-row ${sender === 'puppy' ? 'right' : 'left'}`;
-  row.dataset.dateKey = dateKey;
 
   const avatar = sender === 'puppy'
     ? CHAT_AVATARS.puppy
@@ -171,7 +173,7 @@ function appendChatDOM(sender, text, time, customAvatar, timestamp) {
       <img src="${avatar}" alt="${sender}" class="chat-avatar" />
     </div>
     <div class="chat-bubble">${String(text || '').replace(/\n/g, '<br>')}</div>
-    <span class="chat-time">${displayTime}</span>
+    <span class="chat-time">${time}</span>
   `;
 
   box.appendChild(row);

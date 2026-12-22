@@ -268,3 +268,25 @@
     flex-basis: 34px;
   }
 }
+
+/* ============================================================
+   聊天室「每日日期分隔列」
+   ============================================================ */
+
+.chat-date-divider {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 10px 0 6px;
+  pointer-events: none;
+}
+
+.chat-date-divider span {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(40, 30, 70, 0.35);
+  padding: 3px 10px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
