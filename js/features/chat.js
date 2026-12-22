@@ -38,6 +38,9 @@ const CHAT_AVATARS = {
   sleep: "./assets/web/03_chat/Girl's photo_ sleep.webp",
   heartbreaking: "./assets/web/03_chat/Girl's photo_ so heartbreaking.webp",
   talk: "./assets/web/03_chat/Girl's photo_ talk.webp",
+  joy: "./assets/web/03_chat/Girl's photo_ happy.webp",
+  sad: "./assets/web/03_chat/Girl's photo_ cry.webp",
+  calm: "./assets/web/03_chat/Girl's photo_ happy.webp",
 };
 
 /* ============================================================
@@ -62,6 +65,17 @@ function createWelcomeChatMessage() {
     timestamp: Date.now(),
     isWelcome: true,
   };
+}
+
+/* ============================================================
+   過濾 AI 回覆開頭的 [emotion:xxx] 標籤
+   ============================================================ */
+function extractEmotionAndCleanText(rawText) {
+  const str = String(rawText || '');
+  const match = str.match(/^\s*\[emotion:([^\]]+)\]\s*/i);
+  const emotion = match ? match[1].trim().toLowerCase() : '';
+  const cleanText = str.replace(/^\s*\[emotion:[^\]]+\]\s*/i, '').trim();
+  return { emotion, cleanText };
 }
 
 /* ============================================================
@@ -172,7 +186,7 @@ function appendChatDOM(sender, text, time, customAvatar, timestamp, skipDateDivi
     <div class="chat-avatar-wrap">
       <img src="${avatar}" alt="${sender}" class="chat-avatar" />
     </div>
-    <div class="chat-bubble">${String(text || '').replace(/\n/g, '<br>')}</div>
+    <div class="chat-bubble">${extractEmotionAndCleanText(text).cleanText.replace(/\n/g, '<br>')}</div>
     <span class="chat-time">${time}</span>
   `;
 
@@ -496,16 +510,22 @@ export function bindChat() {
     scrollChatToBottom();
 
     try {
-      const reply = await requestAIReply(text);
-      const replyText = typeof reply?.text === 'string' ? reply.text.trim() : '';
-      if (!reply || !replyText) {
+            const reply = await requestAIReply(text);
+      const rawReplyText = typeof reply?.text === 'string' ? reply.text.trim() : '';
+      if (!reply || !rawReplyText) {
         throw new Error('Empty AI reply');
       }
 
       typingRow.remove();
 
+      const { emotion: tagEmotion, cleanText: replyText } = extractEmotionAndCleanText(rawReplyText);
       const replyTime = formatHM(new Date());
-      const replyAvatar = reply.avatar || CHAT_AVATARS[reply.emotion] || CHAT_AVATARS.happy;
+      const replyAvatar =
+        reply.avatar ||
+        CHAT_AVATARS[tagEmotion] ||
+        CHAT_AVATARS[reply.emotion] ||
+        CHAT_AVATARS.happy;
+
       appendRoleChatMessage({
         sender: 'bunny',
         text: replyText,
