@@ -12,7 +12,7 @@ const state = loadState();
    聊天紀錄：保留期與上下文長度常數
    ============================================================ */
 export const CHAT_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
-export const CHAT_HISTORY_CONTEXT_LIMIT = 8;
+export const CHAT_HISTORY_CONTEXT_LIMIT = 40;
 
 function getRoleChatStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_chat_history_v1_${role}`;
