@@ -134,29 +134,46 @@ export function renderChat() {
   const box = document.getElementById('chat-messages');
   if (!box) return;
   box.innerHTML = '';
-  history.forEach((m) => appendChatDOM(m.sender, m.text, m.time, m.avatar));
+  history.forEach((m) =>
+    appendChatDOM(m.sender, m.text, m.time, m.avatar, m.timestamp)
+  );
   box.scrollTop = box.scrollHeight;
 }
 
 /* ============================================================
    把單一訊息轉成 DOM（頭像、氣泡、時間）
    ============================================================ */
-function appendChatDOM(sender, text, time, customAvatar) {
+function appendChatDOM(sender, text, time, customAvatar, timestamp) {
   const box = document.getElementById('chat-messages');
   if (!box) return;
+
+  const dateObj = timestamp ? new Date(timestamp) : new Date();
+  const dateKey = `${dateObj.getFullYear()}-${dateObj.getMonth() + 1}-${dateObj.getDate()}`;
+
+  const lastRow = box.lastElementChild;
+  const lastDateKey = lastRow?.dataset?.dateKey || '';
+  const isFirstOfDay = dateKey !== lastDateKey;
+
+  const displayTime = isFirstOfDay
+    ? `${dateObj.getFullYear()}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')} ${time}`
+    : time;
+
   const row = document.createElement('div');
   row.className = `chat-row ${sender === 'puppy' ? 'right' : 'left'}`;
+  row.dataset.dateKey = dateKey;
+
   const avatar = sender === 'puppy'
     ? CHAT_AVATARS.puppy
     : (customAvatar || CHAT_AVATARS.happy);
+
   row.innerHTML = `
     <div class="chat-avatar-wrap">
       <img src="${avatar}" alt="${sender}" class="chat-avatar" />
     </div>
     <div class="chat-bubble">${String(text || '').replace(/\n/g, '<br>')}</div>
-    <span class="chat-time">${time}</span>
+    <span class="chat-time">${displayTime}</span>
   `;
-  // 一般訊息只加入畫面，不主動改變使用者目前的閱讀位置。
+
   box.appendChild(row);
 }
 
@@ -451,7 +468,7 @@ export function bindChat() {
     const now = new Date();
     const time = formatHM(now);
     appendRoleChatMessage({ sender: 'puppy', text, time, timestamp: Date.now() });
-    appendChatDOM('puppy', text, time);
+    appendChatDOM('puppy', text, time, undefined, Date.now());
 
     let midnightDeductedAmount = 0;
     if (midnightActive) {
@@ -494,7 +511,7 @@ export function bindChat() {
         avatar: replyAvatar,
         timestamp: Date.now(),
       });
-      appendChatDOM('bunny', replyText, replyTime, replyAvatar);
+      appendChatDOM('bunny', replyText, replyTime, replyAvatar, Date.now());
       scrollChatToBottom();
 
       if (reply.moodBadge) {
@@ -519,7 +536,7 @@ export function bindChat() {
         avatar: fallbackReply.avatar,
         timestamp: Date.now(),
       });
-      appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar);
+      appendChatDOM('bunny', fallbackReply.text, replyTime, fallbackReply.avatar, Date.now());
       scrollChatToBottom();
 
       if (midnightActive) {
