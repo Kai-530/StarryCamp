@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=24';
+} from '../app.js?v=25';
 
 /* ============================================================
    模組狀態：目前選中的心情、AI 回覆氣泡計時器
@@ -254,13 +254,22 @@ export function bindCampMoodKeyboardShift() {
   let iosBlurFallbackTimer = null;
   let currentShiftPx = 0;
   let hasIOSPreFocusHeight = false;
+  let baselineCardBottom = null;
+  let shiftRafId = null;
 
   const getViewportHeight = () => window.visualViewport
     ? window.visualViewport.height
     : window.innerHeight;
 
+  const resetOuterScroll = () => {
+    if (window.scrollY !== 0 || window.scrollX !== 0) {
+      window.scrollTo(0, 0);
+    }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
   // 在 iOS 真正取得焦點、鍵盤開始動畫前先記錄高度。
-  // 只在輸入框觸控時記錄，避免 focus 時鍵盤已先縮小 visualViewport。
   const captureIOSBaseHeight = () => {
     if (!isIOSMode || isFocused) return;
     baseHeight = getViewportHeight();
@@ -270,19 +279,26 @@ export function bindCampMoodKeyboardShift() {
   moodInput.addEventListener('pointerdown', captureIOSBaseHeight, { passive: true });
 
   const resetMoodShift = () => {
+    if (shiftRafId !== null) {
+      cancelAnimationFrame(shiftRafId);
+      shiftRafId = null;
+    }
     isFocused = false;
     pendingIOSBlur = false;
     currentShiftPx = 0;
+    baselineCardBottom = null;
     campPage.style.setProperty('--camp-mood-shift', '0px');
     appShell?.classList.remove('camp-mood-keyboard-open');
     hasIOSPreFocusHeight = false;
+    if (isIOSMode) resetOuterScroll();
   };
 
   const applyMoodShift = () => {
     const vv = window.visualViewport;
     const vvHeight = vv ? vv.height : window.innerHeight;
+    const offsetTop = vv ? vv.offsetTop : 0;
     const keyboardHeight = virtualKeyboard?.boundingRect?.height
-      || Math.max(0, baseHeight - vvHeight);
+      || Math.max(0, baseHeight - vvHeight - offsetTop);
 
     // iOS blur 會早於鍵盤完全收起；等可視視窗恢復後才復位。
     if (isIOSMode && pendingIOSBlur && keyboardHeight <= 80) {
@@ -294,19 +310,26 @@ export function bindCampMoodKeyboardShift() {
     if (isIOSMode) {
       if (keyboardHeight <= 80) {
         currentShiftPx = 0;
+        baselineCardBottom = null;
         campPage.style.setProperty('--camp-mood-shift', '0px');
         return;
       }
 
-      // 以送出按鈕底部作為整個心情輸入區的最低點，確保輸入框與送出按鈕
-      // 都留在鍵盤上方；扣回目前 transform，避免 resize 時反覆計算造成抖動。
-      const target = document.getElementById('btn-submit-mood')
-        || moodInput.closest('.mood-input-container')
-        || moodInput;
-      const rect = target.getBoundingClientRect();
-      const keyboardTop = (vv ? vv.offsetTop : 0) + vvHeight;
-      const unshiftedBottom = rect.bottom + currentShiftPx;
-      const nextShiftPx = Math.max(0, Math.ceil(unshiftedBottom - keyboardTop + 12));
+      // 防止 Safari 偷偷捲動外層造成二次位移。
+      resetOuterScroll();
+
+      const moodCard = campPage.querySelector('.mood-card')
+        || document.getElementById('btn-submit-mood');
+      if (!moodCard) return;
+
+      if (baselineCardBottom === null) {
+        baselineCardBottom = moodCard.getBoundingClientRect().bottom + currentShiftPx;
+      }
+      const visibleBottom = baseHeight - keyboardHeight;
+      const nextShiftPx = Math.max(
+        0,
+        Math.min(Math.ceil(baselineCardBottom - visibleBottom + 12), Math.round(keyboardHeight))
+      );
 
       currentShiftPx = nextShiftPx;
       campPage.style.setProperty('--camp-mood-shift', `${nextShiftPx}px`);
@@ -321,26 +344,33 @@ export function bindCampMoodKeyboardShift() {
     campPage.style.setProperty('--camp-mood-shift', `${shiftPx}px`);
   };
 
+  const scheduleMoodShift = () => {
+    if (shiftRafId !== null) cancelAnimationFrame(shiftRafId);
+    shiftRafId = requestAnimationFrame(() => {
+      shiftRafId = null;
+      applyMoodShift();
+    });
+  };
+
   moodInput.addEventListener('focus', () => {
     if (isIOSMode) {
       if (iosBlurFallbackTimer) clearTimeout(iosBlurFallbackTimer);
       pendingIOSBlur = false;
-      // 優先使用 touchstart/pointerdown 在鍵盤彈出前取得的高度。
       if (!hasIOSPreFocusHeight) baseHeight = getViewportHeight();
     }
     isFocused = true;
+    baselineCardBottom = null;
     if (appShell) {
       appShell.style.setProperty('--base-height', `${Math.round(baseHeight)}px`);
       appShell.classList.add('camp-mood-keyboard-open');
     }
-    applyMoodShift();
+    scheduleMoodShift();
   });
 
   moodInput.addEventListener('blur', () => {
     if (isIOSMode) {
       pendingIOSBlur = true;
-      applyMoodShift();
-      // 若瀏覽器沒有送出最後一次 visualViewport resize，仍確保能恢復原位。
+      scheduleMoodShift();
       iosBlurFallbackTimer = setTimeout(() => {
         if (pendingIOSBlur) resetMoodShift();
       }, 700);
@@ -349,6 +379,7 @@ export function bindCampMoodKeyboardShift() {
 
     isFocused = false;
     currentShiftPx = 0;
+    baselineCardBottom = null;
     campPage.style.setProperty('--camp-mood-shift', '0px');
     const vvHeight = getViewportHeight();
     if (baseHeight - vvHeight <= 80) {
@@ -358,16 +389,18 @@ export function bindCampMoodKeyboardShift() {
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
-      if (isFocused || pendingIOSBlur) applyMoodShift();
+      if (isFocused || pendingIOSBlur) scheduleMoodShift();
     });
     if (isIOSMode) {
       window.visualViewport.addEventListener('scroll', () => {
-        if (isFocused || pendingIOSBlur) applyMoodShift();
+        if (isFocused || pendingIOSBlur) scheduleMoodShift();
       });
     }
   }
 
   virtualKeyboard?.addEventListener('geometrychange', () => {
-    if (isFocused || pendingIOSBlur) applyMoodShift();
+    if (isFocused || pendingIOSBlur) scheduleMoodShift();
   });
+
+  window.addEventListener('pagehide', resetMoodShift);
 }

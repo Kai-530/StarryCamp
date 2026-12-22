@@ -1,6 +1,6 @@
 /*
  * StarryCamp iOS 瀏覽器分頁修正（不包含 PWA standalone）
- * 修改範圍：iOS WebKit 專屬字級、視窗高度覆寫與拖曳防回彈。
+ * 修改範圍：iOS WebKit 專屬字級、視窗高度覆寫、拖曳防回彈與露營地鍵盤單次平移。
  * 所有規則均限制在 WebKit touch-callout 支援環境，避免改變 Android。
  */
 @supports (-webkit-touch-callout: none) {
@@ -38,5 +38,28 @@
 
   #drag-ghost {
     pointer-events: none !important;
+  }
+
+  /* 露營地輸入框聚焦時，鎖定外層視窗不被 Safari 推走。 */
+  #app-shell.camp-mood-keyboard-open {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    height: var(--base-height, 100lvh) !important;
+    transform: translate3d(0, 0, 0) !important;
+    overflow: hidden !important;
+  }
+
+  /* 只有情緒回收站卡片做單次平移，其餘露營地元素維持原位。 */
+  #page-camp .mood-card {
+    transition: transform 0.2s ease-out;
+    will-change: transform;
+  }
+
+  #app-shell.camp-mood-keyboard-open #page-camp .mood-card {
+    transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
+    transition: transform 0.22s ease-out;
   }
 }

@@ -19,8 +19,8 @@ import {
   CHAT_API_URL,
   resolveTimePhase,
   showToast,
-} from '../app.js?v=24';
-import { selectedMood } from './camp.js?v=24';
+} from '../app.js?v=25';
+import { selectedMood } from './camp.js?v=25';
 import { getWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
