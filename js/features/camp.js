@@ -131,7 +131,9 @@ export function bindCampPage() {
   // 點角色加愛心
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
     addHearts(HEART_RULES.campTapReward);
+    showToast('哎呀哎呀 別毆我拉！');
   });
+
 
   // 送出心情
   document.getElementById('btn-submit-mood')?.addEventListener('click', async () => {
@@ -142,6 +144,9 @@ export function bindCampPage() {
       showToast('請先點選心情或輸入文字再送出哦！');
       return;
     }
+
+    showToast('收到心情拉！正在送往機緣巧合的路上...');
+
 
     const tagLabel = selectedMood ? (MOOD_LABELS[selectedMood] || selectedMood) : '';
     const explicitMoodText = tagLabel && customText ? `${tagLabel}：${customText}` : (tagLabel || customText);
