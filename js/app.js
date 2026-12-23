@@ -509,7 +509,7 @@ export function renderDevLogs() {
   const list = getInitialMoodsList().slice(0, 40);
 
   if (list.length === 0) {
-    el.innerHTML = `<div class="empty-inbox-placeholder" style="color:#85685b; font-size:14px; font-weight:700;">目前還沒有心情紀錄</div>`;
+    el.innerHTML = `<div class="empty-inbox-placeholder" style="color:#85685b; font-size:14px; font-weight:700; margin-top:0; padding-top:250px; transform:translateY(-120px);">目前還沒有心情紀錄</div>`;
     return;
   }
 
@@ -545,7 +545,7 @@ export function renderDevLogs() {
         <button type="button" class="mini-pill-btn reply-btn" style="${btnStyle}" ${canReplyNow ? '' : 'disabled'}>
           ${btnLabel}
         </button>
-        <button type="button" class="admin-delete-btn" title="刪除紀錄">
+        <button type="button" class="admin-delete-btn">
           <img src="./assets/web/01_campsite/Close-btn.webp" alt="刪除" />
         </button>
       </div>
@@ -600,6 +600,7 @@ export function renderDevLogs() {
           renderWatercolorInbox();
           renderDevLogs();
           updateSettingsUnreadDot();
+          showToast('心情記錄成功刪除拉！');
         } catch (_) {
           showToast('紀錄刪除失敗，請稍後再試哦！');
         }
@@ -639,7 +640,7 @@ function styleEnvelopeUnreadBadge() {
   badgeEl.style.justifyContent = 'center';
   badgeEl.style.fontSize = '12px';
   badgeEl.style.fontWeight = '700';
-  badgeEl.style.zIndex = '20';
+  badgeEl.style.zIndex = '9999';
   badgeEl.style.pointerEvents = 'none';
 }
 
@@ -959,7 +960,12 @@ function bindDelayedButtonActions() {
 
     if (btn.id === 'btn-chat-send') return;
 
-    if (btn.id === 'btn-inbox-read-all' || btn.id === 'btn-global-cancel' || btn.id === 'btn-cancel-clear') {
+    if (
+      btn.id === 'btn-inbox-read-all' ||
+      btn.id === 'btn-global-cancel' ||
+      btn.id === 'btn-global-confirm' ||
+      btn.id === 'btn-cancel-clear'
+    ) {
       return;
     }
 
@@ -1448,6 +1454,7 @@ function bindInboxAndPush() {
     cloudMails = cloudMails.map((m) => ({ ...m, isRead: true }));
     markCurrentMailsSeenInInbox();
     renderWatercolorInbox();
+    showToast('全部信件都已標記為已讀拉！');
     try {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
@@ -1586,6 +1593,7 @@ function renderWatercolorInbox() {
           renderWatercolorInbox();
           renderDevLogs();
           updateSettingsUnreadDot();
+          showToast('信件刪除成功拉！');
         } catch (err) {
           showToast('信件刪除失敗，請稍後再試哦！');
         }

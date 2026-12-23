@@ -443,6 +443,7 @@ export function bindChat() {
     closeClearChatModal();
     saveRoleChatHistory([createWelcomeChatMessage()]);
     renderChat();
+    showToast('聊天紀錄已經清空拉！');
   });
 
   let isReplying = false;

@@ -97,7 +97,7 @@
   transform: translate(-50%, -50%) !important;
   width: 68% !important;
   text-align: center !important;
-  font-size: clamp(12.5px, 2.7cqw, 14.5px) !important;
+  font-size: clamp(13.5px, 3.0cqw, 14px) !important;
   font-weight: 700 !important;
   line-height: 1.1 !important;
   color: var(--brown) !important;
