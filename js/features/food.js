@@ -36,6 +36,7 @@ const DRAG_FOOD_IMAGES = {
 let eatImageResetTimer = null;
 let isFoodActionLocked = false;
 
+
 /* ============================================================
    鎖定／解鎖所有食物按鈕（餵食動畫期間）
    ============================================================ */
@@ -310,13 +311,14 @@ function feedPuppy(item) {
   const nextFullness = calculateAndApplyFeedFullness(item.fullness);
 
   // 2. 餵食紀錄只寫入與渲染一次
-  const logText = ` ${item.name} + ${item.hearts} 愛心 ♡ `;
+  const logText = `${item.name} + ${item.hearts} 愛心 ♡`;
   const nextLogs = [logText, ...getFeedLogs()].slice(0, 3);
   saveRoleFeedLogs(nextLogs);
   renderFeedLogs();
 
   // 3. 愛心獨立計算
   addHearts(item.hearts);
+  showToast(`好吃好吃！+${item.hearts} 愛心 ♡`);
 
   // 4. 依目前飽足感數值更新氣泡字
   renderPuppyEatQuoteByFullness(nextFullness);

@@ -47,9 +47,17 @@
 
 /* 嘴巴目標區域可以接收拖曳事件 */
 #page-eat #puppy-mouth-target {
+  position: absolute !important;
+  left: 71% !important;
+  top: 58% !important;       /* 往上/往下調就改這個 */
+  width: 35% !important;      /* 左右寬度 */
+  height: 45% !important;     /* 上下高度 */
+  transform: translate(-50%, -50%) !important;
   pointer-events: auto !important;
   z-index: 16 !important;
+
 }
+
 
 /* 確保食物按鈕在人物上方，不會被 pointer-events 擋住 */
 #page-eat #food-menu-grid .svg-food-drag-item {
@@ -60,6 +68,44 @@
 #page-eat #eat-frame2-quote {
   z-index: 14 !important;
 }
+
+#page-eat .hand-drag-hint-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important; /* 若想保比例改 contain */
+  pointer-events: none !important;
+}
+
+/* 放大粉框：讓它吃滿紅框寬高，不要縮成一小條 */
+#page-eat .hand-drag-hint-bg {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  pointer-events: none !important;
+}
+
+/* 文字位置：避開左箭頭與右肉球，垂直對齊粉框正中間 */
+#page-eat .hand-drag-hint-text {
+  position: absolute !important;
+  left: 55% !important;
+  top: 70% !important;        
+  transform: translate(-50%, -50%) !important;
+  width: 68% !important;
+  text-align: center !important;
+  font-size: clamp(12.5px, 2.7cqw, 14.5px) !important;
+  font-weight: 700 !important;
+  line-height: 1.1 !important;
+  color: var(--brown) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+
+
 
 #page-eat .hand-drag-hint-wrap {
   z-index: 15 !important;
