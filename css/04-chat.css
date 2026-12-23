@@ -290,3 +290,16 @@
   border-radius: 999px;
   backdrop-filter: blur(4px);
 }
+
+/* ============================================================
+   電腦版滑鼠游標：角色區 & 刪除彈窗按鈕改為可點擊手勢
+   ============================================================ */
+/* 刪除確認彈窗（刪除聊天紀錄／刪除信件）的取消與確認按鈕 */
+#global-confirm-delete #btn-global-cancel,
+#global-confirm-delete #btn-global-confirm,
+#clear-chat-confirm-modal #btn-cancel-clear,
+#clear-chat-confirm-modal #btn-confirm-clear,
+#global-confirm-delete .confirm-actions button img,
+#clear-chat-confirm-modal .confirm-actions button img {
+  cursor: pointer !important;
+}

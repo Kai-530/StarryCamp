@@ -131,7 +131,7 @@ export function bindCampPage() {
   // 點角色加愛心
   document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
     addHearts(HEART_RULES.campTapReward);
-    showToast('哎呀哎呀 別毆我拉！');
+    showToast('哎呀哎呀 別毆我拉！薅到 5 愛心 ♡');
   });
 
 

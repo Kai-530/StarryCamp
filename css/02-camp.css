@@ -275,3 +275,14 @@
 }
 
 .btn-pink-pill:active { transform: scale(0.96); }
+
+
+/* ============================================================
+   電腦版滑鼠游標：角色區 & 刪除彈窗按鈕改為可點擊手勢
+   ============================================================ */
+/* 露營地：兔兔與狗狗互動區 */
+#camp-chars-wrap,
+#camp-chars-wrap .action-anim-wrap,
+#camp-chars-wrap .camp-chars-img {
+  cursor: pointer !important;
+}
