@@ -349,7 +349,7 @@ function setBubbleContent(containerId, textId, rawText) {
 }
 
 function initMoodBubble() {
-  const skyDefault = '可以輸入心情來和我聊聊哦！機緣巧合收到訊息後會儘快回覆的！';
+  const skyDefault = '可以輸入心情來和我聊聊哦！機緣巧合收到訊息後會儘快回覆噠！';
   setSkyBubbleText(skyDefault);
 
   const bubbleEl = document.getElementById('bunny-mood-bubble-text');
