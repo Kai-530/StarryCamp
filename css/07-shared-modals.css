@@ -185,7 +185,7 @@
    ============================================================ */
 .toast-banner {
   position: fixed !important;
-  top: 12.5% !important;
+  top: 14.3% !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   z-index: 9999 !important;
