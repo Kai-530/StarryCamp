@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=27';
+} from '../app.js?v=28';
 
 /* ============================================================
    模組狀態：目前選中的心情、AI 回覆氣泡計時器

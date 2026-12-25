@@ -8,9 +8,9 @@ import {
 } from './data.js';
 import { soundEngine } from './audio.js';
 import { loadState, saveState } from './storage.js';
-import { bindChat, renderChat } from './features/chat.js?v=27';
+import { bindChat, renderChat } from './features/chat.js?v=28';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=27';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=28';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
 import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';

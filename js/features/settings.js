@@ -8,7 +8,7 @@ import {
   markAllIncomingMoodsAsSeen,
   renderDevLogs,
   syncCloudCampData,
-} from '../app.js?v=27';
+} from '../app.js?v=28';
 import { openComposeMailModal } from './mail.js';
 
 /* ============================================================
