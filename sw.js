@@ -96,7 +96,6 @@ const PRECACHE_ASSETS = [
   "./assets/web/06_general/Action/04_meal/Tiramisu.webp",
   "./assets/web/06_general/Action/04_meal/Water.webp",
   "./assets/web/06_general/Decoration/Claw decoration.webp",
-  "./assets/web/06_general/Decoration/Floral decorations.webp",
   "./assets/web/06_general/Decoration/Heart blank.webp",
   "./assets/web/06_general/Decoration/Heart filling.webp",
   "./assets/web/06_general/Decoration/Moon decoration.webp",
