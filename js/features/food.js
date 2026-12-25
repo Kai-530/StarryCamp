@@ -12,7 +12,7 @@ import {
   getRoleFullnessData,
   syncFullnessByElapsedTime,
 } from './economy.js';
-import { showToast } from '../app.js?v=26';
+import { showToast } from '../app.js?v=27';
 
 /* ============================================================
    常數：閉嘴／張嘴圖、餵食動畫時長、拖曳食物圖 fallback
