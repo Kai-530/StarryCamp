@@ -12,7 +12,7 @@ import {
   CHAT_API_URL,
   showToast,
   syncCloudCampData,
-} from '../app.js?v=25';
+} from '../app.js?v=26';
 
 /* ============================================================
    模組狀態：目前回覆的心情 id、目標角色
