@@ -1138,6 +1138,7 @@ async function initSplash() {
     './assets/web/04_meal/Water.webp',
     //05_sleep
     './assets/web/05_sleep/Campfire sound.webp',
+    './assets/web/05_sleep/Pause button.webp',
     './assets/web/05_sleep/Play button.webp',
     './assets/web/05_sleep/Play drag button.webp',
     './assets/web/05_sleep/Playback progress bar.webp',
@@ -1975,3 +1976,4 @@ function bindModals() {
     });
   });
 }
+

@@ -12,12 +12,14 @@ import {
 import { showToast } from '../app.js?v=25';
 
 /* ============================================================
-   常數：故事錄音路徑、音量、收藏愛心圖
+   常數：故事錄音路徑、音量、收藏愛心圖、播放／暫停圖
    ============================================================ */
 const STORY_AUDIO_SRC = './assets/audio/story.mp3';
 const STORY_AUDIO_VOLUME = 0.4;
 const STORY_HEART_FILLED_SRC = './assets/web/06_general/Decoration/Heart filling.webp';
 const STORY_HEART_BLANK_SRC = './assets/web/06_general/Decoration/Heart blank.webp';
+const STORY_PLAY_ICON_SRC = './assets/web/05_sleep/Play button.webp';
+const STORY_PAUSE_ICON_SRC = './assets/web/05_sleep/Pause button.webp';
 
 /* ============================================================
    模組狀態：播放中、計時器、進度秒數、總長、頁碼、音訊物件、自動模式、拖曳中
@@ -30,6 +32,28 @@ let storyPageIdx = 0;
 let storyAudio = null;
 let storyAutoMode = false;
 let storySeeking = false;
+let pendingSeekRatio = null;
+
+/* ============================================================
+   同步故事播放／暫停按鈕圖示與狀態
+   ============================================================ */
+function syncStoryPlayButtonUI(isPlaying) {
+  const playBtn = document.getElementById('btn-play-story');
+  if (!playBtn) return;
+
+  playBtn.classList.toggle('playing', Boolean(isPlaying));
+
+  const playImg = playBtn.querySelector('img');
+  if (playImg) {
+    playImg.src = isPlaying ? STORY_PAUSE_ICON_SRC : STORY_PLAY_ICON_SRC;
+    playImg.alt = isPlaying ? '暫停' : '播放';
+  } else {
+    playBtn.style.setProperty(
+      '--story-play-icon',
+      `url("${isPlaying ? STORY_PAUSE_ICON_SRC : STORY_PLAY_ICON_SRC}")`
+    );
+  }
+}
 
 /* ============================================================
    建立／取得故事 Audio，綁 loadedmetadata / durationchange / ended / error
@@ -47,7 +71,11 @@ function ensureStoryAudio() {
   const syncDuration = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       storyDurationSec = audio.duration;
-      if (!storyPlaying && storyProgressSec === 0) {
+      if (pendingSeekRatio !== null) {
+        const ratio = pendingSeekRatio;
+        pendingSeekRatio = null;
+        seekStoryToRatio(ratio);
+      } else if (!storyPlaying && storyProgressSec === 0) {
         renderStoryProgress(0, 0);
       }
     }
@@ -85,11 +113,12 @@ function stopStoryPlayback(reset = true) {
   }
 
   window.speechSynthesis?.cancel();
-  document.getElementById('btn-play-story')?.classList.remove('playing');
+  syncStoryPlayButtonUI(false);
 
   if (storyAudio) {
     storyAudio.pause();
     if (reset) {
+      pendingSeekRatio = null;
       storyAudio.currentTime = 0;
     }
   }
@@ -314,13 +343,36 @@ function syncAutoStoryPage(currentTime, duration) {
    拖曳進度條後 seek 音訊並同步 UI
    ============================================================ */
 function seekStoryToRatio(ratio) {
+  const safeRatio = Math.max(0, Math.min(1, Number(ratio) || 0));
   const audio = ensureStoryAudio();
-  if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-  const time = Math.min(1, Math.max(0, ratio)) * audio.duration;
-  audio.currentTime = time;
+  const duration = Number.isFinite(audio.duration) && audio.duration > 0
+    ? audio.duration
+    : storyDurationSec;
+
+  if (!Number.isFinite(duration) || duration <= 0) {
+    pendingSeekRatio = safeRatio;
+    storyProgressSec = 0;
+    renderStoryProgress(safeRatio, 0);
+    return;
+  }
+
+  pendingSeekRatio = null;
+  const time = safeRatio * duration;
+  storyDurationSec = duration;
   storyProgressSec = time;
-  renderStoryProgress(time / audio.duration, time);
-  syncAutoStoryPage(time, audio.duration);
+
+  try {
+    if (typeof audio.fastSeek === 'function' && audio.readyState >= 1) {
+      audio.fastSeek(time);
+    } else {
+      audio.currentTime = time;
+    }
+  } catch (_) {
+    audio.currentTime = time;
+  }
+
+  renderStoryProgress(safeRatio, time);
+  syncAutoStoryPage(time, duration);
 }
 
 /* ============================================================
@@ -335,19 +387,23 @@ async function togglePlayStory() {
   }
 
   if (Number.isFinite(audio.duration) && audio.duration > 0 && audio.currentTime >= audio.duration) {
+    pendingSeekRatio = null;
     audio.currentTime = 0;
+    storyProgressSec = 0;
+  } else if (pendingSeekRatio !== null) {
+    seekStoryToRatio(pendingSeekRatio);
   }
+
   window.speechSynthesis?.cancel();
   storyPlaying = true;
-  // 播放前先把進度條重設到 0%，避免從舊位置開始
-  requestAnimationFrame(() => {
-    renderStoryProgress(0, 0);
-  });
-  document.getElementById('btn-play-story')?.classList.add('playing');
+  syncStoryPlayButtonUI(true);
   startStoryProgressLoop();
 
   try {
     await audio.play();
+    if (pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+      seekStoryToRatio(pendingSeekRatio);
+    }
   } catch (_) {
     stopStoryPlayback(false);
     showToast('無法播放故事錄音，請再點一次試試！');
@@ -381,6 +437,7 @@ function bindBackgroundAutoStop() {
    ============================================================ */
 export function bindSleepPage() {
   bindBackgroundAutoStop();
+  syncStoryPlayButtonUI(storyPlaying);
 
   // 進入睡覺頁時就先初始化進度條與圓點，避免初始位置歪掉
   const initStoryProgressUI = () => {
