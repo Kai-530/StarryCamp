@@ -4,6 +4,15 @@ import { authenticateAdmin, verifyAdminToken } from './admin-auth.js';
 import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=31';
 import { openComposeMailModal } from './mail.js';
 
+const ADMIN_AUTH_STATE_KEY = 'starryCampAdminAuthModal';
+let activeCloseAuthFromPopstate = null;
+
+export function closeAdminAuthModalFromPopstate() {
+  if (typeof activeCloseAuthFromPopstate === 'function') {
+    activeCloseAuthFromPopstate();
+  }
+}
+
 export function bindSettingsModal() {
   const authModal = document.getElementById('admin-auth-modal');
   const dots = document.getElementById('admin-auth-dots');
@@ -12,6 +21,8 @@ export function bindSettingsModal() {
   const keypad = document.getElementById('admin-auth-keypad');
   let password = '';
   let busy = false;
+  let pushedAuthState = false;
+  let closingByCode = false;
 
   const renderDots = () => {
     if (!dots) return;
@@ -29,19 +40,56 @@ export function bindSettingsModal() {
     loadingEl?.classList.toggle('hidden', !value);
   };
 
-  const closeAuth = () => {
-    authModal?.classList.add('hidden');
+  const resetPasswordState = () => {
     password = '';
     renderDots();
     if (errorEl) errorEl.textContent = '';
     setBusy(false);
   };
 
+  const closeAuth = ({ fromPopstate = false } = {}) => {
+    const wasOpen = Boolean(authModal && !authModal.classList.contains('hidden'));
+    authModal?.classList.add('hidden');
+    resetPasswordState();
+
+    if (!wasOpen) {
+      pushedAuthState = false;
+      return;
+    }
+
+    if (!fromPopstate && pushedAuthState) {
+      pushedAuthState = false;
+      closingByCode = true;
+      try {
+        history.back();
+      } catch (_) {
+        closingByCode = false;
+      }
+    } else {
+      pushedAuthState = false;
+    }
+  };
+
   const showAuth = () => {
-    password = '';
-    renderDots();
-    if (errorEl) errorEl.textContent = '';
+    resetPasswordState();
     authModal?.classList.remove('hidden');
+
+    if (!pushedAuthState) {
+      pushedAuthState = true;
+      try {
+        history.pushState({ [ADMIN_AUTH_STATE_KEY]: true }, '', window.location.href);
+      } catch (_) {
+        pushedAuthState = false;
+      }
+    }
+  };
+
+  activeCloseAuthFromPopstate = () => {
+    if (closingByCode) {
+      closingByCode = false;
+      return;
+    }
+    closeAuth({ fromPopstate: true });
   };
 
   const openAdminSettings = async () => {
@@ -108,7 +156,7 @@ export function bindSettingsModal() {
     if (password.length === 6) submitPassword();
   });
 
-  document.getElementById('btn-cancel-admin-auth')?.addEventListener('click', closeAuth);
+  document.getElementById('btn-cancel-admin-auth')?.addEventListener('click', () => closeAuth());
   authModal?.addEventListener('click', (event) => {
     if (event.target === authModal && !busy) closeAuth();
   });

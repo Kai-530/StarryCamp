@@ -20,7 +20,7 @@ import {
   markMoodAsRepliedInSettings,
   submitCloudMail,
 } from './features/mail.js';
-import { bindSettingsModal } from './features/settings.js';
+import { bindSettingsModal, closeAdminAuthModalFromPopstate } from './features/settings.js';
 import { getAdminAuthHeaders, clearAdminToken } from './features/admin-auth.js';
 
 /* 從新拆出的模組匯入 */
@@ -1886,6 +1886,7 @@ export function resolveTimePhase() {
    ============================================================ */
 function initModalBackAndBackdropNavigation() {
   const modalOrder = [
+    'admin-auth-modal',
     'global-confirm-delete',
     'clear-chat-confirm-modal',
     'compose-mail-modal',
@@ -1905,6 +1906,11 @@ function initModalBackAndBackdropNavigation() {
 
   const stepBackModal = (modalEl) => {
     if (!modalEl || modalEl.classList.contains('hidden')) return;
+
+    if (modalEl.id === 'admin-auth-modal') {
+      closeAdminAuthModalFromPopstate();
+      return;
+    }
 
     if (modalEl.id === 'compose-mail-modal') {
       modalEl.classList.add('hidden');
@@ -1942,6 +1948,7 @@ function initModalBackAndBackdropNavigation() {
       if (m.type === 'attributes' && m.attributeName === 'class') {
         const target = m.target;
         if (!target.classList?.contains('modal-backdrop')) continue;
+        if (target.id === 'admin-auth-modal') continue;
         if (!target.classList.contains('hidden')) {
           history.pushState({ starryCampModal: target.id }, '');
         }
@@ -1957,6 +1964,16 @@ function initModalBackAndBackdropNavigation() {
   });
 
   window.addEventListener('popstate', () => {
+    const adminAuthModal = document.getElementById('admin-auth-modal');
+    if (adminAuthModal && !adminAuthModal.classList.contains('hidden')) {
+      ignoringPopState = true;
+      closeAdminAuthModalFromPopstate();
+      setTimeout(() => {
+        ignoringPopState = false;
+      }, 0);
+      return;
+    }
+
     const openList = getOpenModals();
     if (openList.length > 0) {
       ignoringPopState = true;
