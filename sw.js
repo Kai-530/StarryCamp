@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v31';
+const CACHE_NAME = 'starry-camp-v32';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
 // 專案內所有 web 圖片素材（已確認存在於 assets/web）。
@@ -166,25 +166,25 @@ self.addEventListener('fetch', (event) => {
 
   const isStaticAsset =
     url.pathname.startsWith('/StarryCamp/assets/') ||
-    /\\.(?:css|js|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf)$/i.test(url.pathname);
+    /\.(?:css|js|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf)$/i.test(url.pathname);
 
   if (isStaticAsset) {
+    // 靜態資源：network-first，失敗才回 cache
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
+      fetch(request)
+        .then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return response;
-        });
-      })
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }
 
-  // HTML 與其他非靜態請求採 Network First，避免舊快取覆蓋最新內容。
+  // HTML 與其他請求：network-first，失敗才回 cache
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
   );

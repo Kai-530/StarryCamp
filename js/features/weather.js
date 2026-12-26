@@ -322,7 +322,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
       if (error && error.code === 1) {
         failMsg = '定位開啓失敗：尚未允許位置權限，請到設定開啓定位權限哦！';
       } else if (error && error.code === 3) {
-        failMsg = '定位開啓失敗：取得位置逾時，請稍後再試一次！';
+        failMsg = '定位開啓失敗：取得位置逾時，請再試一次哦！';
       }
 
       if (typeof onError === 'function') onError(failMsg);
@@ -348,7 +348,7 @@ export function initWeather() {
   setWeatherValues(null, null);
 
   if (!navigator.geolocation) {
-    console.warn('[StarryCamp Weather] 此瀏覽器不支援定位功能。');
+    console.warn('[StarryCamp Weather] 此瀏覽器不支援定位功能哦。');
     syncGpsShortcutVisibility();
     return;
   }
