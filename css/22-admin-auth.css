@@ -1,0 +1,205 @@
+/* ========================================
+   Admin PIN Modal：緊湊置中版
+   ======================================== */
+
+#admin-auth-modal .admin-auth-pop-card {
+  width: min(86vw, 330px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 86dvh !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+#admin-auth-modal .admin-auth-inner {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto !important;
+  padding: 24px 20px 20px !important;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* 標題 */
+#admin-auth-modal .admin-auth-inner h3 {
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+/* 提示文字 */
+#admin-auth-modal .push-prompt-desc {
+  margin: 0 !important;
+  line-height: 1.45;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* 六個密碼圓點 */
+.admin-auth-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 4px !important;
+  min-height: 16px;
+  flex-shrink: 0;
+}
+
+.admin-auth-dots span {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #d98aa6;
+  border-radius: 50%;
+  background: rgba(255,255,255,.62);
+  box-sizing: border-box;
+}
+
+.admin-auth-dots span.filled {
+  background: #d98aa6;
+  border-color: #d98aa6;
+}
+
+.admin-auth-dots.shake {
+  animation: adminPinShake .34s ease;
+}
+
+@keyframes adminPinShake {
+  0%,100% { transform: translateX(0); }
+  20%,60% { transform: translateX(-5px); }
+  40%,80% { transform: translateX(5px); }
+}
+
+/* 錯誤提示：沒字時不要佔高度 */
+.admin-auth-error {
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  color: #d98aa6;
+  font-size: 13px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.admin-auth-error:empty {
+  display: none !important;
+}
+
+/* 九宮格 */
+.admin-auth-keypad {
+  width: min(100%, 230px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 4px auto !important;
+  flex-shrink: 0;
+}
+
+.admin-auth-keypad button {
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  border: 2.0px solid #d98aa6;
+  border-radius: 14px;
+  background: rgba(255,248,239,.92);
+  color: #654b4a;
+  font: 700 18px/1 var(--font-main,sans-serif);
+  box-shadow: 0 2px 0 rgba(174,111,125,.22);
+  touch-action: manipulation;
+}
+
+.admin-auth-keypad button:active {
+  transform: scale(.96);
+  background: #f9dce6;
+}
+
+.admin-auth-keypad button:disabled {
+  opacity: .55;
+}
+
+/* 驗證載入狀態 */
+.admin-auth-loading {
+  margin: 0 !important;
+  color: #8d6072;
+  font-size: 13px;
+}
+
+/* 取消按鈕 */
+.admin-auth-actions {
+  margin-top: 6px !important;
+  padding-top: 0 !important;
+  flex-shrink: 0;
+}
+
+/* 小螢幕 */
+@media (max-height: 700px) {
+  #admin-auth-modal .admin-auth-inner {
+    padding: 18px 16px 16px !important;
+    gap: 6px;
+  }
+
+  .admin-auth-keypad {
+    gap: 5px 8px;
+  }
+
+  .admin-auth-keypad button {
+    height: 38px;
+  }
+
+  .admin-auth-actions {
+    margin-top: 4px !important;
+  }
+}
+
+/* 強制卡片固定高度、內容置中 */
+#admin-auth-modal .modal-backdrop,
+#admin-auth-modal {
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#admin-auth-modal .admin-auth-pop-card {
+  width: min(86vw, 330px) !important;
+  height: 480px !important;        /* ← 自己調這個數字，要小一點就改 440、400 */
+  min-height: 0 !important;
+  max-height: 86dvh !important;
+  aspect-ratio: auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-size: 100% 100% !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+#admin-auth-modal .admin-auth-inner {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 20px 20px 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#admin-auth-modal .admin-auth-pop-card > img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+#admin-auth-modal .admin-auth-pop-card > .admin-auth-inner {
+  position: relative !important;
+  z-index: 1 !important;
+}

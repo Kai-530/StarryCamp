@@ -21,6 +21,7 @@ import {
   submitCloudMail,
 } from './features/mail.js';
 import { bindSettingsModal } from './features/settings.js';
+import { getAdminAuthHeaders } from './features/admin-auth.js';
 
 /* 從新拆出的模組匯入 */
 import {
@@ -577,7 +578,7 @@ export function renderDevLogs() {
           if (!String(m.id).startsWith('local_')) {
             const res = await fetch(`${CHAT_API_URL}/api/mood/delete`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
               body: JSON.stringify({
                 moodId: m.id,
                 id: m.id,
@@ -1458,7 +1459,7 @@ function bindInboxAndPush() {
     try {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
         body: JSON.stringify({ readAll: true, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
@@ -1488,7 +1489,7 @@ function bindInboxAndPush() {
 export async function syncCloudCampData(isInitial = false) {
   try {
     const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
-    const res = await fetch(`${CHAT_API_URL}/api/sync${query}`);
+    const res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: getAdminAuthHeaders() });
     if (!res.ok) return false;
     const data = await res.json();
 
@@ -1566,7 +1567,7 @@ function renderWatercolorInbox() {
           if (!String(mail.id).startsWith('local_')) {
             const res = await fetch(`${CHAT_API_URL}/api/mail/delete`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
               body: JSON.stringify({
                 mailId: mail.id,
                 id: mail.id,
@@ -1681,7 +1682,7 @@ async function openMailReader(mail, options = {}) {
     try {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
         body: JSON.stringify({ mailId: mail.id, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
@@ -1746,7 +1747,7 @@ async function openMailReader(mail, options = {}) {
 
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));

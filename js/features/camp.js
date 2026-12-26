@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=28';
+} from '../app.js?v=29';
 
 /* ============================================================
    模組狀態：目前選中的心情、AI 回覆氣泡計時器
@@ -180,7 +180,7 @@ export function bindCampPage() {
       const roleChannel = ACCOUNT_ROLE === 'tester' ? 'tester' : 'user';
       const res = await fetch(`${CHAT_API_URL}/api/mood`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
         body: JSON.stringify({
           mood: explicitMoodText,
           formattedTime,

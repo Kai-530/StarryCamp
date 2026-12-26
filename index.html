@@ -37,7 +37,8 @@
   <link rel="icon" type="image/png" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=28" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=29" />
+  <link rel="stylesheet" href="./css/22-admin-auth.css?v=1" />
 
   <!-- OneSignal Web SDK v16 -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -147,6 +148,27 @@
               我要開
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 管理者密碼驗證：沿用通知／定位彈窗 Pop.webp 美術 -->
+    <div id="admin-auth-modal" class="modal-backdrop hidden" style="z-index: 1100;">
+      <div class="push-prompt-pop-card admin-auth-pop-card">
+        <img src="./assets/web/01_campsite/Pop.webp" alt="" class="push-prompt-bg-img" aria-hidden="true" />
+        <div class="push-prompt-inner admin-auth-inner">
+          <h3>管理者驗證</h3>
+          <p class="push-prompt-desc">請輸入管理者密碼，<br>才能開啟專屬功能喔！</p>
+          <div id="admin-auth-dots" class="admin-auth-dots" aria-label="已輸入 0 位密碼"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p id="admin-auth-error" class="admin-auth-error" aria-live="polite"></p>
+          <div id="admin-auth-keypad" class="admin-auth-keypad">
+            <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+            <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+            <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+            <span aria-hidden="true"></span><button type="button" data-digit="0">0</button><button type="button" data-action="backspace" aria-label="刪除上一位">⌫</button>
+          </div>
+          <p id="admin-auth-loading" class="admin-auth-loading hidden" aria-live="polite">驗證中，請稍等…</p>
+          <div class="push-prompt-actions admin-auth-actions"><button type="button" id="btn-cancel-admin-auth" class="custom-frame-btn push-later-btn bounce-tap">取消</button></div>
         </div>
       </div>
     </div>
@@ -631,6 +653,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=28"></script>
+  <script type="module" src="./js/app.js?v=29"></script>
 </body>
 </html>

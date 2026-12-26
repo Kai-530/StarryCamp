@@ -8,11 +8,12 @@ import {
   USER_ROLE,
   getRoleDisplayName,
 } from './role.js';
+import { getAdminAuthHeaders } from './admin-auth.js';
 import {
   CHAT_API_URL,
   showToast,
   syncCloudCampData,
-} from '../app.js?v=28';
+} from '../app.js?v=29';
 
 /* ============================================================
    模組狀態：目前回覆的心情 id、目標角色
@@ -130,7 +131,7 @@ export async function submitCloudMail() {
   try {
     const res = await fetch(`${CHAT_API_URL}/api/mail`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
       body: JSON.stringify({
         title,
         content,
