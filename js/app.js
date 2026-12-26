@@ -21,7 +21,7 @@ import {
   submitCloudMail,
 } from './features/mail.js';
 import { bindSettingsModal } from './features/settings.js';
-import { getAdminAuthHeaders } from './features/admin-auth.js';
+import { getAdminAuthHeaders, clearAdminToken } from './features/admin-auth.js';
 
 /* 從新拆出的模組匯入 */
 import {
@@ -1047,8 +1047,6 @@ async function initSplash() {
     }
   };
 
-  // 掃描目前 DOM 所有元素的背景圖，包含 ::before / ::after，
-  // 避免只預載特定 class 而漏掉其他頁面的 CSS 背景素材。
   document.querySelectorAll('*').forEach((el) => {
     collectCssUrls(getComputedStyle(el).backgroundImage);
     collectCssUrls(getComputedStyle(el, '::before').backgroundImage);
@@ -1062,14 +1060,12 @@ async function initSplash() {
   dataCollections.forEach(addAssetUrl);
 
   const webAssets = [
-    //background
     './assets/web/background/00_loading.webp',
     './assets/web/background/01_campsite.webp',
     './assets/web/background/02_memoir.webp',
     './assets/web/background/03_chat.webp',
     './assets/web/background/04_meal.webp',
     './assets/web/background/05_sleep.webp',
-    //00_loading
     './assets/web/00_loading/Icon.webp',
     './assets/web/00_loading/Load decoration.webp',
     './assets/web/00_loading/Load point.webp',
@@ -1077,7 +1073,6 @@ async function initSplash() {
     './assets/web/00_loading/Loading progress bar.webp',
     './assets/web/00_loading/Loading.webp',
     './assets/web/00_loading/Sleep.webp',
-    //01_campsite
     './assets/web/01_campsite/Angry frame.webp',
     './assets/web/01_campsite/Bell.webp',
     './assets/web/01_campsite/Btn-read-all.webp',
@@ -1100,14 +1095,12 @@ async function initSplash() {
     './assets/web/01_campsite/Sunny.webp',
     './assets/web/01_campsite/Time frame.webp',
     './assets/web/01_campsite/Tired frame.webp',
-    //02_memoir
     './assets/web/02_memoir/Photo1.webp',
     './assets/web/02_memoir/Photo2.webp',
     './assets/web/02_memoir/Photo3.webp',
     './assets/web/02_memoir/Photo4.webp',
     './assets/web/02_memoir/Polaroid photos.webp',
     './assets/web/02_memoir/Stationery.webp',
-    //03_chat
     "./assets/web/03_chat/Dog's photo_ happy.webp",
     './assets/web/03_chat/Garbage can.webp',
     "./assets/web/03_chat/Girl's _ head.webp",
@@ -1122,7 +1115,6 @@ async function initSplash() {
     "./assets/web/03_chat/Girl's photo_ talk.webp",
     './assets/web/03_chat/Message send button.webp',
     './assets/web/03_chat/Message sending box.webp',
-    //04_meal
     './assets/web/04_meal/Cappuccino.webp',
     './assets/web/04_meal/Caramel pudding.webp',
     './assets/web/04_meal/Food button.webp',
@@ -1137,7 +1129,6 @@ async function initSplash() {
     './assets/web/04_meal/Strawberry cake.webp',
     './assets/web/04_meal/Tiramisu.webp',
     './assets/web/04_meal/Water.webp',
-    //05_sleep
     './assets/web/05_sleep/Campfire sound.webp',
     './assets/web/05_sleep/Pause button.webp',
     './assets/web/05_sleep/Play button.webp',
@@ -1154,14 +1145,10 @@ async function initSplash() {
     './assets/web/05_sleep/Story frame.webp',
     './assets/web/05_sleep/Waves sound.webp',
     './assets/web/05_sleep/White noise.webp',
-    //06_general/Action/00_loading
     './assets/web/06_general/Action/00_loading/Action-gif.gif',
-    //06_general/Action/01_campsite
     './assets/web/06_general/Action/01_campsite/Action-gif.gif',
     './assets/web/06_general/Action/01_campsite/Action-gif2.gif',
-    //06_general/Action/02_memoir
     './assets/web/06_general/Action/02_memoir/Action-gif.gif',
-    //06_general/Action/04_meal
     './assets/web/06_general/Action/04_meal/Cappuccino.webp',
     './assets/web/06_general/Action/04_meal/Caramel pudding.webp',
     './assets/web/06_general/Action/04_meal/Honey milk.webp',
@@ -1170,7 +1157,6 @@ async function initSplash() {
     './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
     './assets/web/06_general/Action/04_meal/Tiramisu.webp',
     './assets/web/06_general/Action/04_meal/Water.webp',
-    //06_general/Decoration
     './assets/web/06_general/Decoration/Claw decoration.webp',
     './assets/web/06_general/Decoration/Heart blank.webp',
     './assets/web/06_general/Decoration/Heart filling.webp',
@@ -1179,7 +1165,6 @@ async function initSplash() {
     './assets/web/06_general/Decoration/Puppy review.webp',
     './assets/web/06_general/Decoration/Settings.webp',
     './assets/web/06_general/Decoration/Star decorations.webp',
-    //06_general/Frame
     './assets/web/06_general/Frame/Bubble-box3.webp',
     './assets/web/06_general/Frame/Button.webp',
     './assets/web/06_general/Frame/Delete.webp',
@@ -1192,7 +1177,6 @@ async function initSplash() {
     './assets/web/06_general/Frame/Heart frame.webp',
     './assets/web/06_general/Frame/No.webp',
     './assets/web/06_general/Frame/Yes.webp',
-    //06_general/Guided
     './assets/web/06_general/Guided/Campsite.webp',
     './assets/web/06_general/Guided/Chat.webp',
     './assets/web/06_general/Guided/Click status.webp',
@@ -1200,7 +1184,6 @@ async function initSplash() {
     './assets/web/06_general/Guided/Meal.webp',
     './assets/web/06_general/Guided/Memoir.webp',
     './assets/web/06_general/Guided/Sleep.webp',
-    //06_general/Texture
     './assets/web/06_general/Texture/Texture1.webp',
     './assets/web/06_general/Texture/Texture3.webp',
   ];
@@ -1296,7 +1279,6 @@ export function showToast(msg) {
   el._t = setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
-// 讓未直接匯入 app.js 的功能模組也能呼叫共用 Toast。
 globalThis.showToast = showToast;
 
 /* ============================================================
@@ -1375,7 +1357,7 @@ function loginOneSignalRole() {
       }
 
       const playerId = await OneSignal.User.PushSubscription.id;
-      console.log("此裝置的 OneSignal ID:", playerId);
+      console.log('此裝置的 OneSignal ID:', playerId);
     } catch (_) {}
   });
 }
@@ -1493,7 +1475,13 @@ export async function syncCloudCampData(isInitial = false) {
   try {
     const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
     const res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: getAdminAuthHeaders() });
-    if (!res.ok) return false;
+    if (!res.ok) {
+      if (ACCOUNT_ROLE === 'admin' && res.status === 401) {
+        clearAdminToken();
+        showToast('管理員驗證已過期或失效，請重新輸入密碼哦！');
+      }
+      return false;
+    }
     const data = await res.json();
 
     cloudMoods = Array.isArray(data.moods) ? data.moods : [];
@@ -1509,7 +1497,7 @@ export async function syncCloudCampData(isInitial = false) {
     updateSettingsUnreadDot();
     return true;
   } catch (err) {
-    console.error("同步失敗:", err);
+    console.error('同步失敗:', err);
     return false;
   }
 }
@@ -1920,7 +1908,6 @@ function initModalBackAndBackdropNavigation() {
   });
 
   window.addEventListener('popstate', () => {
-    // 1. 優先關閉彈窗
     const openList = getOpenModals();
     if (openList.length > 0) {
       ignoringPopState = true;
@@ -1931,7 +1918,6 @@ function initModalBackAndBackdropNavigation() {
       return;
     }
 
-    // 2. 處理分頁返回：只有聊天室會切回上一個非聊天室分頁，其他分頁留在原地
     const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
 
     if (currentActiveTab === 'chat') {
@@ -1980,4 +1966,3 @@ function bindModals() {
     });
   });
 }
-

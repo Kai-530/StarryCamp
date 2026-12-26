@@ -1,4 +1,3 @@
-
 // Short-lived admin bearer token. The password is never persisted in the browser.
 const ADMIN_TOKEN_STORAGE_KEY = 'starry_camp_admin_pass_v1';
 
@@ -143,7 +142,6 @@ export async function authenticateAdmin(apiUrl, password) {
     showAdminToast('管理者驗證成功！歡迎回來 ♡');
 
     return true;
-
   } catch (error) {
     // 網路錯誤或其他請求錯誤
     if (error.status === undefined) {

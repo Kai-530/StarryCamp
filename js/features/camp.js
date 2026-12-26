@@ -23,6 +23,8 @@ import {
   syncCloudCampData,
   updateSettingsUnreadDot,
 } from '../app.js?v=31';
+import { getAdminAuthHeaders } from './admin-auth.js';
+
 
 /* ============================================================
    模組狀態：目前選中的心情、AI 回覆氣泡計時器
