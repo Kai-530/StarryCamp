@@ -1788,22 +1788,67 @@ function escapeText(str) {
    日期與統計：認識天數、生日倒數、愛心、飽足度
    ============================================================ */
 function getDaysTogether() {
-  const start = new Date(CONFIG.anniversaryDate);
+  const raw = String(CONFIG.anniversaryDate || '').trim();
+  const match = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const startBase = match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : new Date(CONFIG.anniversaryDate);
+
   const now = new Date();
-  return Math.max(1, Math.floor((now - start) / 86400000));
+  const startMidnight = new Date(
+    startBase.getFullYear(),
+    startBase.getMonth(),
+    startBase.getDate()
+  );
+  const nowMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  const diffDays = Math.round((nowMidnight - startMidnight) / 86400000);
+  return Math.max(1, diffDays + 1);
+}
+
+
+
+function resolveBirthdayDate(year, month, day) {
+  const safeMonth = Number(month);
+  const safeDay = Number(day);
+  const candidate = new Date(year, safeMonth - 1, safeDay);
+
+  // 非閏年遇到 2/29 時，避免溢位成 3/1，改對齊 2/28
+  if (
+    candidate.getFullYear() !== year ||
+    candidate.getMonth() !== safeMonth - 1 ||
+    candidate.getDate() !== safeDay
+  ) {
+    return new Date(year, safeMonth, 0);
+  }
+  return candidate;
 }
 
 function getBirthdayDaysLeft() {
   const now = new Date();
-  let target = new Date(now.getFullYear(), CONFIG.birthdayMonth - 1, CONFIG.birthdayDay);
-  if (now.getMonth() === CONFIG.birthdayMonth - 1 && now.getDate() === CONFIG.birthdayDay) {
-    return 0;
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let targetMidnight = resolveBirthdayDate(
+    now.getFullYear(),
+    CONFIG.birthdayMonth,
+    CONFIG.birthdayDay
+  );
+
+  if (targetMidnight < todayMidnight) {
+    targetMidnight = resolveBirthdayDate(
+      now.getFullYear() + 1,
+      CONFIG.birthdayMonth,
+      CONFIG.birthdayDay
+    );
   }
-  if (now > target) {
-    target = new Date(now.getFullYear() + 1, CONFIG.birthdayMonth - 1, CONFIG.birthdayDay);
-  }
-  return Math.ceil((target - now) / 86400000);
+
+  return Math.round((targetMidnight - todayMidnight) / 86400000);
 }
+
 
 function updateDatesAndStats() {
   const daysEl = document.getElementById('stat-days');
@@ -1812,12 +1857,16 @@ function updateDatesAndStats() {
   const daysLeft = getBirthdayDaysLeft();
   const countdownEl = document.getElementById('stat-countdown-text');
   if (countdownEl) {
-    countdownEl.innerHTML = `生日倒數 <strong>${daysLeft}</strong> 天`;
+    countdownEl.innerHTML =
+      daysLeft === 0
+        ? '生日拉拉拉！'
+        : `生日倒數 <strong>${daysLeft}</strong> 天`;
   }
 
   renderHeartsUI();
   renderFullnessUI();
 }
+
 
 /* ============================================================
    時間相位：morning / day / dusk / night / midnight
