@@ -211,3 +211,22 @@
   font-weight: 500 !important;
   letter-spacing: 0.02em;
 }
+
+
+/* 管理員驗證載入文字 */
+#admin-auth-modal .admin-auth-loading {
+  font-family: var(--font-main, 'Noto Sans TC', 'Zen Maru Gothic', sans-serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+}
+
+/* 管理員驗證 Toast：字重與提示文字一致 */
+.toast-banner.admin-auth-toast {
+  font-weight: 500 !important;
+  font-family: var(--font-main, 'Noto Sans TC', 'Zen Maru Gothic', sans-serif) !important;
+}
+
+/* 隱藏密碼圓點下方的錯誤提示，統一使用 Toast 顯示 */
+#admin-auth-modal .admin-auth-error {
+  display: none !important;
+}

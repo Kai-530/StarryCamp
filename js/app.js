@@ -8,9 +8,9 @@ import {
 } from './data.js';
 import { soundEngine } from './audio.js';
 import { loadState, saveState } from './storage.js';
-import { bindChat, renderChat } from './features/chat.js?v=30';
+import { bindChat, renderChat } from './features/chat.js?v=31';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=30';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=31';
 import { renderMemories } from './features/memories.js';
 import { initWeather } from './features/weather.js';
 import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';
@@ -1295,6 +1295,9 @@ export function showToast(msg) {
   clearTimeout(el._t);
   el._t = setTimeout(() => el.classList.add('hidden'), 2600);
 }
+
+// 讓未直接匯入 app.js 的功能模組也能呼叫共用 Toast。
+globalThis.showToast = showToast;
 
 /* ============================================================
    OneSignal 推播：首次開關提示、鈴鐺顯示、登入角色

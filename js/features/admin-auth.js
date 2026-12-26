@@ -4,9 +4,19 @@ const ADMIN_TOKEN_STORAGE_KEY = 'starry_camp_admin_pass_v1';
 
 // 顯示 StarryCamp 原本的 Toast
 function showAdminToast(message) {
+  const toastEl = document.getElementById('toast-banner');
+  toastEl?.classList.add('admin-auth-toast');
+
   if (typeof globalThis.showToast === 'function') {
     globalThis.showToast(message);
+    if (toastEl) {
+      clearTimeout(toastEl._adminAuthFontTimer);
+      toastEl._adminAuthFontTimer = setTimeout(() => {
+        toastEl.classList.remove('admin-auth-toast');
+      }, 2700);
+    }
   } else {
+    toastEl?.classList.remove('admin-auth-toast');
     console.warn('[Admin Auth]', message);
   }
 }
@@ -103,11 +113,17 @@ export async function authenticateAdmin(apiUrl, password) {
       const error = new Error(data.error || '驗證失敗');
       error.status = response.status;
 
-      showAdminToast(
-        response.status === 401
-          ? '密碼好像不太對，再試一次吧！'
-          : (data.error || '管理者驗證失敗，請稍後再試！')
-      );
+      let message = '管理者驗證失敗，請稍後再試哦！';
+
+      if (response.status === 401) {
+        message = '密碼不太對哦，再試一次呀！';
+      } else if (response.status === 429) {
+        message = '嘗試次數太多拉，請稍後再試哦！';
+      } else if (!response.ok) {
+        message = '驗證服務暫時無法使用，請稍後再試哦！';
+      }
+
+      showAdminToast(message);
 
       throw error;
     }

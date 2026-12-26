@@ -1,7 +1,7 @@
 // Settings modal controls and admin password gate.
 import { HAS_SETTINGS_BUTTON } from './role.js';
 import { authenticateAdmin, verifyAdminToken } from './admin-auth.js';
-import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=30';
+import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=31';
 import { openComposeMailModal } from './mail.js';
 
 function openAdminSettings() {
@@ -43,7 +43,7 @@ export function bindSettingsModal() {
     try { await authenticateAdmin(CHAT_API_URL, password); closeAuth(); openAdminSettings(); }
     catch (error) {
       password = ''; renderDots();
-      if (errorEl) errorEl.textContent = error.status === 429 ? '嘗試次數太多囉，請稍後再試！' : '密碼好像不太對，再試一次吧！';
+      if (errorEl) errorEl.textContent = error.status === 429 ? '嘗試次數太多拉，稍後再試哦！' : '錯拉錯拉，再試一次呀！';
       dots?.classList.remove('shake'); void dots?.offsetWidth; dots?.classList.add('shake'); setBusy(false);
     }
   };
