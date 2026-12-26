@@ -203,3 +203,11 @@
   position: relative !important;
   z-index: 1 !important;
 }
+
+/* 管理者驗證提示文字：統一字重與字型 */
+#admin-auth-modal .push-prompt-desc,
+#admin-auth-modal .push-prompt-desc * {
+  font-family: var(--font-main, 'Noto Sans TC', 'Zen Maru Gothic', sans-serif) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em;
+}
