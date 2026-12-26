@@ -1893,6 +1893,47 @@ function getBirthdayDaysLeft() {
 }
 
 
+let midnightTimerId = null;
+
+function scheduleMidnightDatesRefresh() {
+  if (midnightTimerId) {
+    clearTimeout(midnightTimerId);
+    midnightTimerId = null;
+  }
+
+  const now = new Date();
+  const nextMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    0, 0, 1, 0
+  );
+  const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
+
+  midnightTimerId = setTimeout(() => {
+    updateDatesAndStats();
+    scheduleMidnightDatesRefresh();
+  }, delayMs);
+}
+
+function bindDatesAutoRefresh() {
+  if (window.__starryCampDatesRefreshBound) return;
+  window.__starryCampDatesRefreshBound = true;
+
+  scheduleMidnightDatesRefresh();
+
+  const refresh = () => {
+    updateDatesAndStats();
+    scheduleMidnightDatesRefresh();
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
+  window.addEventListener('pageshow', refresh);
+  window.addEventListener('focus', refresh);
+}
+
 function updateDatesAndStats() {
   const daysEl = document.getElementById('stat-days');
   if (daysEl) daysEl.textContent = getDaysTogether();
@@ -1908,6 +1949,7 @@ function updateDatesAndStats() {
 
   renderHeartsUI();
   renderFullnessUI();
+  bindDatesAutoRefresh();
 }
 
 

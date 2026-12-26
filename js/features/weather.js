@@ -12,14 +12,40 @@ import { showToast } from '../app.js?v=31';
 const weatherState = {
   latitude: null,
   longitude: null,
+  lastFetchedLat: null,
+  lastFetchedLon: null,
+  watchId: null,
   refreshTimer: null,
   lastSuccessfulUpdateHour: null,
   isFetching: false,
+  isLocating: false,
   temperature: null,
   precipitationProbability: null,
   weatherCode: null,
   observedAt: null
 };
+
+const LOCATION_CHANGE_THRESHOLD_KM = 2;
+
+/* ============================================================
+   計算兩點距離（公里，Haversine）
+   ============================================================ */
+function getDistanceKm(lat1, lon1, lat2, lon2) {
+  if (
+    !Number.isFinite(lat1) || !Number.isFinite(lon1) ||
+    !Number.isFinite(lat2) || !Number.isFinite(lon2)
+  ) {
+    return Infinity;
+  }
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 /* ============================================================
    把氣溫與降雨機率寫進露營地天氣氣泡
@@ -75,7 +101,7 @@ function scheduleNextWeatherRefresh() {
   nextHour.setHours(now.getHours() + 1, 0, 5, 0);
   const delay = Math.max(1000, nextHour.getTime() - now.getTime());
   weatherState.refreshTimer = setTimeout(async () => {
-    await fetchWeatherForCurrentLocation();
+    await refreshWeatherIfAreaOrHourChanged({ forceWeather: true });
     scheduleNextWeatherRefresh();
   }, delay);
 }
@@ -147,6 +173,8 @@ async function fetchWeatherForCurrentLocation() {
     weatherState.precipitationProbability = numericPrecipitation;
     weatherState.weatherCode = numericWeatherCode;
     weatherState.observedAt = apiCurrentTime;
+    weatherState.lastFetchedLat = weatherState.latitude;
+    weatherState.lastFetchedLon = weatherState.longitude;
     setWeatherValues(numericTemperature, numericPrecipitation);
     weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
   } catch (error) {
@@ -157,14 +185,87 @@ async function fetchWeatherForCurrentLocation() {
 }
 
 /* ============================================================
-   GPS 開關狀態與捷徑按鈕顯示
+   停止前景定位監聽
    ============================================================ */
-function isGpsActivated() {
-  const hasSavedFlag = localStorage.getItem(getRoleGpsStorageKey()) === '1';
-  const hasCoords = weatherState.latitude !== null && weatherState.longitude !== null;
-  return hasSavedFlag || hasCoords;
+function stopLocationWatch() {
+  if (weatherState.watchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(weatherState.watchId);
+    weatherState.watchId = null;
+  }
 }
 
+/* ============================================================
+   啟動定位監聽：換區超過門檻就自動重抓天氣
+   ============================================================ */
+function startLocationWatch() {
+  if (!navigator.geolocation || weatherState.watchId !== null) return;
+
+  weatherState.watchId = navigator.geolocation.watchPosition(
+    async (position) => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      weatherState.latitude = lat;
+      weatherState.longitude = lon;
+      localStorage.setItem(getRoleGpsStorageKey(), '1');
+      syncGpsShortcutVisibility();
+
+      const movedKm = getDistanceKm(
+        weatherState.lastFetchedLat,
+        weatherState.lastFetchedLon,
+        lat,
+        lon
+      );
+      const hourChanged = weatherState.lastSuccessfulUpdateHour !== getLocalHourKey();
+
+      if (movedKm >= LOCATION_CHANGE_THRESHOLD_KM || hourChanged || weatherState.temperature === null) {
+        await fetchWeatherForCurrentLocation();
+      }
+    },
+    () => {},
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60 * 1000 }
+  );
+}
+
+/* ============================================================
+   檢查是否換區或跨小時，必要時重抓天氣
+   ============================================================ */
+export async function refreshWeatherIfAreaOrHourChanged({ forceWeather = false } = {}) {
+  if (!navigator.geolocation) return;
+  if (localStorage.getItem(getRoleGpsStorageKey()) !== '1') return;
+  if (weatherState.isLocating) return;
+
+  weatherState.isLocating = true;
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      weatherState.isLocating = false;
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      weatherState.latitude = lat;
+      weatherState.longitude = lon;
+      syncGpsShortcutVisibility();
+
+      const movedKm = getDistanceKm(
+        weatherState.lastFetchedLat,
+        weatherState.lastFetchedLon,
+        lat,
+        lon
+      );
+      const hourChanged = weatherState.lastSuccessfulUpdateHour !== getLocalHourKey();
+
+      if (forceWeather || movedKm >= LOCATION_CHANGE_THRESHOLD_KM || hourChanged || weatherState.temperature === null) {
+        await fetchWeatherForCurrentLocation();
+      }
+    },
+    () => {
+      weatherState.isLocating = false;
+    },
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }
+  );
+}
+
+/* ============================================================
+   GPS 開關狀態與捷徑按鈕顯示
+   ============================================================ */
 function syncGpsShortcutVisibility() {
   const shortcutBtn = document.getElementById('btn-gps-shortcut');
   if (!shortcutBtn) return;
@@ -196,6 +297,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
       localStorage.setItem(getRoleGpsStorageKey(), '1');
       await fetchWeatherForCurrentLocation();
       scheduleNextWeatherRefresh();
+      startLocationWatch();
       syncGpsShortcutVisibility();
       if (typeof onSuccess === 'function') {
         onSuccess();
@@ -203,9 +305,12 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
     },
     (error) => {
       console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
+      stopLocationWatch();
       localStorage.removeItem(getRoleGpsStorageKey());
       weatherState.latitude = null;
       weatherState.longitude = null;
+      weatherState.lastFetchedLat = null;
+      weatherState.lastFetchedLon = null;
       weatherState.temperature = null;
       weatherState.precipitationProbability = null;
       weatherState.weatherCode = null;
@@ -223,7 +328,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
       if (typeof onError === 'function') onError(failMsg);
       else showToast(failMsg);
     },
-    { enableHighAccuracy: false, timeout: 12000, maximumAge: 60 * 60 * 1000 }
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }
   );
 }
 
@@ -237,7 +342,7 @@ function getRoleGpsStorageKey() {
 }
 
 /* ============================================================
-   初始化天氣：綁 GPS 彈窗按鈕、必要時自動抓取、跨小時刷新
+   初始化天氣：綁 GPS 彈窗按鈕、必要時自動抓取、跨小時與換區刷新
    ============================================================ */
 export function initWeather() {
   setWeatherValues(null, null);
@@ -281,13 +386,21 @@ export function initWeather() {
     syncGpsShortcutVisibility();
   }
 
-  const refreshIfHourChanged = () => {
-    if (document.visibilityState !== 'visible' || weatherState.latitude === null) return;
-    if (weatherState.lastSuccessfulUpdateHour !== getLocalHourKey()) {
-      fetchWeatherForCurrentLocation();
-      scheduleNextWeatherRefresh();
-    }
+  const handleForegroundRefresh = () => {
+    if (document.visibilityState !== 'visible') return;
+    if (localStorage.getItem(getRoleGpsStorageKey()) !== '1') return;
+    startLocationWatch();
+    refreshWeatherIfAreaOrHourChanged();
+    scheduleNextWeatherRefresh();
   };
-  document.addEventListener('visibilitychange', refreshIfHourChanged);
-  window.addEventListener('focus', refreshIfHourChanged);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopLocationWatch();
+    } else {
+      handleForegroundRefresh();
+    }
+  });
+  window.addEventListener('focus', handleForegroundRefresh);
+  window.addEventListener('pageshow', handleForegroundRefresh);
 }
