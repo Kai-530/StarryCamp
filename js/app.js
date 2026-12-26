@@ -12,7 +12,7 @@ import { bindChat, renderChat } from './features/chat.js?v=32';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
 import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=32';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js';
+import { initWeather } from './features/weather.js?v=32';
 import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';
 import { bindSleepPage } from './features/sleep.js';
 import {
