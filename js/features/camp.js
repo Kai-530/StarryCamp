@@ -128,11 +128,32 @@ export function bindCampPage() {
     input.focus();
   });
 
-  // 點角色加愛心
-  document.getElementById('camp-chars-wrap')?.addEventListener('click', () => {
+  // 點角色加愛心：只使用角色圖片所在的紫色區域，不使用過大的角色容器判定。
+  // 範圍以露營地畫布比例計算，讓兔兔頭部也能點擊，並排除情緒回收站與上方對話框。
+  const campPage = document.getElementById('page-camp');
+  campPage?.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    // 點到心情區、對話泡泡或任何互動控制時，不發放角色點擊愛心。
+    if (target.closest(
+      '#mood-section-wrapper, #camp-bubble-container, button, input, textarea, a, [role="button"]'
+    )) return;
+
+    const rect = campPage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const xRatio = (e.clientX - rect.left) / rect.width;
+    const yRatio = (e.clientY - rect.top) / rect.height;
+
+    // 紫色框：保留原本左右與下緣，只將上緣稍微往上延伸，讓女孩帽子也能點擊。
+    if (xRatio < 0.24 || xRatio > 0.984) return;
+    if (yRatio < 0.245 || yRatio > 0.545) return;
+
     addHearts(HEART_RULES.campTapReward);
     showToast('哎呀哎呀 別毆我拉！薅到 5 愛心 ♡');
   });
+
 
 
   // 送出心情

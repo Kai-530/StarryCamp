@@ -278,11 +278,25 @@
 
 
 /* ============================================================
-   電腦版滑鼠游標：角色區 & 刪除彈窗按鈕改為可點擊手勢
+   露營地愛心熱區：只有角色可點擊範圍顯示手指游標
+   角色容器本身及其餘透明留白維持一般游標。
    ============================================================ */
-/* 露營地：兔兔與狗狗互動區 */
 #camp-chars-wrap,
 #camp-chars-wrap .action-anim-wrap,
 #camp-chars-wrap .camp-chars-img {
+  cursor: default !important;
+}
+
+/* 獨立愛心熱區；點擊會冒泡至 camp-chars-wrap 的既有愛心事件。 */
+#camp-chars-wrap::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  top: 25%;
+  width: 49%;
+  height: 51%;
+  z-index: 10;
+  background: transparent;
   cursor: pointer !important;
+  pointer-events: auto;
 }
