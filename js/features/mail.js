@@ -1,4 +1,4 @@
-// Mail composition, submission, and settings reply tracking.
+// Mail composition, submission, draft persistence, and settings reply tracking.
 
 /* ============================================================
    匯入：角色、API、Toast、雲端同步
@@ -20,6 +20,89 @@ import {
    ============================================================ */
 let activeReplyMoodId = null;
 let activeMailTargetRole = 'user';
+
+/* ============================================================
+   草稿工具（localStorage，依角色 + 新信/回信對象分 key）
+   ============================================================ */
+function getMailDraftKey(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
+  const scope = moodId ? `reply_${moodId}` : `new_${targetRole}`;
+  return `starry_camp_mail_draft_${ACCOUNT_ROLE}_${scope}_v1`;
+}
+
+function readMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(getMailDraftKey(moodId, targetRole)) || 'null');
+    if (!raw || typeof raw !== 'object') return null;
+    return {
+      title: String(raw.title || ''),
+      content: String(raw.content || ''),
+      targetRole: raw.targetRole === 'tester' ? 'tester' : 'user',
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
+  const titleInput = document.getElementById('compose-mail-title-input');
+  const bodyInput = document.getElementById('compose-mail-body-input');
+  const title = titleInput?.value ?? '';
+  const content = bodyInput?.value ?? '';
+  const key = getMailDraftKey(moodId, targetRole);
+
+  try {
+    if (!title.trim() && !content.trim()) {
+      localStorage.removeItem(key);
+      return;
+    }
+    localStorage.setItem(
+      key,
+      JSON.stringify({ title, content, targetRole, updatedAt: Date.now() })
+    );
+  } catch (_) {}
+}
+
+function clearMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
+  try {
+    localStorage.removeItem(getMailDraftKey(moodId, targetRole));
+  } catch (_) {}
+}
+
+function bindComposeDraftListeners() {
+  const modal = document.getElementById('compose-mail-modal');
+  if (!modal || modal.dataset.draftBound === '1') return;
+  modal.dataset.draftBound = '1';
+
+  const titleInput = document.getElementById('compose-mail-title-input');
+  const bodyInput = document.getElementById('compose-mail-body-input');
+  const targetSelect =
+    document.getElementById('compose-recipient-select') ||
+    document.getElementById('compose-mail-target-select');
+
+  const persist = () => saveMailDraft(activeReplyMoodId, activeMailTargetRole);
+
+  titleInput?.addEventListener('input', persist);
+  bodyInput?.addEventListener('input', persist);
+  targetSelect?.addEventListener('change', () => {
+    const nextRole = targetSelect.value === 'tester' ? 'tester' : 'user';
+    if (!activeReplyMoodId) {
+      activeMailTargetRole = nextRole;
+      const draft = readMailDraft(null, nextRole);
+      if (titleInput && !titleInput.readOnly) {
+        titleInput.value = draft ? draft.title : '';
+      }
+      if (bodyInput) {
+        bodyInput.value = draft ? draft.content : '';
+      }
+    }
+    persist();
+  });
+
+  window.addEventListener('pagehide', persist);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') persist();
+  });
+}
 
 /* ============================================================
    已回信心情 id 集合存取（localStorage，依角色分 key）
@@ -60,8 +143,8 @@ export function hasRepliedMoodInSettings(moodId) {
 
 /* ============================================================
    開啟寫信彈窗：
-   - 新信：清空標題／內文、顯示收件對象選單
-   - 回信：預填標題、鎖定標題、隱藏收件對象選單
+   - 新信：還原該收件對象的草稿（標題＋內文）、顯示收件對象選單
+   - 回信：鎖定並預填標題、還原該則心情的回信草稿
    ============================================================ */
 export function openComposeMailModal({
   presetTitle = '',
@@ -73,17 +156,25 @@ export function openComposeMailModal({
   const isNewAdminCompose = ACCOUNT_ROLE === 'admin' && !moodId;
   activeMailTargetRole = targetRole === 'tester' ? 'tester' : 'user';
 
+  bindComposeDraftListeners();
+
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
   const modalTitle = document.getElementById('compose-modal-title');
   const targetWrap = document.getElementById('compose-mail-target-wrap');
-  const targetSelect = document.getElementById('compose-mail-target-select');
+  const targetSelect =
+    document.getElementById('compose-recipient-select') ||
+    document.getElementById('compose-mail-target-select');
+
+  const draft = readMailDraft(moodId, activeMailTargetRole);
 
   if (titleInput) {
-    titleInput.value = presetTitle;
+    titleInput.value = lockTitle ? presetTitle : (draft?.title || presetTitle);
     titleInput.readOnly = lockTitle;
   }
-  if (bodyInput) bodyInput.value = '';
+  if (bodyInput) {
+    bodyInput.value = draft?.content || '';
+  }
 
   if (targetWrap) {
     targetWrap.classList.toggle('hidden', !isNewAdminCompose);
@@ -104,7 +195,7 @@ export function openComposeMailModal({
 
 /* ============================================================
    送出信件：
-   驗證標題／內文、POST /api/mail、成功後關閉彈窗並同步
+   驗證標題／內文、POST /api/mail、成功後才清除草稿並清空輸入框
    ============================================================ */
 export async function submitCloudMail() {
   const titleInput = document.getElementById('compose-mail-title-input');
@@ -149,6 +240,9 @@ export async function submitCloudMail() {
 
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success !== false) {
+      clearMailDraft(activeReplyMoodId, targetRole);
+      if (titleInput && !titleInput.readOnly) titleInput.value = '';
+      if (bodyInput) bodyInput.value = '';
       document.getElementById('compose-mail-modal')?.classList.add('hidden');
       await syncCloudCampData(false);
       const targetLabel = targetRole === 'tester' ? '測試帳號' : '美莓';

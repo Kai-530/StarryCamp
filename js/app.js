@@ -1597,6 +1597,41 @@ function renderWatercolorInbox() {
 }
 
 /* ============================================================
+   信件閱讀回覆草稿存取（localStorage）
+   ============================================================ */
+function getReaderReplyDraftKey(mail, fromSettings = false) {
+  const scope = fromSettings ? 'settings_reply' : 'inbox_reply';
+  const targetId = mail?.isVirtualMoodThread
+    ? (mail?.moodId || mail?.id || 'unknown')
+    : (mail?.id || mail?.moodId || 'unknown');
+  return `starry_camp_reader_draft_${ACCOUNT_ROLE}_${scope}_${targetId}_v1`;
+}
+
+function readReaderReplyDraft(key) {
+  try {
+    return String(localStorage.getItem(key) || '');
+  } catch (_) {
+    return '';
+  }
+}
+
+function saveReaderReplyDraft(key, value) {
+  try {
+    if (!String(value || '').trim()) {
+      localStorage.removeItem(key);
+      return;
+    }
+    localStorage.setItem(key, String(value));
+  } catch (_) {}
+}
+
+function clearReaderReplyDraft(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch (_) {}
+}
+
+/* ============================================================
    信件閱讀彈窗：渲染 thread、判斷能否回覆、綁定送出
    ============================================================ */
 async function openMailReader(mail, options = {}) {
@@ -1650,11 +1685,12 @@ async function openMailReader(mail, options = {}) {
       ? true
       : (lastAccountRole !== ACCOUNT_ROLE);
 
+  const readerDraftKey = getReaderReplyDraftKey(mail, Boolean(options.fromSettings));
   const replyInput = document.getElementById('reader-reply-input');
   const replyBtn = document.getElementById('btn-submit-reply');
 
   if (replyInput) {
-    replyInput.value = '';
+    replyInput.value = canReplyNow ? readReaderReplyDraft(readerDraftKey) : '';
     replyInput.disabled = !canReplyNow;
     replyInput.readOnly = !canReplyNow;
     replyInput.placeholder = canReplyNow
@@ -1662,6 +1698,10 @@ async function openMailReader(mail, options = {}) {
       : alreadyRepliedInSettings
         ? '這則已經回信過囉～'
         : '你已經回覆過拉！\n要先等待對方回信哦～';
+
+    replyInput.oninput = canReplyNow
+      ? () => saveReaderReplyDraft(readerDraftKey, replyInput.value)
+      : null;
   }
 
   document.getElementById('mail-reader-modal')?.classList.remove('hidden');
@@ -1744,6 +1784,8 @@ async function openMailReader(mail, options = {}) {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success !== false) {
+        clearReaderReplyDraft(readerDraftKey);
+        if (inputEl) inputEl.value = '';
         if (options.fromSettings && mail.moodId) {
           markMoodAsRepliedInSettings(mail.moodId);
         }
@@ -2032,3 +2074,4 @@ function bindModals() {
     });
   });
 }
+
