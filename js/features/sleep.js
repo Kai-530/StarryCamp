@@ -9,7 +9,7 @@ import {
   getCurrentAccountRole,
   getStoryFavoriteStorageKey,
 } from './role.js';
-import { showToast } from '../app.js?v=29';
+import { showToast } from '../app.js?v=30';
 
 /* ============================================================
    常數：故事錄音路徑、音量、收藏愛心圖、播放／暫停圖
@@ -65,7 +65,8 @@ function ensureStoryAudio() {
   }
 
   const audio = new Audio(STORY_AUDIO_SRC);
-  audio.preload = 'metadata';
+  audio.preload = 'auto';
+  audio.load();
   audio.volume = STORY_AUDIO_VOLUME;
 
   const syncDuration = () => {
@@ -376,17 +377,23 @@ function seekStoryToRatio(ratio) {
 }
 
 /* ============================================================
-   播放／暫停故事錄音
+   播放／暫停故事錄音（第一次失敗會立刻還原＋即時 Toast）
    ============================================================ */
 async function togglePlayStory() {
   const audio = ensureStoryAudio();
 
+  // 已經在播放 → 按暫停
   if (storyPlaying) {
     stopStoryPlayback(false);
     return;
   }
 
-  if (Number.isFinite(audio.duration) && audio.duration > 0 && audio.currentTime >= audio.duration) {
+  // 播完重播
+  if (
+    Number.isFinite(audio.duration) &&
+    audio.duration > 0 &&
+    audio.currentTime >= audio.duration
+  ) {
     pendingSeekRatio = null;
     audio.currentTime = 0;
     storyProgressSec = 0;
@@ -395,19 +402,42 @@ async function togglePlayStory() {
   }
 
   window.speechSynthesis?.cancel();
+
+  // 先嘗試播放；不要把 storyPlaying 太早設 true
+  try {
+    await audio.play();
+  } catch (_) {
+    // 第一次可能還沒 ready：等 canplay/loadeddata 再試一次
+    await new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        audio.removeEventListener('canplay', finish);
+        audio.removeEventListener('loadeddata', finish);
+        resolve();
+      };
+      audio.addEventListener('canplay', finish, { once: true });
+      audio.addEventListener('loadeddata', finish, { once: true });
+      setTimeout(finish, 800);
+    });
+
+    try {
+      await audio.play();
+    } catch (_) {
+      // 真的失敗：立刻還原按鈕、顯示 toast
+      storyPlaying = false;
+      syncStoryPlayButtonUI(false);
+      stopStoryPlayback(false);
+      showToast('無法播放故事錄音，請再點一次試試！');
+      return;
+    }
+  }
+
+  // play() 成功後才設成播放中
   storyPlaying = true;
   syncStoryPlayButtonUI(true);
   startStoryProgressLoop();
-
-  try {
-    await audio.play();
-    if (pendingSeekRatio !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
-      seekStoryToRatio(pendingSeekRatio);
-    }
-  } catch (_) {
-    stopStoryPlayback(false);
-    showToast('無法播放故事錄音，請再點一次試試！');
-  }
 }
 
 /* ============================================================

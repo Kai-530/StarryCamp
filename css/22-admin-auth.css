@@ -104,7 +104,7 @@
   min-width: 0;
   height: 42px;
   padding: 0;
-  border: 2.0px solid #d98aa6;
+  border: 2px solid #c58fa2;
   border-radius: 14px;
   background: rgba(255,248,239,.92);
   color: #654b4a;
@@ -208,6 +208,6 @@
 #admin-auth-modal .push-prompt-desc,
 #admin-auth-modal .push-prompt-desc * {
   font-family: var(--font-main, 'Noto Sans TC', 'Zen Maru Gothic', sans-serif) !important;
-  font-weight: 600 !important;
+  font-weight: 400 !important;
   letter-spacing: 0.02em;
 }

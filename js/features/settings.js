@@ -1,7 +1,7 @@
 // Settings modal controls and admin password gate.
 import { HAS_SETTINGS_BUTTON } from './role.js';
 import { authenticateAdmin, verifyAdminToken } from './admin-auth.js';
-import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=29';
+import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=30';
 import { openComposeMailModal } from './mail.js';
 
 function openAdminSettings() {
