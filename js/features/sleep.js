@@ -33,6 +33,21 @@ let storyAudio = null;
 let storyAutoMode = false;
 let storySeeking = false;
 let pendingSeekRatio = null;
+let storyPlayRequestToken = 0;
+let cancelPendingStoryRetry = null;
+
+function cancelPendingStoryPlay() {
+  storyPlayRequestToken += 1;
+  if (typeof cancelPendingStoryRetry === 'function') {
+    cancelPendingStoryRetry();
+    cancelPendingStoryRetry = null;
+  }
+}
+
+function isStorybookModalOpen() {
+  const modal = document.getElementById('storybook-modal');
+  return Boolean(modal && !modal.classList.contains('hidden'));
+}
 
 /* ============================================================
    同步故事播放／暫停按鈕圖示與狀態
@@ -107,6 +122,7 @@ function ensureStoryAudio() {
    停止播放（可選擇是否歸零進度）
    ============================================================ */
 function stopStoryPlayback(reset = true) {
+  cancelPendingStoryPlay();
   storyPlaying = false;
   if (storyTimer) {
     cancelAnimationFrame(storyTimer);
@@ -128,6 +144,21 @@ function stopStoryPlayback(reset = true) {
     storyProgressSec = 0;
     renderStoryProgress(0, storyDurationSec || 0);
   }
+}
+
+/* ============================================================
+   外部／返回鍵關閉故事書時立刻停音訊與待載入重試
+   ============================================================ */
+export function closeStorybookModal() {
+  const wasAutoMode = storyAutoMode;
+  storyAutoMode = false;
+  cancelPendingStoryPlay();
+  if (wasAutoMode || storyPlaying) {
+    stopStoryPlayback(false);
+  }
+  const storybookModal = document.getElementById('storybook-modal');
+  storybookModal?.classList.remove('is-auto-mode');
+  storybookModal?.classList.add('hidden');
 }
 
 /* ============================================================
@@ -377,7 +408,7 @@ function seekStoryToRatio(ratio) {
 }
 
 /* ============================================================
-   播放／暫停故事錄音（第一次失敗會立刻還原＋即時 Toast）
+   播放／暫停故事錄音（取消過期重試，避免返回鍵後仍開播）
    ============================================================ */
 async function togglePlayStory() {
   const audio = ensureStoryAudio();
@@ -387,6 +418,16 @@ async function togglePlayStory() {
     stopStoryPlayback(false);
     return;
   }
+
+  cancelPendingStoryPlay();
+  const requestToken = storyPlayRequestToken;
+  const startedInAutoMode = storyAutoMode;
+
+  const isRequestCancelled = () => {
+    if (requestToken !== storyPlayRequestToken) return true;
+    if (startedInAutoMode && (!storyAutoMode || !isStorybookModalOpen())) return true;
+    return false;
+  };
 
   // 播完重播
   if (
@@ -407,31 +448,59 @@ async function togglePlayStory() {
   try {
     await audio.play();
   } catch (_) {
-    // 第一次可能還沒 ready：等 canplay/loadeddata 再試一次
-    await new Promise((resolve) => {
+    if (isRequestCancelled()) {
+      audio.pause();
+      return;
+    }
+
+    // 第一次可能還沒 ready：等 canplay/loadeddata 再試一次，且可被關窗/返回鍵取消
+    const readyToRetry = await new Promise((resolve) => {
       let done = false;
-      const finish = () => {
+      let timerId = null;
+      const finish = (ok) => {
         if (done) return;
         done = true;
-        audio.removeEventListener('canplay', finish);
-        audio.removeEventListener('loadeddata', finish);
-        resolve();
+        clearTimeout(timerId);
+        audio.removeEventListener('canplay', onReady);
+        audio.removeEventListener('loadeddata', onReady);
+        cancelPendingStoryRetry = null;
+        resolve(ok);
       };
-      audio.addEventListener('canplay', finish, { once: true });
-      audio.addEventListener('loadeddata', finish, { once: true });
-      setTimeout(finish, 800);
+      const onReady = () => finish(true);
+
+      cancelPendingStoryRetry = () => finish(false);
+      audio.addEventListener('canplay', onReady, { once: true });
+      audio.addEventListener('loadeddata', onReady, { once: true });
+      timerId = setTimeout(() => finish(true), 800);
     });
+
+    if (!readyToRetry || isRequestCancelled()) {
+      audio.pause();
+      storyPlaying = false;
+      syncStoryPlayButtonUI(false);
+      return;
+    }
 
     try {
       await audio.play();
     } catch (_) {
-      // 真的失敗：立刻還原按鈕、顯示 toast
+      if (isRequestCancelled()) {
+        audio.pause();
+        return;
+      }
       storyPlaying = false;
       syncStoryPlayButtonUI(false);
       stopStoryPlayback(false);
       showToast('無法播放故事錄音，請再點一次試試！');
       return;
     }
+  }
+
+  if (isRequestCancelled()) {
+    audio.pause();
+    storyPlaying = false;
+    syncStoryPlayButtonUI(false);
+    return;
   }
 
   // play() 成功後才設成播放中
@@ -469,7 +538,6 @@ export function bindSleepPage() {
   bindBackgroundAutoStop();
   syncStoryPlayButtonUI(storyPlaying);
 
-  // 進入睡覺頁時就先初始化進度條與圓點，避免初始位置歪掉
   const initStoryProgressUI = () => {
     const duration = storyAudio?.duration || storyDurationSec || 0;
     const ratio = duration > 0 ? (storyProgressSec || 0) / duration : 0;
@@ -536,14 +604,6 @@ export function bindSleepPage() {
 
   const storybookModal = document.getElementById('storybook-modal');
 
-  const closeStorybook = () => {
-    // Closing during automatic narration must stop the audio immediately.
-    if (storyAutoMode) stopStoryPlayback(false);
-    storyAutoMode = false;
-    storybookModal?.classList.remove('is-auto-mode');
-    storybookModal?.classList.add('hidden');
-  };
-
   document.getElementById('btn-auto-story')?.addEventListener('click', async () => {
     storyAutoMode = true;
     storyPageIdx = 0;
@@ -558,12 +618,11 @@ export function bindSleepPage() {
     const bookEl = storybookModal.querySelector('.storybook-readbook');
     const closeButton = e.target.closest('.storybook-close-btn');
     if (closeButton || !bookEl || !bookEl.contains(e.target)) {
-      closeStorybook();
+      closeStorybookModal();
     }
   });
 
   document.getElementById('btn-manual-story')?.addEventListener('click', () => {
-    // Switching to manual reading interrupts any currently playing narration.
     if (storyPlaying) stopStoryPlayback(false);
     storyAutoMode = false;
     storybookModal?.classList.remove('is-auto-mode');

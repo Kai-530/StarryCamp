@@ -22,6 +22,7 @@ import {
 } from './features/mail.js';
 import { bindSettingsModal, closeAdminAuthModalFromPopstate } from './features/settings.js';
 import { getAdminAuthHeaders, clearAdminToken } from './features/admin-auth.js';
+import { closeStorybookModal } from './features/sleep.js';
 
 /* 從新拆出的模組匯入 */
 import {
@@ -1958,6 +1959,11 @@ function initModalBackAndBackdropNavigation() {
       modalEl.classList.add('hidden');
       markAllIncomingMoodsAsSeen();
       document.getElementById('settings-modal')?.classList.remove('hidden');
+      return;
+    }
+
+    if (modalEl.id === 'storybook-modal') {
+      closeStorybookModal();
       return;
     }
 
