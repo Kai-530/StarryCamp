@@ -44,7 +44,7 @@
   <link rel="icon" type="image/png" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=34" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=35" />
   <link rel="stylesheet" href="./css/22-admin-auth.css?v=3" />
 
   <!-- OneSignal Web SDK v16 -->
@@ -112,8 +112,13 @@
       </div>
     </div>
 
-    <!-- 動態日夜與星空背景層 -->
+        <!-- 動態日夜與星空背景層（五張常駐 DOM，切頁只切顯示） -->
     <div id="sky-backdrop" class="sky-backdrop bg-camp">
+      <img class="sky-bg-img sky-bg-camp" src="./assets/web/background/01_campsite.webp" alt="" decoding="async" fetchpriority="high" />
+      <img class="sky-bg-img sky-bg-memories" src="./assets/web/background/02_memoir.webp" alt="" decoding="async" />
+      <img class="sky-bg-img sky-bg-chat" src="./assets/web/background/03_chat.webp" alt="" decoding="async" />
+      <img class="sky-bg-img sky-bg-eat" src="./assets/web/background/04_meal.webp" alt="" decoding="async" />
+      <img class="sky-bg-img sky-bg-sleep" src="./assets/web/background/05_sleep.webp" alt="" decoding="async" />
       <div class="sky-tint-layer"></div>
     </div>
 
@@ -660,6 +665,6 @@
 
   <div id="drag-ghost" class="drag-ghost hidden"></div>
 
-  <script type="module" src="./js/app.js?v=34"></script>
+  <script type="module" src="./js/app.js?v=35"></script>
 </body>
 </html>

@@ -8,11 +8,11 @@ import {
 } from './data.js';
 import { soundEngine } from './audio.js';
 import { loadState, saveState } from './storage.js';
-import { bindChat, renderChat } from './features/chat.js?v=34';
+import { bindChat, renderChat } from './features/chat.js?v=35';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=34';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=35';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js?v=34';
+import { initWeather } from './features/weather.js?v=35';
 import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';
 import { bindSleepPage } from './features/sleep.js';
 import {

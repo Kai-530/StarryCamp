@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v34';
+const CACHE_NAME = 'starry-camp-v35';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
 // 專案內 assets 資料夾的所有素材（依目前實際檔案清單產生）。
