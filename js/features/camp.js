@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=32';
+} from '../app.js?v=33';
 import { getAdminAuthHeaders } from './admin-auth.js';
 
 
@@ -158,8 +158,9 @@ export function bindCampPage() {
 
 
 
-  // 送出心情
-  document.getElementById('btn-submit-mood')?.addEventListener('click', async () => {
+  // 送出心情：只有 API 確認接受後，才記錄本機紀錄、發放愛心並顯示成功提示。
+  const submitMoodBtn = document.getElementById('btn-submit-mood');
+  submitMoodBtn?.addEventListener('click', async () => {
     const input = document.getElementById('mood-text-input');
     const customText = (input?.value || '').trim();
 
@@ -168,8 +169,15 @@ export function bindCampPage() {
       return;
     }
 
-    showToast('收到心情拉！正在送往機緣巧合的路上...');
+    // 離線時不清空輸入、不建立本機紀錄，也不發放送出獎勵。
+    const offlineMessage = '您目前處於離綫狀態哦！等待網路回復之後再重新送出呀~';
+    if (!navigator.onLine) {
+      showAiMoodReplyBubble(offlineMessage);
+      showToast('目前處於離線狀態，心情尚未送出哦！');
+      return;
+    }
 
+    if (submitMoodBtn) submitMoodBtn.disabled = true;
 
     const tagLabel = selectedMood ? (MOOD_LABELS[selectedMood] || selectedMood) : '';
     const explicitMoodText = tagLabel && customText ? `${tagLabel}：${customText}` : (tagLabel || customText);
@@ -178,27 +186,10 @@ export function bindCampPage() {
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const formattedTime = formatCampTimestamp(now);
 
-    // 心情紀錄本機數值依權限獨立存
-    const entry = {
-      mood: selectedMood || 'note',
-      text: explicitMoodText,
-      time: timeStr,
-      formattedTime,
-      accountRole: ACCOUNT_ROLE,
-    };
-    prependRoleMoodLog(entry);
-
-    if (input) input.value = '';
-    selectedMood = null;
-    document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
-
-    addHearts(HEART_RULES.moodSubmitReward);
-
     clearTimeout(campReactionTimer);
     hideMoodBubblesWhileThinking();
     setCampCharacterThinking(true);
 
-    let replyText = `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
     try {
       const roleChannel = ACCOUNT_ROLE === 'tester' ? 'tester' : 'user';
       const res = await fetch(`${CHAT_API_URL}/api/mood`, {
@@ -214,9 +205,27 @@ export function bindCampPage() {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (data?.mascotReply) {
-        replyText = fitMoodReplyWithin45Chars(data.mascotReply, 45);
+
+      // HTTP 非成功狀態或 API 回傳錯誤，都不能當作已送達。
+      if (!res.ok || data?.error || data?.success === false) {
+        throw new Error(data?.error || data?.message || 'Mood submission failed');
       }
+
+      // 管理員端已由 API 接受後，才更新本機紀錄與送出獎勵。
+      const entry = {
+        mood: selectedMood || 'note',
+        text: explicitMoodText,
+        time: timeStr,
+        formattedTime,
+        accountRole: ACCOUNT_ROLE,
+      };
+      prependRoleMoodLog(entry);
+
+      if (input) input.value = '';
+      selectedMood = null;
+      document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
+      addHearts(HEART_RULES.moodSubmitReward);
+
       if (data?.mood) {
         cloudMoods.unshift({
           ...data.mood,
@@ -225,13 +234,30 @@ export function bindCampPage() {
           isDirectMail: false,
         });
       }
-    } catch (_) {}
 
-    showAiMoodReplyBubble(replyText);
+      showToast('收到心情拉！正在送往機緣巧合的路上...');
 
-    renderDevLogs();
-    updateSettingsUnreadDot();
-    await syncCloudCampData(true);
+      const replyText = data?.mascotReply
+        ? fitMoodReplyWithin45Chars(data.mascotReply, 45)
+        : `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
+      showAiMoodReplyBubble(replyText);
+
+      renderDevLogs();
+      updateSettingsUnreadDot();
+      await syncCloudCampData(true);
+    } catch (error) {
+      setCampCharacterThinking(false);
+
+      if (!navigator.onLine) {
+        showAiMoodReplyBubble(offlineMessage);
+        showToast('目前處於離線狀態，心情尚未送出哦！');
+      } else {
+        showAiMoodReplyBubble('哎呀！這次心情好像沒有成功送出去，請稍後再試一次哦！');
+        showToast('心情送出失敗了，請稍後再試一次哦！');
+      }
+    } finally {
+      if (submitMoodBtn) submitMoodBtn.disabled = false;
+    }
   });
 }
 

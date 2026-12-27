@@ -1,22 +1,31 @@
 // Short-lived admin bearer token. The password is never persisted in the browser.
 const ADMIN_TOKEN_STORAGE_KEY = 'starry_camp_admin_pass_v1';
 
-// 顯示 StarryCamp 原本的 Toast
+// 直接呼叫 app.js 提供的共用 Toast，不另外套用字體或樣式。
 function showAdminToast(message) {
-  const toastEl = document.getElementById('toast-banner');
-  toastEl?.classList.add('admin-auth-toast');
-
   if (typeof globalThis.showToast === 'function') {
     globalThis.showToast(message);
-    if (toastEl) {
-      clearTimeout(toastEl._adminAuthFontTimer);
-      toastEl._adminAuthFontTimer = setTimeout(() => {
-        toastEl.classList.remove('admin-auth-toast');
-      }, 2700);
-    }
   } else {
-    toastEl?.classList.remove('admin-auth-toast');
-    console.warn('[Admin Auth]', message);
+    console.warn('[Admin Auth] 共用 Toast 尚未就緒：', message);
+  }
+}
+
+const ADMIN_AUTH_EXPIRED_NOTICE_KEY = 'starry_camp_admin_auth_expired_notice_v1';
+
+function markAdminAuthExpired() {
+  try {
+    localStorage.setItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY, '1');
+  } catch (_) {}
+}
+
+// 僅在 App 啟動載入流程中讀取一次；讀取後立即消耗，避免頁面切換重複提示。
+export function consumeAdminAuthExpiredNotice() {
+  try {
+    const shouldNotify = localStorage.getItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY) === '1';
+    if (shouldNotify) localStorage.removeItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY);
+    return shouldNotify;
+  } catch (_) {
+    return false;
   }
 }
 
@@ -36,6 +45,7 @@ function readStoredToken() {
     }
 
     if (Date.now() >= value.expiresAt) {
+      markAdminAuthExpired();
       localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
       return null;
     }
@@ -61,7 +71,8 @@ export function getAdminAuthHeaders() {
 }
 
 // 清除管理者憑證
-export function clearAdminToken() {
+export function clearAdminToken({ expired = false } = {}) {
+  if (expired) markAdminAuthExpired();
   try {
     localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
   } catch (_) {}
@@ -81,7 +92,7 @@ export async function verifyAdminToken(apiUrl) {
     );
 
     if (!response.ok) {
-      clearAdminToken();
+      clearAdminToken({ expired: true });
       return false;
     }
 

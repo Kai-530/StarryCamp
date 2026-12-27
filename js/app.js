@@ -8,11 +8,11 @@ import {
 } from './data.js';
 import { soundEngine } from './audio.js';
 import { loadState, saveState } from './storage.js';
-import { bindChat, renderChat } from './features/chat.js?v=32';
+import { bindChat, renderChat } from './features/chat.js?v=33';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=32';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=33';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js?v=32';
+import { initWeather } from './features/weather.js?v=33';
 import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';
 import { bindSleepPage } from './features/sleep.js';
 import {
@@ -21,7 +21,7 @@ import {
   submitCloudMail,
 } from './features/mail.js';
 import { bindSettingsModal, closeAdminAuthModalFromPopstate } from './features/settings.js';
-import { getAdminAuthHeaders, clearAdminToken } from './features/admin-auth.js';
+import { getAdminAuthHeaders, clearAdminToken, consumeAdminAuthExpiredNotice } from './features/admin-auth.js';
 import { closeStorybookModal } from './features/sleep.js';
 
 /* 從新拆出的模組匯入 */
@@ -865,9 +865,19 @@ document.addEventListener('DOMContentLoaded', () => {
   bindGlobalClickSound();
   bindDelayedButtonActions();
 
-  initSplash();
-  syncCloudCampData(true);
+  const splashPromise = initSplash();
+  const initialSyncPromise = syncCloudCampData(true);
   setInterval(() => syncCloudCampData(false), 15000);
+
+  // 管理者憑證若在上次使用後過期／失效，只在本次 App 啟動時提示一次。
+  Promise.all([splashPromise, initialSyncPromise]).then(() => {
+    if (
+      ACCOUNT_ROLE === 'admin' &&
+      consumeAdminAuthExpiredNotice()
+    ) {
+      showToast('管理員驗證已過期或失效，請重新輸入密碼哦！');
+    }
+  });
 });
 
 /* ============================================================
@@ -1247,9 +1257,12 @@ async function initSplash() {
   cancelAnimationFrame(progressFrameId);
 
   splash.classList.add('fade-out');
-  setTimeout(() => {
-    splash.classList.add('hidden');
-  }, 550);
+  await new Promise((resolve) => {
+    setTimeout(() => {
+      splash.classList.add('hidden');
+      resolve();
+    }, 550);
+  });
 }
 
 /* ============================================================
@@ -1475,11 +1488,14 @@ function bindInboxAndPush() {
 export async function syncCloudCampData(isInitial = false) {
   try {
     const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
-    const res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: getAdminAuthHeaders() });
+    const adminHeaders = getAdminAuthHeaders();
+    const hadAdminToken = Boolean(adminHeaders.Authorization);
+    const res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: adminHeaders });
     if (!res.ok) {
       if (ACCOUNT_ROLE === 'admin' && res.status === 401) {
-        clearAdminToken();
-        showToast('管理員驗證已過期或失效，請重新輸入密碼哦！');
+        // 若原本確實帶有憑證卻遭 Worker 拒絕，記錄為下次啟動時提示。
+        // 沒有曾經驗證過的全新管理者不會被誤提示「已過期」。
+        clearAdminToken({ expired: hadAdminToken });
       }
       return false;
     }

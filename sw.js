@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v32';
+const CACHE_NAME = 'starry-camp-v33';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
 // 專案內所有 web 圖片素材（已確認存在於 assets/web）。
@@ -131,7 +131,8 @@ const PRECACHE_ASSETS = [
   "./assets/web/background/02_memoir.webp",
   "./assets/web/background/03_chat.webp",
   "./assets/web/background/04_meal.webp",
-  "./assets/web/background/05_sleep.webp"
+  "./assets/web/background/05_sleep.webp",
+  "./assets/audio/story.mp3"
 ];
 
 self.addEventListener('install', (event) => {
@@ -166,7 +167,7 @@ self.addEventListener('fetch', (event) => {
 
   const isStaticAsset =
     url.pathname.startsWith('/StarryCamp/assets/') ||
-    /\.(?:css|js|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf)$/i.test(url.pathname);
+    /\.(?:css|js|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|mp3|m4a|ogg|wav)$/i.test(url.pathname);
 
   if (isStaticAsset) {
     // 靜態資源：network-first，失敗才回 cache
