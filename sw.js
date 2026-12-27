@@ -1,10 +1,16 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v33';
+const CACHE_NAME = 'starry-camp-v34';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
-// 專案內所有 web 圖片素材（已確認存在於 assets/web）。
+// 專案內 assets 資料夾的所有素材（依目前實際檔案清單產生）。
 const PRECACHE_ASSETS = [
+  "./assets/audio/story.mp3",
+
+  "./assets/icons/apple-touch-icon-v2.png",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
+
   "./assets/web/00_loading/Icon.webp",
   "./assets/web/00_loading/Load decoration.webp",
   "./assets/web/00_loading/Load point.webp",
@@ -12,6 +18,7 @@ const PRECACHE_ASSETS = [
   "./assets/web/00_loading/Loading progress.webp",
   "./assets/web/00_loading/Loading.webp",
   "./assets/web/00_loading/Sleep.webp",
+
   "./assets/web/01_campsite/Angry frame.webp",
   "./assets/web/01_campsite/Bell.webp",
   "./assets/web/01_campsite/Btn-read-all.webp",
@@ -34,14 +41,17 @@ const PRECACHE_ASSETS = [
   "./assets/web/01_campsite/Sunny.webp",
   "./assets/web/01_campsite/Time frame.webp",
   "./assets/web/01_campsite/Tired frame.webp",
+
   "./assets/web/02_memoir/Photo1.webp",
   "./assets/web/02_memoir/Photo2.webp",
   "./assets/web/02_memoir/Photo3.webp",
   "./assets/web/02_memoir/Photo4.webp",
   "./assets/web/02_memoir/Polaroid photos.webp",
   "./assets/web/02_memoir/Stationery.webp",
+
   "./assets/web/03_chat/Dog's photo_ happy.webp",
   "./assets/web/03_chat/Garbage can.webp",
+  "./assets/web/03_chat/Girl's _ head.webp",
   "./assets/web/03_chat/Girl's photo_ angry.webp",
   "./assets/web/03_chat/Girl's photo_ cry.webp",
   "./assets/web/03_chat/Girl's photo_ happy.webp",
@@ -51,9 +61,9 @@ const PRECACHE_ASSETS = [
   "./assets/web/03_chat/Girl's photo_ sleep.webp",
   "./assets/web/03_chat/Girl's photo_ so heartbreaking.webp",
   "./assets/web/03_chat/Girl's photo_ talk.webp",
-  "./assets/web/03_chat/Girl's _ head.webp",
   "./assets/web/03_chat/Message send button.webp",
   "./assets/web/03_chat/Message sending box.webp",
+
   "./assets/web/04_meal/Cappuccino.webp",
   "./assets/web/04_meal/Caramel pudding.webp",
   "./assets/web/04_meal/Food button.webp",
@@ -68,7 +78,9 @@ const PRECACHE_ASSETS = [
   "./assets/web/04_meal/Strawberry cake.webp",
   "./assets/web/04_meal/Tiramisu.webp",
   "./assets/web/04_meal/Water.webp",
+
   "./assets/web/05_sleep/Campfire sound.webp",
+  "./assets/web/05_sleep/Pause button.webp",
   "./assets/web/05_sleep/Play button.webp",
   "./assets/web/05_sleep/Play drag button.webp",
   "./assets/web/05_sleep/Playback progress bar.webp",
@@ -83,6 +95,7 @@ const PRECACHE_ASSETS = [
   "./assets/web/05_sleep/Story frame.webp",
   "./assets/web/05_sleep/Waves sound.webp",
   "./assets/web/05_sleep/White noise.webp",
+
   "./assets/web/06_general/Action/00_loading/Action-gif.gif",
   "./assets/web/06_general/Action/01_campsite/Action-gif.gif",
   "./assets/web/06_general/Action/01_campsite/Action-gif2.gif",
@@ -95,6 +108,7 @@ const PRECACHE_ASSETS = [
   "./assets/web/06_general/Action/04_meal/Strawberry cake.webp",
   "./assets/web/06_general/Action/04_meal/Tiramisu.webp",
   "./assets/web/06_general/Action/04_meal/Water.webp",
+
   "./assets/web/06_general/Decoration/Claw decoration.webp",
   "./assets/web/06_general/Decoration/Heart blank.webp",
   "./assets/web/06_general/Decoration/Heart filling.webp",
@@ -103,10 +117,10 @@ const PRECACHE_ASSETS = [
   "./assets/web/06_general/Decoration/Puppy review.webp",
   "./assets/web/06_general/Decoration/Settings.webp",
   "./assets/web/06_general/Decoration/Star decorations.webp",
+
   "./assets/web/06_general/Frame/Bubble-box3.webp",
   "./assets/web/06_general/Frame/Button.webp",
   "./assets/web/06_general/Frame/Delete.webp",
-  "./assets/web/06_general/Frame/Delete1.webp",
   "./assets/web/06_general/Frame/Delete2.webp",
   "./assets/web/06_general/Frame/Frame1.webp",
   "./assets/web/06_general/Frame/Frame2.webp",
@@ -116,6 +130,7 @@ const PRECACHE_ASSETS = [
   "./assets/web/06_general/Frame/Heart frame.webp",
   "./assets/web/06_general/Frame/No.webp",
   "./assets/web/06_general/Frame/Yes.webp",
+
   "./assets/web/06_general/Guided/Campsite.webp",
   "./assets/web/06_general/Guided/Chat.webp",
   "./assets/web/06_general/Guided/Click status.webp",
@@ -123,24 +138,32 @@ const PRECACHE_ASSETS = [
   "./assets/web/06_general/Guided/Meal.webp",
   "./assets/web/06_general/Guided/Memoir.webp",
   "./assets/web/06_general/Guided/Sleep.webp",
+
   "./assets/web/06_general/Texture/Texture1.webp",
-  "./assets/web/06_general/Texture/Texture2.webp",
   "./assets/web/06_general/Texture/Texture3.webp",
+  
   "./assets/web/background/00_loading.webp",
   "./assets/web/background/01_campsite.webp",
   "./assets/web/background/02_memoir.webp",
   "./assets/web/background/03_chat.webp",
   "./assets/web/background/04_meal.webp",
   "./assets/web/background/05_sleep.webp",
-  "./assets/audio/story.mp3"
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
-      .catch((error) => {
-        console.warn('[StarryCamp] 預先快取部分素材失敗：', error);
+      .then(async (cache) => {
+        // 逐一快取，單一素材失敗不會讓整份素材清單全部失敗。
+        const results = await Promise.allSettled(
+          PRECACHE_ASSETS.map((asset) => cache.add(asset))
+        );
+        const failed = results
+          .map((result, index) => result.status === 'rejected' ? PRECACHE_ASSETS[index] : null)
+          .filter(Boolean);
+        if (failed.length) {
+          console.warn('[StarryCamp] 以下素材預載失敗，之後連線時仍會嘗試快取：', failed);
+        }
       })
       .then(() => self.skipWaiting())
   );
@@ -158,6 +181,49 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// 支援音訊 Range 請求：離線時從已快取的完整 MP3 切出瀏覽器要求的片段。
+async function matchCachedRequest(request) {
+  const cached = await caches.match(request.url);
+  if (!cached) return undefined;
+
+  const rangeHeader = request.headers.get('range');
+  if (!rangeHeader) return cached;
+
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+  if (!match) return cached;
+
+  const fullBuffer = await cached.arrayBuffer();
+  const total = fullBuffer.byteLength;
+  let start;
+  let end;
+
+  if (match[1] === '') {
+    const suffixLength = Number(match[2]);
+    if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
+      return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+    }
+    start = Math.max(0, total - suffixLength);
+    end = total - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? total - 1 : Math.min(Number(match[2]), total - 1);
+  }
+
+  if (!Number.isFinite(start) || start < 0 || start >= total || end < start) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}` } });
+  }
+
+  const headers = new Headers(cached.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Content-Range', `bytes ${start}-${end}/${total}`);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(fullBuffer.slice(start, end + 1), {
+    status: 206,
+    statusText: 'Partial Content',
+    headers
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -170,22 +236,21 @@ self.addEventListener('fetch', (event) => {
     /\.(?:css|js|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|mp3|m4a|ogg|wav)$/i.test(url.pathname);
 
   if (isStaticAsset) {
-    // 靜態資源：network-first，失敗才回 cache
     event.respondWith(
       fetch(request)
         .then((response) => {
+          // 只將完整 200 回應存入快取；Range 206 由預載的完整 MP3 提供離線切片。
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(request.url, copy));
           }
           return response;
         })
-        .catch(() => caches.match(request))
+        .catch(() => matchCachedRequest(request))
     );
     return;
   }
 
-  // HTML 與其他請求：network-first，失敗才回 cache
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
   );

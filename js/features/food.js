@@ -12,7 +12,7 @@ import {
   getRoleFullnessData,
   syncFullnessByElapsedTime,
 } from './economy.js';
-import { showToast } from '../app.js?v=33';
+import { showToast } from '../app.js?v=34';
 
 /* ============================================================
    常數：閉嘴／張嘴圖、餵食動畫時長、拖曳食物圖 fallback
@@ -318,7 +318,7 @@ function feedPuppy(item) {
 
   // 3. 愛心獨立計算
   addHearts(item.hearts);
-  showToast(`好吃好吃！+${item.hearts} 愛心 ♡`);
+  showToast(`好吃好吃！+ ${item.hearts} 愛心 ♡`);
 
   // 4. 依目前飽足感數值更新氣泡字
   renderPuppyEatQuoteByFullness(nextFullness);

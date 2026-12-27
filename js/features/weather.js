@@ -4,7 +4,7 @@
    匯入：帳號角色、Toast
    ============================================================ */
 import { ACCOUNT_ROLE } from './role.js';
-import { showToast } from '../app.js?v=33';
+import { showToast } from '../app.js?v=34';
 
 /* ============================================================
    天氣狀態：座標、刷新計時器、上次成功更新小時、抓取中旗標、氣溫、降雨機率、天氣代碼、觀測時間
@@ -320,7 +320,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
 
       let failMsg = '定位開啓失敗，請檢查定位權限或網路後再試一次哦！';
       if (error && error.code === 1) {
-        failMsg = '定位開啓失敗：尚未允許位置權限，請到設定開啓定位權限哦！';
+        failMsg = '定位開啓失敗：請到設定開啓定位權限哦！';
       } else if (error && error.code === 3) {
         failMsg = '定位開啓失敗：取得位置逾時，請再試一次哦！';
       }

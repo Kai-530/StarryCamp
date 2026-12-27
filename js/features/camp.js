@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=33';
+} from '../app.js?v=34';
 import { getAdminAuthHeaders } from './admin-auth.js';
 
 
@@ -170,10 +170,10 @@ export function bindCampPage() {
     }
 
     // 離線時不清空輸入、不建立本機紀錄，也不發放送出獎勵。
-    const offlineMessage = '您目前處於離綫狀態哦！等待網路回復之後再重新送出呀~';
+    const offlineMessage = '您目前處於離線狀態哦！等待網路恢復之後再重新送出呀~';
     if (!navigator.onLine) {
       showAiMoodReplyBubble(offlineMessage);
-      showToast('目前處於離線狀態，心情尚未送出哦！');
+      showToast('目前為離線狀態，心情尚未送出哦！');
       return;
     }
 
@@ -253,7 +253,7 @@ export function bindCampPage() {
         showToast('目前處於離線狀態，心情尚未送出哦！');
       } else {
         showAiMoodReplyBubble('哎呀！這次心情好像沒有成功送出去，請稍後再試一次哦！');
-        showToast('心情送出失敗了，請稍後再試一次哦！');
+        showToast('心情送出失敗拉，請稍後再試一次哦！');
       }
     } finally {
       if (submitMoodBtn) submitMoodBtn.disabled = false;

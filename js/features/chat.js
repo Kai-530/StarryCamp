@@ -19,8 +19,8 @@ import {
   CHAT_API_URL,
   resolveTimePhase,
   showToast,
-} from '../app.js?v=33';
-import { selectedMood } from './camp.js?v=33';
+} from '../app.js?v=34';
+import { selectedMood } from './camp.js?v=34';
 import { getWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
@@ -50,8 +50,8 @@ function createWelcomeChatMessage() {
     sender: 'bunny',
     text: `歡迎來到『莓煩惱』！有什麼心事都可以丟給我呀～讓你的煩惱『莓』有拉～無聊也可以和我聊聊哦！聊什麼都可以！但是回答不一定是正確噠～
 ⚠️警告警告
-·我的記性不好哦～可以再說一次哦
-·如果反覆提到一件事，要制止我呀
+·我的記性不好哦～可以再說一次呀
+·如果反覆提到一件事，可以制止我
 ·當話太多時，可以讓我少打一點～
 ·有時候回覆比較慢，要等我一下哦
 ·常胡言亂語！希望能包容一下我唷

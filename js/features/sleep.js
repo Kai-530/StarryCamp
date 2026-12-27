@@ -9,7 +9,7 @@ import {
   getCurrentAccountRole,
   getStoryFavoriteStorageKey,
 } from './role.js';
-import { showToast } from '../app.js?v=33';
+import { showToast } from '../app.js?v=34';
 
 /* ============================================================
    常數：故事錄音路徑、音量、收藏愛心圖、播放／暫停圖
@@ -111,7 +111,7 @@ function ensureStoryAudio() {
   });
   audio.addEventListener('error', () => {
     stopStoryPlayback(true);
-    showToast('故事錄音載入失敗，請確認 story.mp3 路徑！');
+    showToast('故事載入失敗拉！');
   });
 
   storyAudio = audio;
@@ -491,7 +491,7 @@ async function togglePlayStory() {
       storyPlaying = false;
       syncStoryPlayButtonUI(false);
       stopStoryPlayback(false);
-      showToast('無法播放故事錄音，請再點一次試試！');
+      showToast('無法播放故事錄音，請再試一次呀！');
       return;
     }
   }
