@@ -21,7 +21,7 @@ import {
   showToast,
 } from '../app.js?v=34';
 import { selectedMood } from './camp.js?v=34';
-import { getWeatherContextForAI } from './weather.js';
+import { getWeatherContextForAI, ensureWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
 /* ============================================================
@@ -218,8 +218,21 @@ function appendChatDOM(sender, text, time, customAvatar, timestamp, skipDateDivi
 /* ============================================================
    呼叫 AI 回覆 API：帶最近上下文、心情、時間相位、天氣
    ============================================================ */
+function isWeatherQuestion(text) {
+  return /(天氣|氣溫|溫度|降雨|下雨|會不會下雨|天氣預報|weather|temperature|rain)/i.test(String(text || ''));
+}
+
 async function requestAIReply(userText) {
   const roleHistory = pruneOldChatHistory();
+  let weatherResult = { context: getWeatherContextForAI(), status: 'not_requested' };
+
+  // 只有詢問天氣時才使用 GPS；未啟用定位時由 AI 在聊天訊息中提醒。
+  if (isWeatherQuestion(userText)) {
+    weatherResult = await ensureWeatherContextForAI();
+  }
+
+  const weatherContext = weatherResult?.context ?? null;
+  const weatherStatus = weatherResult?.status || 'weather_unavailable';
   const recentMessages = roleHistory
     .filter((m) => !m.isWelcome)
     .slice(-CHAT_HISTORY_CONTEXT_LIMIT)
@@ -239,7 +252,8 @@ async function requestAIReply(userText) {
       history: recentMessages,
       mood: typeof selectedMood !== 'undefined' ? selectedMood : '',
       timePhase: typeof resolveTimePhase === 'function' ? resolveTimePhase() : '',
-      weather: getWeatherContextForAI(),
+      weather: weatherContext,
+      weatherStatus,
     }),
   });
 

@@ -26,6 +26,8 @@ const weatherState = {
 };
 
 const LOCATION_CHANGE_THRESHOLD_KM = 2;
+const WEATHER_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+const WEATHER_FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
 
 /* ============================================================
    計算兩點距離（公里，Haversine）
@@ -66,6 +68,17 @@ function setWeatherValues(temperature, precipitation) {
 }
 
 /* ============================================================
+   把 Open-Meteo 的當地時間（無時區）轉成帶時區的 ISO 字串
+   ============================================================ */
+function normalizeObservedAtForAI(rawObservedAt) {
+  if (typeof rawObservedAt !== 'string' || !rawObservedAt.trim()) return null;
+  const trimmed = rawObservedAt.trim();
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+  const parsed = Date.parse(hasTimezone ? trimmed : `${trimmed}+08:00`);
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
+}
+
+/* ============================================================
    提供給聊天 AI 的天氣上下文（不暴露座標）
    ============================================================ */
 export function getWeatherContextForAI() {
@@ -79,9 +92,138 @@ export function getWeatherContextForAI() {
     temperature: weatherState.temperature,
     precipitationProbability: weatherState.precipitationProbability,
     weatherCode: Number.isFinite(weatherState.weatherCode) ? weatherState.weatherCode : null,
-    observedAt: weatherState.observedAt,
+    observedAt: normalizeObservedAtForAI(weatherState.observedAt),
     source: 'Open-Meteo'
   };
+}
+
+/* ============================================================
+   AI 天氣查詢：優先使用目前新鮮的天氣 cache；沒有才重新定位
+   ============================================================ */
+function isWeatherContextFresh(context) {
+  if (
+    !context ||
+    !Number.isFinite(context.temperature) ||
+    !Number.isFinite(context.precipitationProbability) ||
+    !context.observedAt
+  ) {
+    return false;
+  }
+
+  const parsedObserved = Date.parse(context.observedAt);
+  if (!Number.isFinite(parsedObserved)) return false;
+
+  const now = Date.now();
+  return (
+    parsedObserved <= now + WEATHER_FUTURE_TOLERANCE_MS &&
+    now - parsedObserved <= WEATHER_MAX_AGE_MS
+  );
+}
+
+async function fetchWeatherForCoordinates(latitude, longitude) {
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: 'temperature_2m,weather_code',
+    hourly: 'precipitation_probability',
+    forecast_days: '1',
+    timezone: 'auto'
+  });
+  const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
+    method: 'GET',
+    cache: 'no-store'
+  });
+  if (!response.ok) throw new Error(`Weather API HTTP ${response.status}`);
+  const data = await response.json();
+  const observedAt = data?.current?.time;
+  const hourlyTimes = data?.hourly?.time;
+  const hourlyProbabilities = data?.hourly?.precipitation_probability;
+  if (!observedAt || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
+    throw new Error('Weather API response is incomplete');
+  }
+  const hourIndex = hourlyTimes.indexOf(`${observedAt.slice(0, 13)}:00`);
+  const temperature = Number(data?.current?.temperature_2m);
+  const precipitationProbability = Number(hourlyProbabilities[hourIndex]);
+  const rawWeatherCode = data?.current?.weather_code;
+  if (
+    !Number.isFinite(temperature) ||
+    !Number.isFinite(precipitationProbability) ||
+    precipitationProbability < 0 ||
+    precipitationProbability > 100
+  ) {
+    throw new Error('Weather API returned invalid values');
+  }
+  return {
+    temperature,
+    precipitationProbability,
+    weatherCode: Number.isFinite(Number(rawWeatherCode)) ? Number(rawWeatherCode) : null,
+    observedAt,
+    source: 'Open-Meteo'
+  };
+}
+
+export async function ensureWeatherContextForAI() {
+  // 先用目前新鮮的天氣 cache（例如露營地剛抓到的天氣），避免每次問都重新定位而失敗。
+  const cachedContext = getWeatherContextForAI();
+  if (isWeatherContextFresh(cachedContext)) {
+    return { context: cachedContext, status: 'ok' };
+  }
+
+  // 沒有新鮮 cache，才檢查 GPS 是否啟用；不主動跳權限視窗。
+  if (!navigator.geolocation || localStorage.getItem(getRoleGpsStorageKey()) !== '1') {
+    return { context: null, status: 'gps_disabled' };
+  }
+
+  try {
+    const position = await new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: false,
+        timeout: 15000,
+        maximumAge: 0
+      });
+    });
+
+    const latitude = position.coords.latitude;
+    const longitude = position.coords.longitude;
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      throw new Error('GPS coordinates are invalid');
+    }
+
+    const context = await fetchWeatherForCoordinates(latitude, longitude);
+    const normalizedContext = {
+      ...context,
+      observedAt: normalizeObservedAtForAI(context.observedAt)
+    };
+    if (!isWeatherContextFresh(normalizedContext)) {
+      throw new Error('Weather data is stale or invalid');
+    }
+
+    // 同步更新頁面天氣狀態，讓聊天室與露營地顯示同一份資料。
+    weatherState.latitude = latitude;
+    weatherState.longitude = longitude;
+    weatherState.temperature = context.temperature;
+    weatherState.precipitationProbability = context.precipitationProbability;
+    weatherState.weatherCode = context.weatherCode;
+    weatherState.observedAt = context.observedAt;
+    weatherState.lastFetchedLat = latitude;
+    weatherState.lastFetchedLon = longitude;
+    weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
+    setWeatherValues(context.temperature, context.precipitationProbability);
+
+    return { context: normalizedContext, status: 'ok' };
+  } catch (error) {
+    // 重新定位失敗時，再試一次 cache。
+    const fallbackContext = getWeatherContextForAI();
+    if (isWeatherContextFresh(fallbackContext)) {
+      return { context: fallbackContext, status: 'ok' };
+    }
+    console.warn('[StarryCamp Weather] AI 天氣查詢失敗：', {
+      code: error?.code,
+      name: error?.name,
+      message: error?.message,
+    });
+    return { context: null, status: 'weather_unavailable' };
+  }
 }
 
 /* ============================================================
