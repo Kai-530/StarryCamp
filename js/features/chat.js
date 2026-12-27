@@ -40,6 +40,13 @@ const CHAT_AVATARS = {
   talk: "./assets/web/03_chat/Girl's photo_ talk.webp",
 };
 
+// 預載頭貼，避免第一次 AI 回覆時圖片空白
+window.__starryPreloadedAvatars = Object.values(CHAT_AVATARS).map((src) => {
+  const img = new Image();
+  img.src = src;
+  return img;
+});
+
 /* ============================================================
    建立歡迎訊息（第一次進聊天室或清空後用）
    ============================================================ */
