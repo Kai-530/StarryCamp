@@ -73,6 +73,27 @@ function createWelcomeChatMessage() {
 }
 
 /* ============================================================
+   瞬間貼底（無滾動動畫，專供進入聊天室與清空後用）
+   ============================================================ */
+function jumpChatToBottomInstant(box) {
+  if (!box) return;
+  const applyInstant = () => {
+    try {
+      box.scrollTo({ top: box.scrollHeight, behavior: 'instant' });
+    } catch (_) {
+      box.style.scrollBehavior = 'auto';
+      box.scrollTop = box.scrollHeight;
+      box.style.scrollBehavior = '';
+    }
+  };
+  applyInstant();
+  requestAnimationFrame(() => {
+    applyInstant();
+    requestAnimationFrame(applyInstant);
+  });
+}
+
+/* ============================================================
    過濾 AI 回覆中的 [emotion:xxx] 標籤（含全形括號、殘留與多行開頭）
    ============================================================ */
 function extractEmotionAndCleanText(rawText) {
@@ -177,7 +198,9 @@ export function renderChat() {
   history.forEach((m) => {
     appendChatDOM(m.sender, m.text, m.time, m.avatar, m.timestamp, Boolean(m.isWelcome));
   });
-  box.scrollTop = box.scrollHeight;
+
+  // 進去聊天室：直接瞬間停留在最新訊息，不要滾動動畫
+  jumpChatToBottomInstant(box);
 }
 
 /* ============================================================
@@ -299,6 +322,7 @@ export function bindChat() {
   let wasKeyboardVisible = false;
   let shouldScrollOnKeyboardOpen = false;
 
+  // 平滑滾動：只在打開鍵盤或送出／收到新訊息時使用
   const scrollChatToBottom = () => {
     if (!chatBox) return;
     requestAnimationFrame(() => {
@@ -308,6 +332,20 @@ export function bindChat() {
       });
     });
   };
+
+  // 若是從別的分頁切進 page-chat，直接瞬間貼底不跑動畫
+  const pageChat = document.getElementById('page-chat');
+  if (pageChat && typeof MutationObserver !== 'undefined') {
+    let wasChatActive = pageChat.classList.contains('active');
+    const chatVisibilityObserver = new MutationObserver(() => {
+      const isActiveNow = pageChat.classList.contains('active');
+      if (isActiveNow && !wasChatActive) {
+        jumpChatToBottomInstant(chatBox);
+      }
+      wasChatActive = isActiveNow;
+    });
+    chatVisibilityObserver.observe(pageChat, { attributes: true, attributeFilter: ['class'] });
+  }
 
   const syncViewportAndKeyboard = () => {
     const vv = window.visualViewport;
