@@ -1,10 +1,16 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v35';
+const CACHE_NAME = 'starry-camp-v36';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
 // 專案內 assets 資料夾的所有素材（依目前實際檔案清單產生）。
 const PRECACHE_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./manifest-admin.json",
+  "./manifest-user.json",
+  "./manifest-tester.json",
   "./assets/audio/story.mp3",
 
   "./assets/icons/apple-touch-icon-v2.png",
@@ -141,7 +147,7 @@ const PRECACHE_ASSETS = [
 
   "./assets/web/06_general/Texture/Texture1.webp",
   "./assets/web/06_general/Texture/Texture3.webp",
-  
+
   "./assets/web/background/00_loading.webp",
   "./assets/web/background/01_campsite.webp",
   "./assets/web/background/02_memoir.webp",
@@ -231,26 +237,62 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isStaticAsset =
-    url.pathname.startsWith('/StarryCamp/assets/') ||
-    /\.(?:css|js|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|mp3|m4a|ogg|wav)$/i.test(url.pathname);
+  // 導航請求：network-first，失敗回 cache 或 index.html
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        const fallback = await caches.match('./index.html');
+        if (fallback) return fallback;
+        return new Response('目前離線中，請稍後再連線哦', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        });
+      })
+    );
+    return;
+  }
 
-  if (isStaticAsset) {
+  const isCodeOrStyle = /\.(?:css|js)$/i.test(url.pathname);
+  const isMediaOrAsset =
+    url.pathname.startsWith('/StarryCamp/assets/') ||
+    /\.(?:webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|mp3|m4a|ogg|wav)$/i.test(url.pathname);
+
+  // CSS / JS：network-first，改版會拿到新版，失敗才回 cache
+  if (isCodeOrStyle) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          // 只將完整 200 回應存入快取；Range 206 由預載的完整 MP3 提供離線切片。
           if (response && response.status === 200 && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request.url, copy));
           }
           return response;
         })
-        .catch(() => matchCachedRequest(request))
+        .catch(() => caches.match(request))
     );
     return;
   }
 
+  // 圖片、GIF、SVG、字型、音訊：cache-first，素材沒變就不重新下載
+  if (isMediaOrAsset) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return matchCachedRequest(request);
+        return fetch(request).then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request.url, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
+
+  // 其他：network-first，失敗才回 cache
   event.respondWith(
     fetch(request).catch(() => caches.match(request))
   );

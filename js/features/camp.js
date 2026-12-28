@@ -22,7 +22,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=35';
+} from '../app.js?v=36';
 import { getAdminAuthHeaders } from './admin-auth.js';
 
 

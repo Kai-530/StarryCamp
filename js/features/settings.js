@@ -1,7 +1,7 @@
 // Settings modal controls and admin password gate.
 import { HAS_SETTINGS_BUTTON } from './role.js';
 import { authenticateAdmin, verifyAdminToken } from './admin-auth.js';
-import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=35';
+import { markAllIncomingMoodsAsSeen, renderDevLogs, syncCloudCampData, CHAT_API_URL } from '../app.js?v=36';
 import { openComposeMailModal } from './mail.js';
 
 const ADMIN_AUTH_STATE_KEY = 'starryCampAdminAuthModal';
