@@ -501,7 +501,7 @@ export function bindChat() {
     const currentHearts = getRoleHearts();
 
     if (midnightActive && currentHearts < midnightCost) {
-      showToast(`🌙 需要 ${midnightCost} 愛心才能發送哦！目前只有 ${currentHearts} 愛心，先乖乖去睡覺吧～`);
+      showToast(`🌙 目前只有 ${currentHearts} 愛心哦，先乖乖去睡覺呀～`);
       return;
     }
 
