@@ -1,20 +1,16 @@
-/* Chat page layout and conversation bubble styles. */
+/* 04-chat.css：
+聊天室頂部資訊、輸入列、輸入中動畫、訊息氣泡、日期分隔與確認按鈕游標 */
 
-/* ============================================================
-   頁面 3：聊天室基礎樣式
-   ============================================================ */
-
-/* ============================================================
-   聊天室頂部列：名稱、狀態、在線綠點
-   ============================================================ */
-.chat-header-info { flex: 1; }
+/* 聊天室對象名稱字樣 */
 .chat-name-row { font-size: 16px; font-weight: 700; }
+
+/* 聊天室在線狀態列 */
 .chat-status-row { display: flex; align-items: center; gap: 5px; font-size: 12px; opacity: 0.9; }
+
+/* 在線狀態綠點 */
 .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #5be38c; display: inline-block; }
 
-/* ============================================================
-   聊天室圖示按鈕（垃圾桶等）
-   ============================================================ */
+/* 聊天室圖示按鈕（垃圾桶等） */
 .chat-icon-btn {
   background: none;
   border: none;
@@ -23,6 +19,7 @@
   cursor: pointer;
 }
 
+/* 聊天室圖示按鈕內部圖片 */
 .chat-icon-btn img {
   width: 100%;
   height: 100%;
@@ -30,9 +27,7 @@
   display: block;
 }
 
-/* ============================================================
-   聊天室輸入列：底圖 + 輸入框 + 傳送按鈕
-   ============================================================ */
+/* 聊天室輸入列底圖與排列 */
 .chat-input-hand {
   background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
   border-top: none;
@@ -41,6 +36,7 @@
   gap: 6px;
 }
 
+/* 聊天室傳送圖片按鈕與彈跳回饋 */
 .chat-send-img-btn {
   background: transparent;
   border: none;
@@ -49,37 +45,25 @@
   transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.15s;
 }
 
+/* 傳送按鈕按壓縮放與微旋轉 */
 .chat-send-img-btn:active {
   transform: scale(0.85) rotate(-5deg);
   filter: drop-shadow(0 2px 4px rgba(232, 122, 144, 0.5));
 }
 
+/* 傳送按鈕內部圖片 */
 .chat-send-img-btn img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
+/* 輸入框提示文字顏色 */
 .chat-input-hand input::placeholder {
   color: #a8958c;
 }
 
-/* ============================================================
-   陪伴氣泡：頭像旁邊的小膠囊
-   ============================================================ */
-.companion-bubble {
-  background: rgba(255, 240, 245, 0.92);
-  border: 1.5px solid var(--pink);
-  border-radius: 999px;
-  padding: 4px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--pink-deep);
-}
-
-/* ============================================================
-   正在輸入中... 動態點點
-   ============================================================ */
+/* 正在輸入中點點容器 */
 .typing-dots {
   display: inline-flex;
   align-items: center;
@@ -88,20 +72,24 @@
   vertical-align: baseline;
 }
 
+/* 輸入中單顆點點動畫 */
 .typing-dots span {
   display: inline-block;
   font-weight: 700;
   animation: typingDotBounce 1.2s infinite ease-in-out;
 }
 
+/* 第二顆點點延遲 */
 .typing-dots span:nth-child(2) {
   animation-delay: 0.2s;
 }
 
+/* 第三顆點點延遲 */
 .typing-dots span:nth-child(3) {
   animation-delay: 0.4s;
 }
 
+/* 輸入中點點上下跳動關鍵影格 */
 @keyframes typingDotBounce {
   0%, 60%, 100% {
     opacity: 0.25;
@@ -113,30 +101,27 @@
   }
 }
 
-/* ============================================================
-   聊天訊息氣泡排版：容器
-   ============================================================ */
+/* 聊天訊息捲動容器 */
 .chat-messages-svg {
   position: absolute;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  height: auto !important;
+  height: auto !important; /* 由 top/bottom 撐開高度，避免被行內或共用高度蓋住 */
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none !important;
+  scrollbar-width: none !important; /* 隱藏 Firefox 捲軸 */
   -ms-overflow-style: none !important;
   scroll-behavior: smooth;
 }
 
+/* 隱藏聊天訊息捲軸（WebKit） */
 .chat-messages-svg::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
 }
 
-/* ============================================================
-   訊息列：左（AI）／右（使用者）
-   ============================================================ */
+/* 單筆訊息列共用排列 */
 .chat-row {
   display: flex;
   align-items: flex-start;
@@ -147,30 +132,20 @@
   flex-shrink: 0;
 }
 
+/* 左側 AI 訊息列靠左 */
 .chat-row.left {
   align-self: stretch;
   flex-direction: row;
 }
 
+/* 右側使用者訊息列靠右 */
 .chat-row.right {
   align-self: stretch;
   flex-direction: row-reverse;
   align-items: flex-start;
 }
 
-/* ============================================================
-   頭像外框：白框 + 圓形裁切
-   ============================================================ */
-.chat-avatar {
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  object-fit: cover;
-  background: #fff;
-}
-
+/* 雙層頭像外框（裁切內層放大用） */
 .chat-avatar-wrap {
   width: 36px;
   height: 36px;
@@ -178,13 +153,13 @@
   border-radius: 50%;
   border: 2px solid #fff;
   background: #fff;
-  overflow: hidden;
+  overflow: hidden; /* 裁切內層角色縮放後溢出的邊緣 */
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* 內層圖片獨立放大，白框邊緣被 overflow: hidden 裁掉，只放大裡面的角色 */
+/* 頭像內層圖片縮放基準 */
 .chat-avatar-wrap .chat-avatar {
   width: 100%;
   height: 100%;
@@ -195,15 +170,13 @@
   transform-origin: center 50%;
 }
 
-/* 只放大左側女孩頭像裡面的女孩比例，白色圓框大小不變 */
+/* 左側女孩頭像內層微放大 */
 .chat-row.left .chat-avatar-wrap .chat-avatar {
-  transform: scale(1.05); /* 數字越大女孩越放大，例如 1.15 ~ 1.3 */
+  transform: scale(1.05); /* 可調 1.15 ~ 1.3 放大角色臉部比例 */
   transform-origin: center 50%;
 }
 
-/* ============================================================
-   氣泡本體：共用樣式
-   ============================================================ */
+/* 訊息氣泡共用樣式 */
 .chat-row .chat-bubble {
   position: relative;
   display: inline-block;
@@ -224,7 +197,7 @@
   box-shadow: 0 2px 5px rgba(90, 60, 80, 0.08);
 }
 
-/* 左側 AI 氣泡：淡紫底 */
+/* 左側 AI 氣泡：淡紫底與左上尖角 */
 .chat-row.left .chat-bubble {
   background: #F0E2FA !important;
   color: #59465D !important;
@@ -232,7 +205,7 @@
   border-radius: 5px 22px 22px 22px !important;
 }
 
-/* 右側使用者氣泡：淡粉底 */
+/* 右側使用者氣泡：淡粉底與右上尖角 */
 .chat-row.right .chat-bubble {
   background: #F9DFE5 !important;
   color: #684A50 !important;
@@ -240,9 +213,7 @@
   border-radius: 22px 5px 22px 22px !important;
 }
 
-/* ============================================================
-   訊息時間：白字 + 陰影
-   ============================================================ */
+/* 訊息時間戳記 */
 .chat-row .chat-time {
   flex-shrink: 0;
   align-self: flex-end;
@@ -252,9 +223,7 @@
   text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
 }
 
-/* ============================================================
-   小螢幕：氣泡與頭像縮小
-   ============================================================ */
+/* 小螢幕（≤480px）氣泡與頭像微調 */
 @media (max-width: 480px) {
   .chat-row .chat-bubble {
     max-width: 70%;
@@ -269,10 +238,7 @@
   }
 }
 
-/* ============================================================
-   聊天室「每日日期分隔列」
-   ============================================================ */
-
+/* 聊天室每日日期分隔列外層 */
 .chat-date-divider {
   width: 100%;
   display: flex;
@@ -282,6 +248,7 @@
   pointer-events: none;
 }
 
+/* 聊天室每日日期分隔膠囊 */
 .chat-date-divider span {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.72);
@@ -291,15 +258,13 @@
   backdrop-filter: blur(4px);
 }
 
-/* ============================================================
-   電腦版滑鼠游標：角色區 & 刪除彈窗按鈕改為可點擊手勢
-   ============================================================ */
-/* 刪除確認彈窗（刪除聊天紀錄／刪除信件）的取消與確認按鈕 */
+/* 刪除確認彈窗（刪除聊天紀錄／刪除信件）的取消與確認按鈕游標 */
 #global-confirm-delete #btn-global-cancel,
 #global-confirm-delete #btn-global-confirm,
 #clear-chat-confirm-modal #btn-cancel-clear,
 #clear-chat-confirm-modal #btn-confirm-clear,
 #global-confirm-delete .confirm-actions button img,
 #clear-chat-confirm-modal .confirm-actions button img {
-  cursor: pointer !important;
+  cursor: pointer !important; /* 確保按鈕與圖片都顯示可點擊手勢 */
 }
+

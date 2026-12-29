@@ -1,23 +1,22 @@
-/* Feature styles are imported in their original cascade order. */
-@import url("./01-base-layout.css");
-@import url("./02-camp.css");
-@import url("./03-memories.css");
-@import url("./04-chat.css");
-@import url("./05-food.css");
-@import url("./06-navigation-and-sleep.css");
-@import url("./07-shared-modals.css");
-@import url("./08-global-and-food-overrides.css");
-@import url("./09-mail-settings-and-prompts.css");
-@import url("./10-mail-and-memory-overrides.css");
-@import url("./11-bubbles-and-interactions.css");
-@import url("./12-camp-overrides.css");
-@import url("./13-mobile-layout-overrides.css");
-@import url("./14-chat-keyboard.css");
-@import url("./15-sleep-and-story-overrides.css");
-@import url("./16-mail-dialog-overrides.css");
-@import url("./17-food-and-chat-overrides.css");
-@import url("./18-camp-keyboard.css");
-@import url("./19-animation.css");
-@import url("./20-ios-safari.css");
-@import url("./21-ios-pwa.css");
-@import url("./22-admin-auth.css");
+@import url("./01-base-layout.css");           /* 基礎版面、變數與全站骨架 */
+@import url("./02-camp.css");                  /* 露營地主畫面與互動區塊 */
+@import url("./03-memories.css");              /* 回憶簿與拍立得牆樣式 */
+@import url("./04-chat.css");                  /* 聊天室基礎外觀 */
+@import url("./05-food.css");                  /* 吃飯頁基礎版面與菜單 */
+@import url("./06-navigation-and-sleep.css");   /* 底部導覽、拖曳替身與睡覺頁基礎 */
+@import url("./07-shared-modals.css");          /* 共用彈窗外框與動畫 */
+@import url("./08-global-and-food-overrides.css"); /* 全站與吃飯頁早期覆寫 */
+@import url("./09-mail-settings-and-prompts.css"); /* 信箱、設定、寫信與提示彈窗 */
+@import url("./10-mail-and-memory-overrides.css"); /* 信箱列表與回憶詳情覆寫 */
+@import url("./11-bubbles-and-interactions.css"); /* 氣泡、按壓回饋與彈窗微調 */
+@import url("./12-camp-overrides.css");         /* 露營地天氣、徽章與彈窗覆寫 */
+@import url("./13-mobile-layout-overrides.css"); /* 手機實機版面與彈窗比例覆寫 */
+@import url("./14-chat-keyboard.css");          /* 聊天室頂部列、遮罩與鍵盤位移 */
+@import url("./15-sleep-and-story-overrides.css"); /* 睡覺頁白噪音、故事書與進度條 */
+@import url("./16-mail-dialog-overrides.css");  /* 信件閱讀與寫信彈窗最終版面 */
+@import url("./17-food-and-chat-overrides.css");  /* 吃飯頁層級、載入角色與刪除確認彈窗 */
+@import url("./18-camp-keyboard.css");          /* 露營地鍵盤上移最終覆寫 */
+@import url("./19-animation.css");              /* 分頁柔和動畫（星星／Z 字） */
+@import url("./20-ios-safari.css");             /* iOS Safari 分頁專屬修正 */
+@import url("./21-ios-pwa.css");                /* iOS PWA standalone 安全區修正 */
+@import url("./22-admin-auth.css");              /* 管理者 PIN 驗證彈窗 */

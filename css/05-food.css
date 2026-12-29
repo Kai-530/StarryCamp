@@ -1,57 +1,9 @@
-/* Food page menu, hunger controls, and feeding visuals. */
+/* 05-food.css：
+吃好好分頁頂部狀態、拖曳提示、飽足感進度條、食物選單拖曳、餵食紀錄與共用圖示按鈕 */
 
-/* ============================================================
-   頁面 4：吃飯
-   ============================================================ */
-
-/* ============================================================
-   頂部列：木牌標題、飽足感藥丸
-   ============================================================ */
-.eat-top-bar { align-items: center; }
-
-.wood-sign-title {
-  background: #f5dcc4;
-  border: 2.5px solid #9c6f52;
-  border-radius: 16px;
-  padding: 5px 14px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--brown);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-}
-
-.fullness-pill {
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  padding: 5px 10px;
-}
-
-.pill-badge.full-pill {
-  background-image: url('../assets/ui/04_meal/Full frame.webp');
-  padding: 7px 14px 7px 38px;
-}
-
-/* ============================================================
-   拖曳提示：粉紅框 + 文字
-   ============================================================ */
-.hand-drag-hint {
-  background: url('../assets/web/06_general/Frame/Frame1.webp') center/100% 100% no-repeat;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.8cqw;
-  font-weight: 700;
-  padding-left: 11%;
-  white-space: nowrap;
-}
-
-/* ============================================================
-   飽足感文字與進度條
-   ============================================================ */
+/* 飽足感數值文字置中與等寬數字 */
 .fullness-label-svg {
-  display: flex !important;
+  display: flex !important; /* 蓋過共用畫布元素預設排版 */
   align-items: center !important;
   justify-content: center !important;
   font-size: 3.5cqw !important;
@@ -65,11 +17,13 @@
   transform: translateY(-2px) !important;
 }
 
+/* 飽足感進度條裁切容器 */
 .fullness-bar-clip {
   overflow: hidden;
   transition: width 0.35s ease;
 }
 
+/* 飽足感進度條填滿底圖 */
 .fullness-fill-img {
   width: 25.60cqw;
   height: 100%;
@@ -77,28 +31,29 @@
   display: block;
 }
 
-/* ============================================================
-   食物選單層：底圖、可拖曳食物、鎖定狀態
-   ============================================================ */
+/* 食物選單畫布層 */
 .svg-food-layer {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  pointer-events: none; /* 讓空白處不擋住底層元素 */
 }
 
+/* 食物按鈕底圖停用點擊 */
 .svg-food-btn-bg {
   pointer-events: none;
 }
 
+/* 可拖曳食物項目 */
 .svg-food-drag-item {
-  pointer-events: auto;
+  pointer-events: auto; /* 單一食物恢復可拖曳與點擊 */
   background: transparent;
   border: none;
   padding: 0;
   cursor: grab;
-  touch-action: none;
+  touch-action: none; /* 防止觸控拖曳時被瀏覽器捲動中斷 */
 }
 
+/* 可拖曳食物圖片 */
 .svg-food-drag-item img {
   width: 100%;
   height: 100%;
@@ -106,15 +61,13 @@
   pointer-events: none;
 }
 
-/* 食物鎖定狀態（餵食動畫期間） */
+/* 餵食動畫期間鎖定食物 */
 .svg-food-drag-item.is-food-locked {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* ============================================================
-   餵食紀錄三格
-   ============================================================ */
+/* 餵食紀錄單行底圖與截斷 */
 .feed-log-line {
   background: url('../assets/web/03_chat/Message sending box.webp') center/100% 100% no-repeat;
   display: flex;
@@ -130,23 +83,7 @@
   text-overflow: ellipsis;
 }
 
-/* ============================================================
-   狗狗台詞氣泡
-   ============================================================ */
-.puppy-quote-overlay {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.4cqw;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--brown);
-  text-align: center;
-}
-
-/* ============================================================
-   共用圖示按鈕（無底、無框）
-   ============================================================ */
+/* 共用無底無框圖示按鈕 */
 .svg-icon-btn {
   background: transparent;
   border: none;
@@ -154,9 +91,9 @@
   cursor: pointer;
 }
 
+/* 共用圖示按鈕內部圖片 */
 .svg-icon-btn img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-

@@ -1,85 +1,13 @@
-/* Memory wall cards and memory page presentation. */
+/* 03-memories.css：
+回憶牆拍立得格線、日記底圖卡片與底部語錄貼紙 */
 
-/* ============================================================
-   頁面 2：回憶牆
-   ============================================================ */
-
-/* ============================================================
-   頁面頂部標題列：左右留白 + 中間標題
-   ============================================================ */
-.page-top-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: clamp(6px, 1.5vw, 12px);
-}
-
-.spacer-36 { width: clamp(28px, 8vw, 36px); }
-
-.memories-title-wrap {
-  text-align: center;
-}
-
-/* ============================================================
-   回憶牆標題：3D 立體字 + 副標題
-   ============================================================ */
-.memories-3d-title {
-  margin: 0;
-  font-family: 'Fredoka', sans-serif;
-  font-size: clamp(24px, 7.2cqw, 32px);
-  color: #ffb8c6;
-  -webkit-text-stroke: 1.5px #fff;
-  text-shadow: 0 3px 0 #d47b90, 0 6px 14px rgba(0, 0, 0, 0.35);
-}
-
-.memories-subtitle {
-  margin: 2px 0 0;
-  color: #fff6ee;
-  font-size: clamp(11px, 3cqw, 13px);
-  font-weight: 700;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-}
-
-/* ============================================================
-   回憶牆版面：拍立得格線 + 底部語錄
-   ============================================================ */
-.memories-board {
-  flex: 1;
-  padding: clamp(10px, 3cqw, 16px) clamp(10px, 3cqw, 14px) clamp(8px, 2.5cqw, 12px) clamp(14px, 4.5cqw, 22px);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.polaroid-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(8px, 2.5cqw, 12px);
-}
-
-/* ============================================================
-   日記底圖卡片（用在回憶牆）
-   ============================================================ */
-.diary-bg-card {
-  background: url('../assets/ui/01_campsite/Diary.webp') center/100% 100% no-repeat;
-  border: none;
-  box-shadow: none;
-  padding: clamp(14px, 4cqw, 20px) clamp(12px, 3.8cqw, 18px) clamp(12px, 3.8cqw, 18px) clamp(18px, 5.5cqw, 26px);
-}
-
-.diary-bg-card::before,
-.diary-bg-card .notebook-rings {
-  display: none;
-}
-
-/* ============================================================
-   拍立得卡片：底圖、照片框、鎖定遮罩、標題、日期
-   ============================================================ */
+/* 拍立得卡片位置微調 */
 .svg-polaroid-layer .polaroid-card {
   position: absolute;
-  margin-left: -2% !important;
+  margin-left: -2% !important; /* 蓋過共用拍立得水平對齊 */
 }
 
+/* 拍立得卡片底圖與互動 */
 .polaroid-card {
   position: relative;
   background: url('../assets/web/02_memoir/Polaroid photos.webp') center/100% 100% no-repeat;
@@ -88,7 +16,7 @@
   box-shadow: none;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.16s ease-out, filter 0.16s ease-out !important;
+  transition: transform 0.16s ease-out, filter 0.16s ease-out !important; /* 確保懸停/點擊過渡不被覆寫 */
   transform-origin: center center !important;
   display: flex;
   flex-direction: column;
@@ -96,10 +24,12 @@
   filter: brightness(0.95) saturate(1) contrast(1);
 }
 
+/* 隱藏拍立得卡片偽元素邊框 */
 .polaroid-card::before {
   display: none;
 }
 
+/* 拍立得照片裁切框與傾斜角度 */
 .polaroid-photo-wrap {
   position: relative;
   width: 85%;
@@ -107,11 +37,12 @@
   margin: 0 auto;
   border-radius: clamp(3px, 1cqw, 6px);
   border: clamp(1.5px, 0.5cqw, 2.5px) solid #9f7782;
-  transform: translate(-2.5%, -3%) rotate(-7deg) scale(1.06);
+  transform: translate(-2.5%, -3%) rotate(-7deg) scale(1.06); /* 對齊拍立得底圖內框 */
   overflow: hidden;
   background: transparent;
 }
 
+/* 拍立得照片圖片設定 */
 .polaroid-photo-wrap img {
   width: 100%;
   height: 100%;
@@ -120,31 +51,7 @@
   filter: brightness(1) saturate(1) contrast(1);
 }
 
-.polaroid-card.locked .polaroid-photo-wrap img {
-  filter: blur(8px) brightness(0.75);
-  transform: scale(1.1);
-}
-
-.polaroid-lock-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: clamp(9px, 2.4cqw, 11.5px);
-  line-height: 1.25;
-  font-weight: 700;
-  padding: 4%;
-  background: rgba(50, 40, 60, 0.35);
-}
-
-.lock-icon {
-  font-size: clamp(13px, 3.8cqw, 19px);
-  margin-bottom: 2px;
-}
-
+/* 拍立得標題文字與傾斜 */
 .polaroid-title {
   position: relative;
   font-size: clamp(9.5px, 3.4cqw, 14px) !important;
@@ -156,6 +63,7 @@
   line-height: 1.2;
 }
 
+/* 拍立得日期文字與傾斜 */
 .polaroid-date {
   position: relative;
   font-size: clamp(8.5px, 2.9cqw, 12px) !important;
@@ -165,32 +73,4 @@
   display: inline-block;
   font-weight: 700 !important;
   line-height: 1.2;
-}
-
-/* ============================================================
-   底部語錄氣泡 + 貼紙
-   ============================================================ */
-.memories-footer {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: clamp(8px, 2.2cqw, 12px);
-}
-
-.quote-bubble {
-  background: #fff0f4;
-  border: 2px dashed #e5b3c0;
-  border-radius: clamp(12px, 4cqw, 18px);
-  padding: clamp(7px, 2.2cqw, 10px) clamp(10px, 3.2cqw, 14px);
-  font-size: clamp(11px, 3cqw, 13px);
-  font-weight: 700;
-  line-height: 1.45;
-}
-
-.memories-sticker {
-  width: clamp(86px, 28cqw, 130px);
-  height: auto;
-  flex-shrink: 0;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
 }

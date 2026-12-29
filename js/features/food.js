@@ -76,7 +76,6 @@ export function renderFoodMenu() {
     const btn = document.createElement('button');
     btn.className = 'svg-el svg-food-drag-item';
     btn.type = 'button';
-    btn.title = item.name;
     btn.disabled = isFoodActionLocked;
     btn.classList.toggle('is-food-locked', isFoodActionLocked);
     btn.style.left = iconPos.left;

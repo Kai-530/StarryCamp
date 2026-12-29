@@ -1,8 +1,7 @@
-/* Mail reader and compose modal final layout overrides. */
+/* 16-mail-dialog-overrides.css：
+信件閱讀彈窗與管理者寫信彈窗最終版面、自適應變數與按鈕對齊 */
 
-/* ============================================================
-   信件閱讀彈窗：卡片尺寸、內縮、標題換行
-   ============================================================ */
+/* 信件閱讀彈窗：卡片尺寸、內縮與自適應間距變數 */
 #mail-reader-modal .settings-bg-card.mail-reader-card,
 #mail-reader-modal[data-reader-source="settings"] .settings-bg-card,
 #mail-reader-modal[data-reader-source="inbox"] .settings-bg-card {
@@ -37,9 +36,7 @@
   box-sizing: border-box !important;
 }
 
-/* ============================================================
-   信件閱讀彈窗：標題與日期
-   ============================================================ */
+/* 信件閱讀彈窗：重置舊版標題定位與截斷 */
 #mail-reader-modal .settings-ribbon-header,
 #mail-reader-modal #reader-mail-title {
   position: static !important;
@@ -59,6 +56,7 @@
   flex-shrink: 0 !important;
 }
 
+/* 信件閱讀彈窗：移除緞帶底圖與多餘留白 */
 #mail-reader-modal .settings-ribbon-header {
   width: 100% !important;
   margin: 0 !important;
@@ -66,6 +64,7 @@
   background: transparent !important;
 }
 
+/* 信件閱讀彈窗：主旨寬度與字級 */
 #mail-reader-modal #reader-mail-title {
   width: 100% !important;
   max-width: 13.2em !important;
@@ -75,6 +74,7 @@
   font-size: clamp(16px, 4.3cqw, 20px) !important;
 }
 
+/* 信件閱讀彈窗：日期與主旨間距 */
 #mail-reader-modal .mail-reader-time {
   font-size: clamp(11px, 3cqw, 12.5px) !important;
   color: var(--brown-soft) !important;
@@ -84,9 +84,7 @@
   flex-shrink: 0 !important;
 }
 
-/* ============================================================
-   信件閱讀彈窗：回覆記錄區塊
-   ============================================================ */
+/* 信件閱讀彈窗：回覆記錄區塊 */
 #mail-reader-modal .mail-reader-thread-section {
   flex: 1 1 auto !important;
   min-height: 92px !important;
@@ -97,6 +95,7 @@
   overflow: hidden !important;
 }
 
+/* 信件閱讀彈窗：區塊標籤間距 */
 #mail-reader-modal .mail-reader-thread-section > label,
 #mail-reader-modal .mail-reader-reply-section > label {
   display: block !important;
@@ -104,6 +103,7 @@
   flex-shrink: 0 !important;
 }
 
+/* 信件閱讀彈窗：回覆記錄捲動區 */
 #mail-reader-modal #reader-mail-body.mail-reader-body {
   flex: 1 1 auto !important;
   min-height: 70px !important;
@@ -120,11 +120,13 @@
   box-sizing: border-box !important;
 }
 
+/* 隱藏回覆記錄捲軸（WebKit） */
 #mail-reader-modal #reader-mail-body.mail-reader-body::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
 }
 
+/* 回覆記錄子元件撐滿寬度 */
 #mail-reader-modal #reader-mail-body.mail-reader-body > * {
   width: 100% !important;
   max-width: 100% !important;
@@ -133,9 +135,7 @@
   box-sizing: border-box !important;
 }
 
-/* ============================================================
-   信件閱讀彈窗：寫下你的回覆區塊
-   ============================================================ */
+/* 信件閱讀彈窗：「寫下你的回覆」外層 */
 #mail-reader-modal .mail-reader-reply-section {
   flex: 0 0 auto !important;
   width: 100% !important;
@@ -144,6 +144,7 @@
   box-sizing: border-box !important;
 }
 
+/* 信件閱讀彈窗：回覆輸入框與唯讀／停用態 */
 #mail-reader-modal #reader-reply-input,
 #mail-reader-modal #reader-reply-input:disabled,
 #mail-reader-modal #reader-reply-input[readonly] {
@@ -167,15 +168,14 @@
   box-sizing: border-box !important;
 }
 
+/* 回覆輸入框 placeholder 樣式 */
 #mail-reader-modal #reader-reply-input::placeholder {
   text-align: left !important;
   color: #8c6a5d !important;
   opacity: 0.9 !important;
 }
 
-/* ============================================================
-   信件閱讀彈窗：按鈕區塊與送出按鈕
-   ============================================================ */
+/* 信件閱讀彈窗：底部按鈕列重置定位 */
 #mail-reader-modal .mail-reader-footer,
 #mail-reader-modal[data-reader-source="settings"] .compose-modal-footer,
 #mail-reader-modal[data-reader-source="inbox"] .compose-modal-footer {
@@ -194,6 +194,7 @@
   align-items: center !important;
 }
 
+/* 信件閱讀彈窗：送出回覆按鈕尺寸 */
 #mail-reader-modal #btn-submit-reply {
   width: min(var(--reader-btn-width, 168px), 75%) !important;
   min-width: 0 !important;
@@ -208,9 +209,7 @@
   box-sizing: border-box !important;
 }
 
-/* ============================================================
-   管理者「寫信彈窗」：無標題版、比照回覆界面
-   ============================================================ */
+/* 管理者寫信彈窗：無標題版變數與卡片尺寸 */
 #compose-mail-modal .settings-bg-card {
   --compose-pad-x: 30px;
   --compose-pad-top: clamp(46px, 7.2dvh, 60px);
@@ -241,15 +240,13 @@
   box-sizing: border-box !important;
 }
 
-/* 隱藏寫信彈窗的標題彩帶（若 HTML 還留著） */
+/* 隱藏寫信彈窗殘留的標題彩帶 */
 #compose-mail-modal .settings-ribbon-header,
 #compose-mail-modal #compose-modal-title {
   display: none !important;
 }
 
-/* ============================================================
-   寫信彈窗：區塊基礎設定
-   ============================================================ */
+/* 寫信彈窗：欄位區塊基礎設定 */
 #compose-mail-modal .setting-section {
   flex: 0 0 auto !important;
   width: 100% !important;
@@ -261,14 +258,17 @@
   box-sizing: border-box !important;
 }
 
+/* 收件對象區塊下方間距 */
 #compose-mail-modal .setting-section:has(#compose-recipient-select) {
   margin-bottom: var(--compose-gap-after-recipient) !important;
 }
 
+/* 信件主旨區塊下方間距 */
 #compose-mail-modal .setting-section:has(#compose-mail-title-input) {
   margin-bottom: var(--compose-gap-after-title) !important;
 }
 
+/* 寫信彈窗：欄位標籤樣式 */
 #compose-mail-modal .setting-section > label {
   display: block !important;
   font-size: 13.5px !important;
@@ -277,9 +277,7 @@
   margin-bottom: var(--compose-label-gap) !important;
 }
 
-/* ============================================================
-   寫信彈窗：收件對象選單
-   ============================================================ */
+/* 寫信彈窗：收件對象外框重置 */
 #compose-mail-modal .custom-select-frame {
   position: relative !important;
   display: block !important;
@@ -293,6 +291,7 @@
   box-sizing: border-box !important;
 }
 
+/* 寫信彈窗：收件對象下拉選單與自訂箭頭 */
 #compose-mail-modal .custom-select-frame select {
   display: block !important;
   width: 100% !important;
@@ -314,9 +313,7 @@
   box-sizing: border-box !important;
 }
 
-/* ============================================================
-   寫信彈窗：信件標題輸入框
-   ============================================================ */
+/* 寫信彈窗：主旨輸入框 */
 #compose-mail-modal #compose-mail-title-input,
 #compose-mail-modal .custom-frame-input {
   display: block !important;
@@ -335,15 +332,14 @@
   box-sizing: border-box !important;
 }
 
+/* 寫信彈窗：主旨 placeholder 對齊 */
 #compose-mail-modal #compose-mail-title-input::placeholder,
 #compose-mail-modal .custom-frame-input::placeholder {
   text-align: left !important;
   padding-left: 0 !important;
 }
 
-/* ============================================================
-   寫信彈窗：信件內文 textarea
-   ============================================================ */
+/* 寫信彈窗：內文區塊彈性撐開 */
 #compose-mail-modal .setting-section:has(textarea),
 #compose-mail-modal .compose-body-section {
   flex: 1 1 auto !important;
@@ -352,6 +348,7 @@
   margin-bottom: var(--compose-gap-before-btn) !important;
 }
 
+/* 寫信彈窗：內文 textarea 樣式 */
 #compose-mail-modal textarea,
 #compose-mail-modal .custom-textarea {
   display: block !important;
@@ -376,6 +373,7 @@
   box-sizing: border-box !important;
 }
 
+/* 寫信彈窗：內文 placeholder 樣式 */
 #compose-mail-modal textarea::placeholder,
 #compose-mail-modal .custom-textarea::placeholder {
   text-align: left !important;
@@ -383,9 +381,7 @@
   opacity: 0.9 !important;
 }
 
-/* ============================================================
-   寫信彈窗：底部送出按鈕
-   ============================================================ */
+/* 寫信彈窗：底部按鈕列重置定位 */
 #compose-mail-modal .compose-modal-footer {
   position: static !important;
   top: auto !important;
@@ -402,6 +398,7 @@
   align-items: center !important;
 }
 
+/* 寫信彈窗：送出按鈕尺寸 */
 #compose-mail-modal .submit-mail-btn,
 #compose-mail-modal .compose-modal-footer button {
   width: min(var(--compose-btn-width, 140px), 75%) !important;

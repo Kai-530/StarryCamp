@@ -1,30 +1,29 @@
-/* Tab navigation and sleep/story page base styles. */
+/* 06-navigation-and-sleep.css：
+底部導覽列滑動與分頁按鈕、吃飯頁拖曳熱點與跟隨圖示、睡覺頁遮罩／標籤／白噪音樣式 */
 
-/* ============================================================
-   1. 底部導覽列 Click status：滑動與微彈動畫
-   ============================================================ */
+/* 底部導覽列 Click status：滑動過渡與層級 */
 .nav-click-status {
   position: absolute;
   pointer-events: none;
   z-index: 0;
   transform-origin: center center;
   transition: left 0.28s cubic-bezier(0.25, 1.15, 0.5, 1),
-              width 0.28s cubic-bezier(0.25, 1.15, 0.5, 1) !important;
+  width 0.28s cubic-bezier(0.25, 1.15, 0.5, 1) !important; /* 蓋過共用導覽列轉場 */
 }
 
+/* 點擊導覽列時的微彈動畫觸發 */
 .nav-click-status.is-bouncing {
   animation: navClickSoftPop 0.26s ease-out !important;
 }
 
+/* 導覽列微彈關鍵影格 */
 @keyframes navClickSoftPop {
   0% { transform: scale(0.97, 1.02); }
   50% { transform: scale(1.025, 0.98); }
   100% { transform: scale(1, 1); }
 }
 
-/* ============================================================
-   2. 吃飯頁：角色圖與狗狗嘴巴熱點
-   ============================================================ */
+/* 吃飯頁：角色圖與投影 */
 .eat-chars-img {
   width: 100%;
   max-width: none;
@@ -35,6 +34,7 @@
   filter: drop-shadow(0 8px 14px rgba(24, 16, 40, 0.32));
 }
 
+/* 吃飯頁：狗狗嘴巴拖放熱點 */
 .puppy-mouth-target {
   position: absolute;
   right: 18%;
@@ -46,21 +46,21 @@
   transition: border-color 0.2s, background 0.2s;
 }
 
+/* 食物靠近狗狗嘴巴時的高亮框 */
 .puppy-mouth-target.highlight {
   border-color: #ff8ca8;
   background: rgba(255, 192, 208, 0.28);
 }
 
-/* ============================================================
-   3. 拖拉食物時的跟隨圖示
-   ============================================================ */
+/* 拖拉食物跟隨浮層 */
 .drag-ghost {
   position: fixed;
-  z-index: 9999;
+  z-index: 9999; /* 浮在全站最上層避免被遮擋 */
   pointer-events: none;
   transform: translate(-50%, -50%) scale(1.2);
 }
 
+/* 拖拉食物跟隨圖片 */
 .drag-ghost img {
   width: 64px;
   height: 64px;
@@ -69,9 +69,7 @@
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
 }
 
-/* ============================================================
-   4. 睡覺頁：夜間遮罩
-   ============================================================ */
+/* 睡覺頁：夜間遮罩 */
 .sleep-dark-overlay {
   position: absolute;
   inset: 0;
@@ -81,9 +79,7 @@
   transition: opacity 0.5s ease;
 }
 
-/* ============================================================
-   5. 睡覺頁：文字標籤基礎樣式
-   ============================================================ */
+/* 睡覺頁：文字標籤共用排版 */
 .sleep-label-text {
   display: flex;
   align-items: center;
@@ -96,26 +92,31 @@
   z-index: 4;
 }
 
+/* 睡覺頁：頂部標題字級 */
 .sleep-header-label {
   font-size: 5.5cqw;
   font-weight: 700;
 }
 
+/* 睡覺頁：故事書標題字級 */
 .sleep-book-title {
   font-size: 5cqw;
 }
 
+/* 睡覺頁：故事名稱靠左對齊 */
 .sleep-story-title {
   justify-content: flex-start;
   font-size: 4.3cqw;
 }
 
+/* 睡覺頁：故事時間字樣 */
 .sleep-story-time {
   font-size: 4cqw;
   font-weight: 700;
   color: var(--brown-soft);
 }
 
+/* 睡覺頁：白噪音與翻頁模式標籤 */
 .sleep-wn-title,
 .sleep-wn-item,
 .sleep-mode-label {
@@ -123,9 +124,7 @@
   font-size: 4cqw;
 }
 
-/* ============================================================
-   睡覺頁：晚安文字
-   ============================================================ */
+/* 睡覺頁：晚安提示文字 */
 .sleep-goodnight-text {
   display: flex;
   align-items: center;
@@ -135,12 +134,10 @@
   font-weight: 700;
   color: var(--brown);
   line-height: 1.35;
-  padding-right: 8px !important;
+  padding-right: 8px !important; /* 避開右側裝飾圖示 */
 }
 
-/* ============================================================
-   6. 睡覺頁：白噪音按鈕外觀重置與 active 濾鏡
-   ============================================================ */
+/* 睡覺頁：白噪音按鈕外觀與焦點框重置 */
 #page-sleep .wn-btn,
 #page-sleep .wn-btn.active,
 #page-sleep .wn-btn:focus,
@@ -151,22 +148,18 @@
   box-shadow: none !important;
 }
 
-/* 白噪音按鈕 active 時保留濾鏡 */
+/* 睡覺頁：白噪音啟用狀態濾鏡 */
 #page-sleep .wn-btn.active {
   filter: saturate(var(--ui-sat)) contrast(var(--ui-con)) brightness(var(--ui-bri)) !important;
 }
 
-/* ============================================================
-   7. 睡覺頁：海浪／下雨按鈕微幅上移
-   ============================================================ */
+/* 睡覺頁：海浪與下雨按鈕微調垂直位置 */
 #page-sleep .wn-btn[data-noise="ocean"],
 #page-sleep .wn-btn[data-noise="rain"] {
   margin-top: -1.5px !important;
 }
 
-/* ============================================================
-   8. 底部雲朵五分頁導覽列
-   ============================================================ */
+/* 底部五分頁雲朵導覽列底板 */
 .bottom-nav {
   position: relative;
   z-index: 25;
@@ -177,9 +170,7 @@
   padding: 8px 8px calc(env(safe-area-inset-bottom, 4px) + 4px);
 }
 
-/* ============================================================
-   9. 底部導覽列
-   ============================================================ */
+/* 底部導覽列單一按鈕 */
 .nav-tab {
   border: none;
   background: transparent;
@@ -193,10 +184,16 @@
   border-radius: 18px;
 }
 
+/* 導覽列圖示尺寸 */
 .nav-img-icon {
   width: 32px;
   height: 32px;
   object-fit: contain;
 }
+
+/* 導覽列文字標籤 */
 .nav-label { font-size: 11px; font-weight: 900; }
+
+/* 啟用中導覽列文字顏色 */
 .nav-tab.active { color: var(--brown); }
+

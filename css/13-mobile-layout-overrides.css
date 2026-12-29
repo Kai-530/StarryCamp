@@ -1,10 +1,9 @@
-/* Mobile viewport and cross-feature responsive layout fixes. */
+/* 13-mobile-layout-overrides.css：
+手機實機版面、通知鈴鐺隱藏、拍立得信紙、回覆框置中、彈窗比例與吃飯頁微調 */
 
-/* ============================================================
-   手機實機版面跑位修正
-   ============================================================ */
+/* 手機寬度（≤600px）實機版面跑位修正 */
 @media screen and (max-width: 600px) {
-  /* 1. 讓食物圖示在手機上嚴格遵守自身框線大小，避免放大重疊 */
+  /* 食物圖示限制在框線內避免重疊 */
   #page-eat #food-menu-grid .svg-food-drag-item {
     overflow: hidden;
     display: flex;
@@ -12,6 +11,7 @@
     justify-content: center;
   }
 
+  /* 食物圖片縮放與適應 */
   #page-eat #food-menu-grid .svg-food-drag-item img {
     width: 88% !important;
     height: 88% !important;
@@ -19,40 +19,14 @@
     max-height: 100%;
     object-fit: contain !important;
   }
-
-  /* 2. 吃飯頁下方三筆餵食記錄框內文字置中、不超出圓角框 */
-  #page-eat .feed-log-line {
-    font-size: clamp(10px, 2.8cqw, 13px) !important;
-    padding: 0 10px !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  /* 3. 拍立得信紙彈窗在窄手機螢幕上的安全邊距 */
-  #memory-modal .memory-card-container {
-    width: 84vw !important;
-    max-width: 350px !important;
-    height: auto !important;
-    aspect-ratio: 3 / 4.3 !important;
-    max-height: 78dvh !important;
-  }
-
-  #memory-modal .memory-card-content {
-    padding: 68px 24px 36px 24px !important;
-  }
 }
 
-/* ============================================================
-   OneSignal 通知鈴鐺隱藏修正
-   覆蓋 page-camp 中 display: inline-flex !important 的定位樣式
-   ============================================================ */
+/* OneSignal 通知鈴鐺隱藏狀態覆寫 */
 #page-camp #btn-push-bell.hidden {
   display: none !important;
 }
 
-/* ============================================================
-   拍立得回憶信紙：跨手機一致排版
-   ============================================================ */
+/* 拍立得回憶信紙：外框比例與 3D 透視 */
 #memory-modal .memory-card-container {
   position: relative;
   width: min(84vw, 350px) !important;
@@ -63,6 +37,7 @@
   perspective: 1000px;
 }
 
+/* 拍立得回憶信紙：內容區對齊與內距 */
 #memory-modal .memory-card-content {
   position: absolute;
   inset: 0;
@@ -76,6 +51,7 @@
   box-sizing: border-box;
 }
 
+/* 拍立得回憶信紙：標題字級與間距 */
 #memory-modal .memory-title {
   margin: 0 0 4px 0 !important;
   font-size: clamp(16px, 5.6cqw, 20px) !important;
@@ -84,6 +60,7 @@
   color: var(--brown);
 }
 
+/* 拍立得回憶信紙：日期字級與間距 */
 #memory-modal .memory-date {
   margin: 0 0 35px 0 !important;
   font-size: clamp(11px, 3.6cqw, 13px) !important;
@@ -91,6 +68,7 @@
   color: var(--brown-soft);
 }
 
+/* 拍立得回憶信紙：內文捲動與隱藏捲軸 */
 #memory-modal .memory-desc {
   flex: 1 1 auto;
   width: 100%;
@@ -108,11 +86,13 @@
   -ms-overflow-style: none !important;
 }
 
+/* 隱藏拍立得內文捲軸（WebKit） */
 #memory-modal .memory-desc::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
 }
 
+/* 拍立得回憶信紙：關閉鈕定位與尺寸 */
 #memory-modal .memory-close-btn {
   position: absolute;
   top: 4%;
@@ -122,9 +102,7 @@
   z-index: 10;
 }
 
-/* ============================================================
-   覆蓋修正：等待回覆文字兩行置中 + 跨裝置尺寸一致化
-   ============================================================ */
+/* 等待回覆與相關輸入框：兩行置中對齊（範圍偏廣，刪改前先確認） */
 textarea,
 [class*="reply"] textarea,
 [id*="reply"] textarea,
@@ -142,6 +120,7 @@ textarea,
   box-sizing: border-box !important;
 }
 
+/* 唯讀或停用 textarea 內距與置中 */
 textarea[readonly],
 textarea:disabled {
   text-align: center !important;
@@ -154,9 +133,7 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
-/* ============================================================
-   跨手機尺寸／電腦預覽：統一外框與卡片比例
-   ============================================================ */
+/* 桌機／寬螢幕外框最大寬度 */
 #app-shell {
   max-width: 440px !important;
   margin-left: auto !important;
@@ -164,6 +141,7 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
+/* 手機寬度（≤600px）跟隨 visualViewport 定位 */
 @media screen and (max-width: 600px) {
   #app-shell {
     position: fixed !important;
@@ -184,9 +162,7 @@ textarea:disabled {
   }
 }
 
-/* ============================================================
-   統一彈窗卡片在各尺寸下的比例
-   ============================================================ */
+/* 統一彈窗卡片跨尺寸比例（與上方 memory-card-container 重複） */
 #memory-modal .memory-card-container,
 [class*="modal"] [class*="card-container"] {
   width: min(86vw, 360px) !important;
@@ -195,9 +171,7 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
-/* ============================================================
-   覆蓋修正：刪除聊天紀錄彈窗按鈕跨裝置位置一致
-   ============================================================ */
+/* 刪除聊天紀錄確認彈窗：卡片尺寸與內距 */
 #clear-chat-confirm-modal .modal-card,
 #clear-chat-confirm-modal .confirm-card {
   position: relative !important;
@@ -208,6 +182,7 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
+/* 刪除聊天紀錄確認彈窗：按鈕列置底對齊 */
 #clear-chat-confirm-modal .modal-actions,
 #clear-chat-confirm-modal .confirm-actions,
 #clear-chat-confirm-modal .push-prompt-actions {
@@ -225,6 +200,7 @@ textarea:disabled {
   box-sizing: border-box !important;
 }
 
+/* 刪除聊天紀錄確認彈窗：按鈕寬度分配 */
 #clear-chat-confirm-modal .modal-actions button,
 #clear-chat-confirm-modal .confirm-actions button,
 #clear-chat-confirm-modal .push-prompt-actions button {
@@ -233,9 +209,7 @@ textarea:disabled {
   margin: 0 !important;
 }
 
-/* ============================================================
-   吃飯頁：提示條與餵食紀錄置中
-   ============================================================ */
+/* 吃飯頁：提示條與橫幅置中 */
 #page-eat [class*="hint"],
 #page-eat [class*="tip"],
 #page-eat [class*="banner"] {
@@ -245,6 +219,7 @@ textarea:disabled {
   text-align: center !important;
 }
 
+/* 吃飯頁：提示條內部文字置中 */
 #page-eat [class*="hint"] span,
 #page-eat [class*="hint"] p,
 #page-eat [class*="tip"] span,
@@ -256,6 +231,7 @@ textarea:disabled {
   margin-right: auto !important;
 }
 
+/* 吃飯頁：紀錄與歷史項目置中 */
 #page-eat [class*="log"] li,
 #page-eat [class*="log"] > div,
 #page-eat [class*="record"] li,
@@ -270,14 +246,13 @@ textarea:disabled {
   text-align: center !important;
 }
 
-/* ============================================================
-   吃飯頁：「飯飯」文字置中木牌 + 菜單列間距
-   ============================================================ */
+/* 吃飯頁：標題木牌水平置中 */
 #page-eat #eat-title-sign {
   left: 50% !important;
   transform: translateX(-50%) !important;
 }
 
+/* 吃飯頁：「飯飯」文字對齊木牌 */
 #page-eat #eat-title-sign .eat-title-text {
   top: 52% !important;
   left: 50% !important;
@@ -285,43 +260,40 @@ textarea:disabled {
   text-align: center !important;
 }
 
+/* 吃飯頁：第二排菜單項目垂直微調 */
 #page-eat #food-menu-grid .svg-food-btn-bg:nth-of-type(n + 4),
 #page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(n + 4),
 #page-eat #food-menu-grid .food-name-label:nth-of-type(n + 4) {
   transform: translate(12px, -21.5px) rotate(-3.8deg) !important;
 }
 
-/* ============================================================
-   吃飯頁：菜單單後面的 =)) 往後移 + 燒心之水變小
-   ============================================================ */
+/* 吃飯頁：菜單笑臉尾巴位移 */
 #page-eat .menu-header-overlay .menu-smiley-tail {
   display: inline-block !important;
   margin-left: 22px !important;
   white-space: nowrap !important;
 }
 
+/* 吃飯頁：燒心之水縮放 */
 #page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(6) img {
   transform: scale(0.85) !important;
   transform-origin: center center !important;
 }
 
-/* ============================================================
-   吃飯頁：單獨放大草莓蛋糕
-   ============================================================ */
+/* 吃飯頁：草莓蛋糕放大 */
 #page-eat #food-menu-grid .svg-food-drag-item:nth-of-type(1) img {
   transform: scale(1.1) !important;
   transform-origin: center center !important;
 }
 
+/* 拖曳替身：草莓蛋糕放大 */
 .drag-ghost img[src*="strawberry" i],
 .drag-ghost img[src*="cake" i] {
   transform: scale(1.65) !important;
   transform-origin: center center !important;
 }
 
-/* ============================================================
-   吃飯頁：餵食感應圈往右移 + 隱藏虛線框視覺
-   ============================================================ */
+/* 吃飯頁：餵食感應圈位移並隱藏虛線框 */
 #page-eat .puppy-mouth-target,
 .puppy-mouth-target,
 .puppy-mouth-target.highlight {
@@ -333,9 +305,7 @@ textarea:disabled {
   box-shadow: none !important;
 }
 
-/* ============================================================
-   #global-confirm-delete：對照聊天室刪除彈窗比例微調
-   ============================================================ */
+/* 全域刪除確認彈窗：按鈕圖片滿框 */
 #global-confirm-delete #btn-global-cancel img,
 #global-confirm-delete #btn-global-confirm img {
   width: 100% !important;
@@ -344,6 +314,7 @@ textarea:disabled {
   display: block !important;
 }
 
+/* 全域刪除確認彈窗：文字區排版 */
 #global-confirm-delete .confirm-delete-text-wrap {
   position: relative !important;
   z-index: 1 !important;
@@ -353,6 +324,7 @@ textarea:disabled {
   text-align: center !important;
 }
 
+/* 全域刪除確認彈窗：主標題 */
 #global-confirm-delete .confirm-delete-title {
   font-size: 16px !important;
   font-weight: 700 !important;
@@ -361,6 +333,7 @@ textarea:disabled {
   line-height: 1.45 !important;
 }
 
+/* 全域刪除確認彈窗：副標題 */
 #global-confirm-delete .confirm-delete-sub {
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -369,6 +342,7 @@ textarea:disabled {
   line-height: 1.45 !important;
 }
 
+/* 全域刪除確認彈窗：按鈕寬度與去框 */
 #global-confirm-delete .confirm-actions button {
   flex: 0 1 45% !important;
   min-width: 0 !important;
@@ -379,14 +353,14 @@ textarea:disabled {
   cursor: pointer !important;
 }
 
+/* 全域刪除確認彈窗：按鈕圖片自適應 */
 #global-confirm-delete .confirm-actions button img {
   width: 100% !important;
   height: auto !important;
   display: block !important;
 }
 
-
-/* 電腦瀏覽器：隱藏通知彈窗的按鈕 */
+/* 桌機瀏覽器：隱藏通知彈窗按鈕 */
 @media (hover: hover) and (pointer: fine) {
   #push-prompt-modal .push-allow-btn,
   #push-prompt-modal #btn-dismiss-push-prompt,

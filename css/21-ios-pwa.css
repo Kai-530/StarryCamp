@@ -1,5 +1,5 @@
 /*
- * StarryCamp iOS PWA standalone 專屬版面修正
+ * 21-ios-pwa.css：StarryCamp iOS PWA standalone 版面修正
  *
  * 本檔只在 iOS WebKit + 加到主畫面（display-mode: standalone）生效。
  * Android、iOS Safari／LINE 瀏覽器分頁不受影響。
@@ -12,6 +12,7 @@
 
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
+    /* 根與外層底色，避免 safe-area 邊緣露白 */
     html,
     body {
       width: 100%;
@@ -80,39 +81,44 @@
       height: 68px !important;
     }
 
+    /* 聊天頁返回鈕垂直對齊 */
     #page-chat.active #btn-back-to-camp,
     #app-shell.keyboard-open #page-chat.active #btn-back-to-camp {
       top: 16px !important;
     }
 
+    /* 聊天頁頭像垂直對齊 */
     #page-chat.active #chat-header-avatar,
     #app-shell.keyboard-open #page-chat.active #chat-header-avatar {
       top: 12px !important;
     }
 
+    /* 聊天頁名稱與狀態文字垂直對齊 */
     #page-chat.active .chat-header-text-svg,
     #app-shell.keyboard-open #page-chat.active .chat-header-text-svg {
       top: 12px !important;
     }
 
+    /* 聊天頁清空垃圾桶按鈕垂直對齊 */
     #page-chat.active #btn-clear-chat,
     #app-shell.keyboard-open #page-chat.active #btn-clear-chat {
       top: 14px !important;
     }
 
-    /* 訊息區也不再重複加 safe-area，頂部與標題列保持緊湊。 */
+    /* 訊息區也不再重複加 safe-area，頂部與標題列保持緊湊 */
     #page-chat #chat-messages.chat-messages-svg,
     #app-shell.in-chat-page:not(.keyboard-open) #page-chat #chat-messages.chat-messages-svg,
     #app-shell.keyboard-open #page-chat #chat-messages.chat-messages-svg {
       top: 72px !important;
     }
 
-    /* 聊天輸入框維持在內容區底部；內容區已避開 Home Indicator。 */
+    /* 聊天輸入框維持在內容區底部；內容區已避開 Home Indicator */
     #page-chat #chat-form,
     #app-shell.in-chat-page #page-chat #chat-form {
       bottom: 10px !important;
     }
 
+    /* 鍵盤開啟時輸入框隨偏移與鍵盤高度上移 */
     #app-shell.keyboard-open #page-chat #chat-form {
       bottom: calc(
         6px +

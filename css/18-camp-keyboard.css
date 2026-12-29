@@ -1,12 +1,11 @@
-/* Final campsite keyboard positioning rules. */
+/* 18-camp-keyboard.css：
+露營地情緒回收站鍵盤彈出時的 GPU 位移與層級覆寫 */
 
-/* ============================================================
-   情緒回收站鍵盤上移：只移動回收站區塊，露營地其他元素保持原位
-   ============================================================ */
+/* 情緒回收站鍵盤上移：只移動回收站區塊，露營地其他元素保持原位 */
 #page-camp #mood-section-wrapper {
   position: relative;
-  z-index: 20;
+  z-index: 20; /* 浮在露營地一般背景與裝飾之上 */
   transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  will-change: transform;
+  will-change: transform; /* 提示瀏覽器預先建立合成層，減少鍵盤動畫掉幀 */
 }

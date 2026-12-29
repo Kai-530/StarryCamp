@@ -1,14 +1,14 @@
-/* Later mailbox layout fixes and memory-card adjustments. */
+/* 10-mail-and-memory-overrides.css：
+露營地思考泡泡、信箱空狀態與列表微調、通知彈窗、聊天室防滾動與回憶詳情彈窗 */
 
-/* ============================================================
-   露營地右上角：思考泡泡逐層浮現
-   ============================================================ */
+/* 露營地右上角：思考泡泡外層 */
 .camp-sky-bubble {
   position: absolute;
   z-index: 15;
   pointer-events: none;
 }
 
+/* 思考泡泡逐層圖片基準 */
 .camp-sky-bubble .bubble-layer {
   position: absolute;
   inset: 0;
@@ -19,18 +19,22 @@
   opacity: 0;
 }
 
+/* 思考泡泡第 1 層動畫 */
 .camp-sky-bubble .bubble-step-1 {
   animation: bubbleFade1 4.5s ease-in-out infinite;
 }
 
+/* 思考泡泡第 2 層動畫 */
 .camp-sky-bubble .bubble-step-2 {
   animation: bubbleFade2 4.5s ease-in-out infinite;
 }
 
+/* 思考泡泡第 3 層動畫 */
 .camp-sky-bubble .bubble-step-3 {
   animation: bubbleFade3 4.5s ease-in-out infinite;
 }
 
+/* 思考泡泡文字區 */
 .camp-sky-bubble .bubble-cloud-text {
   position: absolute;
   top: 8%;
@@ -47,27 +51,28 @@
   color: var(--brown);
 }
 
+/* 思考泡泡第 1 層浮現關鍵影格 */
 @keyframes bubbleFade1 {
   0%, 4%   { opacity: 0; transform: translateY(3px); }
   16%, 82% { opacity: 1; transform: translateY(0); }
   94%, 100%{ opacity: 0; transform: translateY(0); }
 }
 
+/* 思考泡泡第 2 層浮現關鍵影格 */
 @keyframes bubbleFade2 {
   0%, 16%  { opacity: 0; transform: translateY(3px); }
   28%, 82% { opacity: 1; transform: translateY(0); }
   94%, 100%{ opacity: 0; transform: translateY(0); }
 }
 
+/* 思考泡泡第 3 層浮現關鍵影格 */
 @keyframes bubbleFade3 {
   0%, 28%  { opacity: 0; transform: translateY(4px); }
   42%, 82% { opacity: 1; transform: translateY(0); }
   94%, 100%{ opacity: 0; transform: translateY(0); }
 }
 
-/* ============================================================
-   信箱空狀態
-   ============================================================ */
+/* 信箱空狀態提示 */
 .empty-inbox-placeholder {
   width: 100%;
   min-height: 100%;
@@ -83,16 +88,7 @@
   line-height: 1.9;
 }
 
-/* ============================================================
-   信箱列表捲動區（合併兩次重複，只留 top/bottom）
-   ============================================================ */
-.watercolor-mail-scroll {
-  bottom: 16% !important;
-}
-
-/* ============================================================
-   信箱關閉按鈕：統一尺寸與圖示
-   ============================================================ */
+/* 信箱與閱讀彈窗關閉按鈕尺寸 */
 .watercolor-close-btn,
 .watercolor-reader-close {
   width: 42px;
@@ -102,6 +98,7 @@
   justify-content: center;
 }
 
+/* 關閉按鈕圖示滿框適應 */
 .watercolor-close-btn img,
 .watercolor-reader-close img,
 .unified-close-img-btn img {
@@ -110,9 +107,7 @@
   object-fit: contain;
 }
 
-/* ============================================================
-   寫信按鈕：寬度依文字伸展
-   ============================================================ */
+/* 設定頁寫信按鈕膠囊尺寸 */
 .settings-bg-card .admin-section-top .settings-img-btn-pill {
   display: inline-flex;
   align-items: center;
@@ -126,35 +121,19 @@
   line-height: 1.25;
 }
 
-/* ============================================================
-   設定頁：心情紀錄列表捲軸隱藏
-   ============================================================ */
-.settings-bg-card .dev-mood-logs.settings-mail-logs::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-/* ============================================================
-   設定頁：心情紀錄卡片（合併兩次重複，只留最後生效值）
-   ============================================================ */
-.settings-bg-card .admin-mood-row {
-  width: 100%;
-  min-height: 60px;
-  padding: 10px 14px !important;
-  gap: 10px;
-}
-
+/* 心情紀錄主標題行高 */
 .settings-bg-card .admin-mood-info strong {
   font-size: 13.5px;
   line-height: 1.45;
 }
 
+/* 心情紀錄副資訊行高 */
 .settings-bg-card .admin-mood-sub {
   font-size: 11px;
   line-height: 1.35;
 }
 
+/* 心情紀錄操作按鈕尺寸 */
 .settings-bg-card .admin-mood-row button {
   flex: 0 0 auto;
   min-width: 62px;
@@ -162,13 +141,7 @@
   padding: 6px 12px !important;
 }
 
-/* ============================================================
-   寫信彈窗：送出按鈕置中與尺寸
-   ============================================================ */
-.compose-modal-footer {
-  width: 100%;
-}
-
+/* 寫信送出按鈕最小尺寸 */
 .submit-mail-btn {
   min-width: 160px;
   min-height: 42px;
@@ -177,9 +150,7 @@
   padding: 10px 24px !important;
 }
 
-/* ============================================================
-   通知／定位彈窗：Pop.webp 底圖 + Button.webp 按鈕
-   ============================================================ */
+/* 通知／定位彈窗底圖外框 */
 .push-prompt-pop-card {
   position: relative;
   width: min(60vw, 300px);
@@ -187,9 +158,10 @@
   display: flex;
   align-items: stretch;
   justify-content: center;
-  isolation: isolate;
+  isolation: isolate; /* 建立獨立堆疊脈絡讓背景圖置底 */
 }
 
+/* 通知／定位彈窗背景圖 */
 .push-prompt-bg-img {
   position: absolute;
   inset: 0;
@@ -200,6 +172,7 @@
   pointer-events: none;
 }
 
+/* 通知／定位彈窗內容排版 */
 .push-prompt-inner {
   width: 100%;
   height: 100%;
@@ -212,6 +185,7 @@
   color: var(--brown);
 }
 
+/* 通知彈窗標題 */
 .push-prompt-inner h3 {
   margin: 8px 0 0;
   font-size: clamp(16px, 4.2vw, 19px);
@@ -219,12 +193,14 @@
   line-height: 1.45;
 }
 
+/* 通知彈窗圖示 */
 .push-prompt-icon {
   font-size: 32px;
   line-height: 1.2;
   margin-bottom: 4px;
 }
 
+/* 通知彈窗說明文字 */
 .push-prompt-desc {
   margin: 12px 0 20px;
   font-size: clamp(12px, 3.3vw, 14px);
@@ -232,6 +208,7 @@
   color: var(--brown-soft);
 }
 
+/* 通知彈窗補充備註 */
 .push-prompt-desc .modal-sub-note {
   display: block;
   margin-top: 10px;
@@ -240,7 +217,7 @@
   color: color-mix(in srgb, var(--brown-soft) 90%, transparent);
 }
 
-
+/* 通知彈窗按鈕列 */
 .push-prompt-actions {
   width: 100%;
   display: flex;
@@ -249,6 +226,7 @@
   gap: 0px;
 }
 
+/* 通知彈窗按鈕尺寸 */
 .push-prompt-actions .custom-frame-btn {
   flex: 0 0 42% !important;
   height: 46px !important;
@@ -261,11 +239,13 @@
   color: var(--brown) !important;
 }
 
+/* 通知彈窗按鈕處理中狀態 */
 .push-prompt-actions .custom-frame-btn:disabled {
   opacity: 0.65;
   cursor: wait;
 }
 
+/* 小螢幕（≤380px）通知彈窗與全部已讀按鈕微調 */
 @media (max-width: 380px) {
   .push-prompt-pop-card {
     width: min(88vw, 320px);
@@ -276,32 +256,31 @@
   }
 }
 
-/* ============================================================
-   聊天室：鎖定外層不滾動，只允許訊息區垂直滑動
-   ============================================================ */
+/* 聊天室分頁鎖定外層不滾動 */
 #page-chat {
   position: absolute !important;
   overflow: hidden !important;
 }
 
+/* 聊天訊息區限制垂直滑動與回彈 */
 #chat-messages {
   overscroll-behavior: contain !important;
   touch-action: pan-y;
 }
 
+/* 停用整頁橡皮筋捲動與預設手勢 */
 body {
   overscroll-behavior: none !important;
   touch-action: none !important;
 }
 
+/* 聊天室與訊息區恢復垂直滑動手勢 */
 #page-chat,
 #chat-messages {
   touch-action: pan-y !important;
 }
 
-/* ============================================================
-   回憶詳情彈窗：翻轉動畫、背景、內容、關閉按鈕
-   ============================================================ */
+/* 回憶詳情彈窗：3D 翻轉容器 */
 .flip-card-inner {
   position: relative;
   width: 100%;
@@ -310,6 +289,7 @@ body {
   animation: flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
+/* 回憶詳情彈窗背景圖 */
 .memory-card-bg {
   position: absolute;
   inset: 0;
@@ -319,11 +299,13 @@ body {
   z-index: 1;
 }
 
+/* 回憶詳情彈窗內容對齊 */
 .memory-card-content {
   justify-content: center;
   box-sizing: border-box;
 }
 
+/* 回憶詳情彈窗關閉鈕 */
 .memory-close-btn {
   position: absolute;
   top: 20px;
@@ -332,6 +314,7 @@ body {
   padding: 0;
 }
 
+/* 回憶照片尺寸與投影 */
 .memory-photo {
   width: 85%;
   max-height: 180px;
@@ -341,6 +324,7 @@ body {
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }
 
+/* 回憶標題位置與字級 */
 .memory-title {
   font-size: 20px;
   font-weight: 700;
@@ -350,6 +334,7 @@ body {
   margin-bottom: 0px;
 }
 
+/* 回憶日期字樣 */
 .memory-date {
   font-size: 13px;
   color: var(--brown-soft);
@@ -357,6 +342,7 @@ body {
   margin-top: 0px;
 }
 
+/* 回憶內文捲動與隱藏捲軸 */
 .memory-desc {
   font-size: 14.3px;
   line-height: 1.5 !important;
@@ -370,16 +356,19 @@ body {
   -ms-overflow-style: none !important;
 }
 
+/* 隱藏回憶內文捲軸（WebKit） */
 .memory-desc::-webkit-scrollbar {
   display: none !important;
   width: 0 !important;
 }
 
+/* 回憶播放按鈕內距 */
 .memory-play-btn {
   padding: 8px 16px;
   font-size: 14px;
 }
 
+/* 回憶卡片翻轉進場關鍵影格 */
 @keyframes flipIn {
   0% {
     transform: rotateY(90deg) scale(0.8);
@@ -390,3 +379,4 @@ body {
     opacity: 1;
   }
 }
+

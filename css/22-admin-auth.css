@@ -1,29 +1,20 @@
-/* ========================================
-   Admin PIN Modal：緊湊置中版
-   ======================================== */
+/* 22-admin-auth.css：
+管理者 PIN 驗證彈窗、密碼圓點與抖動動畫、九宮格鍵盤、卡片固定高度與字體收斂 */
 
-#admin-auth-modal .admin-auth-pop-card {
-  width: min(86vw, 330px) !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: 86dvh !important;
-  padding: 0 !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-}
-
+/* 驗證彈窗內層排版 */
 #admin-auth-modal .admin-auth-inner {
   box-sizing: border-box;
   width: 100%;
   height: auto !important;
-  padding: 24px 20px 20px !important;
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+
+  min-height: 0 !important;
+  padding: 20px 20px 16px !important;
 }
 
 /* 標題 */
@@ -51,6 +42,7 @@
   flex-shrink: 0;
 }
 
+/* 單顆密碼圓點外框 */
 .admin-auth-dots span {
   width: 12px;
   height: 12px;
@@ -60,22 +52,25 @@
   box-sizing: border-box;
 }
 
+/* 已輸入圓點填滿狀態 */
 .admin-auth-dots span.filled {
   background: #d98aa6;
   border-color: #d98aa6;
 }
 
+/* 驗證失敗左右抖動 */
 .admin-auth-dots.shake {
   animation: adminPinShake .34s ease;
 }
 
+/* 密碼抖動關鍵影格 */
 @keyframes adminPinShake {
   0%,100% { transform: translateX(0); }
   20%,60% { transform: translateX(-5px); }
   40%,80% { transform: translateX(5px); }
 }
 
-/* 錯誤提示：沒字時不要佔高度 */
+/* 錯誤提示：沒字時不要佔高度（末端已改 display: none 統一走 Toast） */
 .admin-auth-error {
   min-height: 0 !important;
   height: auto !important;
@@ -86,6 +81,7 @@
   flex-shrink: 0;
 }
 
+/* 空錯誤提示收合 */
 .admin-auth-error:empty {
   display: none !important;
 }
@@ -100,6 +96,7 @@
   flex-shrink: 0;
 }
 
+/* 數字鍵外觀 */
 .admin-auth-keypad button {
   min-width: 0;
   height: 42px;
@@ -113,11 +110,13 @@
   touch-action: manipulation;
 }
 
+/* 數字鍵按壓回饋 */
 .admin-auth-keypad button:active {
   transform: scale(.96);
   background: #f9dce6;
 }
 
+/* 驗證中停用按鍵 */
 .admin-auth-keypad button:disabled {
   opacity: .55;
 }
@@ -138,19 +137,23 @@
 
 /* 小螢幕 */
 @media (max-height: 700px) {
+  /* 縮小內距與間距 */
   #admin-auth-modal .admin-auth-inner {
     padding: 18px 16px 16px !important;
     gap: 6px;
   }
 
+  /* 縮小九宮格間距 */
   .admin-auth-keypad {
     gap: 5px 8px;
   }
 
+  /* 縮小按鍵高度 */
   .admin-auth-keypad button {
     height: 38px;
   }
 
+  /* 縮小取消鈕上方間距 */
   .admin-auth-actions {
     margin-top: 4px !important;
   }
@@ -163,6 +166,7 @@
   justify-content: center !important;
 }
 
+/* 驗證彈窗卡片最終固定高度與裁切 */
 #admin-auth-modal .admin-auth-pop-card {
   width: min(86vw, 330px) !important;
   height: 480px !important;        /* ← 自己調這個數字，要小一點就改 440、400 */
@@ -179,16 +183,7 @@
   overflow: hidden !important;
 }
 
-#admin-auth-modal .admin-auth-inner {
-  height: auto !important;
-  min-height: 0 !important;
-  padding: 20px 20px 16px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
+/* 彈窗底圖鋪滿並置於內容後方 */
 #admin-auth-modal .admin-auth-pop-card > img {
   position: absolute !important;
   inset: 0 !important;
@@ -199,6 +194,7 @@
   pointer-events: none !important;
 }
 
+/* 彈窗內容層級高於底圖 */
 #admin-auth-modal .admin-auth-pop-card > .admin-auth-inner {
   position: relative !important;
   z-index: 1 !important;
@@ -211,7 +207,6 @@
   font-weight: 500 !important;
   letter-spacing: 0.02em;
 }
-
 
 /* 管理員驗證載入文字 */
 #admin-auth-modal .admin-auth-loading {

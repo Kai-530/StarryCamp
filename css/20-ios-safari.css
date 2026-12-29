@@ -1,34 +1,36 @@
 /*
- * StarryCamp iOS 瀏覽器分頁修正（不包含 PWA standalone）
+ * 20-ios-safari.css：StarryCamp iOS 瀏覽器分頁修正（不包含 PWA standalone）
  * 修改範圍：iOS WebKit 專屬字級、視窗高度覆寫、拖曳防回彈與露營地鍵盤單次平移。
  * 所有規則均限制在 WebKit touch-callout 支援環境，避免改變 Android。
  */
 @supports (-webkit-touch-callout: none) {
-  /* iOS WebKit：避免小於 16px 的表單字級觸發整頁自動縮放。 */
+  /* iOS WebKit：避免小於 16px 的表單字級觸發整頁自動縮放 */
   input,
   textarea,
   select {
     font-size: 16px !important;
   }
 
-  /* 01-base-layout.css 有 100dvh !important；此處以動態視窗高度覆蓋。 */
+  /* 手機寬度（≤600px）：以動態視窗高度覆蓋 01-base-layout.css 的 100dvh */
   @media screen and (max-width: 600px) {
     #app-shell {
       height: var(--vv-height, 100dvh) !important;
     }
   }
 
-  /* 限制內建瀏覽器的 overscroll 回彈；不涉及 standalone safe-area。 */
+  /* 限制內建瀏覽器的 overscroll 回彈；不涉及 standalone safe-area */
   html,
   body {
     overscroll-behavior: none !important;
   }
 
+  /* 拖曳中鎖定頁面捲動與預設觸控手勢 */
   body.is-dragging {
     overflow: hidden !important;
     touch-action: none !important;
   }
 
+  /* 吃飯頁與拖曳替身停用手勢捲動與回彈 */
   #page-eat,
   #eat-drop-zone,
   #drag-ghost {
@@ -36,11 +38,12 @@
     overscroll-behavior: none !important;
   }
 
+  /* 拖曳替身避免攔截指標事件 */
   #drag-ghost {
     pointer-events: none !important;
   }
 
-  /* 露營地輸入框聚焦時，鎖定外層視窗不被 Safari 推走。 */
+  /* 露營地輸入框聚焦時，鎖定外層視窗不被 Safari 推走 */
   #app-shell.camp-mood-keyboard-open {
     position: fixed !important;
     top: 0 !important;
@@ -52,12 +55,13 @@
     overflow: hidden !important;
   }
 
-  /* 只有情緒回收站卡片做單次平移，其餘露營地元素維持原位。 */
+  /* 回收站卡片平移過渡*/
   #page-camp .mood-card {
     transition: transform 0.2s ease-out;
     will-change: transform;
   }
 
+  /* 鍵盤開啟時回收站卡片單次平移 */
   #app-shell.camp-mood-keyboard-open #page-camp .mood-card {
     transform: translate3d(0, calc(-1 * var(--camp-mood-shift, 0px)), 0) !important;
     transition: transform 0.22s ease-out;

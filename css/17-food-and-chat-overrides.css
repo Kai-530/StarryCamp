@@ -1,23 +1,21 @@
-/* Food layering and chat control refinements. */
+/* 17-food-and-chat-overrides.css：
+吃飯頁層級與拖曳熱點、載入畫面角色放大、聊天室垃圾桶按壓與刪除確認彈窗 */
 
-/* ============================================================
-   吃飯頁：女孩與狗狗圖案層級在菜單前面
-   ============================================================ */
+/* 吃飯頁：菜單與網格基礎層級 */
 #page-eat img[src*="04_meal/Menu.webp"],
 #page-eat .menu-header-overlay,
 #page-eat #food-menu-grid {
   z-index: 3 !important;
 }
 
+/* 吃飯頁：食物底圖、可拖曳項目與名稱標籤層級 */
 #page-eat #food-menu-grid .svg-food-btn-bg,
 #page-eat #food-menu-grid .svg-food-drag-item,
 #page-eat #food-menu-grid .food-name-label {
   z-index: 4 !important;
 }
 
-/* ============================================================
-   吃飯頁：角色層級與 pointer-events
-   ============================================================ */
+/* 吃飯頁：角色投放區定位與點擊穿透 */
 #page-eat #eat-drop-zone {
   position: absolute !important;
   top: 30.5% !important;
@@ -32,7 +30,7 @@
   pointer-events: none !important;
 }
 
-/* 人物圖片本身不要攔截點擊，讓底下的食物按鈕可以被拖曳 */
+/* 人物圖片停用點擊，避免攔截下方食物拖曳 */
 #page-eat #eat-chars-img {
   width: auto !important;
   height: 100% !important;
@@ -45,7 +43,7 @@
   pointer-events: none !important;
 }
 
-/* 嘴巴目標區域可以接收拖曳事件 */
+/* 嘴巴目標區域接收拖曳事件 */
 #page-eat #puppy-mouth-target {
   position: absolute !important;
   left: 71% !important;
@@ -55,32 +53,23 @@
   transform: translate(-50%, -50%) !important;
   pointer-events: auto !important;
   z-index: 16 !important;
-
 }
 
-
-/* 確保食物按鈕在人物上方，不會被 pointer-events 擋住 */
+/* 確保食物按鈕在人物上方可拖曳 */
 #page-eat #food-menu-grid .svg-food-drag-item {
   z-index: 20 !important;
   pointer-events: auto !important;
 }
 
+/* 吃飯頁：狗狗台詞氣泡層級 */
 #page-eat #eat-frame2-quote {
   z-index: 14 !important;
 }
 
+/* 放大粉框：吃滿紅框寬高 */
 #page-eat .hand-drag-hint-bg {
   position: absolute !important;
   inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: fill !important; /* 若想保比例改 contain */
-  pointer-events: none !important;
-}
-
-/* 放大粉框：讓它吃滿紅框寬高，不要縮成一小條 */
-#page-eat .hand-drag-hint-bg {
-  position: absolute !important;
   left: 0 !important;
   top: 0 !important;
   width: 100% !important;
@@ -89,11 +78,11 @@
   pointer-events: none !important;
 }
 
-/* 文字位置：避開左箭頭與右肉球，垂直對齊粉框正中間 */
+/* 拖曳提示文字置中避開左右裝飾 */
 #page-eat .hand-drag-hint-text {
   position: absolute !important;
   left: 55% !important;
-  top: 70% !important;        
+  top: 70% !important;
   transform: translate(-50%, -50%) !important;
   width: 68% !important;
   text-align: center !important;
@@ -105,15 +94,12 @@
   pointer-events: none !important;
 }
 
-
-
+/* 拖曳提示外層層級 */
 #page-eat .hand-drag-hint-wrap {
   z-index: 15 !important;
 }
 
-/* ============================================================
-   載入畫面：女孩與狗狗自適應放大
-   ============================================================ */
+/* 載入畫面：女孩與狗狗自適應放大 */
 #splash-screen .action-anim-wrap {
   left: 50% !important;
   top: 57% !important;
@@ -124,6 +110,7 @@
   transform-origin: center center !important;
 }
 
+/* 載入畫面：幀動畫與 GIF 滿框適應 */
 #splash-screen .action-anim-wrap .action-frame,
 #splash-screen .action-anim-wrap .action-gif {
   width: 100% !important;
@@ -131,15 +118,14 @@
   object-fit: contain !important;
 }
 
-/* ============================================================
-   聊天室垃圾桶按壓動畫
-   ============================================================ */
+/* 聊天室垃圾桶按壓動畫基準 */
 #page-chat #btn-clear-chat,
 #app-shell.keyboard-open #page-chat #btn-clear-chat {
   transform-origin: center center !important;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease !important;
 }
 
+/* 聊天室垃圾桶按壓狀態 */
 #page-chat #btn-clear-chat:active,
 #page-chat #btn-clear-chat.is-pressing,
 #app-shell.keyboard-open #page-chat #btn-clear-chat:active,
@@ -148,9 +134,7 @@
   filter: brightness(0.9) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25)) !important;
 }
 
-/* ============================================================
-   刪除確認彈窗（刪除聊天紀錄／刪除信件）
-   ============================================================ */
+/* 刪除確認彈窗：卡片外框 */
 .delete-confirm-card {
   position: relative;
   display: block;
@@ -166,6 +150,7 @@
   border-radius: 0;
 }
 
+/* 刪除確認彈窗：背景圖 */
 .delete-card-bg {
   position: relative;
   inset: auto;
@@ -178,6 +163,7 @@
   pointer-events: none;
 }
 
+/* 刪除確認彈窗：按鈕列定位 */
 .confirm-actions {
   position: absolute;
   z-index: 5;
@@ -230,7 +216,7 @@
   box-sizing: border-box;
 }
 
-/* 按鈕圖片依照原圖比例顯示 */
+/* 確認與取消按鈕圖片比例 */
 #global-confirm-delete .confirm-actions button img,
 #clear-chat-confirm-modal .confirm-actions button img {
   display: block;
@@ -240,9 +226,7 @@
   object-fit: contain;
 }
 
-/* ============================================================
-   窄螢幕：卡片與按鈕列同步縮放
-   ============================================================ */
+/* 窄螢幕（≤360px）：卡片與按鈕列同步縮放 */
 @media (max-width: 360px) {
   #global-confirm-delete .delete-confirm-card,
   #clear-chat-confirm-modal .delete-confirm-card {
@@ -256,10 +240,7 @@
   }
 }
 
-/* ============================================================
-   只調整刪除聊天紀錄的按鈕位置
-   ============================================================ */
+/* 刪除聊天紀錄彈窗：按鈕列微調 */
 #clear-chat-confirm-modal .confirm-actions {
   bottom: 10% !important;
 }
-
