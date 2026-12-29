@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- PWA / iOS 全螢幕與狀態列設定 -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,52 +23,54 @@
   <link rel="preload" as="image" href="./assets/web/background/04_meal.webp" />
   <link rel="preload" as="image" href="./assets/web/background/05_sleep.webp" />
   <!-- 根據網址角色載入不同的 PWA Manifest -->
-<script>
-  (function () {
-    const params = new URLSearchParams(window.location.search);
-    const role = params.get('role');
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const role = params.get('role');
 
-    const manifestFiles = {
-      admin: './manifest-admin.json',
-      user: './manifest-user.json',
-      tester: './manifest-tester.json'
-    };
+      const manifestFiles = {
+        admin: './manifest-admin.json',
+        user: './manifest-user.json',
+        tester: './manifest-tester.json'
+      };
 
-    const selectedManifest = manifestFiles[role] || manifestFiles.user;
+      const selectedManifest = manifestFiles[role] || manifestFiles.user;
 
-    document.write(
-      `<link rel="manifest" href="${selectedManifest}">`
-    );
-  })();
-</script>
+      document.write(
+        `<link rel="manifest" href="${selectedManifest}">`
+      );
+    })();
+  </script>
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="icon" type="image/png" href="./assets/icons/apple-touch-icon-v2.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />  <link rel="stylesheet" href="./css/style.css?v=37" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- 主樣式入口（@import 串接 01-21）與獨立掛載的管理者驗證樣式 -->
+  <link rel="stylesheet" href="./css/style.css?v=37" />
   <link rel="stylesheet" href="./css/22-admin-auth.css?v=3" />
 
   <!-- OneSignal Web SDK v16 -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "fd483fd1-d0d7-4deb-869d-296e71599162",
-      allowLocalhostAsSecureOrigin: true,
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "fd483fd1-d0d7-4deb-869d-296e71599162",
+        allowLocalhostAsSecureOrigin: true,
 
-      serviceWorkerPath: "/StarryCamp/sw.js",
-      serviceWorkerParam: {
-        scope: "/StarryCamp/"
-      },
-      welcomeNotification: {
-        disable: false,
-        title: "Starry Camp",
-        message: "歡迎呀～之後收到信件會即時發送通知給你唷！"
-      }
+        serviceWorkerPath: "/StarryCamp/sw.js",
+        serviceWorkerParam: {
+          scope: "/StarryCamp/"
+        },
+        welcomeNotification: {
+          disable: false,
+          title: "Starry Camp",
+          message: "歡迎呀～之後收到信件會即時發送通知給你唷！"
+        }
+      });
     });
-  });
-</script>
+  </script>
 </head>
 <body>
   <div id="app-shell" class="theme-night">
@@ -104,25 +107,25 @@
            切頁時 CSS background-image 直接從快取拿，不會再閃
            ============================================================ -->
       <div style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;" aria-hidden="true">
-  <img src="./assets/web/background/01_campsite.webp" alt="" />
-  <img src="./assets/web/background/02_memoir.webp" alt="" />
-  <img src="./assets/web/background/03_chat.webp" alt="" />
-  <img src="./assets/web/background/04_meal.webp" alt="" />
-  <img src="./assets/web/background/05_sleep.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ angry.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ cry.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ happy.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ panic.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ playful.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ shy.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ sleep.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ so heartbreaking.webp" alt="" />
-  <img src="./assets/web/03_chat/Girl's photo_ talk.webp" alt="" />
-  <img src="./assets/web/03_chat/Dog's photo_ happy.webp" alt="" />
-</div>
+        <img src="./assets/web/background/01_campsite.webp" alt="" />
+        <img src="./assets/web/background/02_memoir.webp" alt="" />
+        <img src="./assets/web/background/03_chat.webp" alt="" />
+        <img src="./assets/web/background/04_meal.webp" alt="" />
+        <img src="./assets/web/background/05_sleep.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ angry.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ cry.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ happy.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ panic.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ playful.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ shy.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ sleep.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ so heartbreaking.webp" alt="" />
+        <img src="./assets/web/03_chat/Girl's photo_ talk.webp" alt="" />
+        <img src="./assets/web/03_chat/Dog's photo_ happy.webp" alt="" />
+      </div>
     </div>
 
-        <!-- 動態日夜與星空背景層（五張常駐 DOM，切頁只切顯示） -->
+    <!-- 動態日夜與星空背景層（五張常駐 DOM，切頁只切顯示） -->
     <div id="sky-backdrop" class="sky-backdrop bg-camp">
       <img class="sky-bg-img sky-bg-camp" src="./assets/web/background/01_campsite.webp" alt="" decoding="async" fetchpriority="high" />
       <img class="sky-bg-img sky-bg-memories" src="./assets/web/background/02_memoir.webp" alt="" decoding="async" />
@@ -132,7 +135,7 @@
       <div class="sky-tint-layer"></div>
     </div>
 
-        <!-- 首次開啓 App 通知授權彈窗（底圖 Pop.webp，按鍵 Button.webp） -->
+    <!-- 首次開啓 App 通知授權彈窗 -->
     <div id="push-prompt-modal" class="modal-backdrop hidden" style="z-index: 1050;">
       <div class="push-prompt-pop-card">
         <img src="./assets/web/01_campsite/Pop.webp" alt="" class="push-prompt-bg-img" aria-hidden="true" />
@@ -154,7 +157,7 @@
       </div>
     </div>
 
-    <!-- 定位授權彈窗（沿用通知彈窗樣式：底圖 Pop.webp，按鍵 Button.webp） -->
+    <!-- 定位授權彈窗 -->
     <div id="gps-prompt-modal" class="modal-backdrop hidden" style="z-index: 1050;">
       <div class="push-prompt-pop-card">
         <img src="./assets/web/01_campsite/Pop.webp" alt="" class="push-prompt-bg-img" aria-hidden="true" />
@@ -176,8 +179,7 @@
       </div>
     </div>
 
-
-    <!-- 管理者密碼驗證：沿用通知／定位彈窗 Pop.webp 美術 -->
+    <!-- 管理者密碼驗證 -->
     <div id="admin-auth-modal" class="modal-backdrop hidden" style="z-index: 1100;">
       <div class="push-prompt-pop-card admin-auth-pop-card">
         <img src="./assets/web/01_campsite/Pop.webp" alt="" class="push-prompt-bg-img" aria-hidden="true" />
@@ -226,7 +228,7 @@
           <img src="./assets/web/01_campsite/Gps.webp" alt="開啓定位" style="width: 125%; height: 100%; object-fit: contain;" />
         </button>
 
-        <!-- 左上角手繪水彩信箱入口 -->
+        <!-- 左上角信箱入口 -->
         <button id="btn-open-inbox" type="button" class="svg-el inbox-trigger-btn" style="left:0.8%; top:12%; width:25%; height:16%; z-index:30;" aria-label="開啓信箱">
           <img src="./assets/web/01_campsite/Envelope-icon.webp" alt="信箱" />
           <span class="inbox-label">專屬信箱</span>
@@ -256,6 +258,7 @@
           <div id="sleepy-zzz" class="sleepy-zzz hidden">z Z z</div>
         </div>
 
+        <!-- 情緒回收站、天氣氣泡與心情輸入區 -->
         <div id="mood-section-wrapper" class="svg-el mood-section-wrapper" style="left:0; top:0; width:100%; height:100%; z-index:40; pointer-events:none;">
           <img src="./assets/web/01_campsite/Diary.webp" alt="心情筆記本" class="svg-el svg-img" style="left:3.98%; top:49.19%; width:93.07%; height:36.89%; z-index:5;" />
           <img src="./assets/web/01_campsite/Emotional recycling station.webp" alt="心情標題" class="svg-el svg-img" style="left:8.22%; top:48.83%; width:38.72%; height:17.89%; z-index:6;" />
@@ -294,8 +297,6 @@
             送出心情
           </button>
         </div>
-        
-        
       </section>
 
       <!-- ================= 頁面 2：回憶簿 (02_memoir.svg) ================= -->
@@ -368,6 +369,7 @@
           </div>
         </div>
 
+        <!-- 飽足感數值與進度條 -->
         <img id="eat-fullness-frame-img" src="./assets/web/04_meal/Full frame.webp" alt="飽足感" class="svg-el svg-img" style="left:63.99%; top:16.20%; width:32.05%; height:9.94%;" />
         <div class="svg-el fullness-label-svg" style="left:68.5%; top:18.9%; width:24%; height:3%;">
           飽足感 <strong id="stat-fullness">70</strong>%
@@ -377,6 +379,7 @@
           <img id="eat-fullness-bar-img" src="./assets/web/04_meal/Satiety value_fullness.webp" alt="飽食度條" class="fullness-fill-img" />
         </div>
 
+        <!-- 食物菜單與拖曳餵食區 -->
         <img src="./assets/web/04_meal/Menu.webp" alt="點餐單" class="svg-el svg-img" style="left:-3.29%; top:13.57%; width:60.66%; height:24.47%; z-index:2;" />
         <div class="svg-el menu-header-overlay" style="left:4.0%; top:16.3%; width:38%; height:3.6%; z-index:3; transform:rotate(-2deg); transform-origin:0 0;">...菜單單...<span class="menu-smiley-tail">=))</span></div>
         <div id="food-menu-grid" class="svg-food-layer" style="z-index:4;"></div>
@@ -392,7 +395,7 @@
           <img src="./assets/web/06_general/Decoration/Mouse.webp" alt="鼠標提示" class="drag-mouse-anim" />
         </div>
 
-
+        <!-- 最近餵食紀錄 -->
         <img src="./assets/web/06_general/Frame/Frame5.webp" alt="餵食紀錄框" class="svg-el svg-img" style="left:4.76%; top:69.88%; width:91.31%; height:16.97%;" />
         <div id="feed-log-1" class="svg-el feed-log-line" style="left:11.54%; top:73.68%; width:45.45%; height:2.81%;"></div>
         <div id="feed-log-2" class="svg-el feed-log-line" style="left:11.54%; top:77.07%; width:45.45%; height:2.81%;"></div>
@@ -445,6 +448,7 @@
           <img id="fav-heart-img" src="./assets/web/06_general/Decoration/Heart blank.webp" alt="愛心" />
         </button>
 
+        <!-- 故事播放進度條與拖曳控制 -->
         <img id="story-progress-track" src="./assets/web/05_sleep/Playback progress bar.webp" alt="進度條框" class="svg-el svg-img" />
         <div id="story-progress-clip" class="svg-el story-progress-clip">
           <img src="./assets/web/05_sleep/Playback progress.webp?v=2" alt="播放進度" class="story-progress-img" />
@@ -505,6 +509,7 @@
 
     <div id="sleep-dark-overlay" class="sleep-dark-overlay hidden"></div>
 
+    <!-- ================= 專屬信箱彈窗 ================= -->
     <div id="inbox-modal" class="modal-backdrop hidden" style="z-index: 1000;">
       <div class="watercolor-inbox-box">
         <img src="./assets/web/01_campsite/Inbox-bg.webp" alt="信箱底板" class="watercolor-inbox-bg" />
@@ -601,6 +606,7 @@
       </div>
     </div>
 
+    <!-- ================= 全域刪除確認彈窗 ================= -->
     <div id="global-confirm-delete" class="modal-backdrop hidden" style="z-index: 9999;">
       <div id="confirm-delete-content" class="delete-confirm-card">
         <img class="delete-card-bg" src="./assets/web/06_general/Frame/Delete2.webp" alt="確認刪除" />
@@ -655,6 +661,7 @@
       </div>
     </div>
 
+    <!-- ================= 故事書閱讀彈窗 ================= -->
     <div id="storybook-modal" class="modal-backdrop hidden storybook-modal-backdrop">
       <div class="modal-card storybook-modal-card">
         <button class="storybook-close-btn bounce-tap" data-close="storybook-modal" aria-label="返回">
@@ -681,3 +688,4 @@
   <script type="module" src="./js/app.js?v=37"></script>
 </body>
 </html>
+
