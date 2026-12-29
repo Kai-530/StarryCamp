@@ -28,6 +28,79 @@ const weatherState = {
 const LOCATION_CHANGE_THRESHOLD_KM = 2;
 const WEATHER_MAX_AGE_MS = 3 * 60 * 60 * 1000;
 const WEATHER_FUTURE_TOLERANCE_MS = 5 * 60 * 1000;
+const GEO_MAX_AGE_MS = 10 * 60 * 1000;
+
+/* ============================================================
+   localStorage key（依角色分開）
+   ============================================================ */
+const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
+const WEATHER_CACHE_KEY = 'starry_camp_weather_cache_v1';
+
+function getRoleGpsStorageKey() {
+  return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
+}
+
+function getRoleWeatherCacheKey() {
+  return `${WEATHER_CACHE_KEY}_${ACCOUNT_ROLE}`;
+}
+
+/* ============================================================
+   儲存與讀取天氣快取（含座標，供定位逾時備援）
+   ============================================================ */
+function saveWeatherCache() {
+  try {
+    const payload = {
+      latitude: weatherState.latitude,
+      longitude: weatherState.longitude,
+      temperature: weatherState.temperature,
+      precipitationProbability: weatherState.precipitationProbability,
+      weatherCode: weatherState.weatherCode,
+      observedAt: weatherState.observedAt,
+      lastSuccessfulUpdateHour: weatherState.lastSuccessfulUpdateHour,
+      savedAt: Date.now()
+    };
+    localStorage.setItem(getRoleWeatherCacheKey(), JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function loadWeatherCache() {
+  try {
+    const raw = localStorage.getItem(getRoleWeatherCacheKey());
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== 'object') return null;
+    return data;
+  } catch (_) {
+    return null;
+  }
+}
+
+function applyCachedWeatherToState(cache) {
+  if (!cache) return false;
+  const hasCoords = Number.isFinite(cache.latitude) && Number.isFinite(cache.longitude);
+  const hasWeather =
+    Number.isFinite(cache.temperature) &&
+    Number.isFinite(cache.precipitationProbability) &&
+    typeof cache.observedAt === 'string';
+
+  if (hasCoords) {
+    weatherState.latitude = cache.latitude;
+    weatherState.longitude = cache.longitude;
+    weatherState.lastFetchedLat = cache.latitude;
+    weatherState.lastFetchedLon = cache.longitude;
+  }
+
+  if (hasWeather) {
+    weatherState.temperature = cache.temperature;
+    weatherState.precipitationProbability = cache.precipitationProbability;
+    weatherState.weatherCode = Number.isFinite(cache.weatherCode) ? cache.weatherCode : null;
+    weatherState.observedAt = cache.observedAt;
+    weatherState.lastSuccessfulUpdateHour = cache.lastSuccessfulUpdateHour || null;
+    setWeatherValues(cache.temperature, cache.precipitationProbability);
+    return true;
+  }
+  return false;
+}
 
 /* ============================================================
    計算兩點距離（公里，Haversine）
@@ -98,7 +171,7 @@ export function getWeatherContextForAI() {
 }
 
 /* ============================================================
-   AI 天氣查詢：優先使用目前新鮮的天氣 cache；沒有才重新定位
+   檢查天氣上下文是否新鮮
    ============================================================ */
 function isWeatherContextFresh(context) {
   if (
@@ -120,6 +193,9 @@ function isWeatherContextFresh(context) {
   );
 }
 
+/* ============================================================
+   依座標向 Open-Meteo 抓取天氣
+   ============================================================ */
 async function fetchWeatherForCoordinates(latitude, longitude) {
   const params = new URLSearchParams({
     latitude: String(latitude),
@@ -162,33 +238,94 @@ async function fetchWeatherForCoordinates(latitude, longitude) {
   };
 }
 
+/* ============================================================
+   同步天氣狀態、畫面與 localStorage 快取
+   ============================================================ */
+function commitWeatherResult(latitude, longitude, context) {
+  weatherState.latitude = latitude;
+  weatherState.longitude = longitude;
+  weatherState.temperature = context.temperature;
+  weatherState.precipitationProbability = context.precipitationProbability;
+  weatherState.weatherCode = context.weatherCode;
+  weatherState.observedAt = context.observedAt;
+  weatherState.lastFetchedLat = latitude;
+  weatherState.lastFetchedLon = longitude;
+  weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
+  setWeatherValues(context.temperature, context.precipitationProbability);
+  saveWeatherCache();
+}
+
+/* ============================================================
+   AI 天氣查詢：優先新鮮 cache -> 定位抓新資料 -> 逾時用舊座標重抓 -> 退回 cache
+   ============================================================ */
 export async function ensureWeatherContextForAI() {
-  // 先用目前新鮮的天氣 cache（例如露營地剛抓到的天氣），避免每次問都重新定位而失敗。
+  // 1. 先用目前記憶體內新鮮的天氣 cache
   const cachedContext = getWeatherContextForAI();
   if (isWeatherContextFresh(cachedContext)) {
     return { context: cachedContext, status: 'ok' };
   }
 
-  // 沒有新鮮 cache，才檢查 GPS 是否啟用；不主動跳權限視窗。
+  // 2. 記憶體沒有的話，檢查 localStorage 快取
+  const storedCache = loadWeatherCache();
+  if (storedCache) {
+    const storedContext = {
+      temperature: storedCache.temperature,
+      precipitationProbability: storedCache.precipitationProbability,
+      weatherCode: Number.isFinite(storedCache.weatherCode) ? storedCache.weatherCode : null,
+      observedAt: normalizeObservedAtForAI(storedCache.observedAt),
+      source: 'Open-Meteo'
+    };
+    if (isWeatherContextFresh(storedContext)) {
+      applyCachedWeatherToState(storedCache);
+      return { context: storedContext, status: 'ok' };
+    }
+  }
+
+  // 3. 沒有新鮮 cache，檢查 GPS 是否啟用；不主動跳權限視窗
   if (!navigator.geolocation || localStorage.getItem(getRoleGpsStorageKey()) !== '1') {
     return { context: null, status: 'gps_disabled' };
   }
+
+  let latitude = null;
+  let longitude = null;
 
   try {
     const position = await new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, {
         enableHighAccuracy: false,
         timeout: 15000,
-        maximumAge: 0
+        maximumAge: GEO_MAX_AGE_MS
       });
     });
 
-    const latitude = position.coords.latitude;
-    const longitude = position.coords.longitude;
+    latitude = position.coords.latitude;
+    longitude = position.coords.longitude;
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
       throw new Error('GPS coordinates are invalid');
     }
+  } catch (geoError) {
+    // 定位逾時或失敗時，改用上次成功取得的座標當備援
+    const fallbackLat = Number.isFinite(weatherState.latitude)
+      ? weatherState.latitude
+      : storedCache?.latitude;
+    const fallbackLon = Number.isFinite(weatherState.longitude)
+      ? weatherState.longitude
+      : storedCache?.longitude;
 
+    if (Number.isFinite(fallbackLat) && Number.isFinite(fallbackLon)) {
+      latitude = fallbackLat;
+      longitude = fallbackLon;
+    } else {
+      console.warn('[StarryCamp Weather] AI 天氣查詢失敗：', {
+        code: geoError?.code,
+        name: geoError?.name,
+        message: geoError?.message,
+      });
+      return { context: null, status: 'weather_unavailable' };
+    }
+  }
+
+  try {
     const context = await fetchWeatherForCoordinates(latitude, longitude);
     const normalizedContext = {
       ...context,
@@ -198,21 +335,9 @@ export async function ensureWeatherContextForAI() {
       throw new Error('Weather data is stale or invalid');
     }
 
-    // 同步更新頁面天氣狀態，讓聊天室與露營地顯示同一份資料。
-    weatherState.latitude = latitude;
-    weatherState.longitude = longitude;
-    weatherState.temperature = context.temperature;
-    weatherState.precipitationProbability = context.precipitationProbability;
-    weatherState.weatherCode = context.weatherCode;
-    weatherState.observedAt = context.observedAt;
-    weatherState.lastFetchedLat = latitude;
-    weatherState.lastFetchedLon = longitude;
-    weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
-    setWeatherValues(context.temperature, context.precipitationProbability);
-
+    commitWeatherResult(latitude, longitude, context);
     return { context: normalizedContext, status: 'ok' };
   } catch (error) {
-    // 重新定位失敗時，再試一次 cache。
     const fallbackContext = getWeatherContextForAI();
     if (isWeatherContextFresh(fallbackContext)) {
       return { context: fallbackContext, status: 'ok' };
@@ -256,69 +381,8 @@ async function fetchWeatherForCurrentLocation() {
   weatherState.isFetching = true;
 
   try {
-    const params = new URLSearchParams({
-      latitude: String(weatherState.latitude),
-      longitude: String(weatherState.longitude),
-      current: 'temperature_2m,weather_code',
-      hourly: 'precipitation_probability',
-      forecast_days: '1',
-      timezone: 'auto'
-    });
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
-      method: 'GET',
-      cache: 'no-store'
-    });
-    if (!response.ok) throw new Error(`Weather API HTTP ${response.status}`);
-
-    const data = await response.json();
-    const temperature = data?.current?.temperature_2m;
-    const rawWeatherCode = data?.current?.weather_code;
-    const hourlyTimes = data?.hourly?.time;
-    const hourlyProbabilities = data?.hourly?.precipitation_probability;
-    if (temperature === undefined || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
-      throw new Error('Weather API response is incomplete');
-    }
-
-    const apiCurrentTime = data?.current?.time;
-    if (!apiCurrentTime) {
-      throw new Error('Current time is unavailable');
-    }
-
-    const currentHour = `${apiCurrentTime.slice(0, 13)}:00`;
-    const hourIndex = hourlyTimes.indexOf(currentHour);
-
-    if (
-      hourIndex < 0 ||
-      hourlyProbabilities[hourIndex] === null ||
-      hourlyProbabilities[hourIndex] === undefined
-    ) {
-      throw new Error('Current-hour precipitation probability is unavailable');
-    }
-
-    const numericTemperature = Number(temperature);
-    const numericPrecipitation = Number(hourlyProbabilities[hourIndex]);
-    const numericWeatherCode =
-      rawWeatherCode !== null && rawWeatherCode !== undefined && Number.isFinite(Number(rawWeatherCode))
-        ? Number(rawWeatherCode)
-        : null;
-
-    if (
-      !Number.isFinite(numericTemperature) ||
-      !Number.isFinite(numericPrecipitation) ||
-      numericPrecipitation < 0 ||
-      numericPrecipitation > 100
-    ) {
-      throw new Error('Weather API returned invalid values');
-    }
-
-    weatherState.temperature = numericTemperature;
-    weatherState.precipitationProbability = numericPrecipitation;
-    weatherState.weatherCode = numericWeatherCode;
-    weatherState.observedAt = apiCurrentTime;
-    weatherState.lastFetchedLat = weatherState.latitude;
-    weatherState.lastFetchedLon = weatherState.longitude;
-    setWeatherValues(numericTemperature, numericPrecipitation);
-    weatherState.lastSuccessfulUpdateHour = getLocalHourKey();
+    const context = await fetchWeatherForCoordinates(weatherState.latitude, weatherState.longitude);
+    commitWeatherResult(weatherState.latitude, weatherState.longitude, context);
   } catch (error) {
     console.warn('[StarryCamp Weather] 更新失敗，保留上次天氣資料：', error);
   } finally {
@@ -364,7 +428,7 @@ function startLocationWatch() {
       }
     },
     () => {},
-    { enableHighAccuracy: false, timeout: 15000, maximumAge: 60 * 1000 }
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: GEO_MAX_AGE_MS }
   );
 }
 
@@ -401,7 +465,7 @@ export async function refreshWeatherIfAreaOrHourChanged({ forceWeather = false }
     () => {
       weatherState.isLocating = false;
     },
-    { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: GEO_MAX_AGE_MS }
   );
 }
 
@@ -447,6 +511,18 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
     },
     (error) => {
       console.warn('[StarryCamp Weather] 無法取得裝置位置：', error.message);
+
+      // 若只是逾時（code 3）且已有有效快取，保留快取與 GPS 啟用狀態，不清空畫面
+      const cached = loadWeatherCache();
+      if (error?.code === 3 && cached && Number.isFinite(cached.latitude) && Number.isFinite(cached.longitude)) {
+        applyCachedWeatherToState(cached);
+        syncGpsShortcutVisibility();
+        if (typeof onError === 'function') {
+          onError('定位稍微有點慢，先幫你保留上次的天氣資訊哦！');
+        }
+        return;
+      }
+
       stopLocationWatch();
       localStorage.removeItem(getRoleGpsStorageKey());
       weatherState.latitude = null;
@@ -470,24 +546,20 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
       if (typeof onError === 'function') onError(failMsg);
       else showToast(failMsg);
     },
-    { enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }
+    { enableHighAccuracy: false, timeout: 12000, maximumAge: GEO_MAX_AGE_MS }
   );
 }
 
 /* ============================================================
-   GPS localStorage key（依角色分開）
-   ============================================================ */
-const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
-
-function getRoleGpsStorageKey() {
-  return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
-}
-
-/* ============================================================
-   初始化天氣：綁 GPS 彈窗按鈕、必要時自動抓取、跨小時與換區刷新
+   初始化天氣：綁 GPS 彈窗按鈕、載入快取、必要時自動抓取、跨小時與換區刷新
    ============================================================ */
 export function initWeather() {
-  setWeatherValues(null, null);
+  const initialCache = loadWeatherCache();
+  if (localStorage.getItem(getRoleGpsStorageKey()) === '1' && initialCache) {
+    applyCachedWeatherToState(initialCache);
+  } else {
+    setWeatherValues(null, null);
+  }
 
   if (!navigator.geolocation) {
     console.warn('[StarryCamp Weather] 此瀏覽器不支援定位功能哦。');

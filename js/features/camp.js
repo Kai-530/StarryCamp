@@ -260,7 +260,7 @@ export function bindCampPage() {
       showToast('收到心情拉！等待機緣巧合回覆哦...');
 
       const replyText = data?.mascotReply
-        ? fitMoodReplyWithin45Chars(data.mascotReply, 45)
+        ? fitMoodReplyWithin45Chars(data.mascotReply, 30)
         : `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
       showAiMoodReplyBubble(replyText, { lockCooldown: true });
 
