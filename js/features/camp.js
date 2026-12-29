@@ -45,6 +45,31 @@ const MOOD_LABELS = {
 };
 
 /* ============================================================
+   同步心情輸入框與心情按鈕的互斥狀態：
+   - 有非空白文字時，停用所有按鈕並清除已選按鈕（文字優先）
+   - 文字清空後，恢復按鈕可點狀態
+   ============================================================ */
+function syncMoodInputAndButtonsState() {
+  const input = document.getElementById('mood-text-input');
+  const moodBtns = Array.from(document.querySelectorAll('.mood-btn'));
+  const hasText = Boolean((input?.value || '').trim());
+
+  if (hasText) {
+    selectedMood = null;
+    moodBtns.forEach((btn) => {
+      btn.classList.remove('active');
+      btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+    });
+  } else {
+    moodBtns.forEach((btn) => {
+      btn.disabled = false;
+      btn.setAttribute('aria-disabled', 'false');
+    });
+  }
+}
+
+/* ============================================================
    更新心情送出冷卻狀態（不設 disabled，確保連點仍能觸發攔截）
    ============================================================ */
 function setMoodSubmitCooldownState(isCooling) {
@@ -128,9 +153,17 @@ function showAiMoodReplyBubble(replyText, { lockCooldown = false } = {}) {
    心情選擇、點角色加愛心、送出心情、AI 回覆
    ============================================================ */
 export function bindCampPage() {
-  // 心情按鈕切換（再次點擊同一顆可取消選取）
+  const moodInput = document.getElementById('mood-text-input');
+
+  // 心情按鈕切換（輸入文字時停用；再次點擊同一顆可取消選取）
   document.querySelectorAll('.mood-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      if ((moodInput?.value || '').trim()) {
+        syncMoodInputAndButtonsState();
+        return;
+      }
+
       const clickedMood = btn.dataset.mood;
       if (selectedMood === clickedMood) {
         selectedMood = null;
@@ -143,11 +176,15 @@ export function bindCampPage() {
     });
   });
 
+  // 監聽輸入框變化：開始輸入時取消按鈕選取並鎖定按鈕；清空後恢復
+  moodInput?.addEventListener('input', syncMoodInputAndButtonsState);
+  moodInput?.addEventListener('compositionend', syncMoodInputAndButtonsState);
+  syncMoodInputAndButtonsState();
+
   // 點營火聚焦輸入框
   document.getElementById('campfire-btn')?.addEventListener('click', () => {
-    const input = document.getElementById('mood-text-input');
-    if (!input) return;
-    input.focus();
+    if (!moodInput) return;
+    moodInput.focus();
   });
 
   // 點角色加愛心：只使用角色圖片所在的紫色區域
@@ -179,8 +216,9 @@ export function bindCampPage() {
   submitMoodBtn?.addEventListener('click', async () => {
     const input = document.getElementById('mood-text-input');
     const customText = (input?.value || '').trim();
+    const moodToSubmit = customText ? null : selectedMood;
 
-    if (!selectedMood && !customText) {
+    if (!moodToSubmit && !customText) {
       showToast('請先點選心情或輸入文字再送出哦！');
       return;
     }
@@ -204,9 +242,8 @@ export function bindCampPage() {
 
     isSubmittingMood = true;
 
-    const moodToSubmit = selectedMood;
     const tagLabel = moodToSubmit ? (MOOD_LABELS[moodToSubmit] || moodToSubmit) : '';
-    const explicitMoodText = tagLabel && customText ? `${tagLabel}：${customText}` : (tagLabel || customText);
+    const explicitMoodText = customText || tagLabel;
 
     const now = new Date();
     const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -248,7 +285,7 @@ export function bindCampPage() {
 
       if (input) input.value = '';
       selectedMood = null;
-      document.querySelectorAll('.mood-btn').forEach((b) => b.classList.remove('active'));
+      syncMoodInputAndButtonsState();
       addHearts(HEART_RULES.moodSubmitReward);
 
       if (data?.mood) {
