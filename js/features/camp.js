@@ -25,12 +25,13 @@ import {
 } from '../app.js?v=36';
 import { getAdminAuthHeaders } from './admin-auth.js';
 
-
 /* ============================================================
-   模組狀態：目前選中的心情、AI 回覆氣泡計時器
+   模組狀態：目前選中的心情、AI 回覆氣泡計時器、冷卻鎖定
    ============================================================ */
 export let selectedMood = null;
 let campReactionTimer = null;
+let isMoodBubbleCoolingDown = false;
+let isSubmittingMood = false;
 
 /* ============================================================
    心情標籤對照表
@@ -41,6 +42,17 @@ const MOOD_LABELS = {
   tired: '累之',
   angry: '怒之',
 };
+
+/* ============================================================
+   更新心情送出冷卻狀態（不設 disabled，確保連點仍能觸發攔截）
+   ============================================================ */
+function setMoodSubmitCooldownState(isCooling) {
+  isMoodBubbleCoolingDown = Boolean(isCooling);
+  const submitMoodBtn = document.getElementById('btn-submit-mood');
+  if (!submitMoodBtn) return;
+  submitMoodBtn.setAttribute('aria-disabled', isMoodBubbleCoolingDown ? 'true' : 'false');
+  submitMoodBtn.classList.toggle('is-mood-cooldown', isMoodBubbleCoolingDown);
+}
 
 /* ============================================================
    切換露營地角色動畫：思考中／平常
@@ -73,9 +85,9 @@ function hideMoodBubblesWhileThinking() {
 }
 
 /* ============================================================
-   顯示 AI 心情回覆氣泡，15 秒後回到預設氣泡
+   顯示 AI 心情回覆氣泡，15 秒後回到預設氣泡並解除冷卻
    ============================================================ */
-function showAiMoodReplyBubble(replyText) {
+function showAiMoodReplyBubble(replyText, { lockCooldown = false } = {}) {
   const staticBubble = document.getElementById('bubble-static');
   const animBubble = document.getElementById('bubble-anim');
   const animText = document.getElementById('bubble-anim-text');
@@ -91,6 +103,10 @@ function showAiMoodReplyBubble(replyText) {
     animBubble.style.opacity = '1';
   }
 
+  if (lockCooldown) {
+    setMoodSubmitCooldownState(true);
+  }
+
   clearTimeout(campReactionTimer);
   campReactionTimer = setTimeout(() => {
     if (animBubble) {
@@ -100,6 +116,7 @@ function showAiMoodReplyBubble(replyText) {
     if (staticBubble) {
       staticBubble.classList.remove('hidden');
     }
+    setMoodSubmitCooldownState(false);
   }, 15000);
 }
 
@@ -130,14 +147,12 @@ export function bindCampPage() {
     input.focus();
   });
 
-  // 點角色加愛心：只使用角色圖片所在的紫色區域，不使用過大的角色容器判定。
-  // 範圍以露營地畫布比例計算，讓兔兔頭部也能點擊，並排除情緒回收站與上方對話框。
+  // 點角色加愛心：只使用角色圖片所在的紫色區域
   const campPage = document.getElementById('page-camp');
   campPage?.addEventListener('click', (e) => {
     const target = e.target;
     if (!(target instanceof Element)) return;
 
-    // 點到心情區、對話泡泡或任何互動控制時，不發放角色點擊愛心。
     if (target.closest(
       '#mood-section-wrapper, #camp-bubble-container, button, input, textarea, a, [role="button"]'
     )) return;
@@ -148,7 +163,6 @@ export function bindCampPage() {
     const xRatio = (e.clientX - rect.left) / rect.width;
     const yRatio = (e.clientY - rect.top) / rect.height;
 
-    // 紫色框：保留原本左右與下緣，只將上緣稍微往上延伸，讓女孩帽子也能點擊。
     if (xRatio < 0.24 || xRatio > 0.984) return;
     if (yRatio < 0.245 || yRatio > 0.545) return;
 
@@ -156,9 +170,7 @@ export function bindCampPage() {
     showToast('哎呀哎呀 別毆我拉！薅到 5 愛心 ♡');
   });
 
-
-
-  // 送出心情：只有 API 確認接受後，才記錄本機紀錄、發放愛心並顯示成功提示。
+    // 送出心情：先檢查是否有內容，再攔截送出中與冷卻期間；只有 API 成功才清空輸入、發獎勵與寫紀錄
   const submitMoodBtn = document.getElementById('btn-submit-mood');
   submitMoodBtn?.addEventListener('click', async () => {
     const input = document.getElementById('mood-text-input');
@@ -169,17 +181,28 @@ export function bindCampPage() {
       return;
     }
 
-    // 離線時不清空輸入、不建立本機紀錄，也不發放送出獎勵。
+    if (isSubmittingMood) {
+      showToast('心情正在送出中，請稍等一下哦！');
+      return;
+    }
+
+    if (isMoodBubbleCoolingDown) {
+      showToast('哎呀沒送出去！等上方氣泡變回原本的再試一次哦～');
+      return;
+    }
+
     const offlineMessage = '您目前處於離線狀態哦！等待網路恢復之後再重新送出呀~';
     if (!navigator.onLine) {
-      showAiMoodReplyBubble(offlineMessage);
+      showAiMoodReplyBubble(offlineMessage, { lockCooldown: false });
       showToast('目前為離線狀態，心情尚未送出哦！');
       return;
     }
 
-    if (submitMoodBtn) submitMoodBtn.disabled = true;
 
-    const tagLabel = selectedMood ? (MOOD_LABELS[selectedMood] || selectedMood) : '';
+    isSubmittingMood = true;
+
+    const moodToSubmit = selectedMood;
+    const tagLabel = moodToSubmit ? (MOOD_LABELS[moodToSubmit] || moodToSubmit) : '';
     const explicitMoodText = tagLabel && customText ? `${tagLabel}：${customText}` : (tagLabel || customText);
 
     const now = new Date();
@@ -206,14 +229,13 @@ export function bindCampPage() {
       });
       const data = await res.json().catch(() => ({}));
 
-      // HTTP 非成功狀態或 API 回傳錯誤，都不能當作已送達。
       if (!res.ok || data?.error || data?.success === false) {
         throw new Error(data?.error || data?.message || 'Mood submission failed');
       }
 
-      // 管理員端已由 API 接受後，才更新本機紀錄與送出獎勵。
+      // 只有送出成功後才清空輸入框、取消心情選取並記錄本機與雲端狀態
       const entry = {
-        mood: selectedMood || 'note',
+        mood: moodToSubmit || 'note',
         text: explicitMoodText,
         time: timeStr,
         formattedTime,
@@ -235,28 +257,29 @@ export function bindCampPage() {
         });
       }
 
-      showToast('收到心情拉！正在送往機緣巧合的路上...');
+      showToast('收到心情拉！等待機緣巧合回覆哦...');
 
       const replyText = data?.mascotReply
         ? fitMoodReplyWithin45Chars(data.mascotReply, 45)
         : `收到美莓的「${explicitMoodText}」拉，我一直都在這裡陪著你哦！`;
-      showAiMoodReplyBubble(replyText);
+      showAiMoodReplyBubble(replyText, { lockCooldown: true });
 
       renderDevLogs();
       updateSettingsUnreadDot();
       await syncCloudCampData(true);
     } catch (error) {
       setCampCharacterThinking(false);
+      setMoodSubmitCooldownState(false);
 
       if (!navigator.onLine) {
-        showAiMoodReplyBubble(offlineMessage);
+        showAiMoodReplyBubble(offlineMessage, { lockCooldown: false });
         showToast('目前處於離線狀態，心情尚未送出哦！');
       } else {
-        showAiMoodReplyBubble('哎呀！這次心情好像沒有成功送出去，請稍後再試一次哦！');
-        showToast('心情送出失敗拉，請稍後再試一次哦！');
+        showAiMoodReplyBubble('哎呀！這次心情好像沒有成功送出去，請稍後再試一次哦！', { lockCooldown: false });
+        showToast('心情送出失敗拉，已保留你的心情，請稍後再試一次哦！');
       }
     } finally {
-      if (submitMoodBtn) submitMoodBtn.disabled = false;
+      isSubmittingMood = false;
     }
   });
 }
@@ -282,7 +305,6 @@ export function bindCampMoodKeyboardShift() {
     '#compose-mail-body-input',
   ].join(', ');
 
-  // Android 維持原本 VirtualKeyboard overlay 行為；iOS 不改動全域鍵盤設定。
   if (virtualKeyboard && !isIOSMode) {
     virtualKeyboard.overlaysContent = true;
 
@@ -323,7 +345,6 @@ export function bindCampMoodKeyboardShift() {
     document.body.scrollTop = 0;
   };
 
-  // 在 iOS 真正取得焦點、鍵盤開始動畫前先記錄高度。
   const captureIOSBaseHeight = () => {
     if (!isIOSMode || isFocused) return;
     baseHeight = getViewportHeight();
@@ -354,7 +375,6 @@ export function bindCampMoodKeyboardShift() {
     const keyboardHeight = virtualKeyboard?.boundingRect?.height
       || Math.max(0, baseHeight - vvHeight - offsetTop);
 
-    // iOS blur 會早於鍵盤完全收起；等可視視窗恢復後才復位。
     if (isIOSMode && pendingIOSBlur && keyboardHeight <= 80) {
       resetMoodShift();
       return;
@@ -369,7 +389,6 @@ export function bindCampMoodKeyboardShift() {
         return;
       }
 
-      // 防止 Safari 偷偷捲動外層造成二次位移。
       resetOuterScroll();
 
       const moodCard = campPage.querySelector('.mood-card')
@@ -390,7 +409,6 @@ export function bindCampMoodKeyboardShift() {
       return;
     }
 
-    // Android 沿用原本的位移算法，不更動其行為。
     const shiftPx = keyboardHeight > 80
       ? Math.min(Math.round(keyboardHeight * 0.72), 260)
       : 0;
