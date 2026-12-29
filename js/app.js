@@ -327,6 +327,7 @@ function applyRoleLayout() {
 export let cloudMoods = [];
 let cloudMails = [];
 let openedFromSettings = false;
+let openedMailId = null;
 
 export const CHAT_API_URL = 'https://starry-camp-chat.a44911059.workers.dev';
 
@@ -362,7 +363,7 @@ function initMoodBubble() {
 }
 
 /* ============================================================
-   時間格式：露營地時間戳、標題回覆數
+   時間格式：露營地時間戳、標題回覆數、信件排序解析
    ============================================================ */
 export function formatCampTimestamp(dateObj = new Date()) {
   const y = dateObj.getFullYear();
@@ -380,6 +381,45 @@ function formatTitleWithReplyCount(rawTitle, count) {
     .trim();
   if (!count || count < 1) return cleanTitle;
   return `${cleanTitle}(${count})`;
+}
+
+function parseMailTimestamp(rawValue) {
+  if (typeof rawValue === 'number') {
+    return Number.isFinite(rawValue) ? rawValue : 0;
+  }
+  if (typeof rawValue !== 'string') return 0;
+  const trimmed = rawValue.trim();
+  if (!trimmed) return 0;
+
+  const parsedIso = Date.parse(trimmed);
+  if (Number.isFinite(parsedIso)) return parsedIso;
+
+  const zhMatch = trimmed.match(
+    /^(\d{4})年(\d{1,2})月(\d{1,2})日(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/
+  );
+  if (zhMatch) {
+    const dt = new Date(
+      Number(zhMatch[1]),
+      Number(zhMatch[2]) - 1,
+      Number(zhMatch[3]),
+      Number(zhMatch[4] || 0),
+      Number(zhMatch[5] || 0),
+      Number(zhMatch[6] || 0)
+    );
+    return Number.isFinite(dt.getTime()) ? dt.getTime() : 0;
+  }
+
+  return 0;
+}
+
+function getMailActivityTimestamp(mail) {
+  if (!mail || typeof mail !== 'object') return 0;
+  const candidates = [mail.updatedAt, mail.createdAt, mail.formattedTime];
+  for (const raw of candidates) {
+    const ts = parseMailTimestamp(raw);
+    if (ts > 0) return ts;
+  }
+  return 0;
 }
 
 /* ============================================================
@@ -869,7 +909,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const initialSyncPromise = syncCloudCampData(true);
   setInterval(() => syncCloudCampData(false), 15000);
 
-  // 管理者憑證若在上次使用後過期／失效，只在本次 App 啟動時提示一次。
   Promise.all([splashPromise, initialSyncPromise]).then(() => {
     if (
       ACCOUNT_ROLE === 'admin' &&
@@ -1077,6 +1116,7 @@ async function initSplash() {
     './assets/web/background/03_chat.webp',
     './assets/web/background/04_meal.webp',
     './assets/web/background/05_sleep.webp',
+
     './assets/web/00_loading/Icon.webp',
     './assets/web/00_loading/Load decoration.webp',
     './assets/web/00_loading/Load point.webp',
@@ -1084,6 +1124,7 @@ async function initSplash() {
     './assets/web/00_loading/Loading progress bar.webp',
     './assets/web/00_loading/Loading.webp',
     './assets/web/00_loading/Sleep.webp',
+
     './assets/web/01_campsite/Angry frame.webp',
     './assets/web/01_campsite/Bell.webp',
     './assets/web/01_campsite/Btn-read-all.webp',
@@ -1106,12 +1147,14 @@ async function initSplash() {
     './assets/web/01_campsite/Sunny.webp',
     './assets/web/01_campsite/Time frame.webp',
     './assets/web/01_campsite/Tired frame.webp',
+
     './assets/web/02_memoir/Photo1.webp',
     './assets/web/02_memoir/Photo2.webp',
     './assets/web/02_memoir/Photo3.webp',
     './assets/web/02_memoir/Photo4.webp',
     './assets/web/02_memoir/Polaroid photos.webp',
     './assets/web/02_memoir/Stationery.webp',
+
     "./assets/web/03_chat/Dog's photo_ happy.webp",
     './assets/web/03_chat/Garbage can.webp',
     "./assets/web/03_chat/Girl's _ head.webp",
@@ -1126,6 +1169,7 @@ async function initSplash() {
     "./assets/web/03_chat/Girl's photo_ talk.webp",
     './assets/web/03_chat/Message send button.webp',
     './assets/web/03_chat/Message sending box.webp',
+
     './assets/web/04_meal/Cappuccino.webp',
     './assets/web/04_meal/Caramel pudding.webp',
     './assets/web/04_meal/Food button.webp',
@@ -1140,6 +1184,7 @@ async function initSplash() {
     './assets/web/04_meal/Strawberry cake.webp',
     './assets/web/04_meal/Tiramisu.webp',
     './assets/web/04_meal/Water.webp',
+
     './assets/web/05_sleep/Campfire sound.webp',
     './assets/web/05_sleep/Pause button.webp',
     './assets/web/05_sleep/Play button.webp',
@@ -1156,6 +1201,7 @@ async function initSplash() {
     './assets/web/05_sleep/Story frame.webp',
     './assets/web/05_sleep/Waves sound.webp',
     './assets/web/05_sleep/White noise.webp',
+
     './assets/web/06_general/Action/00_loading/Action-gif.gif',
     './assets/web/06_general/Action/01_campsite/Action-gif.gif',
     './assets/web/06_general/Action/01_campsite/Action-gif2.gif',
@@ -1168,6 +1214,7 @@ async function initSplash() {
     './assets/web/06_general/Action/04_meal/Strawberry cake.webp',
     './assets/web/06_general/Action/04_meal/Tiramisu.webp',
     './assets/web/06_general/Action/04_meal/Water.webp',
+
     './assets/web/06_general/Decoration/Claw decoration.webp',
     './assets/web/06_general/Decoration/Heart blank.webp',
     './assets/web/06_general/Decoration/Heart filling.webp',
@@ -1176,6 +1223,7 @@ async function initSplash() {
     './assets/web/06_general/Decoration/Puppy review.webp',
     './assets/web/06_general/Decoration/Settings.webp',
     './assets/web/06_general/Decoration/Star decorations.webp',
+
     './assets/web/06_general/Frame/Bubble-box3.webp',
     './assets/web/06_general/Frame/Button.webp',
     './assets/web/06_general/Frame/Delete.webp',
@@ -1188,6 +1236,7 @@ async function initSplash() {
     './assets/web/06_general/Frame/Heart frame.webp',
     './assets/web/06_general/Frame/No.webp',
     './assets/web/06_general/Frame/Yes.webp',
+
     './assets/web/06_general/Guided/Campsite.webp',
     './assets/web/06_general/Guided/Chat.webp',
     './assets/web/06_general/Guided/Click status.webp',
@@ -1195,6 +1244,7 @@ async function initSplash() {
     './assets/web/06_general/Guided/Meal.webp',
     './assets/web/06_general/Guided/Memoir.webp',
     './assets/web/06_general/Guided/Sleep.webp',
+    
     './assets/web/06_general/Texture/Texture1.webp',
     './assets/web/06_general/Texture/Texture3.webp',
   ];
@@ -1465,6 +1515,7 @@ function bindInboxAndPush() {
   });
 
   document.getElementById('btn-close-mail-reader')?.addEventListener('click', () => {
+    openedMailId = null;
     document.getElementById('mail-reader-modal')?.classList.add('hidden');
     if (openedFromSettings) {
       openedFromSettings = false;
@@ -1493,8 +1544,6 @@ export async function syncCloudCampData(isInitial = false) {
     const res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: adminHeaders });
     if (!res.ok) {
       if (ACCOUNT_ROLE === 'admin' && res.status === 401) {
-        // 若原本確實帶有憑證卻遭 Worker 拒絕，記錄為下次啟動時提示。
-        // 沒有曾經驗證過的全新管理者不會被誤提示「已過期」。
         clearAdminToken({ expired: hadAdminToken });
       }
       return false;
@@ -1536,7 +1585,11 @@ function renderWatercolorInbox() {
     return;
   }
 
-  cloudMails.forEach((mail) => {
+  const sortedMails = [...cloudMails].sort(
+    (a, b) => getMailActivityTimestamp(b) - getMailActivityTimestamp(a)
+  );
+
+  sortedMails.forEach((mail) => {
     const frameSrc = mail.isRead
       ? './assets/web/01_campsite/Mail-read.webp'
       : './assets/web/01_campsite/Mail-unread.webp';
@@ -1592,6 +1645,9 @@ function renderWatercolorInbox() {
 
           const linkedMoodId = mail.moodId;
           cloudMails = cloudMails.filter((item) => item.id !== mail.id);
+          if (openedMailId === mail.id) {
+            openedMailId = null;
+          }
           if (linkedMoodId) {
             cloudMoods = cloudMoods.filter((m) => m.id !== linkedMoodId);
             const filteredLocalMoods = getRoleMoodLogs().filter(
@@ -1652,13 +1708,17 @@ function clearReaderReplyDraft(key) {
    信件閱讀彈窗：渲染 thread、判斷能否回覆、綁定送出
    ============================================================ */
 async function openMailReader(mail, options = {}) {
+  const boundMailId = mail?.id ?? null;
+  openedMailId = boundMailId;
   openedFromSettings = options.fromSettings || false;
-  const readerModal = document.getElementById('mail-reader-modal');
-  if (readerModal) readerModal.classList.add('hidden');
 
+  const readerModal = document.getElementById('mail-reader-modal');
   if (readerModal) {
+    readerModal.classList.add('hidden');
     readerModal.dataset.readerSource = openedFromSettings ? 'settings' : 'inbox';
+    readerModal.dataset.openedMailId = boundMailId == null ? '' : String(boundMailId);
   }
+
   const modalTitle = document.getElementById('reader-mail-title');
   const displayTitle = getDisplayTitleForRole(mail, ACCOUNT_ROLE) || mail.title;
   if (modalTitle) {
@@ -1707,6 +1767,7 @@ async function openMailReader(mail, options = {}) {
   const replyBtn = document.getElementById('btn-submit-reply');
 
   if (replyInput) {
+    replyInput.value = '';
     replyInput.value = canReplyNow ? readReaderReplyDraft(readerDraftKey) : '';
     replyInput.disabled = !canReplyNow;
     replyInput.readOnly = !canReplyNow;
@@ -1731,7 +1792,7 @@ async function openMailReader(mail, options = {}) {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
-        body: JSON.stringify({ mailId: mail.id, role: ACCOUNT_ROLE }),
+        body: JSON.stringify({ mailId: boundMailId, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
   }
@@ -1752,6 +1813,17 @@ async function openMailReader(mail, options = {}) {
   if (!canReplyNow) return;
 
   newReplyBtn.addEventListener('click', async () => {
+    const activeModal = document.getElementById('mail-reader-modal');
+    const modalMailId = activeModal?.dataset?.openedMailId ?? '';
+    if (
+      boundMailId == null ||
+      openedMailId !== boundMailId ||
+      (activeModal && modalMailId !== String(boundMailId))
+    ) {
+      showToast('信件已切換，請重新確認要回覆的信件哦！');
+      return;
+    }
+
     const inputEl = document.getElementById('reader-reply-input');
     const replyContent = (inputEl?.value || '').trim();
     if (!replyContent) {
@@ -1785,7 +1857,7 @@ async function openMailReader(mail, options = {}) {
             replyOnlyToInbox: true,
           }
         : {
-            mailId: mail.id,
+            mailId: boundMailId,
             content: replyContent,
             accountRole: ACCOUNT_ROLE,
             senderRole: USER_ROLE,
@@ -1802,7 +1874,7 @@ async function openMailReader(mail, options = {}) {
 
       if (res.ok && data.success !== false) {
         clearReaderReplyDraft(readerDraftKey);
-        if (inputEl) inputEl.value = '';
+        if (inputEl && openedMailId === boundMailId) inputEl.value = '';
         if (options.fromSettings && mail.moodId) {
           markMoodAsRepliedInSettings(mail.moodId);
         }
@@ -1816,10 +1888,13 @@ async function openMailReader(mail, options = {}) {
         renderDevLogs();
         updateSettingsUnreadDot();
         showToast('回覆送出拉！！');
-        document.getElementById('mail-reader-modal')?.classList.add('hidden');
-        if (options.fromSettings) {
-          markAllIncomingMoodsAsSeen();
-          document.getElementById('settings-modal')?.classList.remove('hidden');
+        if (openedMailId === boundMailId) {
+          openedMailId = null;
+          document.getElementById('mail-reader-modal')?.classList.add('hidden');
+          if (options.fromSettings) {
+            markAllIncomingMoodsAsSeen();
+            document.getElementById('settings-modal')?.classList.remove('hidden');
+          }
         }
       } else {
         showToast(data.error || '送出失敗，需要稍後再試哦！');
@@ -1827,8 +1902,10 @@ async function openMailReader(mail, options = {}) {
     } catch (_) {
       showToast('網路卡卡嘟，送不出去呀，稍後再試哦！');
     } finally {
-      newReplyBtn.disabled = false;
-      newReplyBtn.textContent = origText || '送出回覆';
+      if (openedMailId === boundMailId) {
+        newReplyBtn.disabled = false;
+        newReplyBtn.textContent = origText || '送出回覆';
+      }
     }
   });
 }
@@ -1869,14 +1946,11 @@ function getDaysTogether() {
   return Math.max(1, diffDays + 1);
 }
 
-
-
 function resolveBirthdayDate(year, month, day) {
   const safeMonth = Number(month);
   const safeDay = Number(day);
   const candidate = new Date(year, safeMonth - 1, safeDay);
 
-  // 非閏年遇到 2/29 時，避免溢位成 3/1，改對齊 2/28
   if (
     candidate.getFullYear() !== year ||
     candidate.getMonth() !== safeMonth - 1 ||
@@ -1907,7 +1981,6 @@ function getBirthdayDaysLeft() {
 
   return Math.round((targetMidnight - todayMidnight) / 86400000);
 }
-
 
 let midnightTimerId = null;
 
@@ -1968,7 +2041,6 @@ function updateDatesAndStats() {
   bindDatesAutoRefresh();
 }
 
-
 /* ============================================================
    時間相位：morning / day / dusk / night / midnight
    ============================================================ */
@@ -2023,6 +2095,10 @@ function initModalBackAndBackdropNavigation() {
     if (modalEl.id === 'storybook-modal') {
       closeStorybookModal();
       return;
+    }
+
+    if (modalEl.id === 'mail-reader-modal') {
+      openedMailId = null;
     }
 
     modalEl.classList.add('hidden');
@@ -2122,6 +2198,7 @@ function bindModals() {
       }
 
       if (targetId === 'mail-reader-modal') {
+        openedMailId = null;
         document.getElementById('mail-reader-modal')?.classList.add('hidden');
 
         if (openedFromSettings) {
@@ -2138,4 +2215,3 @@ function bindModals() {
     });
   });
 }
-

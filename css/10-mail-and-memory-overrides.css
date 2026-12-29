@@ -232,6 +232,15 @@
   color: var(--brown-soft);
 }
 
+.push-prompt-desc .modal-sub-note {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(11px, 2.8vw, 12px);
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--brown-soft) 90%, transparent);
+}
+
+
 .push-prompt-actions {
   width: 100%;
   display: flex;

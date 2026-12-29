@@ -132,14 +132,15 @@
       <div class="sky-tint-layer"></div>
     </div>
 
-    <!-- 首次開啓 App 通知授權彈窗（底圖 Pop.webp，按鍵 Button.webp） -->
+        <!-- 首次開啓 App 通知授權彈窗（底圖 Pop.webp，按鍵 Button.webp） -->
     <div id="push-prompt-modal" class="modal-backdrop hidden" style="z-index: 1050;">
       <div class="push-prompt-pop-card">
         <img src="./assets/web/01_campsite/Pop.webp" alt="" class="push-prompt-bg-img" aria-hidden="true" />
         <div class="push-prompt-inner">
           <h3>開啓通知拉拉拉</h3>
           <p class="push-prompt-desc">
-            每當收到專屬信件時<br>會即時跳出通知給您哦！<br>目前僅支援手機瀏覽器接收通知呀！<br><br>（iOS 需要透過 Safari 開啓網頁<br>並加入主畫面才能成功授權哦～）
+            每當收到專屬信件時<br>會即時跳出通知給您哦！<br>目前僅支援手機瀏覽器接收通知呀！
+            <span class="modal-sub-note">（iOS 需要透過 Safari 開啓網頁<br>並加入主畫面才能成功授權哦～）</span>
           </p>
           <div class="push-prompt-actions">
             <button type="button" id="btn-dismiss-push-prompt" class="custom-frame-btn push-later-btn bounce-tap">
@@ -161,6 +162,7 @@
           <h3>開啓定位拉拉拉</h3>
           <p class="push-prompt-desc">
             會取得您目前所在地區的<br>「氣溫」與「降雨機率」<br>會在情緒回收站顯示即時天氣哦！
+            <span class="modal-sub-note">（位置只會留在本機查天氣，<br>不會被我偷看到，可以放心用呀）</span>
           </p>
           <div class="push-prompt-actions">
             <button type="button" id="btn-dismiss-gps-prompt" class="custom-frame-btn push-later-btn bounce-tap">
@@ -173,6 +175,7 @@
         </div>
       </div>
     </div>
+
 
     <!-- 管理者密碼驗證：沿用通知／定位彈窗 Pop.webp 美術 -->
     <div id="admin-auth-modal" class="modal-backdrop hidden" style="z-index: 1100;">
