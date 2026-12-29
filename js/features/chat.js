@@ -48,6 +48,18 @@ window.__starryPreloadedAvatars = Object.values(CHAT_AVATARS).map((src) => {
 });
 
 /* ============================================================
+   HTML 跳脫：避免 <script>、<b> 等標籤被當作 HTML 解析
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/* ============================================================
    建立歡迎訊息（第一次進聊天室或清空後用）
    ============================================================ */
 function createWelcomeChatMessage() {
@@ -218,7 +230,7 @@ function appendChatDOM(sender, text, time, customAvatar, timestamp, skipDateDivi
   if (!skipDateDivider && dateKey !== lastDateKey) {
     const divider = document.createElement('div');
     divider.className = 'chat-date-divider';
-    divider.innerHTML = `<span>${dateText}</span>`;
+    divider.innerHTML = `<span>${escapeHtml(dateText)}</span>`;
     box.appendChild(divider);
     box.dataset.lastDateKey = dateKey;
   }
@@ -233,13 +245,14 @@ function appendChatDOM(sender, text, time, customAvatar, timestamp, skipDateDivi
   const safeText = sender === 'bunny'
     ? extractEmotionAndCleanText(text).cleanText
     : String(text || '');
+  const escapedText = escapeHtml(safeText).replace(/\n/g, '<br>');
 
   row.innerHTML = `
     <div class="chat-avatar-wrap">
-      <img src="${avatar}" alt="${sender}" class="chat-avatar" />
+      <img src="${escapeHtml(avatar)}" alt="${escapeHtml(sender)}" class="chat-avatar" />
     </div>
-    <div class="chat-bubble">${safeText.replace(/\n/g, '<br>')}</div>
-    <span class="chat-time">${time}</span>
+    <div class="chat-bubble">${escapedText}</div>
+    <span class="chat-time">${escapeHtml(time)}</span>
   `;
 
   box.appendChild(row);
@@ -647,3 +660,4 @@ export function bindChat() {
     }
   });
 }
+
