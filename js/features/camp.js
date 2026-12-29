@@ -1,4 +1,5 @@
-// Campsite mood selection, AI reaction display, and keyboard positioning.
+// camp.js：
+// 露營地心情選擇、點角色加愛心、送出心情與 AI 氣泡冷卻、iOS／虛擬鍵盤位移
 
 /* ============================================================
    匯入：角色、愛心、心情紀錄、app.js 共用工具
@@ -22,7 +23,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=36';
+} from '../app.js?v=37';
 import { getAdminAuthHeaders } from './admin-auth.js';
 
 /* ============================================================
@@ -50,6 +51,7 @@ function setMoodSubmitCooldownState(isCooling) {
   isMoodBubbleCoolingDown = Boolean(isCooling);
   const submitMoodBtn = document.getElementById('btn-submit-mood');
   if (!submitMoodBtn) return;
+  // 保留可點擊狀態以便攔截並提示冷卻中
   submitMoodBtn.setAttribute('aria-disabled', isMoodBubbleCoolingDown ? 'true' : 'false');
   submitMoodBtn.classList.toggle('is-mood-cooldown', isMoodBubbleCoolingDown);
 }
@@ -107,6 +109,7 @@ function showAiMoodReplyBubble(replyText, { lockCooldown = false } = {}) {
     setMoodSubmitCooldownState(true);
   }
 
+  // 重新排程 15 秒倒數，避免多次送出時提早切回預設氣泡
   clearTimeout(campReactionTimer);
   campReactionTimer = setTimeout(() => {
     if (animBubble) {
@@ -125,7 +128,7 @@ function showAiMoodReplyBubble(replyText, { lockCooldown = false } = {}) {
    心情選擇、點角色加愛心、送出心情、AI 回覆
    ============================================================ */
 export function bindCampPage() {
-  // 心情按鈕切換
+  // 心情按鈕切換（再次點擊同一顆可取消選取）
   document.querySelectorAll('.mood-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const clickedMood = btn.dataset.mood;
@@ -153,6 +156,7 @@ export function bindCampPage() {
     const target = e.target;
     if (!(target instanceof Element)) return;
 
+    // 排除互動控制項與氣泡／回收站區域，避免誤觸加愛心
     if (target.closest(
       '#mood-section-wrapper, #camp-bubble-container, button, input, textarea, a, [role="button"]'
     )) return;
@@ -170,7 +174,7 @@ export function bindCampPage() {
     showToast('哎呀哎呀 別毆我拉！薅到 5 愛心 ♡');
   });
 
-    // 送出心情：先檢查是否有內容，再攔截送出中與冷卻期間；只有 API 成功才清空輸入、發獎勵與寫紀錄
+  // 送出心情：先檢查是否有內容，再攔截送出中與冷卻期間；只有 API 成功才清空輸入、發獎勵與寫紀錄
   const submitMoodBtn = document.getElementById('btn-submit-mood');
   submitMoodBtn?.addEventListener('click', async () => {
     const input = document.getElementById('mood-text-input');
@@ -197,7 +201,6 @@ export function bindCampPage() {
       showToast('目前為離線狀態，心情尚未送出哦！');
       return;
     }
-
 
     isSubmittingMood = true;
 
@@ -299,6 +302,7 @@ export function bindCampMoodKeyboardShift() {
     window.CSS?.supports?.('(-webkit-touch-callout: none)') ||
     window.navigator.standalone === true
   );
+  // 信件／寫信輸入框走原生鍵盤推擠，不讓 VirtualKeyboard 覆蓋內容
   const nativeKeyboardInputs = [
     '#reader-reply-input',
     '#compose-mail-title-input',
@@ -337,6 +341,7 @@ export function bindCampMoodKeyboardShift() {
     ? window.visualViewport.height
     : window.innerHeight;
 
+  // 防止 iOS 聚焦時外層 window/document 產生殘留捲動
   const resetOuterScroll = () => {
     if (window.scrollY !== 0 || window.scrollX !== 0) {
       window.scrollTo(0, 0);
@@ -345,6 +350,7 @@ export function bindCampMoodKeyboardShift() {
     document.body.scrollTop = 0;
   };
 
+  // 聚焦前先抓基準視窗高度，避免 Safari 工具列收合造成計算偏差
   const captureIOSBaseHeight = () => {
     if (!isIOSMode || isFocused) return;
     baseHeight = getViewportHeight();
@@ -395,6 +401,7 @@ export function bindCampMoodKeyboardShift() {
         || document.getElementById('btn-submit-mood');
       if (!moodCard) return;
 
+      // 鎖定首次計算時的卡片底部基準，避免多次平移疊加
       if (baselineCardBottom === null) {
         baselineCardBottom = moodCard.getBoundingClientRect().bottom + currentShiftPx;
       }
@@ -416,6 +423,7 @@ export function bindCampMoodKeyboardShift() {
     campPage.style.setProperty('--camp-mood-shift', `${shiftPx}px`);
   };
 
+  // 以 rAF 合併 visualViewport resize/scroll 的高頻觸發
   const scheduleMoodShift = () => {
     if (shiftRafId !== null) cancelAnimationFrame(shiftRafId);
     shiftRafId = requestAnimationFrame(() => {
@@ -443,6 +451,7 @@ export function bindCampMoodKeyboardShift() {
     if (isIOSMode) {
       pendingIOSBlur = true;
       scheduleMoodShift();
+      // iOS 鍵盤收合事件有時延遲，700ms 保底重設狀態
       iosBlurFallbackTimer = setTimeout(() => {
         if (pendingIOSBlur) resetMoodShift();
       }, 700);
@@ -476,3 +485,4 @@ export function bindCampMoodKeyboardShift() {
 
   window.addEventListener('pagehide', resetMoodShift);
 }
+

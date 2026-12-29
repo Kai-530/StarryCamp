@@ -1,3 +1,6 @@
+// app.js：
+// 主入口與總協調層（模組匯入、角色版面、雲端同步、信箱與心情串、推播、彈窗 history 與 Splash 預載）
+
 /* ============================================================
    匯入：資料、音效、狀態存取、各功能模組
    ============================================================ */
@@ -6,53 +9,48 @@ import {
   MEMORIES_DATA,
   FOOD_ITEMS,
 } from './data.js';
+
 import { soundEngine } from './audio.js';
-import { loadState, saveState } from './storage.js';
-import { bindChat, renderChat } from './features/chat.js?v=36';
+import { loadState } from './storage.js';
+
+import { bindChat, renderChat } from './features/chat.js?v=37';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=36';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=37';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js?v=36';
-import { renderFeedLogs, renderFoodMenu, renderPuppyEatQuoteByFullness } from './features/food.js';
-import { bindSleepPage } from './features/sleep.js';
+import { initWeather } from './features/weather.js?v=37';
+import { renderFeedLogs, renderFoodMenu } from './features/food.js';
+
+import {
+  bindSleepPage,
+  closeStorybookModal,
+} from './features/sleep.js';
+
 import {
   hasRepliedMoodInSettings,
   markMoodAsRepliedInSettings,
   submitCloudMail,
 } from './features/mail.js';
+
 import { bindSettingsModal, closeAdminAuthModalFromPopstate } from './features/settings.js';
 import { getAdminAuthHeaders, clearAdminToken, consumeAdminAuthExpiredNotice } from './features/admin-auth.js';
-import { closeStorybookModal } from './features/sleep.js';
 
 /* 從新拆出的模組匯入 */
 import {
   ACCOUNT_ROLE,
   USER_ROLE,
   HAS_SETTINGS_BUTTON,
-  getCurrentAccountRole,
-  getStoryFavoriteStorageKey,
   getRoleDisplayName,
 } from './features/role.js';
+
 import {
-  HEART_RULES,
-  FULLNESS_RULES,
-  getRoleHearts,
-  getRoleFullnessData,
-  syncFullnessByElapsedTime,
-  calculateAndApplyFeedFullness,
   renderHeartsUI,
   renderFullnessUI,
   startFullnessDecayLoop,
-  addHearts,
 } from './features/economy.js';
+
 import {
-  CHAT_RETENTION_MS,
-  CHAT_HISTORY_CONTEXT_LIMIT,
-  getRoleChatHistory,
-  saveRoleChatHistory,
   getRoleMoodLogs,
   saveRoleMoodLogs,
-  prependRoleMoodLog,
 } from './features/chat-storage.js';
 
 /* ============================================================
@@ -148,6 +146,7 @@ function saveSeenInboxMailIds(idSet) {
   } catch (_) {}
 }
 
+// 結合信件 id 與最新版本標記，避免有新回信時仍被視為已看過
 function getMailBadgeKey(mail) {
   const lastMsg =
     Array.isArray(mail?.messages) && mail.messages.length > 0
@@ -809,6 +808,7 @@ function setupComposeModalNavigation() {
   const closeComposeBtn = document.getElementById('btn-close-compose');
   if (!composeModal || !closeComposeBtn) return;
 
+  // 複製替換按鈕以清除先前綁定的監聽器，避免重複觸發
   const freshBtn = closeComposeBtn.cloneNode(true);
   closeComposeBtn.replaceWith(freshBtn);
 
@@ -1051,6 +1051,7 @@ async function initSplash() {
   let finishProgress;
   const progressFinished = new Promise((resolve) => { finishProgress = resolve; });
 
+  // 平滑追趕實際載入進度，全部完成後拉滿至 100%
   const animateProgress = (now) => {
     const deltaSeconds = Math.min(0.05, Math.max(0, (now - previousFrameAt) / 1000));
     previousFrameAt = now;
@@ -1387,6 +1388,7 @@ function loginOneSignalRole() {
     try {
       await OneSignal.login(externalId);
 
+      // 單次綁定推播點擊監聽，點信件通知時同步信箱並直接開啟對應信件
       if (!window.__starryCampMailClickBound) {
         OneSignal.Notifications.addEventListener('click', async (event) => {
           const notification = event?.notification;
@@ -1569,7 +1571,7 @@ export async function syncCloudCampData(isInitial = false) {
 }
 
 /* ============================================================
-   水彩信箱列表渲染
+   信箱列表渲染
    ============================================================ */
 function renderWatercolorInbox() {
   const listEl = document.getElementById('inbox-mail-list');
@@ -1951,6 +1953,7 @@ function resolveBirthdayDate(year, month, day) {
   const safeDay = Number(day);
   const candidate = new Date(year, safeMonth - 1, safeDay);
 
+  // 處理閏日（如 2/29）在非閏年時退回該月最後一天
   if (
     candidate.getFullYear() !== year ||
     candidate.getMonth() !== safeMonth - 1 ||
@@ -2123,6 +2126,7 @@ function initModalBackAndBackdropNavigation() {
     });
   });
 
+  // 監聽彈窗顯示變化並補推 history，讓手機返回鍵可逐層關閉彈窗
   let ignoringPopState = false;
   const observer = new MutationObserver((mutations) => {
     if (ignoringPopState) return;
@@ -2215,3 +2219,4 @@ function bindModals() {
     });
   });
 }
+

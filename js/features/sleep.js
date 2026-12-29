@@ -1,4 +1,5 @@
-// Sleep-page audio controls, storybook navigation, and narration playback.
+// sleep.js：
+// 睡覺頁白噪音控制、故事書翻頁與收藏、故事錄音播放／進度拖曳／自動翻頁與背景停播
 
 /* ============================================================
    匯入：故事頁文字、音效引擎、Toast 與帳號角色工具
@@ -9,7 +10,7 @@ import {
   getCurrentAccountRole,
   getStoryFavoriteStorageKey,
 } from './role.js';
-import { showToast } from '../app.js?v=36';
+import { showToast } from '../app.js?v=37';
 
 /* ============================================================
    常數：故事錄音路徑、音量、收藏愛心圖、播放／暫停圖
@@ -36,6 +37,7 @@ let pendingSeekRatio = null;
 let storyPlayRequestToken = 0;
 let cancelPendingStoryRetry = null;
 
+// 遞增 token 並取消任何等待中的 play() 重試，避免過期非同步請求誤開播
 function cancelPendingStoryPlay() {
   storyPlayRequestToken += 1;
   if (typeof cancelPendingStoryRetry === 'function') {
@@ -84,6 +86,7 @@ function ensureStoryAudio() {
   audio.load();
   audio.volume = STORY_AUDIO_VOLUME;
 
+  // metadata 或總長就緒後，補套用先前暫存的 pendingSeekRatio
   const syncDuration = () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       storyDurationSec = audio.duration;
@@ -297,6 +300,7 @@ function renderStoryProgress(ratio, seconds) {
     return Number.isFinite(value) ? value : fallback;
   };
 
+  // 優先讀取 CSS 變數，避免樣式調整時 JS/CSS 軌跡座標脫鉤
   const trackLeft = readPercent('--story-track-left', 45.45);
   const trackTop = readPercent('--story-track-top', 59.40);
   const trackWidth = readPercent('--story-track-width', 25.55);
@@ -381,6 +385,7 @@ function seekStoryToRatio(ratio) {
     ? audio.duration
     : storyDurationSec;
 
+  // 音檔總長尚未載入時先暫存比例，待 syncDuration 補套用
   if (!Number.isFinite(duration) || duration <= 0) {
     pendingSeekRatio = safeRatio;
     storyProgressSec = 0;
@@ -570,6 +575,7 @@ export function bindSleepPage() {
     syncStoryFavoriteUI(nextFavorite);
   });
 
+  // 跨分頁或切換前景時同步故事收藏狀態
   if (!window.__starryCampStoryFavSyncBound) {
     window.__starryCampStoryFavSyncBound = true;
     document.addEventListener('visibilitychange', () => {
@@ -647,3 +653,4 @@ export function bindSleepPage() {
     }
   });
 }
+

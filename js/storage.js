@@ -1,3 +1,6 @@
+// storage.js：
+// 全站 localStorage 狀態讀寫、預設欄位補齊與例外安全保護
+
 // 本地儲存狀態管理
 
 /* ============================================================
@@ -29,6 +32,7 @@ export function loadState() {
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
     const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+    // 避免舊存檔或手動編輯導致 hearts 變成 NaN / 非數值
     if (typeof merged.hearts !== 'number' || Number.isNaN(merged.hearts)) {
       merged.hearts = DEFAULT_STATE.hearts;
     }

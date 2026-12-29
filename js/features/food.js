@@ -1,4 +1,5 @@
-// Food menu rendering, drag-and-drop feeding, and meal history.
+// food.js：
+// 吃飯頁菜單渲染、拖曳餵食與嘴巴熱點判定、餵食動畫鎖定、飽足度台詞與紀錄儲存
 
 /* ============================================================
    匯入：食物資料、帳號角色、飽足度規則、愛心、Toast、時間同步
@@ -12,15 +13,16 @@ import {
   getRoleFullnessData,
   syncFullnessByElapsedTime,
 } from './economy.js';
-import { showToast } from '../app.js?v=36';
+import { showToast } from '../app.js?v=37';
 
 /* ============================================================
    常數：閉嘴／張嘴圖、餵食動畫時長、拖曳食物圖 fallback
    ============================================================ */
 const CLOSED_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal.webp';
 const OPEN_MOUTH_IMG = './assets/web/06_general/Action/04_meal/Normal-eat.webp';
-const FEED_IMAGE_DURATION_MS = 2200;
+const FEED_IMAGE_DURATION_MS = 2200; // 餵食後鎖定按鈕並顯示餵食圖的毫秒數
 
+// 拖曳替身（ghost）備援圖表，依食物名稱對應
 const DRAG_FOOD_IMAGES = {
   '卡布奇諾': './assets/web/04_meal/Cappuccino.webp',
   '焦糖布丁': './assets/web/04_meal/Caramel pudding.webp',
@@ -35,7 +37,6 @@ const DRAG_FOOD_IMAGES = {
    ============================================================ */
 let eatImageResetTimer = null;
 let isFoodActionLocked = false;
-
 
 /* ============================================================
    鎖定／解鎖所有食物按鈕（餵食動畫期間）
@@ -61,6 +62,7 @@ export function renderFoodMenu() {
     const btnPos = item.btn;
     const iconPos = item.icon;
 
+    // 食物按鈕底圖（依設計稿矩陣做透視／傾斜對齊）
     const btnBg = document.createElement('img');
     btnBg.src = './assets/web/04_meal/Food button.webp';
     btnBg.alt = '';
@@ -73,6 +75,7 @@ export function renderFoodMenu() {
     btnBg.style.transformOrigin = '0 0';
     grid.appendChild(btnBg);
 
+    // 可拖曳食物按鈕
     const btn = document.createElement('button');
     btn.className = 'svg-el svg-food-drag-item';
     btn.type = 'button';
@@ -86,6 +89,7 @@ export function renderFoodMenu() {
     btn.addEventListener('pointerdown', (e) => startFoodDrag(e, item));
     grid.appendChild(btn);
 
+    // 食物名稱標籤（對齊按鈕下方並微傾）
     const label = document.createElement('div');
     label.className = 'svg-el food-name-label';
     label.textContent = item.name;
@@ -113,6 +117,7 @@ function setEatCharacterVisual(src) {
   const charImg = document.getElementById('eat-chars-img');
   if (!charImg || !src) return;
 
+  // 停用過渡與舊動畫 class，避免切圖時殘留透明或影格
   charImg.style.transition = 'none';
   charImg.style.opacity = '1';
   charImg.classList.remove('is-feeding-gif');
@@ -196,6 +201,7 @@ function startFoodDrag(e, item) {
   const onMove = (ev) => {
     if (isIOSMode) ev.preventDefault();
     moveGhost(ev.clientX, ev.clientY);
+    // 拖曳中放寬 24px 容錯，讓使用者更容易看到嘴巴高亮回饋
     const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 24);
     mouth.classList.toggle('highlight', hit);
   };
@@ -208,6 +214,7 @@ function startFoodDrag(e, item) {
     ghost.classList.add('hidden');
     mouth.classList.remove('highlight');
 
+    // 放開時給予 30px 容錯判定是否成功餵食
     const hit = isHitMouth(ev.clientX, ev.clientY, mouth, 30);
     if (hit) {
       const fed = feedPuppy(item);
@@ -294,6 +301,7 @@ function feedPuppy(item) {
     isFeedingLock = false;
   }, 250);
 
+  // 先依經過時間補扣飽足度，避免離線／背景久放後誤判已滿
   syncFullnessByElapsedTime();
   const currentFullness = getRoleFullnessData().fullness;
 
@@ -309,7 +317,7 @@ function feedPuppy(item) {
   // 1. 飽食度獨立計算
   const nextFullness = calculateAndApplyFeedFullness(item.fullness);
 
-  // 2. 餵食紀錄只寫入與渲染一次
+  // 2. 餵食紀錄只寫入與渲染一次（保留最新 3 筆）
   const logText = `${item.name} + ${item.hearts} 愛心 ♡`;
   const nextLogs = [logText, ...getFeedLogs()].slice(0, 3);
   saveRoleFeedLogs(nextLogs);
@@ -337,11 +345,13 @@ function feedPuppy(item) {
 const FEED_LOG_SLOTS = ['feed-log-1', 'feed-log-2', 'feed-log-3'];
 const FEED_LOGS_STORAGE_PREFIX = 'starry_camp_feed_logs_v1';
 
+// 組合角色專屬的餵食紀錄 storage key
 function getRoleFeedLogsStorageKey() {
   const role = typeof ACCOUNT_ROLE === 'string' && ACCOUNT_ROLE ? ACCOUNT_ROLE : 'user';
   return `${FEED_LOGS_STORAGE_PREFIX}_${role}`;
 }
 
+// 讀取目前角色最多 3 筆餵食紀錄
 function getFeedLogs() {
   try {
     const raw = JSON.parse(localStorage.getItem(getRoleFeedLogsStorageKey()) || '[]');
@@ -352,6 +362,7 @@ function getFeedLogs() {
   return [];
 }
 
+// 儲存目前角色最多 3 筆餵食紀錄
 function saveRoleFeedLogs(logs) {
   try {
     localStorage.setItem(getRoleFeedLogsStorageKey(), JSON.stringify(logs.slice(0, 3)));

@@ -1,4 +1,7 @@
-// 簡易 Web Audio 音效與白噪音引擎（可無縫替換為真實錄音 MP3）
+// audio.js：
+// Web Audio 音效與白噪音合成引擎（點擊提示音 playChime、循環白噪音 ocean/fire/rain 與單例匯出）
+
+// 簡易 Web Audio 音效與白噪音引擎
 
 /* ============================================================
    SoundEngine：
@@ -21,6 +24,7 @@ class SoundEngine {
      ============================================================ */
   ensureCtx() {
     if (!this.ctx) {
+      // 兼顧標準 AudioContext 與舊版 WebKit 前綴
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
     }
@@ -64,6 +68,7 @@ class SoundEngine {
     this.stopWhiteNoise();
     try {
       const ctx = this.ensureCtx();
+      // 產生 2 秒循環緩衝區，搭配 AudioBufferSourceNode.loop 無縫播放
       const bufferSize = ctx.sampleRate * 2;
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -71,13 +76,16 @@ class SoundEngine {
       for (let i = 0; i < bufferSize; i++) {
         const white = Math.random() * 2 - 1;
         if (type === 'ocean') {
+          // 較強的一階低通平滑模擬海浪低頻滾動
           data[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = data[i];
           data[i] *= 2.8;
         } else if (type === 'fire') {
+          // 中度平滑底噪疊加稀疏脈衝模擬營火劈啪聲
           data[i] = (lastOut + 0.06 * white) / 1.06 + (Math.random() > 0.997 ? 0.35 : 0);
           lastOut = data[i];
         } else {
+          // 預設 rain 使用較明亮的白噪聲基底
           data[i] = white * 0.25;
         }
       }
@@ -85,6 +93,7 @@ class SoundEngine {
       src.buffer = buffer;
       src.loop = true;
 
+      // 依噪音類型設定低通截止頻率，區分雨聲、海浪與營火音色
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = type === 'rain' ? 1400 : type === 'ocean' ? 420 : 680;
@@ -114,9 +123,9 @@ class SoundEngine {
       try { this.activeNoise.stop(); } catch (_) {}
       this.activeNoise = null;
     }
+    this.noiseGain = null;
     this.noiseType = null;
   }
-
 }
 
 /* ============================================================

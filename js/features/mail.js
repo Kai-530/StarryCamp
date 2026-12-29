@@ -1,4 +1,5 @@
-// Mail composition, submission, draft persistence, and settings reply tracking.
+// mail.js：
+// 寫信彈窗開啟、依角色與對象分開的草稿暫存、已回信心情追蹤與寄信同步
 
 /* ============================================================
    匯入：角色、API、Toast、雲端同步
@@ -13,7 +14,7 @@ import {
   CHAT_API_URL,
   showToast,
   syncCloudCampData,
-} from '../app.js?v=36';
+} from '../app.js?v=37';
 
 /* ============================================================
    模組狀態：目前回覆的心情 id、目標角色
@@ -24,11 +25,13 @@ let activeMailTargetRole = 'user';
 /* ============================================================
    草稿工具（localStorage，依角色 + 新信/回信對象分 key）
    ============================================================ */
+// 組合草稿 storage key：回信依 moodId 隔離，新信依收件角色隔離
 function getMailDraftKey(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
   const scope = moodId ? `reply_${moodId}` : `new_${targetRole}`;
   return `starry_camp_mail_draft_${ACCOUNT_ROLE}_${scope}_v1`;
 }
 
+// 讀取指定範圍的草稿內容
 function readMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
   try {
     const raw = JSON.parse(localStorage.getItem(getMailDraftKey(moodId, targetRole)) || 'null');
@@ -43,6 +46,7 @@ function readMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTarget
   }
 }
 
+// 儲存目前草稿；若標題與內文皆為空則移除對應 key
 function saveMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
   const titleInput = document.getElementById('compose-mail-title-input');
   const bodyInput = document.getElementById('compose-mail-body-input');
@@ -62,12 +66,14 @@ function saveMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTarget
   } catch (_) {}
 }
 
+// 清除指定範圍的草稿（通常於寄信成功後呼叫）
 function clearMailDraft(moodId = activeReplyMoodId, targetRole = activeMailTargetRole) {
   try {
     localStorage.removeItem(getMailDraftKey(moodId, targetRole));
   } catch (_) {}
 }
 
+// 綁定寫信彈窗的輸入、切換收件人與離頁草稿保存監聽（單次綁定）
 function bindComposeDraftListeners() {
   const modal = document.getElementById('compose-mail-modal');
   if (!modal || modal.dataset.draftBound === '1') return;
@@ -86,6 +92,7 @@ function bindComposeDraftListeners() {
   targetSelect?.addEventListener('change', () => {
     const nextRole = targetSelect.value === 'tester' ? 'tester' : 'user';
     if (!activeReplyMoodId) {
+      // 新信切換收件對象時，載入該對象各自的草稿
       activeMailTargetRole = nextRole;
       const draft = readMailDraft(null, nextRole);
       if (titleInput && !titleInput.readOnly) {
@@ -111,6 +118,7 @@ function getSettingsRepliedMoodIdsKey() {
   return `starry_camp_settings_replied_mood_ids_${ACCOUNT_ROLE}_v1`;
 }
 
+// 讀取已回信心情 id Set
 function loadSettingsRepliedMoodIds() {
   try {
     const raw = JSON.parse(localStorage.getItem(getSettingsRepliedMoodIdsKey()) || '[]');
@@ -120,6 +128,7 @@ function loadSettingsRepliedMoodIds() {
   }
 }
 
+// 儲存已回信心情 id Set
 function saveSettingsRepliedMoodIds(idSet) {
   try {
     localStorage.setItem(getSettingsRepliedMoodIdsKey(), JSON.stringify([...idSet]));
@@ -176,6 +185,7 @@ export function openComposeMailModal({
     bodyInput.value = draft?.content || '';
   }
 
+  // 僅管理者撰寫新信時顯示並啟用收件對象選擇
   if (targetWrap) {
     targetWrap.classList.toggle('hidden', !isNewAdminCompose);
   }

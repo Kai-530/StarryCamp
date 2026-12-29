@@ -1,9 +1,12 @@
+// sw.js：
+// PWA Service Worker（OneSignal 推播整合、版本化預載與清理、音訊 Range 離線切片與分流快取）
+
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v36';
+const CACHE_NAME = 'starry-camp-v37';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
-// 專案內 assets 資料夾的所有素材（依目前實際檔案清單產生）。
+// 專案內 assets 資料夾的所有素材。
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -156,6 +159,7 @@ const PRECACHE_ASSETS = [
   "./assets/web/background/05_sleep.webp",
 ];
 
+/* 安裝階段：開啟目前版本快取並容錯預載素材，完成後立即接管 */
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -175,6 +179,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
+/* 啟用階段：刪除同前綴的舊版快取，並接管既有分頁 */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -203,6 +208,7 @@ async function matchCachedRequest(request) {
   let start;
   let end;
 
+  // 處理後綴範圍（如 bytes=-500）與一般起訖範圍
   if (match[1] === '') {
     const suffixLength = Number(match[2]);
     if (!Number.isFinite(suffixLength) || suffixLength <= 0) {
@@ -230,6 +236,7 @@ async function matchCachedRequest(request) {
   });
 }
 
+/* 請求攔截：僅處理同源 GET；導航與 CSS/JS 走 network-first，媒體素材走 cache-first */
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;

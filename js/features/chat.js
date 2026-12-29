@@ -1,4 +1,5 @@
-// Chat history, conversation rendering, and keyboard-aware chat interactions.
+// chat.js：
+// 聊天紀錄清理與渲染、情緒頭像預載、AI 回覆與天氣上下文、深夜愛心扣點與鍵盤位移同步
 
 /* ============================================================
    匯入：帳號角色、API、保留期、愛心規則、聊天存取、Toast、時間相位
@@ -19,8 +20,8 @@ import {
   CHAT_API_URL,
   resolveTimePhase,
   showToast,
-} from '../app.js?v=36';
-import { selectedMood } from './camp.js?v=36';
+} from '../app.js?v=37';
+import { selectedMood } from './camp.js?v=37';
 import { getWeatherContextForAI, ensureWeatherContextForAI } from './weather.js';
 import { switchTab, lastNonChatTab } from './navigation.js';
 
@@ -93,12 +94,14 @@ function jumpChatToBottomInstant(box) {
     try {
       box.scrollTo({ top: box.scrollHeight, behavior: 'instant' });
     } catch (_) {
+      // 舊版瀏覽器不支援 behavior: 'instant' 時暫關 scrollBehavior 再還原
       box.style.scrollBehavior = 'auto';
       box.scrollTop = box.scrollHeight;
       box.style.scrollBehavior = '';
     }
   };
   applyInstant();
+  // 雙層 rAF 等版面與圖片完成排版後再貼底一次
   requestAnimationFrame(() => {
     applyInstant();
     requestAnimationFrame(applyInstant);
@@ -132,6 +135,7 @@ function pruneOldChatHistory(role = ACCOUNT_ROLE) {
   const now = Date.now();
   const list = getRoleChatHistory(role);
 
+  // 偵測並替換早期預設測試對話，避免舊資料干擾
   const isLegacyDefault =
     (list.length === 3 &&
       typeof list[0]?.text === 'string' &&
@@ -226,6 +230,7 @@ function appendChatDOM(sender, text, time, customAvatar, timestamp, skipDateDivi
   const dateKey = `${dateObj.getFullYear()}-${dateObj.getMonth() + 1}-${dateObj.getDate()}`;
   const dateText = `${dateObj.getFullYear()}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')}`;
 
+  // 跨日自動插入日期分隔線
   const lastDateKey = box.dataset.lastDateKey || '';
   if (!skipDateDivider && dateKey !== lastDateKey) {
     const divider = document.createElement('div');
@@ -360,6 +365,7 @@ export function bindChat() {
     chatVisibilityObserver.observe(pageChat, { attributes: true, attributeFilter: ['class'] });
   }
 
+  // 同步可視視窗高度、鍵盤偏移量與 CSS 狀態旗標
   const syncViewportAndKeyboard = () => {
     const vv = window.visualViewport;
     const currentHeight = vv ? vv.height : window.innerHeight;
@@ -471,17 +477,20 @@ export function bindChat() {
   input.addEventListener('blur', () => {
     isInputFocused = false;
     shouldScrollOnKeyboardOpen = false;
+    // 延遲同步讓鍵盤收合動畫先完成，避免誤判
     setTimeout(() => {
       syncViewportAndKeyboard();
     }, 90);
   });
 
   if (sendBtn) {
+    // 防止點送出鈕時讓輸入框失焦導致鍵盤閃爍收合
     sendBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
     });
   }
 
+  // 返回按鈕：回到上一個非聊天分頁並同步 history 狀態
   document.getElementById('btn-back-to-camp')?.addEventListener('click', () => {
     const isChatActive = document.getElementById('page-chat')?.classList.contains('active');
     if (!isChatActive) return;
@@ -567,6 +576,7 @@ export function bindChat() {
     appendRoleChatMessage({ sender: 'puppy', text, time, timestamp: Date.now() });
     appendChatDOM('puppy', text, time, undefined, Date.now());
 
+    // 深夜時段先扣點，若後續 API 失敗再於 catch 退還並補償
     let midnightDeductedAmount = 0;
     if (midnightActive) {
       midnightDeductedAmount = midnightCost;
@@ -653,6 +663,7 @@ export function bindChat() {
 
   sendBtn?.addEventListener('click', handleChatSubmit);
 
+  // 排除組字中（isComposing / keyCode 229）的 Enter，避免中文輸入法誤送出
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();

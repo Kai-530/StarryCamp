@@ -1,4 +1,5 @@
-// Economy: role-based hearts and fullness storage, UI, and decay loop.
+// economy.js：
+// 依帳號角色隔離的愛心與飽足度存取、UI 渲染與時間衰減輪詢
 
 /* ============================================================
    匯入：角色、狀態存取、回憶重繪、飽足度台詞
@@ -8,6 +9,7 @@ import { loadState, saveState } from '../storage.js';
 import { renderMemories } from './memories.js';
 import { renderPuppyEatQuoteByFullness } from './food.js';
 
+// 模組初始化時載入共用狀態，供首次遷移或目前角色同步使用
 const state = loadState();
 
 /* ============================================================
@@ -24,10 +26,12 @@ export const HEART_RULES = {
   midnightErrorBonus: 10,
 };
 
+// 組合角色專屬的愛心 storage key
 function getRoleHeartsStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_hearts_v1_${role}`;
 }
 
+// 讀取目前角色愛心；尚無獨立 key 時以 state.hearts 做首次遷移
 export function getRoleHearts(role = ACCOUNT_ROLE) {
   const key = getRoleHeartsStorageKey(role);
   const raw = localStorage.getItem(key);
@@ -43,6 +47,7 @@ export function getRoleHearts(role = ACCOUNT_ROLE) {
   return Number.isFinite(parsed) ? parsed : HEART_RULES.initialResetValue;
 }
 
+// 寫入愛心（下限 0、取整數），並於操作目前角色時同步回寫 state
 function setRoleHearts(nextHearts, role = ACCOUNT_ROLE) {
   const safeHearts = Math.max(0, Math.floor(Number(nextHearts) || 0));
   try {
@@ -55,6 +60,7 @@ function setRoleHearts(nextHearts, role = ACCOUNT_ROLE) {
   return safeHearts;
 }
 
+// 套用愛心增減並刷新愛心 HUD 與回憶簿解鎖／顯示狀態
 function calculateAndApplyHearts(delta, role = ACCOUNT_ROLE) {
   const current = getRoleHearts(role);
   const next = setRoleHearts(current + Number(delta || 0), role);
@@ -63,6 +69,7 @@ function calculateAndApplyHearts(delta, role = ACCOUNT_ROLE) {
   return next;
 }
 
+// 更新露營地與吃飯頁的愛心數字顯示
 export function renderHeartsUI(heartsValue = getRoleHearts()) {
   const formatted = Number(heartsValue || 0).toLocaleString();
   const heartsEl = document.getElementById('stat-hearts');
@@ -71,10 +78,12 @@ export function renderHeartsUI(heartsValue = getRoleHearts()) {
   if (eatHeartsEl) eatHeartsEl.textContent = formatted;
 }
 
+// 對外增減愛心入口
 export function addHearts(amount) {
   return calculateAndApplyHearts(amount);
 }
 
+// 一次性歷史重置旗標：避免舊版愛心殘留
 if (!localStorage.getItem('starry_camp_hearts_reset_v1')) {
   setRoleHearts(HEART_RULES.initialResetValue, ACCOUNT_ROLE);
   localStorage.setItem('starry_camp_hearts_reset_v1', '1');
@@ -95,10 +104,12 @@ export const FULLNESS_RULES = {
 
 let fullnessDecayTimer = null;
 
+// 組合角色專屬的飽足度 storage key
 function getRoleFullnessStorageKey(role = ACCOUNT_ROLE) {
   return `starry_camp_fullness_v1_${role}`;
 }
 
+// 讀取飽足度與上次扣減時間戳；無紀錄時以 state 或預設值初始化
 export function getRoleFullnessData(role = ACCOUNT_ROLE, now = Date.now()) {
   const key = getRoleFullnessStorageKey(role);
   try {
@@ -127,6 +138,7 @@ export function getRoleFullnessData(role = ACCOUNT_ROLE, now = Date.now()) {
   return initialData;
 }
 
+// 儲存飽足度與時間戳，並同步目前角色至 state
 function saveRoleFullnessData(data, role = ACCOUNT_ROLE) {
   const cleanData = {
     fullness: Math.min(
@@ -146,6 +158,7 @@ function saveRoleFullnessData(data, role = ACCOUNT_ROLE) {
   return cleanData;
 }
 
+// 依經過時間步進計算飽足度衰減（支援離線／背景回來後一次補扣多步）
 export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const elapsed = now - currentData.lastFullnessTickAt;
@@ -168,6 +181,7 @@ export function syncFullnessByElapsedTime(now = Date.now(), role = ACCOUNT_ROLE)
   return changed;
 }
 
+// 餵食後更新飽足度、重設衰減計時起點並刷新 UI
 export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role = ACCOUNT_ROLE) {
   const currentData = getRoleFullnessData(role, now);
   const nextFullness = Math.min(
@@ -182,6 +196,7 @@ export function calculateAndApplyFeedFullness(addAmount, now = Date.now(), role 
   return saved.fullness;
 }
 
+// 同步飽足度數值、飢餓狀態 class、外框／長條圖與裁切寬度、狗狗台詞
 export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness) {
   const clampedFullness = Math.min(
     FULLNESS_RULES.maxValue,
@@ -217,12 +232,14 @@ export function renderFullnessUI(fullnessValue = getRoleFullnessData().fullness)
 
   const fullnessClip = document.getElementById('fullness-bar-clip');
   if (fullnessClip) {
+    // 依飽足度百分比映射到裁切條滿格寬度（25.60%）
     fullnessClip.style.width = `${(clampedFullness / 100) * 25.60}%`;
   }
 
   renderPuppyEatQuoteByFullness(clampedFullness);
 }
 
+// 啟動飽足度衰減輪詢，並在切回前景或聚焦時立即補同步
 export function startFullnessDecayLoop() {
   if (fullnessDecayTimer) clearInterval(fullnessDecayTimer);
 
@@ -244,3 +261,4 @@ export function startFullnessDecayLoop() {
   document.addEventListener('visibilitychange', onVisibleOrFocus);
   window.addEventListener('focus', onVisibleOrFocus);
 }
+

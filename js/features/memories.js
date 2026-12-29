@@ -1,4 +1,5 @@
-// Memory-wall card rendering and the memory detail modal.
+// memories.js：
+// 回憶簿四張拍立得卡片渲染、愛心解鎖鎖定、星星聯動按壓與詳情翻轉彈窗
 
 /* ============================================================
    匯入：回憶資料、目前角色愛心數
@@ -18,6 +19,7 @@ export function renderMemories() {
 
   const currentHearts = getRoleHearts();
 
+  // 四張拍立得在底圖上的百分比座標與傾斜角度
   const svgSlots = [
     { left: '15.85%', top: '23.5%', width: '41.36%', height: '22.97%', rot: '4.18deg' },
     { left: '54.91%', top: '27%', width: '40.75%', height: '22.64%', rot: '5.00deg' },
@@ -27,6 +29,7 @@ export function renderMemories() {
 
   MEMORIES_DATA.slice(0, 4).forEach((mem, idx) => {
     const slot = svgSlots[idx];
+    // 只要已標記解鎖或愛心達標即解除鎖定
     const isLocked = !mem.unlocked && currentHearts < mem.unlockHearts;
     const card = document.createElement('div');
     const stars = document.querySelectorAll('#memory-stars .mem-star');
@@ -34,7 +37,7 @@ export function renderMemories() {
     const baseDeg = parseFloat(slot.rot) || 0;
     const turnDelta = -6;
 
-    // 按下／放開時卡片與對應星星一起微移
+    // 按下／放開時卡片與對應星星一起微移，並延遲收起星星彈跳狀態
     const pressTogether = (down) => {
       if (down) {
         card.style.transform = `translate(-2px, 2px) rotate(${baseDeg + turnDelta}deg) scale(0.96)`;
@@ -95,6 +98,7 @@ function openMemoryModal(mem) {
 
   const flipCard = modal.querySelector('.flip-card-inner');
   if (flipCard) {
+    // 清除舊動畫並強制 reflow，確保每次開啟都能重新播放 flipIn
     flipCard.style.animation = 'none';
     flipCard.offsetHeight;
     flipCard.style.animation = 'flipIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards';

@@ -1,4 +1,6 @@
-// Short-lived admin bearer token. The password is never persisted in the browser.
+// admin-auth.js：
+// 管理者短效 Bearer Token 管理、過期提示消耗、Worker 憑證驗證與登入流程
+
 const ADMIN_TOKEN_STORAGE_KEY = 'starry_camp_admin_pass_v1';
 
 // 直接呼叫 app.js 提供的共用 Toast，不另外套用字體或樣式。
@@ -10,8 +12,10 @@ function showAdminToast(message) {
   }
 }
 
+// 憑證過期後的一次性提示旗標 key
 const ADMIN_AUTH_EXPIRED_NOTICE_KEY = 'starry_camp_admin_auth_expired_notice_v1';
 
+// 記錄憑證已過期（包 try/catch 避免隱私模式或儲存受限時拋錯）
 function markAdminAuthExpired() {
   try {
     localStorage.setItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY, '1');
@@ -29,7 +33,7 @@ export function consumeAdminAuthExpiredNotice() {
   }
 }
 
-// 讀取已儲存的管理者憑證
+// 讀取已儲存的管理者憑證（含格式檢查與過期自動清除）
 function readStoredToken() {
   try {
     const value = JSON.parse(
@@ -44,6 +48,7 @@ function readStoredToken() {
       return null;
     }
 
+    // 超過到期時間則標記過期並移除本地憑證
     if (Date.now() >= value.expiresAt) {
       markAdminAuthExpired();
       localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
@@ -56,12 +61,12 @@ function readStoredToken() {
   }
 }
 
-// 取得管理者憑證
+// 取得管理者憑證（無效或已過期時回傳空字串）
 export function getAdminToken() {
   return readStoredToken()?.token || '';
 }
 
-// 取得管理者 API Header
+// 取得管理者 API Header（未登入時回傳空物件）
 export function getAdminAuthHeaders() {
   const token = getAdminToken();
 
@@ -70,7 +75,7 @@ export function getAdminAuthHeaders() {
     : {};
 }
 
-// 清除管理者憑證
+// 清除管理者憑證（可選擇是否一併標記為過期）
 export function clearAdminToken({ expired = false } = {}) {
   if (expired) markAdminAuthExpired();
   try {
@@ -91,6 +96,7 @@ export async function verifyAdminToken(apiUrl) {
       }
     );
 
+    // 伺服器判定無效／過期時清理本地憑證
     if (!response.ok) {
       clearAdminToken({ expired: true });
       return false;
@@ -98,11 +104,12 @@ export async function verifyAdminToken(apiUrl) {
 
     return true;
   } catch (_) {
+    // 網路異常時不主動清 token，避免離線誤登出
     return false;
   }
 }
 
-// 管理者密碼驗證
+// 管理者密碼驗證並換取短效憑證
 export async function authenticateAdmin(apiUrl, password) {
   try {
     const response = await fetch(
@@ -118,7 +125,7 @@ export async function authenticateAdmin(apiUrl, password) {
 
     const data = await response.json().catch(() => ({}));
 
-    // 驗證失敗
+    // 驗證失敗：依狀態碼顯示對應 Toast 並拋出錯誤
     if (!response.ok || !data.token || !data.expiresAt) {
       const error = new Error(data.error || '驗證失敗');
       error.status = response.status;
@@ -154,7 +161,7 @@ export async function authenticateAdmin(apiUrl, password) {
 
     return true;
   } catch (error) {
-    // 網路錯誤或其他請求錯誤
+    // 網路錯誤或其他請求錯誤（排除上方已處理的 HTTP 驗證錯誤）
     if (error.status === undefined) {
       showAdminToast('驗證連線失敗，請稍後再試哦！');
     }
@@ -162,3 +169,4 @@ export async function authenticateAdmin(apiUrl, password) {
     throw error;
   }
 }
+

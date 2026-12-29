@@ -1,4 +1,6 @@
-// navigation.js
+// navigation.js：
+// 分頁切換核心、導覽事件綁定、聊天室 history 狀態與底部指示條動畫
+
 import { renderFeedLogs } from './food.js';
 import {
   renderFullnessUI,
@@ -28,40 +30,40 @@ export function bindNavigation() {
 export function switchTab(tabName, { fromPopstate = false } = {}) {
   const currentActiveTab = document.querySelector('.page.active')?.dataset.page || 'camp';
 
-  // 記錄前一個非聊天室的分頁
+  // 僅在非 popstate 且分頁確實變更時，保留前一個非聊天室分頁供返回使用
   if (!fromPopstate && currentActiveTab !== tabName) {
     if (currentActiveTab !== 'chat') {
       lastNonChatTab = currentActiveTab;
     }
   }
 
-  // 切換分頁 active
+  // 切換分頁與導覽列 active 狀態
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
 
-  // 切換背景
+  // 切換全站天空背景 class
   const backdrop = document.getElementById('sky-backdrop');
   if (backdrop) backdrop.className = `sky-backdrop bg-${tabName}`;
 
-  // 吃飯頁同步
+  // 吃飯頁同步：先補扣經過時間的飽足度衰減，再刷新條與三格紀錄
   if (tabName === 'eat') {
     syncFullnessByElapsedTime();
     renderFullnessUI();
     renderFeedLogs();
   }
 
-  // 睡覺頁：通知 sleep.js 重算進度條位置
+  // 睡覺頁：延後至下一影格通知 sleep.js 重算進度條位置
   if (tabName === 'sleep') {
     requestAnimationFrame(() => {
       window.dispatchEvent(new Event('sleep-page-shown'));
     });
   }
 
-  // 聊天室狀態 class
+  // 聊天室狀態 class 與離開時的鍵盤狀態清理
   const appShell = document.getElementById('app-shell');
   appShell?.classList.toggle('in-chat-page', tabName === 'chat');
 
-  // 進入聊天室塞 history
+  // 進入聊天室寫入 history，讓返回鍵／手勢可回到先前分頁
   if (tabName === 'chat' && currentActiveTab !== 'chat' && !fromPopstate) {
     try {
       history.pushState({ from: currentActiveTab, to: 'chat', starryCampTab: 'chat' }, '');
@@ -82,7 +84,7 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
     }
   }
 
-  // 底部 Click status 位置與彈跳
+  // 底部 Click status 位置與彈跳（強制 reflow 重播 is-bouncing）
   const statusImg = document.getElementById('nav-click-status');
   if (statusImg) {
     const posMap = {
@@ -101,3 +103,4 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
     statusImg.classList.add('is-bouncing');
   }
 }
+

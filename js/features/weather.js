@@ -1,10 +1,11 @@
-// Weather and location services for the campsite.
+// weather.js：
+// 露營地 GPS 定位管理、Open-Meteo 天氣抓取與快取、換區／整點刷新與 AI 天氣上下文
 
 /* ============================================================
    匯入：帳號角色、Toast
    ============================================================ */
 import { ACCOUNT_ROLE } from './role.js';
-import { showToast } from '../app.js?v=36';
+import { showToast } from '../app.js?v=37';
 
 /* ============================================================
    天氣狀態：座標、刷新計時器、上次成功更新小時、抓取中旗標、氣溫、降雨機率、天氣代碼、觀測時間
@@ -36,10 +37,12 @@ const GEO_MAX_AGE_MS = 10 * 60 * 1000;
 const GPS_ENABLED_KEY = 'starry_camp_gps_enabled_v1';
 const WEATHER_CACHE_KEY = 'starry_camp_weather_cache_v1';
 
+// 組合角色專屬的 GPS 啟用狀態 key
 function getRoleGpsStorageKey() {
   return `${GPS_ENABLED_KEY}_${ACCOUNT_ROLE}`;
 }
 
+// 組合角色專屬的天氣快取 key
 function getRoleWeatherCacheKey() {
   return `${WEATHER_CACHE_KEY}_${ACCOUNT_ROLE}`;
 }
@@ -75,6 +78,7 @@ function loadWeatherCache() {
   }
 }
 
+// 將快取座標與天氣資料回填至記憶體狀態並更新 UI
 function applyCachedWeatherToState(cache) {
   if (!cache) return false;
   const hasCoords = Number.isFinite(cache.latitude) && Number.isFinite(cache.longitude);
@@ -217,6 +221,7 @@ async function fetchWeatherForCoordinates(latitude, longitude) {
   if (!observedAt || !Array.isArray(hourlyTimes) || !Array.isArray(hourlyProbabilities)) {
     throw new Error('Weather API response is incomplete');
   }
+  // 對齊觀測時間所屬的整點索引，取出當小時降雨機率
   const hourIndex = hourlyTimes.indexOf(`${observedAt.slice(0, 13)}:00`);
   const temperature = Number(data?.current?.temperature_2m);
   const precipitationProbability = Number(hourlyProbabilities[hourIndex]);
@@ -523,6 +528,7 @@ function requestDeviceLocation({ onSuccess, onError } = {}) {
         return;
       }
 
+      // 非逾時或無備援快取時，清除定位狀態與畫面數值
       stopLocationWatch();
       localStorage.removeItem(getRoleGpsStorageKey());
       weatherState.latitude = null;
