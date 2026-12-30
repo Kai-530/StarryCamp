@@ -31,8 +31,9 @@ import {
   submitCloudMail,
 } from './features/mail.js';
 
-import { bindSettingsModal, closeAdminAuthModalFromPopstate } from './features/settings.js';
-import { getAdminAuthHeaders, clearAdminToken, consumeAdminAuthExpiredNotice } from './features/admin-auth.js';
+import { bindSettingsModal, closeAdminAuthModalFromPopstate, requestMailboxAccess } from './features/settings.js';
+import { getAdminAuthHeaders, getAdminMailAuthHeaders, clearAdminToken, consumeAdminAuthExpiredNotice } from './features/admin-auth.js';
+import { getUserMailAuthHeaders, hasUserMailToken, clearUserMailToken } from './features/user-mail-auth.js';
 
 /* 從新拆出的模組匯入 */
 import {
@@ -52,6 +53,22 @@ import {
   getRoleMoodLogs,
   saveRoleMoodLogs,
 } from './features/chat-storage.js';
+
+/* ============================================================
+   信箱專屬 Token：依照目前帳號角色取得驗證標頭
+   ============================================================ */
+function getMailAuthHeaders() {
+  if (ACCOUNT_ROLE === 'admin') {
+    return getAdminMailAuthHeaders();
+  }
+
+  if (ACCOUNT_ROLE === 'user') {
+    return getUserMailAuthHeaders();
+  }
+
+  // tester 不需要信箱密碼
+  return {};
+}
 
 /* ============================================================
    全域狀態與時間覆寫
@@ -1490,12 +1507,13 @@ function bindInboxAndPush() {
     e.preventDefault();
     e.stopPropagation();
 
-    const modal = document.getElementById('inbox-modal');
-    if (modal) modal.classList.remove('hidden');
-
-    markCurrentMailsSeenInInbox();
-    renderWatercolorInbox();
-    syncCloudCampData(false);
+    requestMailboxAccess(async () => {
+      const modal = document.getElementById('inbox-modal');
+      if (modal) modal.classList.remove('hidden');
+      await syncCloudCampData(false);
+      markCurrentMailsSeenInInbox();
+      renderWatercolorInbox();
+    });
   });
 
   document.getElementById('btn-close-inbox')?.addEventListener('click', () => {
@@ -1510,7 +1528,7 @@ function bindInboxAndPush() {
     try {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+        headers: { 'Content-Type': 'application/json', ...getMailAuthHeaders() },
         body: JSON.stringify({ readAll: true, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
@@ -1541,13 +1559,21 @@ function bindInboxAndPush() {
 export async function syncCloudCampData(isInitial = false) {
   try {
     const query = `?role=${encodeURIComponent(ACCOUNT_ROLE)}`;
+    const mailHeaders = getMailAuthHeaders();
     const adminHeaders = getAdminAuthHeaders();
-    const hadAdminToken = Boolean(adminHeaders.Authorization);
-    const res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: adminHeaders });
+    const headers = ACCOUNT_ROLE === 'admin'
+      ? (mailHeaders.Authorization ? mailHeaders : adminHeaders)
+      : ACCOUNT_ROLE === 'user' ? mailHeaders : {};
+    const hadAdminToken = Boolean(headers.Authorization);
+    let res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers });
+    if (ACCOUNT_ROLE === 'admin' && res.status === 401 && mailHeaders.Authorization && adminHeaders.Authorization) {
+      res = await fetch(`${CHAT_API_URL}/api/sync${query}`, { headers: adminHeaders });
+    }
     if (!res.ok) {
-      if (ACCOUNT_ROLE === 'admin' && res.status === 401) {
-        clearAdminToken({ expired: hadAdminToken });
+      if (res.status === 401 && ACCOUNT_ROLE === 'admin' && hadAdminToken) {
+        // Scoped token may have been revoked; keep settings and mailbox tokens independent.
       }
+      if (res.status === 401 && ACCOUNT_ROLE === 'user') clearUserMailToken();
       return false;
     }
     const data = await res.json();
@@ -1630,7 +1656,7 @@ function renderWatercolorInbox() {
           if (!String(mail.id).startsWith('local_')) {
             const res = await fetch(`${CHAT_API_URL}/api/mail/delete`, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+              headers: { 'Content-Type': 'application/json', ...getMailAuthHeaders() },
               body: JSON.stringify({
                 mailId: mail.id,
                 id: mail.id,
@@ -1793,7 +1819,7 @@ async function openMailReader(mail, options = {}) {
     try {
       await fetch(`${CHAT_API_URL}/api/mail/read`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+        headers: { 'Content-Type': 'application/json', ...getMailAuthHeaders() },
         body: JSON.stringify({ mailId: boundMailId, role: ACCOUNT_ROLE }),
       });
     } catch (_) {}
@@ -1869,7 +1895,7 @@ async function openMailReader(mail, options = {}) {
 
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+        headers: { 'Content-Type': 'application/json', ...getMailAuthHeaders() },
         body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));

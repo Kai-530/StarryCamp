@@ -46,7 +46,7 @@
 .admin-auth-dots span {
   width: 12px;
   height: 12px;
-  border: 2px solid #d98aa6;
+  border: 2px solid #c58fa2;
   border-radius: 50%;
   background: rgba(255,255,255,.62);
   box-sizing: border-box;
@@ -54,8 +54,8 @@
 
 /* 已輸入圓點填滿狀態 */
 .admin-auth-dots span.filled {
-  background: #d98aa6;
-  border-color: #d98aa6;
+  background: #c58fa2;
+  border-color: #c58fa2;
 }
 
 /* 驗證失敗左右抖動 */
@@ -75,7 +75,7 @@
   min-height: 0 !important;
   height: auto !important;
   margin: 0 !important;
-  color: #d98aa6;
+  color: #c58fa2;
   font-size: 13px;
   text-align: center;
   flex-shrink: 0;
@@ -218,4 +218,12 @@
 /* 隱藏密碼圓點下方的錯誤提示，統一使用 Toast 顯示 */
 #admin-auth-modal .admin-auth-error {
   display: none !important;
+}
+
+/* 内容換行 */
+#admin-auth-modal p {
+  white-space: pre-line;
+  overflow: visible;
+  height: auto;
+  line-height: 1.6;
 }

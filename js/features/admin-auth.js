@@ -1,9 +1,11 @@
+
 // admin-auth.js：
-// 管理者短效 Bearer Token 管理、過期提示消耗、Worker 憑證驗證與登入流程
+// 管理者長期 Bearer Token 管理、過期提示消耗、Worker 憑證驗證與登入流程
 
 const ADMIN_TOKEN_STORAGE_KEY = 'starry_camp_admin_pass_v1';
+const ADMIN_MAIL_TOKEN_KEY = 'starry_camp_admin_mail_pass_v1';
 
-// 直接呼叫 app.js 提供的共用 Toast，不另外套用字體或樣式。
+// 直接呼叫 app.js 提供的共用 Toast
 function showAdminToast(message) {
   if (typeof globalThis.showToast === 'function') {
     globalThis.showToast(message);
@@ -12,44 +14,49 @@ function showAdminToast(message) {
   }
 }
 
-// 憑證過期後的一次性提示旗標 key
-const ADMIN_AUTH_EXPIRED_NOTICE_KEY = 'starry_camp_admin_auth_expired_notice_v1';
+// 憑證過期後的一次性提示旗標
+const ADMIN_AUTH_EXPIRED_NOTICE_KEY =
+  'starry_camp_admin_auth_expired_notice_v1';
 
-// 記錄憑證已過期（包 try/catch 避免隱私模式或儲存受限時拋錯）
 function markAdminAuthExpired() {
   try {
     localStorage.setItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY, '1');
   } catch (_) {}
 }
 
-// 僅在 App 啟動載入流程中讀取一次；讀取後立即消耗，避免頁面切換重複提示。
 export function consumeAdminAuthExpiredNotice() {
   try {
-    const shouldNotify = localStorage.getItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY) === '1';
-    if (shouldNotify) localStorage.removeItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY);
+    const shouldNotify =
+      localStorage.getItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY) === '1';
+
+    if (shouldNotify) {
+      localStorage.removeItem(ADMIN_AUTH_EXPIRED_NOTICE_KEY);
+    }
+
     return shouldNotify;
   } catch (_) {
     return false;
   }
 }
 
-// 讀取已儲存的管理者憑證（含格式檢查與過期自動清除）
+// ============================================================
+// 管理員設定頁 Token
+// ============================================================
+
 function readStoredToken() {
   try {
     const value = JSON.parse(
       localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) || 'null'
     );
 
-    if (
-      !value ||
-      typeof value.token !== 'string' ||
-      !Number.isFinite(value.expiresAt)
-    ) {
+    if (!value || typeof value.token !== 'string') {
       return null;
     }
 
-    // 超過到期時間則標記過期並移除本地憑證
-    if (Date.now() >= value.expiresAt) {
+    if (
+      Number.isFinite(value.expiresAt) &&
+      Date.now() >= value.expiresAt
+    ) {
       markAdminAuthExpired();
       localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
       return null;
@@ -61,12 +68,10 @@ function readStoredToken() {
   }
 }
 
-// 取得管理者憑證（無效或已過期時回傳空字串）
 export function getAdminToken() {
   return readStoredToken()?.token || '';
 }
 
-// 取得管理者 API Header（未登入時回傳空物件）
 export function getAdminAuthHeaders() {
   const token = getAdminToken();
 
@@ -75,15 +80,16 @@ export function getAdminAuthHeaders() {
     : {};
 }
 
-// 清除管理者憑證（可選擇是否一併標記為過期）
 export function clearAdminToken({ expired = false } = {}) {
-  if (expired) markAdminAuthExpired();
+  if (expired) {
+    markAdminAuthExpired();
+  }
+
   try {
     localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
   } catch (_) {}
 }
 
-// 向 Worker 確認目前憑證是否有效
 export async function verifyAdminToken(apiUrl) {
   if (!readStoredToken()) return false;
 
@@ -96,7 +102,6 @@ export async function verifyAdminToken(apiUrl) {
       }
     );
 
-    // 伺服器判定無效／過期時清理本地憑證
     if (!response.ok) {
       clearAdminToken({ expired: true });
       return false;
@@ -104,12 +109,10 @@ export async function verifyAdminToken(apiUrl) {
 
     return true;
   } catch (_) {
-    // 網路異常時不主動清 token，避免離線誤登出
     return false;
   }
 }
 
-// 管理者密碼驗證並換取短效憑證
 export async function authenticateAdmin(apiUrl, password) {
   try {
     const response = await fetch(
@@ -125,10 +128,12 @@ export async function authenticateAdmin(apiUrl, password) {
 
     const data = await response.json().catch(() => ({}));
 
-    // 驗證失敗：依狀態碼顯示對應 Toast 並拋出錯誤
-    if (!response.ok || !data.token || !data.expiresAt) {
+    if (!response.ok || !data.token) {
       const error = new Error(data.error || '驗證失敗');
+
       error.status = response.status;
+      error.remainingAttempts = data.remainingAttempts;
+      error.locked = data.locked;
 
       let message = '管理者驗證失敗，請稍後再試哦！';
 
@@ -141,27 +146,29 @@ export async function authenticateAdmin(apiUrl, password) {
       }
 
       showAdminToast(message);
-
       throw error;
     }
 
-    // 儲存 Worker 核發的短效憑證
     try {
       localStorage.setItem(
         ADMIN_TOKEN_STORAGE_KEY,
         JSON.stringify({
           token: data.token,
-          expiresAt: Number(data.expiresAt)
+          expiresAt: Number.isFinite(Number(data.expiresAt))
+            ? Number(data.expiresAt)
+            : null
         })
       );
-    } catch (_) {}
+    } catch (storageError) {
+      console.error('[Admin Auth] Token 儲存失敗：', storageError);
+      throw storageError;
+    }
 
-    // 驗證成功
     showAdminToast('管理者驗證成功！歡迎回來 ♡');
 
     return true;
+
   } catch (error) {
-    // 網路錯誤或其他請求錯誤（排除上方已處理的 HTTP 驗證錯誤）
     if (error.status === undefined) {
       showAdminToast('驗證連線失敗，請稍後再試哦！');
     }
@@ -170,3 +177,111 @@ export async function authenticateAdmin(apiUrl, password) {
   }
 }
 
+// ============================================================
+// 管理員專屬信箱 Token
+// ============================================================
+
+export function getAdminMailAuthHeaders() {
+  try {
+    const value = JSON.parse(
+      localStorage.getItem(ADMIN_MAIL_TOKEN_KEY) || 'null'
+    );
+
+    return value?.token
+      ? { Authorization: `Bearer ${value.token}` }
+      : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+export function hasAdminMailToken() {
+  return Boolean(getAdminMailAuthHeaders().Authorization);
+}
+
+export function clearAdminMailToken() {
+  try {
+    localStorage.removeItem(ADMIN_MAIL_TOKEN_KEY);
+  } catch (_) {}
+}
+
+// 管理員信箱密碼驗證並儲存 Worker 核發的 Token
+export async function authenticateAdminMail(apiUrl, password) {
+  const response = await fetch(
+    `${apiUrl}/api/admin/mail/auth`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ password })
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || !data.token) {
+    const error = new Error(data.error || '驗證失敗');
+
+    error.status = response.status;
+    error.remainingAttempts = data.remainingAttempts;
+    error.locked = data.locked;
+
+    throw error;
+  }
+
+  try {
+    localStorage.setItem(
+      ADMIN_MAIL_TOKEN_KEY,
+      JSON.stringify({ token: data.token })
+    );
+
+    // 確認寫入後可以正確讀取
+    const saved = JSON.parse(
+      localStorage.getItem(ADMIN_MAIL_TOKEN_KEY) || 'null'
+    );
+
+    if (saved?.token !== data.token) {
+      throw new Error('管理員信箱 Token 寫入後讀取不一致');
+    }
+
+  } catch (error) {
+    console.error(
+      '[Admin Mail Auth] Token 儲存失敗：',
+      error
+    );
+
+    throw error;
+  }
+
+  return true;
+}
+
+// 向 Worker 確認管理員信箱 Token 是否有效
+export async function verifyAdminMailToken(apiUrl) {
+  const headers = getAdminMailAuthHeaders();
+
+  if (!headers.Authorization) {
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      `${apiUrl}/api/sync?role=admin`,
+      { headers }
+    );
+
+    if (!response.ok) {
+      clearAdminMailToken();
+      return false;
+    }
+
+    const data = await response.json();
+
+    return Array.isArray(data.mails);
+
+  } catch (_) {
+    // 網路異常時不清除 Token，避免離線時誤登出
+    return false;
+  }
+}

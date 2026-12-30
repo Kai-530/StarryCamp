@@ -9,7 +9,9 @@ import {
   USER_ROLE,
   getRoleDisplayName,
 } from './role.js';
-import { getAdminAuthHeaders } from './admin-auth.js';
+import { getAdminMailAuthHeaders } from './admin-auth.js';
+import { getUserMailAuthHeaders } from './user-mail-auth.js';
+
 import {
   CHAT_API_URL,
   showToast,
@@ -232,7 +234,7 @@ export async function submitCloudMail() {
   try {
     const res = await fetch(`${CHAT_API_URL}/api/mail`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...getAdminAuthHeaders() },
+      headers: { 'Content-Type': 'application/json', ...(ACCOUNT_ROLE === 'admin' ? getAdminMailAuthHeaders() : ACCOUNT_ROLE === 'user' ? getUserMailAuthHeaders() : {}) },
       body: JSON.stringify({
         title,
         content,
