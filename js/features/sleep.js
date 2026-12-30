@@ -104,6 +104,28 @@ function ensureStoryAudio() {
 
   audio.addEventListener('loadedmetadata', syncDuration);
   audio.addEventListener('durationchange', syncDuration);
+
+  // 音訊時間更新時同步進度條，避免切換分頁後畫面停留在舊進度
+  audio.addEventListener('timeupdate', () => {
+    if (!storyAudio || storySeeking) return;
+
+    const duration = Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : storyDurationSec;
+
+    const current = Math.max(0, audio.currentTime || 0);
+
+    storyDurationSec = duration;
+    storyProgressSec = current;
+
+    const ratio = duration > 0
+      ? Math.min(1, current / duration)
+      : 0;
+
+    renderStoryProgress(ratio, current);
+    syncAutoStoryPage(current, duration);
+  });
+
   audio.addEventListener('ended', () => {
     const wasAutoMode = storyAutoMode;
     stopStoryPlayback(true);
@@ -674,8 +696,32 @@ export function bindSleepPage() {
 
   initStoryProgressUI();
   requestAnimationFrame(initStoryProgressUI);
+  
   window.addEventListener('resize', initStoryProgressUI);
-  window.addEventListener('sleep-page-shown', initStoryProgressUI);
+  window.addEventListener('sleep-page-shown', () => {
+  // 以音訊真實播放位置為準，不使用舊的 storyProgressSec
+  if (storyAudio) {
+    const current = Math.max(0, storyAudio.currentTime || 0);
+    const duration = Number.isFinite(storyAudio.duration) && storyAudio.duration > 0
+      ? storyAudio.duration
+      : storyDurationSec;
+
+    storyProgressSec = current;
+    storyDurationSec = duration;
+
+    const ratio = duration > 0 ? current / duration : 0;
+
+    renderStoryProgress(ratio, current);
+    syncAutoStoryPage(current, duration);
+  } else {
+    initStoryProgressUI();
+  }
+
+  // 如果錄音仍在播放，確保進度更新迴圈有啟動
+  if (storyPlaying && storyAudio && !storyAudio.paused) {
+    startStoryProgressLoop();
+  }
+});
 
   document.querySelectorAll('.wn-btn').forEach((btn) => {
     btn.addEventListener('click', () => {

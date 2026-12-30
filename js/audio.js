@@ -99,7 +99,7 @@ class SoundEngine {
       filter.frequency.value = type === 'rain' ? 1400 : type === 'ocean' ? 420 : 680;
 
       const gain = ctx.createGain();
-      gain.gain.value = 0.1;
+      gain.gain.value = 0.03 ; // 白噪音音量
 
       src.connect(filter);
       filter.connect(gain);
