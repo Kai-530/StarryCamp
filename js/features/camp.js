@@ -25,6 +25,7 @@ import {
   updateSettingsUnreadDot,
 } from '../app.js?v=38';
 import { getAdminAuthHeaders } from './admin-auth.js';
+import { soundEngine } from '../audio.js';
 
 /* ============================================================
    模組狀態：目前選中的心情、AI 回覆氣泡計時器、冷卻鎖定
@@ -207,6 +208,7 @@ export function bindCampPage() {
     if (xRatio < 0.24 || xRatio > 0.984) return;
     if (yRatio < 0.245 || yRatio > 0.545) return;
 
+    soundEngine.playChime(720, 0.12);
     addHearts(HEART_RULES.campTapReward);
     showToast('哎呀哎呀 別毆我拉！薅到 5 愛心 ♡');
   });
