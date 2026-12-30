@@ -3,7 +3,7 @@
 
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v37';
+const CACHE_NAME = 'starry-camp-v38';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
 // 專案內 assets 資料夾的所有素材。
@@ -14,7 +14,7 @@ const PRECACHE_ASSETS = [
   "./manifest-admin.json",
   "./manifest-user.json",
   "./manifest-tester.json",
-  "./assets/audio/story.mp3",
+  "./assets/audio/story.mp3?v=2",
 
   "./assets/icons/apple-touch-icon-v2.png",
   "./assets/icons/icon-192.png",

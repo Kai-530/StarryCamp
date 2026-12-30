@@ -37,6 +37,11 @@ export function switchTab(tabName, { fromPopstate = false } = {}) {
     }
   }
 
+  // 離開睡飽飽時通知 sleep.js 立即停止白噪音並清除按鈕狀態
+  if (currentActiveTab === 'sleep' && tabName !== 'sleep') {
+    window.dispatchEvent(new Event('sleep-page-hidden'));
+  }
+
   // 切換分頁與導覽列 active 狀態
   document.querySelectorAll('.page').forEach((p) => p.classList.toggle('active', p.dataset.page === tabName));
   document.querySelectorAll('.nav-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));

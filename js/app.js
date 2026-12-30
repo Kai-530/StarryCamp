@@ -13,11 +13,11 @@ import {
 import { soundEngine } from './audio.js';
 import { loadState } from './storage.js';
 
-import { bindChat, renderChat } from './features/chat.js?v=37';
+import { bindChat, renderChat } from './features/chat.js?v=38';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=37';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=38';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js?v=37';
+import { initWeather } from './features/weather.js?v=38';
 import { renderFeedLogs, renderFoodMenu } from './features/food.js';
 
 import {
