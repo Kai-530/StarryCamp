@@ -580,10 +580,22 @@ export function renderDevLogs() {
   const list = getInitialMoodsList().slice(0, 40);
 
   if (list.length === 0) {
-    el.innerHTML = `<div class="empty-inbox-placeholder" style="color:#85685b; font-size:14px; font-weight:700; margin-top:0; padding-top:250px; transform:translateY(-120px);">目前還沒有心情紀錄</div>`;
+    el.style.display = 'flex';
+    el.style.flexDirection = 'column';
+    el.style.alignItems = 'center';
+    el.style.justifyContent = 'center';
+    el.style.minHeight = '320px';
+    el.style.paddingBottom = '48px';
+    el.innerHTML = `<div class="empty-inbox-placeholder" style="color:#85685b; font-size:14px; font-weight:700; margin:0; padding:0; transform:none; text-align:center;">目前還沒有心情紀錄</div>`;
     return;
   }
 
+  el.style.display = '';
+  el.style.flexDirection = '';
+  el.style.alignItems = '';
+  el.style.justifyContent = '';
+  el.style.minHeight = '';
+  el.style.paddingBottom = '';
   el.innerHTML = '';
   list.forEach((m) => {
     const timeLabel = m.formattedTime || '';
@@ -681,6 +693,7 @@ export function renderDevLogs() {
     el.appendChild(row);
   });
 }
+
 
 /* ============================================================
    信封未讀徽章樣式
