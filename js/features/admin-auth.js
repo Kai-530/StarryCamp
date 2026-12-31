@@ -5,6 +5,36 @@
 const ADMIN_TOKEN_STORAGE_KEY = 'starry_camp_admin_pass_v1';
 const ADMIN_MAIL_TOKEN_KEY = 'starry_camp_admin_mail_pass_v1';
 
+// 每個瀏覽器獨立的裝置識別碼；只用於區分錯誤紀錄，不是登入憑證。
+const AUTH_DEVICE_ID_KEY = 'starry_camp_auth_device_id_v1';
+
+export function getAuthDeviceId() {
+  try {
+    let id = localStorage.getItem(AUTH_DEVICE_ID_KEY);
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id || '')) {
+      return id;
+    }
+
+    if (globalThis.crypto?.randomUUID) {
+      id = globalThis.crypto.randomUUID();
+    } else {
+      const bytes = new Uint8Array(16);
+      globalThis.crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+      id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+
+    localStorage.setItem(AUTH_DEVICE_ID_KEY, id);
+    return id;
+  } catch (error) {
+    // 無法持久化 ID 時中止驗證，避免每次請求都生成新 ID 而繞過裝置鎖定。
+    throw new Error('無法讀取或保存裝置識別碼，請確認瀏覽器允許使用 localStorage。');
+  }
+}
+
+
 // 直接呼叫 app.js 提供的共用 Toast
 function showAdminToast(message) {
   if (typeof globalThis.showToast === 'function') {
@@ -122,7 +152,7 @@ export async function authenticateAdmin(apiUrl, password) {
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ password })
+        body: JSON.stringify({ password, deviceId: getAuthDeviceId() })
       }
     );
 
@@ -135,17 +165,8 @@ export async function authenticateAdmin(apiUrl, password) {
       error.remainingAttempts = data.remainingAttempts;
       error.locked = data.locked;
 
-      let message = '管理者驗證失敗，請稍後再試哦！';
-
-      if (response.status === 401) {
-        message = '密碼不太對哦，再試一次呀！';
-      } else if (response.status === 429) {
-        message = '嘗試次數太多拉，請稍後再試哦！';
-      } else if (!response.ok) {
-        message = '驗證服務暫時無法使用，請稍後再試哦！';
-      }
-
-      showAdminToast(message);
+      // 失敗提示統一交由 settings.js 顯示，與使用者信箱使用相同文案，
+      // 並由 settings.js 顯示 Worker 回傳的 remainingAttempts。
       throw error;
     }
 
@@ -154,9 +175,13 @@ export async function authenticateAdmin(apiUrl, password) {
         ADMIN_TOKEN_STORAGE_KEY,
         JSON.stringify({
           token: data.token,
-          expiresAt: Number.isFinite(Number(data.expiresAt))
-            ? Number(data.expiresAt)
-            : null
+          // Worker 回傳 expiresAt: null 代表長期有效；
+          // 必須先排除 null，否則 Number(null) 會變成 0，刷新頁面就被誤判過期。
+          expiresAt: data.expiresAt !== null &&
+            data.expiresAt !== undefined &&
+            Number.isFinite(Number(data.expiresAt))
+              ? Number(data.expiresAt)
+              : null
         })
       );
     } catch (storageError) {
@@ -169,10 +194,7 @@ export async function authenticateAdmin(apiUrl, password) {
     return true;
 
   } catch (error) {
-    if (error.status === undefined) {
-      showAdminToast('驗證連線失敗，請稍後再試哦！');
-    }
-
+    // 統一由 settings.js 處理錯誤提示，避免同一次失敗出現兩種 Toast。
     throw error;
   }
 }
@@ -214,7 +236,7 @@ export async function authenticateAdminMail(apiUrl, password) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ password })
+      body: JSON.stringify({ password, deviceId: getAuthDeviceId() })
     }
   );
 

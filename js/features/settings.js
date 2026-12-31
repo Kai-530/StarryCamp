@@ -43,17 +43,17 @@ export function requestMailboxAccess(onSuccess) {
 
 const AUTH_TEXTS = {
   admin_settings: {
-    title: '管理員驗證',
+    title: '專屬功能驗證',
     description: '每天最多可輸錯 3 次\n超過將鎖定 24 小時哦！',
   },
 
   admin_mail: {
-    title: '管理員專屬信箱',
+    title: '管理員密碼驗證',
     description: '每天最多可輸錯 3 次\n超過將鎖定 24 小時哦！',
   },
 
   user_mail: {
-    title: '美莓專屬信箱',
+    title: '美莓密碼驗證',
     description: '每天最多可輸錯 3 次\n超過將鎖定 24 小時哦！',
   },
 };
