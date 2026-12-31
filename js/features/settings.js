@@ -22,7 +22,7 @@ import {
   syncCloudCampData,
   CHAT_API_URL,
   showToast
-} from '../app.js?v=39';
+} from '../app.js?v=40';
 
 import { openComposeMailModal } from './mail.js';
 

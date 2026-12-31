@@ -13,11 +13,11 @@ import {
 import { soundEngine } from './audio.js';
 import { loadState } from './storage.js';
 
-import { bindChat, renderChat } from './features/chat.js?v=39';
+import { bindChat, renderChat } from './features/chat.js?v=40';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=39';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=40';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js?v=39';
+import { initWeather } from './features/weather.js?v=40';
 import { renderFeedLogs, renderFoodMenu } from './features/food.js';
 
 import {
@@ -449,7 +449,7 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
         padding: 10px 12px;
         border-radius: 12px;
         background: rgba(255, 250, 240, 0.92);
-        border: 1px dashed rgba(180, 140, 120, 0.45);
+        border: 2px dashed rgba(180, 140, 120, 0.65);
         text-align: left;
         color: #4f382e;
         font-size: 14px;
@@ -480,7 +480,7 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
           padding: 10px 12px;
           border-radius: 12px;
           background: ${isMe ? 'rgba(255, 224, 230, 0.78)' : 'rgba(255, 250, 240, 0.95)'};
-          border: 1px dashed rgba(180, 140, 120, 0.45);
+          border: 2px dashed rgba(180, 140, 120, 0.65);
           text-align: left;
         ">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:#8c6a5d; margin-bottom:6px;">
@@ -501,14 +501,27 @@ function scrollMailBodyToBottom() {
   const bodyEl = document.getElementById('reader-mail-body');
   if (!bodyEl) return;
 
-  const jumpToBottom = () => {
-    bodyEl.scrollTop = bodyEl.scrollHeight;
+  const lastCard = bodyEl.lastElementChild;
+  const jumpToLatestTop = () => {
+    if (!lastCard) return;
+    const isFallbackSingleBox =
+      bodyEl.children.length === 1 &&
+      !lastCard.querySelector('strong');
+
+    if (isFallbackSingleBox) {
+      bodyEl.scrollTop = bodyEl.scrollHeight;
+      return;
+    }
+
+    // 留一點頂部緩衝（8px），避免最新一則的寄件人/時間列緊貼邊緣
+    const targetTop = Math.max(0, lastCard.offsetTop - bodyEl.offsetTop - 8);
+    bodyEl.scrollTop = targetTop;
   };
 
   requestAnimationFrame(() => {
-    jumpToBottom();
-    setTimeout(jumpToBottom, 60);
-    setTimeout(jumpToBottom, 180);
+    jumpToLatestTop();
+    setTimeout(jumpToLatestTop, 60);
+    setTimeout(jumpToLatestTop, 180);
   });
 }
 
@@ -2246,4 +2259,3 @@ function bindModals() {
     });
   });
 }
-

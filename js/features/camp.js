@@ -23,7 +23,7 @@ import {
   showToast,
   syncCloudCampData,
   updateSettingsUnreadDot,
-} from '../app.js?v=39';
+} from '../app.js?v=40';
 import { getAdminAuthHeaders } from './admin-auth.js';
 import { soundEngine } from '../audio.js';
 
