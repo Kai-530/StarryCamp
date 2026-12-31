@@ -13,11 +13,11 @@ import {
 import { soundEngine } from './audio.js';
 import { loadState } from './storage.js';
 
-import { bindChat, renderChat } from './features/chat.js?v=38';
+import { bindChat, renderChat } from './features/chat.js?v=39';
 import { bindNavigation, switchTab, lastNonChatTab } from './features/navigation.js';
-import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=38';
+import { bindCampMoodKeyboardShift, bindCampPage } from './features/camp.js?v=39';
 import { renderMemories } from './features/memories.js';
-import { initWeather } from './features/weather.js?v=38';
+import { initWeather } from './features/weather.js?v=39';
 import { renderFeedLogs, renderFoodMenu } from './features/food.js';
 
 import {
@@ -1166,6 +1166,7 @@ async function initSplash() {
     './assets/web/01_campsite/Time frame.webp',
     './assets/web/01_campsite/Tired frame.webp',
 
+    './assets/web/02_memoir/Notebook.webp',
     './assets/web/02_memoir/Photo1.webp',
     './assets/web/02_memoir/Photo2.webp',
     './assets/web/02_memoir/Photo3.webp',

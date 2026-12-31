@@ -3,7 +3,7 @@
 
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 
-const CACHE_NAME = 'starry-camp-v38';
+const CACHE_NAME = 'starry-camp-v39';
 const OWNED_CACHE_PREFIX = 'starry-camp-';
 
 // 專案內 assets 資料夾的所有素材。
@@ -51,6 +51,7 @@ const PRECACHE_ASSETS = [
   "./assets/web/01_campsite/Time frame.webp",
   "./assets/web/01_campsite/Tired frame.webp",
 
+  "./assets/web/02_memoir/Notebook.webp",
   "./assets/web/02_memoir/Photo1.webp",
   "./assets/web/02_memoir/Photo2.webp",
   "./assets/web/02_memoir/Photo3.webp",

@@ -1,10 +1,13 @@
+
 /* 03-memories.css：
 回憶牆拍立得格線、日記底圖卡片與底部語錄貼紙 */
+
+/* ================= 拍立得卡片 ================= */
 
 /* 拍立得卡片位置微調 */
 .svg-polaroid-layer .polaroid-card {
   position: absolute;
-  margin-left: -2% !important; /* 蓋過共用拍立得水平對齊 */
+  margin-left: -2% !important;
 }
 
 /* 拍立得卡片底圖與互動 */
@@ -16,7 +19,7 @@
   box-shadow: none;
   text-align: center;
   cursor: pointer;
-  transition: transform 0.16s ease-out, filter 0.16s ease-out !important; /* 確保懸停/點擊過渡不被覆寫 */
+  transition: transform 0.16s ease-out, filter 0.16s ease-out !important;
   transform-origin: center center !important;
   display: flex;
   flex-direction: column;
@@ -37,7 +40,7 @@
   margin: 0 auto;
   border-radius: clamp(3px, 1cqw, 6px);
   border: clamp(1.5px, 0.5cqw, 2.5px) solid #9f7782;
-  transform: translate(-2.5%, -3%) rotate(-7deg) scale(1.06); /* 對齊拍立得底圖內框 */
+  transform: translate(-2.5%, -3%) rotate(-7deg) scale(1.06);
   overflow: hidden;
   background: transparent;
 }
@@ -73,4 +76,66 @@
   display: inline-block;
   font-weight: 700 !important;
   line-height: 1.2;
+}
+
+/* ================= 回憶簿筆記本圖層 ================= */
+
+#page-memories {
+  position: absolute;
+  overflow: hidden;
+}
+
+/*
+  筆記本固定以回憶簿畫布作為定位基準。
+  不使用 height:auto，避免不同手機比例下
+  圖片高度跟著寬度變化而產生位置偏差。
+*/
+#page-memories .memoir-notebook {
+  position: absolute;
+
+  /* 以畫布中心定位 */
+  left: 50%;
+  top: 53%;
+
+  /* 筆記本尺寸 */
+  width: 102%;
+  height: 72%;
+
+  /* 置中 */
+  transform: translate(-50%, -50%);
+
+  /* 讓圖片貼合畫布尺寸 */
+  object-fit: fill;
+  object-position: center;
+
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 拍立得照片 */
+#page-memories #polaroid-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* 星星裝飾 */
+#page-memories #memory-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* 回憶動畫 */
+#page-memories .action-anim-wrap {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* 語錄氣泡 */
+#page-memories .svg-quote-bubble {
+  z-index: 5;
 }
