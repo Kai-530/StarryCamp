@@ -449,7 +449,7 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
         padding: 10px 12px;
         border-radius: 12px;
         background: rgba(255, 250, 240, 0.92);
-        border: 2px dashed rgba(180, 140, 120, 0.65);
+        border: 1.5px dashed rgba(180, 140, 120, 0.65);
         text-align: left;
         color: #4f382e;
         font-size: 14px;
@@ -480,7 +480,7 @@ function renderThreadHistoryHTML(messages = [], fallbackBody = '', fallbackTime 
           padding: 10px 12px;
           border-radius: 12px;
           background: ${isMe ? 'rgba(255, 224, 230, 0.78)' : 'rgba(255, 250, 240, 0.95)'};
-          border: 2px dashed rgba(180, 140, 120, 0.65);
+          border: 1.5px dashed rgba(180, 140, 120, 0.65);
           text-align: left;
         ">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:#8c6a5d; margin-bottom:6px;">
